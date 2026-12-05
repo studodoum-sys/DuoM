@@ -7,7 +7,8 @@ import { getSession } from "@/lib/auth";
 import { ago } from "@/lib/format";
 import { fmt } from "@/lib/i18n/config";
 import { getLang, getT } from "@/lib/i18n/server";
-import { SignInLink } from "@/app/auth-buttons";
+import { mailConfigured } from "@/lib/mail";
+import { SignInLink, VerifyEmail } from "@/app/auth-buttons";
 import { revokeKeyAction } from "./actions";
 import { KeysWorkspace, RevokeButton } from "./create-form";
 
@@ -90,5 +91,13 @@ async function Keys() {
         <p className="text-[12px] text-muted">{t.keys.leaked}</p>
       </section>
   );
+  // An unchecked email address gets no new key; checking needs mail, so without it nothing is asked.
+  if (mailConfigured() && !session.user.emailVerified)
+    return (
+      <div className="space-y-6">
+        <VerifyEmail email={session.user.email} />
+        {list}
+      </div>
+    );
   return <KeysWorkspace site={SITE} list={list} />;
 }

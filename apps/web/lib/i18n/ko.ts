@@ -351,7 +351,6 @@ export const ko: Dict = {
     resend: "코드 다시 보내기",
     resent: "새 코드를 보냈어요.",
     badCode: "코드가 맞지 않거나 만료됐어요. 다시 확인하거나 새 코드를 받으세요.",
-    codeNoMail: "메일이 안 오나요? 이미 가입한 이메일이면 코드가 가지 않아요. 돌아가서 로그인하세요.",
   },
   keys: {
     h1: "API 키",
@@ -400,6 +399,10 @@ export const ko: Dict = {
     keyPlaceholder: "<내_DUOM_키>",
     placeholderNote: "키를 만들면 여기에 키가 채워져요. 그 전까지는 키 자리가 비어 있어요.",
     filledIn: "새 키가 이미 채워져 있어요. 내 도구에 맞는 설정을 복사하세요.",
+    verifyTitle: "먼저 이메일을 확인해 주세요",
+    verifyBody: "DUOM에서 이메일 주소를 확인하는 코드예요:\n\n{code}\n\n10분 안에 DUOM 화면에 입력하세요. 내가 요청하지 않았다면 이 메일은 무시하세요.",
+    sendCode: "코드 보내기",
+    verifyFirst: "먼저 이 페이지에서 이메일을 확인하세요.",
   },
   settings: {
     h1: "설정",
@@ -466,7 +469,7 @@ export const ko: Dict = {
   mail: {
     resetSubject: "DUOM 비밀번호 재설정 코드",
     resetBody: "DUOM 비밀번호 재설정 코드예요:\n\n{code}\n\n10분 안에 DUOM 화면에 입력하세요. 내가 요청하지 않았다면 이 메일은 무시하세요. 비밀번호는 바뀌지 않아요.",
-    verifySubject: "DUOM 가입 확인 코드",
+    verifySubject: "DUOM 이메일 확인 코드",
     verifyBody: "DUOM에 오신 걸 환영해요. 가입 확인 코드예요:\n\n{code}\n\n10분 안에 DUOM 화면에 입력하세요. DUOM 계정을 만든 적이 없다면 이 메일은 무시하세요.",
   },
 };

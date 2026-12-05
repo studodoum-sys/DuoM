@@ -351,7 +351,6 @@ export const zh: Dict = {
     resend: "重新发送验证码",
     resent: "已发送新验证码。",
     badCode: "验证码错误或已过期。请检查，或重新获取。",
-    codeNoMail: "没收到邮件？如果该邮箱已注册，则不会发送验证码，请返回登录。",
   },
   keys: {
     h1: "API 密钥",
@@ -400,6 +399,10 @@ export const zh: Dict = {
     keyPlaceholder: "<YOUR_DUOM_KEY>",
     placeholderNote: "创建密钥后会自动填入此处。在此之前,密钥位置为占位符。",
     filledIn: "新密钥已填好,复制对应工具的配置即可。",
+    verifyTitle: "请先确认你的邮箱",
+    verifyBody: "用于在 DUOM 确认邮箱地址的验证码：\n\n{code}\n\n请在 10 分钟内在 DUOM 页面输入。如果不是你本人操作，请忽略此邮件。",
+    sendCode: "发送验证码",
+    verifyFirst: "请先在本页确认你的邮箱。",
   },
   settings: {
     h1: "设置",
@@ -466,7 +469,7 @@ export const zh: Dict = {
   mail: {
     resetSubject: "DUOM 密码重置验证码",
     resetBody: "你的 DUOM 密码重置验证码：\n\n{code}\n\n请在 10 分钟内在 DUOM 页面输入。如果不是你本人操作，请忽略此邮件，你的密码不会改变。",
-    verifySubject: "DUOM 注册验证码",
+    verifySubject: "DUOM 邮箱验证码",
     verifyBody: "欢迎使用 DUOM。你的注册验证码：\n\n{code}\n\n请在 10 分钟内在 DUOM 页面输入。如果你没有创建 DUOM 账户，请忽略此邮件。",
   },
 };

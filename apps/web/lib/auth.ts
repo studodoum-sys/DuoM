@@ -20,9 +20,10 @@ function create() {
   return betterAuth({
     database: drizzleAdapter(dbNow(), { provider: "pg", schema }),
     // Email and password works with no setup, so sign-in is never blocked on an OAuth app.
-    // With mail set up (see lib/mail.ts) a new email account must enter a 6-digit code from its inbox before it can sign in,
-    // and "Forgot password?" resets by code. Without mail, accounts work unchecked (an unchecked address grants nothing: see the admin hook).
-    emailAndPassword: { enabled: true, minPasswordLength: 10, revokeSessionsOnPasswordReset: true, requireEmailVerification: mailConfigured() },
+    // Sign-up signs in at once. With mail set up (see lib/mail.ts) the address is checked by a 6-digit code only where it
+    // matters: before the first API key (keys page + createKeyAction), and "Forgot password?" resets by code.
+    // An unchecked address grants nothing else (see the admin hook).
+    emailAndPassword: { enabled: true, minPasswordLength: 10, revokeSessionsOnPasswordReset: true },
     emailVerification: { autoSignInAfterVerification: true },
     socialProviders: {
       // Google: callback <BETTER_AUTH_URL>/api/auth/callback/google (Google Cloud Console → OAuth client, type Web application).
@@ -70,7 +71,6 @@ function create() {
               otpLength: 6,
               expiresIn: 10 * 60,
               allowedAttempts: 5,
-              sendVerificationOnSignUp: true,
               overrideDefaultEmailVerification: true,
               disableSignUp: true, // codes never create accounts; sign-up goes through the form (password + terms)
               async sendVerificationOTP({ email, otp, type }, ctx) {
