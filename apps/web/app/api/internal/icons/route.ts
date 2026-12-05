@@ -3,6 +3,9 @@ import { revalidateCatalog } from "@/lib/catalog";
 import { convertStoredSvgs, refreshIcons } from "@/lib/icons";
 import { authorized } from "@/lib/internal-auth";
 
+// Vercel: the longest a function may run on the free plan (with fluid compute).
+export const maxDuration = 300;
+
 // Finds icons for one batch of servers, most popular first; call until `remaining` is 0. Run after each sync.
 export async function POST(req: Request) {
   if (!authorized(req)) return Response.json({ error: "unauthorized" }, { status: 401 });

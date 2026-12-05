@@ -5,6 +5,9 @@ import { SKILL_SOURCES } from "@/lib/content/skill-sources";
 import { importSkillRepo } from "@/lib/content/skills";
 import { authorized } from "@/lib/internal-auth";
 
+// Vercel: the longest a function may run on the free plan (with fluid compute).
+export const maxDuration = 300;
+
 // Imports skills from SKILL_SOURCES (or ?repo=owner/name for one), then writes rules and stacks.
 // Stacks go last because their risk summary reads the imported members. Run daily.
 export async function POST(req: Request) {
