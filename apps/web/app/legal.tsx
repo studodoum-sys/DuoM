@@ -6,9 +6,9 @@ import { DocsToc } from "@/app/[lang]/docs/toc";
 const text = (n: ReactNode): string => (typeof n === "string" || typeof n === "number" ? String(n) : Array.isArray(n) ? n.map(text).join("") : "");
 
 // Shared layout for the Terms and Privacy pages, laid out like the docs: section list on the left, text on the right.
-// The list is built from the body's <h2>s, which get ids here. Drafts: every blank the operator must fill is written [[채울 것: …]].
+// The list is built from the body's <h2>s, which get ids here.
 // Korean and English are written out; Japanese and Chinese show the English text with a note until translated.
-export async function Legal({ title, updated, path, children }: { title: string; updated: string; path: string; children: ReactNode }) {
+export async function Legal({ title, updated, children }: { title: string; updated: string; path?: string; children: ReactNode }) {
   const [t, lang] = await Promise.all([getT(), getLang()]);
   const toc: [string, string][] = [];
   const body = Children.map(isValidElement<{ children: ReactNode }>(children) ? children.props.children : children, (el) => {
@@ -25,22 +25,11 @@ export async function Legal({ title, updated, path, children }: { title: string;
           <h1 className="text-3xl font-semibold">{title}</h1>
           <p className="text-[13px]">{fmt(t.legal.updated, { date: updated })}</p>
         </header>
-        <div className="space-y-1 rounded-card border border-line bg-surface px-4 py-3 text-[13px]">
-          <p className="!text-fg">{t.legal.draft}</p>
-          <p>
-            {t.legal.baseLang}
-            {lang !== "en" && (
-              <>
-                {" "}
-                {/* /en/... sets the language cookie and redirects to the plain address. */}
-                <a href={`/en${path}`} className="text-fg underline">
-                  {t.legal.englishLink}
-                </a>
-              </>
-            )}
+        {(lang === "ja" || lang === "zh") && (
+          <p className="rounded-card border border-line bg-surface px-4 py-3 text-[13px]">
+            {t.legal.fallbackEn}
           </p>
-          {(lang === "ja" || lang === "zh") && <p>{t.legal.fallbackEn}</p>}
-        </div>
+        )}
         <div className="overflow-x-auto">{body}</div>
       </article>
     </div>

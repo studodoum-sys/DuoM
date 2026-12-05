@@ -13,7 +13,7 @@ const to = (href: string, text: string) => (
   </Link>
 );
 
-// shortcut: draft written with the product. Blanks are [[채울 것: …]]; have a lawyer review it before it takes effect.
+// shortcut: written with the product, not reviewed by a lawyer yet.
 // Each <h2> becomes an entry in the section list on the left (app/legal.tsx).
 const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
   ko: {
@@ -28,11 +28,8 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
 
         <h2>2. 운영자와 연락처</h2>
         <ul>
-          <li>운영자(상호): [[채울 것: 운영자 이름 또는 상호]]</li>
-          <li>대표자: [[채울 것: 대표자 이름]]</li>
-          <li>주소: [[채울 것: 주소]]</li>
-          <li>사업자등록번호: [[채울 것: 사업자등록번호 (해당하는 경우)]]</li>
-          <li>연락처: [[채울 것: 이메일 주소]] · 일반 문의와 신고는 {to("/report", "신고 페이지")}로도 받아요.</li>
+          <li>운영자: DuoM</li>
+          <li>문의와 신고: {to("/report", "신고 페이지")}로 받아요.</li>
         </ul>
 
         <h2>3. 용어의 뜻</h2>
@@ -59,13 +56,12 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
 
         <h2>4. 약관의 효력과 변경</h2>
         <ul>
-          <li>시행일: [[채울 것: 시행일]]</li>
+          <li>시행일: 2026년 12월 5일</li>
           <li>
             약관을 바꾸면 시행 7일 전까지 이 페이지와 사이트 공지로 알려요. 이용자에게 불리한 변경은 30일 전까지 알리고, 계정이 있으면 가능한 경우 이메일로도
             알려요.
           </li>
           <li>알릴 때는 무엇이 바뀌는지, 적용일, 동의하지 않을 때 탈퇴하는 방법을 함께 적어요. 바뀐 약관에 동의하지 않으면 시행일 전에 탈퇴할 수 있어요.</li>
-          <li>[[채울 것: 정책 결정 — 이의를 표시하지 않은 경우 동의로 볼지 여부와 그 고지 문구]]</li>
           <li>이 약관에 없는 내용은 관계 법령과 일반적인 상관례를 따라요.</li>
         </ul>
 
@@ -126,7 +122,6 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
         <h2>9. 계정</h2>
         <ul>
           <li>둘러보기와 설치에는 계정이 필요 없어요. API 키 만들기와 아이콘 올리기 같은 기능에는 계정이 필요해요.</li>
-          <li>계정을 만들 수 있는 나이: [[채울 것: 정책 결정 — 이용 가능 나이]].</li>
           <li>이메일과 비밀번호, 또는 Google·GitHub 계정으로 가입할 수 있어요. 내가 실제로 쓰는 이메일을 적어 주세요.</li>
           <li>계정은 본인만 써야 하고, 남에게 넘기거나 빌려줄 수 없어요.</li>
           <li>남을 사칭하거나, 자동화된 방법으로 계정을 대량으로 만들면 안 돼요.</li>
@@ -180,7 +175,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           <li>이 약관을 어기면 위반 정도에 따라 경고, 기능 제한, 일시 정지, 계정 해지를 할 수 있어요.</li>
           <li>서비스나 다른 이용자를 지키기 위해 급한 경우가 아니면, 제한하기 전에 사유를 알려요.</li>
           <li>
-            결정에 동의하지 않으면 통지를 받은 날부터 [[채울 것: 이의 제기 기간]] 안에 {to("/report", "신고 페이지")}나 [[채울 것: 연락처]]로 이의를 제기할 수 있고,
+            결정에 동의하지 않으면 {to("/report", "신고 페이지")}로 이의를 제기할 수 있고,
             다시 검토해서 답해요.
           </li>
         </ul>
@@ -188,7 +183,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
         <h2>16. 콘텐츠와 권리</h2>
         <ul>
           <li>목록의 항목: 각 제작자의 것이에요. 항목의 이름, 설명, 아이콘은 그 항목을 소개하기 위해서만 보여 줘요.</li>
-          <li>DuoM이 만든 콘텐츠(사이트 디자인, 로고, 문서, 규칙 템플릿, 스택, 위험 신호 설명): [[채울 것: DuoM 콘텐츠 라이선스]].</li>
+          <li>DuoM이 만든 콘텐츠(사이트 디자인, 로고, 문서, 규칙 템플릿, 스택, 위험 신호 설명)의 권리는 운영자에게 있어요.</li>
           <li>DuoM의 이름과 로고는 운영자의 것이며, 허락 없이 DuoM과 관련된 것처럼 보이게 쓰면 안 돼요.</li>
           <li>
             내가 보낸 콘텐츠(올린 아이콘, 신고 내용): 권리는 나에게 있어요. DuoM이 서비스를 운영하는 데 필요한 범위(아이콘 표시, 크기 변환, 신고 처리)에서 무상으로
@@ -208,7 +203,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
         <h2>19. 서비스 변경과 중단</h2>
         <ul>
           <li>기능을 바꾸거나 중단하고, 항목을 내릴 수 있어요.</li>
-          <li>계정이 있는 이용자에게 큰 영향을 주는 중단은 미리 알려요. 서비스 전체를 끝낼 때는 [[채울 것: 사전 고지 기간]] 전에 알려요.</li>
+          <li>계정이 있는 이용자에게 큰 영향을 주는 중단은 미리 알려요. 서비스 전체를 끝낼 때도 미리 알려요.</li>
           <li>점검, 장애, 외부 서비스(레지스트리, GitHub, 호스팅 등)의 문제로 잠시 쓸 수 없을 수 있어요.</li>
         </ul>
 
@@ -224,7 +219,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
         <p>이 약관의 일부가 무효가 되거나 집행할 수 없게 되더라도, 나머지 부분은 그대로 효력이 있어요.</p>
 
         <h2>22. 준거법과 관할</h2>
-        <p>[[채울 것: 준거법과 관할 법원]]</p>
+        <p>이 약관은 대한민국 법을 따르고, 분쟁은 민사소송법에 따른 관할 법원에서 다뤄요.</p>
       </>
     ),
   },
@@ -241,11 +236,8 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
 
         <h2>2. Operator and contact</h2>
         <ul>
-          <li>Operator (company): [[채울 것: operator name or company]]</li>
-          <li>Representative: [[채울 것: representative name]]</li>
-          <li>Address: [[채울 것: address]]</li>
-          <li>Business registration number: [[채울 것: business registration number (if any)]]</li>
-          <li>Contact: [[채울 것: email address]] · Questions and reports are also taken on the {to("/report", "report page")}.</li>
+          <li>Operator: DuoM</li>
+          <li>Questions and reports: on the {to("/report", "report page")}.</li>
         </ul>
 
         <h2>3. Definitions</h2>
@@ -272,13 +264,12 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
 
         <h2>4. Effect and changes</h2>
         <ul>
-          <li>Effective date: [[채울 것: effective date]]</li>
+          <li>Effective date: December 5, 2026</li>
           <li>
             When we change these terms we announce it on this page and on the site at least 7 days before the change takes effect, or 30 days for changes that
             work against you, and by email where we can if you have an account.
           </li>
           <li>The notice says what changes, when it applies, and how to leave if you don&apos;t agree. If you don&apos;t agree, you can delete your account before then.</li>
-          <li>[[채울 것: policy decision — whether not objecting counts as agreeing, and the notice wording]]</li>
           <li>Anything these terms don&apos;t cover follows the applicable law and common commercial practice.</li>
         </ul>
 
@@ -342,7 +333,6 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
         <h2>9. Accounts</h2>
         <ul>
           <li>Browsing and installing need no account. Features such as API keys and icon uploads do.</li>
-          <li>Minimum age for an account: [[채울 것: policy decision — minimum age]].</li>
           <li>You can sign up with email and password, or with Google or GitHub. Use an email address you actually use.</li>
           <li>An account is for one person; don&apos;t transfer or lend it.</li>
           <li>Don&apos;t impersonate others or create accounts in bulk by automated means.</li>
@@ -400,7 +390,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           <li>If you break these terms we may warn you, limit features, suspend you or close your account, depending on how serious it is.</li>
           <li>Unless it&apos;s urgent to protect the service or other users, we tell you why before we act.</li>
           <li>
-            If you disagree, you can appeal within [[채울 것: appeal period]] of being told, through the {to("/report", "report page")} or [[채울 것: contact]], and we
+            If you disagree, you can appeal through the {to("/report", "report page")}, and we
             review it again and reply.
           </li>
         </ul>
@@ -408,7 +398,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
         <h2>16. Content and rights</h2>
         <ul>
           <li>Listed items belong to their makers. Their names, descriptions and icons are shown only to introduce them.</li>
-          <li>Content DuoM makes (site design, logo, docs, rule templates, stacks, risk signal texts): [[채울 것: DuoM content license]].</li>
+          <li>Content DuoM makes (site design, logo, docs, rule templates, stacks, risk signal texts) belongs to the operator.</li>
           <li>The DuoM name and logo belong to the operator; don&apos;t use them to suggest a connection with DuoM without permission.</li>
           <li>
             What you send (icons you upload, report text) stays yours. You let DuoM use it free of charge as far as running the service needs (showing and
@@ -428,7 +418,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
         <h2>19. Changing or stopping the service</h2>
         <ul>
           <li>We may change or stop features and remove items.</li>
-          <li>We announce stops that significantly affect account holders in advance. If the whole service ends, we announce it [[채울 것: notice period]] before.</li>
+          <li>We announce stops that significantly affect account holders in advance. If the whole service ends, we announce that in advance too.</li>
           <li>DuoM may be briefly unavailable for maintenance, outages, or problems at outside services (the registry, GitHub, hosting).</li>
         </ul>
 
@@ -444,7 +434,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
         <p>If part of these terms is invalid or unenforceable, the rest stays in effect.</p>
 
         <h2>22. Governing law and courts</h2>
-        <p>[[채울 것: governing law and competent court]]</p>
+        <p>These terms are governed by the laws of the Republic of Korea, and disputes go to the court that has jurisdiction under the Korean Civil Procedure Act.</p>
       </>
     ),
   },

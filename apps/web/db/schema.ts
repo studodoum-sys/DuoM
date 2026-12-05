@@ -57,6 +57,7 @@ export const items = pgTable(
     stars: integer(),
     weeklyDownloads: integer(),
     scoredDownloads: integer(), // what the score counts: general libraries (no "mcp" in name/keywords) at 10%
+    installs: integer(), // skills: all-time installs counted by skills.sh, per skill (repo stars are shared by every skill of a repo)
     popularity: real().notNull().default(0),
     popularityCheckedAt: timestamp({ withTimezone: true }),
   },

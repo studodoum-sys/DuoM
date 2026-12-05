@@ -104,6 +104,8 @@ export const en = {
     domainTip: "Domain verified: the registry confirmed this namespace owns the domain.",
     githubTip: "GitHub account, verified by the registry",
     starsShort: "★ {n}",
+    installsShort: "{n} installs",
+    installsTip: "All-time installs of this skill, counted by skills.sh",
     repoStarsShort: "Repo ★ {n}",
     repoStarsTip: "GitHub stars of the whole {repo} repository, not of this skill alone.",
     downloadsShort: "↓ {n}/wk",

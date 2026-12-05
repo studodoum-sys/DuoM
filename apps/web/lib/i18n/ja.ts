@@ -104,6 +104,8 @@ export const ja: Dict = {
     domainTip: "ドメイン確認済み: レジストリがこの名前空間のドメイン所有を確認しました。",
     githubTip: "レジストリが確認した GitHub アカウント",
     starsShort: "★ {n}",
+    installsShort: "{n} インストール",
+    installsTip: "skills.sh が集計したこのスキルの累計インストール数",
     repoStarsShort: "リポジトリ ★ {n}",
     repoStarsTip: "このスキル単体ではなく、{repo} リポジトリ全体の GitHub スター数です。",
     downloadsShort: "↓ 週 {n}",
