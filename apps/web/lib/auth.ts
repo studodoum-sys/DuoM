@@ -5,6 +5,8 @@ import { eq } from "drizzle-orm";
 import { headers } from "next/headers";
 import { dbNow, getDb } from "@/db/client";
 import * as schema from "@/db/schema";
+import { fmt } from "./i18n/config";
+import { mailConfigured, mailT, sendMail } from "./mail";
 
 export const githubConfigured = () => !!(process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET);
 export const googleConfigured = () => !!(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
@@ -17,8 +19,29 @@ function create() {
   return betterAuth({
     database: drizzleAdapter(dbNow(), { provider: "pg", schema }),
     // Email and password works with no setup, so sign-in is never blocked on an OAuth app.
-    // shortcut: no email verification (no mail provider yet); add one before email ownership grants anything.
-    emailAndPassword: { enabled: true, minPasswordLength: 10 },
+    // With mail set up (RESEND_API_KEY + EMAIL_FROM): password reset by email, and a check email after sign-up.
+    // The check is not required to sign in: an unchecked address still grants nothing (see the admin hook below).
+    emailAndPassword: {
+      enabled: true,
+      minPasswordLength: 10,
+      revokeSessionsOnPasswordReset: true,
+      ...(mailConfigured() && {
+        sendResetPassword: async ({ user, url }: { user: { email: string }; url: string }, request?: Request) => {
+          const t = mailT(request).mail;
+          await sendMail(user.email, t.resetSubject, fmt(t.resetBody, { url }));
+        },
+      }),
+    },
+    ...(mailConfigured() && {
+      emailVerification: {
+        sendOnSignUp: true,
+        autoSignInAfterVerification: true,
+        sendVerificationEmail: async ({ user, url }: { user: { email: string }; url: string }, request?: Request) => {
+          const t = mailT(request).mail;
+          await sendMail(user.email, t.verifySubject, fmt(t.verifyBody, { url }));
+        },
+      },
+    }),
     socialProviders: {
       // Google: callback <BETTER_AUTH_URL>/api/auth/callback/google (Google Cloud Console → OAuth client, type Web application).
       // Only providers with keys are registered, so an unset one is simply absent instead of a broken button.

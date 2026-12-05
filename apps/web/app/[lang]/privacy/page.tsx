@@ -103,11 +103,12 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
             ["[[채울 것: 호스팅 업체]]", "사이트와 데이터베이스 운영", "[[채울 것]]", "2번 항목 전부"],
             ["Google LLC", "Google 로그인 (이 방식을 고를 때만)", "미국", "Google 로그인 과정에서 이용자가 Google에 직접 제공하는 정보"],
             ["GitHub, Inc.", "GitHub 로그인 (이 방식을 고를 때만)", "미국", "GitHub 로그인 과정에서 이용자가 GitHub에 직접 제공하는 정보"],
+            ["Resend", "계정 메일 발송 (비밀번호 재설정, 이메일 주소 확인)", "미국", "이메일 주소, 메일 내용"],
           ]}
         />
         <p>
           국외 이전 시기와 방법: 로그인할 때 네트워크로 전송. 거부 방법: 이메일로 가입하면 Google·GitHub를 거치지 않아요. 호스팅이 국외인 경우: [[채울 것: 이전 국가,
-          일시, 방법, 보유 기간]]. DUOM은 GitHub, npm, PyPI에서 공개 저장소 정보와 다운로드 수를 가져오지만, 이때 이용자의 개인정보는 보내지 않아요.
+          일시, 방법, 보유 기간]]. 계정 메일은 이메일로 가입한 경우 가입 직후와, 비밀번호 재설정을 요청할 때만 보내요. DUOM은 GitHub, npm, PyPI에서 공개 저장소 정보와 다운로드 수를 가져오지만, 이때 이용자의 개인정보는 보내지 않아요.
         </p>
 
         <h2>5. 제3자 제공</h2>
@@ -239,11 +240,12 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
             ["[[채울 것: hosting provider]]", "Running the site and database", "[[채울 것]]", "Everything in section 2"],
             ["Google LLC", "Google sign-in (only if you choose it)", "USA", "What you give Google directly while signing in"],
             ["GitHub, Inc.", "GitHub sign-in (only if you choose it)", "USA", "What you give GitHub directly while signing in"],
+            ["Resend", "Sending account emails (password reset, email address check)", "USA", "Email address, the email's content"],
           ]}
         />
         <p>
           When and how: sent over the network when you sign in. To avoid it, sign up with email; Google and GitHub are then not involved. If hosting is
-          abroad: [[채울 것: country, timing, method, retention]]. DUOM fetches public repository data and download counts from GitHub, npm and PyPI, but
+          abroad: [[채울 것: country, timing, method, retention]]. Account emails are sent only right after an email sign-up and when you ask for a password reset. DUOM fetches public repository data and download counts from GitHub, npm and PyPI, but
           sends none of your personal data there.
         </p>
 

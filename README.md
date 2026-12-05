@@ -55,6 +55,7 @@ The local DB is PGlite (Postgres embedded in the app), stored in `apps/web/.data
 - `NEXT_PUBLIC_SITE_URL`: the site's public address. Every absolute URL the site prints (docs, legal pages, API key examples) comes from it. Default for local runs: `http://localhost:3000`. Older `.env.local` files used `SITE_URL`: rename it.
 - `SYNC_SECRET`: bearer token for the `/api/internal/*` jobs.
 - `GITHUB_TOKEN` (optional): GitHub stars for the popularity score and higher GitHub API limits. Without it stars are left out of the score.
+- `RESEND_API_KEY` and `EMAIL_FROM` (optional): account emails through Resend: "Forgot password?" on the sign-in page and an address check after email sign-up (not required to sign in). Without them the link is hidden. `EMAIL_FROM` must be on a domain verified in Resend; `onboarding@resend.dev` works for testing but only delivers to your own Resend account's address.
 - `GEMINI_API_KEY` (optional): machine-translates item descriptions into ko, ja and zh (Google AI Studio key; model `GEMINI_MODEL`, default `gemini-flash-lite-latest`). Pages translate what they show in the background; `POST /api/internal/translate?lang=ko` pre-translates the 40 most popular untranslated items per call. A translation is kept once made. To correct one by hand: `PUT /api/internal/translate` with `{"lang":"ko","items":[{"name":"…","text":"…"}]}`.
 - `CONTACT_EMAIL` (optional): shown on the report page.
 - Sign-in and admin variables: see below.

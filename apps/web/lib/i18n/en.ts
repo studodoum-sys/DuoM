@@ -13,6 +13,7 @@ export const en = {
     docs: "Docs: install, CLI, API keys, MCP and REST",
     terms: "Terms",
     privacy: "Privacy Policy",
+    forgot: "Reset password",
   },
   nav: {
     home: "DUOM home",
@@ -319,6 +320,21 @@ export const en = {
     failed: "That didn't work. Check the email and password.",
     nameLabel: "Name",
     passwordRule: "10 characters or more.",
+    forgot: "Forgot password?",
+    forgotH1: "Reset your password",
+    forgotSub: "Enter the email you signed up with. We'll send a link to choose a new password.",
+    sendLink: "Send link",
+    linkSent: "If an account uses {email}, a link is on its way. It works for an hour; check your spam folder too.",
+    backToSignIn: "Back to sign in",
+    resetH1: "Choose a new password",
+    newPassword: "New password",
+    confirmPassword: "New password again",
+    mismatch: "The two passwords don't match.",
+    savePassword: "Save new password",
+    resetDone: "Your password is changed, and you're signed out everywhere. Sign in with the new one.",
+    badLink: "This link has expired or was already used. Ask for a new one.",
+    newLink: "Send a new link",
+    tryLater: "Something went wrong. Try again in a minute.",
   },
   keys: {
     h1: "API keys",
@@ -429,6 +445,12 @@ export const en = {
     baseLang: "Binding language: [[채울 것: 기준 언어 결정]].",
     englishLink: "Read the English text",
     fallbackEn: "",
+  },
+  mail: {
+    resetSubject: "Reset your DUOM password",
+    resetBody: "Someone asked to reset the password of your DUOM account.\n\nTo choose a new password, open this link within an hour:\n{url}\n\nIf it wasn't you, ignore this email; your password stays the same.",
+    verifySubject: "Confirm your email for DUOM",
+    verifyBody: "Welcome to DUOM. To confirm this is your email address, open this link within an hour:\n{url}\n\nIf you didn't create a DUOM account, ignore this email.",
   },
 };
 
