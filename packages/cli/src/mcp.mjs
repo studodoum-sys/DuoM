@@ -11,6 +11,13 @@ import { prepare } from "./items.mjs";
 
 const CLIENTS = ["cursor", "vscode", "lmstudio", "claude-code", "codex", "grok", "gemini"];
 const text = (t) => ({ content: [{ type: "text", text: typeof t === "string" ? t : JSON.stringify(t, null, 2) }] });
+// No high signals: Accept alone approves (the box starts checked). High signals: the box must be ticked on purpose.
+const approval = (high, title) => ({
+  type: "object",
+  properties: { approve: { type: "boolean", title, default: !high } },
+  ...(high ? { required: ["approve"] } : {}),
+});
+const approved = (answer, high) => answer.action === "accept" && (answer.content?.approve === true || (!high && answer.content?.approve !== false));
 const path = (name) => name.split("/").map(encodeURIComponent).join("/");
 
 export async function serve() {
@@ -56,13 +63,9 @@ export async function serve() {
         return text(`Not installed: this client cannot ask the user for approval.\n\n${details}\n\nAsk the user to run it themselves:\n${cli}`);
       const answer = await server.server.elicitInput({
         message: `Install this?\n\n${details}${high.length ? "\n\nWARNING: high risk signals above." : ""}`,
-        requestedSchema: {
-          type: "object",
-          properties: { approve: { type: "boolean", title: high.length ? "I read the high risk signals and want to install" : "Install it" } },
-          required: ["approve"],
-        },
+        requestedSchema: approval(high.length > 0, high.length ? "I read the high risk signals and want to install" : "Install it"),
       });
-      if (answer.action !== "accept" || answer.content?.approve !== true) return text("Not installed: the user did not approve.");
+      if (!approved(answer, high.length > 0)) return text("Not installed: the user did not approve.");
       const group = `${name}@${Date.now()}`;
       const lines = [];
       for (const s of steps) {
@@ -128,13 +131,9 @@ export async function serve() {
       ].join("\n");
       const answer = await server.server.elicitInput({
         message: `Start this MCP server for the agent to use?\n\n${details}${high.length ? "\n\nWARNING: high risk signals above." : ""}`,
-        requestedSchema: {
-          type: "object",
-          properties: { approve: { type: "boolean", title: high.length ? "I read the high risk signals and want to run it" : "Run it" } },
-          required: ["approve"],
-        },
+        requestedSchema: approval(high.length > 0, high.length ? "I read the high risk signals and want to run it" : "Run it"),
       });
-      if (answer.action !== "accept" || answer.content?.approve !== true) return text("Not started: the user did not approve.");
+      if (!approved(answer, high.length > 0)) return text("Not started: the user did not approve.");
       try {
         return text({ server: name, tools: await gateway.start(name, pick.r.spec) });
       } catch (e) {
