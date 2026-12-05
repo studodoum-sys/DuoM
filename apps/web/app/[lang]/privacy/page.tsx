@@ -149,7 +149,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
         </p>
 
         <h2>9. 개인정보 보호책임자</h2>
-        <p>DuoM 운영자가 개인정보 보호책임자를 맡아요. 개인정보와 관련한 문의, 불만, 피해 구제는 {to("/report", "신고 페이지")}에서 &quot;개인정보 요청&quot;을 골라 보내 주세요.</p>
+        <p>DuoM 운영자가 개인정보 보호책임자를 맡아요. 개인정보와 관련한 문의, 불만, 피해 구제는 {to("/report", "신고 페이지")}에서 &quot;개인정보 요청&quot;을 골라 보내거나, studo.doum@gmail.com 으로 메일을 보내 주세요.</p>
 
         <h2>10. 권익 침해 구제 방법</h2>
         <ul>
@@ -283,7 +283,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
         </p>
 
         <h2>9. Privacy officer</h2>
-        <p>The DuoM operator is the privacy officer. Send questions, complaints or requests about personal data by choosing &quot;Personal data request&quot; on the {to("/report", "report page")}.</p>
+        <p>The DuoM operator is the privacy officer. Send questions, complaints or requests about personal data by choosing &quot;Personal data request&quot; on the {to("/report", "report page")}, or email studo.doum@gmail.com.</p>
 
         <h2>10. Where to get help</h2>
         <ul>

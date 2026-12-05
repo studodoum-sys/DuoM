@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CONTACT_EMAIL } from "@/lib/site";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -66,6 +67,12 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
           <main className="mx-auto max-w-[1280px] px-6 pb-16">{children}</main>
           <footer className="mx-auto flex max-w-[1280px] flex-wrap items-center gap-x-5 gap-y-2 border-t border-line px-6 py-8 text-[13px] text-muted">
             <span>{t.footer.tagline}</span>
+            <span>
+              {t.footer.contact}:{" "}
+              <a href={`mailto:${CONTACT_EMAIL}`} className="text-fg hover:underline">
+                {CONTACT_EMAIL}
+              </a>
+            </span>
             <span className="flex-1" />
             {(
               [

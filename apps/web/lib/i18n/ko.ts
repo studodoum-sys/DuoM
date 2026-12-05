@@ -23,6 +23,7 @@ export const ko: Dict = {
     types: { mcp: "MCP", skill: "스킬", stack: "스택", rule: "규칙" },
   },
   footer: {
+    contact: "문의",
     tagline: "DuoM: 설치 전에 검사하는 에이전트용 MCP 서버, 스킬, 규칙",
     docs: "문서",
     makers: "제작자용",

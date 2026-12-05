@@ -29,7 +29,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
         <h2>2. 운영자와 연락처</h2>
         <ul>
           <li>운영자: DuoM</li>
-          <li>문의와 신고: {to("/report", "신고 페이지")}로 받아요.</li>
+          <li>문의: <a href="mailto:studo.doum@gmail.com" className="text-fg underline">studo.doum@gmail.com</a> · 신고는 {to("/report", "신고 페이지")}로도 받아요.</li>
         </ul>
 
         <h2>3. 용어의 뜻</h2>
@@ -237,7 +237,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
         <h2>2. Operator and contact</h2>
         <ul>
           <li>Operator: DuoM</li>
-          <li>Questions and reports: on the {to("/report", "report page")}.</li>
+          <li>Contact: <a href="mailto:studo.doum@gmail.com" className="text-fg underline">studo.doum@gmail.com</a> · Reports are also taken on the {to("/report", "report page")}.</li>
         </ul>
 
         <h2>3. Definitions</h2>

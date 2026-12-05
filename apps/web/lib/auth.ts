@@ -28,11 +28,12 @@ function create() {
     socialProviders: {
       // Google: callback <BETTER_AUTH_URL>/api/auth/callback/google (Google Cloud Console → OAuth client, type Web application).
       // Only providers with keys are registered, so an unset one is simply absent instead of a broken button.
-      ...(googleConfigured() && { google: { clientId: process.env.GOOGLE_CLIENT_ID!, clientSecret: process.env.GOOGLE_CLIENT_SECRET! } }),
+      // Profile picture kept current on every sign-in (the user hook below keeps the name and email set on DuoM).
+      ...(googleConfigured() && { google: { clientId: process.env.GOOGLE_CLIENT_ID!, clientSecret: process.env.GOOGLE_CLIENT_SECRET!, overrideUserInfoOnSignIn: true } }),
       ...(githubConfigured() && { github: {
         clientId: process.env.GITHUB_CLIENT_ID ?? "",
         clientSecret: process.env.GITHUB_CLIENT_SECRET ?? "",
-        // Kept current on every sign-in, since GitHub usernames can change.
+        // Login and picture kept current on every sign-in, since GitHub usernames and avatars can change.
         overrideUserInfoOnSignIn: true,
         mapProfileToUser: (profile) => ({ githubLogin: profile.login }),
       } }),
@@ -47,6 +48,17 @@ function create() {
       },
     },
     databaseHooks: {
+      user: {
+        update: {
+          // Sign-in with Google/GitHub refreshes the picture (and GitHub login) only: a name changed in Settings, and the
+          // sign-in email, stay as they are.
+          before: async (data, ctx) => {
+            if (!ctx?.path?.startsWith("/callback")) return;
+            const { name: _name, email: _email, ...rest } = data;
+            return { data: rest };
+          },
+        },
+      },
       account: {
         create: {
           after: async (acc) => {
