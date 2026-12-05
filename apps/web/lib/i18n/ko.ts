@@ -400,8 +400,7 @@ export const ko: Dict = {
     placeholderNote: "키를 만들면 여기에 키가 채워져요. 그 전까지는 키 자리가 비어 있어요.",
     filledIn: "새 키가 이미 채워져 있어요. 내 도구에 맞는 설정을 복사하세요.",
     verifyTitle: "먼저 이메일을 확인해 주세요",
-    verifyBody: "DUOM에서 이메일 주소를 확인하는 코드예요:\n\n{code}\n\n10분 안에 DUOM 화면에 입력하세요. 내가 요청하지 않았다면 이 메일은 무시하세요.",
-    sendCode: "코드 보내기",
+    verifyBody: "API 키는 내 계정에 연결돼서, 이메일 주소를 한 번만 확인해요.",
     verifyFirst: "먼저 이 페이지에서 이메일을 확인하세요.",
   },
   settings: {
@@ -470,6 +469,6 @@ export const ko: Dict = {
     resetSubject: "DUOM 비밀번호 재설정 코드",
     resetBody: "DUOM 비밀번호 재설정 코드예요:\n\n{code}\n\n10분 안에 DUOM 화면에 입력하세요. 내가 요청하지 않았다면 이 메일은 무시하세요. 비밀번호는 바뀌지 않아요.",
     verifySubject: "DUOM 이메일 확인 코드",
-    verifyBody: "DUOM에 오신 걸 환영해요. 가입 확인 코드예요:\n\n{code}\n\n10분 안에 DUOM 화면에 입력하세요. DUOM 계정을 만든 적이 없다면 이 메일은 무시하세요.",
+    verifyBody: "DUOM에서 이메일 주소를 확인하는 코드예요:\n\n{code}\n\n10분 안에 DUOM 화면에 입력하세요. 내가 요청하지 않았다면 이 메일은 무시하세요.",
   },
 };

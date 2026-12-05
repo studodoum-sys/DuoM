@@ -388,8 +388,7 @@ export const en = {
     placeholderNote: "Create a key and it's filled in here. Until then the key spot is a placeholder.",
     filledIn: "Your new key is already filled in. Copy the setup for your tool.",
     verifyTitle: "Confirm your email first",
-    verifyBody: "Your code to confirm this email address on DUOM:\n\n{code}\n\nEnter it on the DUOM page within 10 minutes. If you didn't ask for this, ignore this email.",
-    sendCode: "Send code",
+    verifyBody: "API keys are tied to your account, so we check your email address once.",
     verifyFirst: "Confirm your email on this page first.",
   },
   settings: {
@@ -458,7 +457,7 @@ export const en = {
     resetSubject: "Your DUOM password reset code",
     resetBody: "Your DUOM password reset code:\n\n{code}\n\nEnter it on the DUOM page within 10 minutes. If you didn't ask for this, ignore this email; your password stays the same.",
     verifySubject: "Your DUOM email check code",
-    verifyBody: "Welcome to DUOM. Your sign-up code:\n\n{code}\n\nEnter it on the DUOM page within 10 minutes. If you didn't create a DUOM account, ignore this email.",
+    verifyBody: "Your code to confirm this email address on DUOM:\n\n{code}\n\nEnter it on the DUOM page within 10 minutes. If you didn't ask for this, ignore this email.",
   },
 };
 

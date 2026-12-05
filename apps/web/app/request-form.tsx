@@ -116,7 +116,7 @@ function ItemInput({ defaultValue, placeholder, ...p }: { id: string; defaultVal
   }, [q]);
   return (
     <>
-      <input {...p} name="item" list={`${p.id}-list`} value={q} onChange={(e) => setQ(e.target.value)} placeholder={placeholder} autoComplete="off" className={`${inputCls} font-mono text-[14px]`} />
+      <input {...p} name="item" list={`${p.id}-list`} value={q} onChange={(e) => setQ(e.target.value)} placeholder={placeholder} autoComplete="off" className={inputCls} />
       <datalist id={`${p.id}-list`}>
         {opts.map((o) => (
           <option key={o.name} value={o.name}>

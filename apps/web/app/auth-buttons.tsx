@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { safeNext } from "@/lib/format";
 import { fmt } from "@/lib/i18n/config";
@@ -159,90 +159,91 @@ export function SignOutButton({ className }: { className?: string }) {
   );
 }
 
-const codeInput = `${input} text-center text-[22px] tracking-[0.5em] font-mono`;
-
-// Checking a signed-in user's email address by a 6-digit code (asked for before the first API key).
+// Checking a signed-in user's email address (asked for before the first API key): the code is sent as soon as this
+// shows, and six digits check themselves; no buttons. A code sent in the last 9 minutes is not sent again on reload,
+// since a new one would replace it.
 export function VerifyEmail({ email }: { email: string }) {
   const router = useRouter();
   const { t } = useI18n();
-  const [sent, setSent] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  if (sent) return <CodeStep email={email} onDone={() => router.refresh()} />;
-  return (
-    <div className="space-y-3 rounded-card border border-line p-5">
-      <h2 className="text-[16px] font-semibold">{t.keys.verifyTitle}</h2>
-      <p className="text-[14px] text-muted">{fmt(t.keys.verifyBody, { email })}</p>
-      {error && (
-        <p role="alert" className="text-[13px] text-sev-high">
-          {error}
-        </p>
-      )}
-      <button
-        className="press h-10 rounded-full bg-fg px-5 text-[14px] font-medium text-bg hover:bg-fg/90 disabled:opacity-50"
-        disabled={busy}
-        onClick={async () => {
-          setBusy(true);
-          setError("");
-          const res = await authClient.emailOtp.sendVerificationOtp({ email, type: "email-verification" });
-          setBusy(false);
-          if (res.error) return setError(t.signIn.tryLater);
-          setSent(true);
-        }}
-      >
-        {busy ? t.signIn.oneMoment : t.keys.sendCode}
-      </button>
-    </div>
-  );
-}
-
-// The 6-digit code from the email. Entering it confirms the address.
-function CodeStep({ email, onDone }: { email: string; onDone: () => void }) {
-  const { t } = useI18n();
+  const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [note, setNote] = useState("");
-  const marks = { required: t.request.required, optional: t.request.optional };
-  async function submit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const otp = String(new FormData(e.currentTarget).get("code")).replace(/\D/g, "");
+  const sentKey = `duom.code.${email}`;
+
+  async function send(force: boolean) {
+    const at = Number(sessionStorage.getItem(sentKey) || 0);
+    if (!force && Date.now() - at < 9 * 60_000) return;
+    sessionStorage.setItem(sentKey, String(Date.now()));
+    const res = await authClient.emailOtp.sendVerificationOtp({ email, type: "email-verification" });
+    if (res.error) {
+      sessionStorage.removeItem(sentKey);
+      setError(t.signIn.tryLater);
+    } else if (force) setNote(t.signIn.resent);
+  }
+  // Once on mount; state changes only after the request returns, so nothing cascades.
+  // eslint-disable-next-line react-hooks/exhaustive-deps, react-hooks/set-state-in-effect
+  useEffect(() => void send(false), []);
+
+  async function check(otp: string) {
     setBusy(true);
     setError("");
     const res = await authClient.emailOtp.verifyEmail({ email, otp });
-    setBusy(false);
-    if (res.error) return setError(res.error.status === 429 ? t.signIn.tryLater : t.signIn.badCode);
-    onDone();
+    if (res.error) {
+      setBusy(false);
+      setCode("");
+      return setError(res.error.status === 429 ? t.signIn.tryLater : t.signIn.badCode);
+    }
+    sessionStorage.removeItem(sentKey);
+    router.refresh();
   }
-  async function resend() {
-    setError("");
-    const res = await authClient.emailOtp.sendVerificationOtp({ email, type: "email-verification" });
-    setNote(res.error ? t.signIn.tryLater : t.signIn.resent);
-  }
+
   return (
-    <div className="space-y-4">
-      <p className="text-[14px]">{fmt(t.signIn.codeSent, { email })}</p>
-      <form onSubmit={submit} className="space-y-4">
-        <Field label={t.signIn.codeLabel} required marks={marks}>
-          {(p) => <input {...p} name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} required autoFocus className={codeInput} />}
-        </Field>
-        {error && (
-          <p role="alert" className="text-[13px] text-sev-high">
+    <div className="space-y-3 rounded-card border border-line p-5">
+      <h2 className="text-[16px] font-semibold">{t.keys.verifyTitle}</h2>
+      <p className="text-[14px] text-muted">
+        {t.keys.verifyBody} {fmt(t.signIn.codeSent, { email })}
+      </p>
+      <label className="block max-w-[260px] space-y-1.5">
+        <span className="text-[13px] font-medium">{t.signIn.codeLabel}</span>
+        <input
+          value={code}
+          onChange={(e) => {
+            const v = e.target.value.replace(/\D/g, "").slice(0, 6);
+            setCode(v);
+            setError("");
+            if (v.length === 6) check(v);
+          }}
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          autoFocus
+          disabled={busy}
+          aria-invalid={!!error}
+          aria-describedby="code-msg"
+          className={`${input} text-center font-mono text-[22px] tracking-[0.5em] aria-[invalid=true]:border-sev-high`}
+        />
+      </label>
+      <p id="code-msg" className="min-h-[20px] text-[13px]" aria-live="polite">
+        {busy ? (
+          <span className="text-muted">{t.signIn.oneMoment}</span>
+        ) : error ? (
+          <span role="alert" className="text-sev-high">
             {error}
-          </p>
+          </span>
+        ) : (
+          <span className="text-muted">
+            {note && <span className="mr-2">{note}</span>}
+            <button className="underline hover:text-fg" onClick={() => send(true)}>
+              {t.signIn.resend}
+            </button>
+          </span>
         )}
-        <button className={primary} disabled={busy}>
-          {busy ? t.signIn.oneMoment : t.signIn.verify}
-        </button>
-      </form>
-      <p className="text-right text-[13px] text-muted" aria-live="polite">
-        {note && <span className="mr-2">{note}</span>}
-        <button className="underline hover:text-fg" onClick={resend}>
-          {t.signIn.resend}
-        </button>
       </p>
     </div>
   );
 }
+
+const codeInput = `${input} text-center text-[22px] tracking-[0.5em] font-mono`;
 
 // "Forgot password?": email → code → new password. Always says the code is on its way, so the page never tells
 // whether an address has an account.

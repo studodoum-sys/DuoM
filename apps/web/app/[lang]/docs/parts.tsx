@@ -34,7 +34,8 @@ export const H3 = ({ children }: { children: ReactNode }) => <h3 className="pt-2
 export function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
   return (
     <div className="overflow-x-auto rounded-card border border-line">
-      <table className="w-full text-left text-[13px]">
+      {/* Names and paths never break mid-token: the table scrolls sideways on narrow screens instead. */}
+      <table className="w-full text-left text-[13px] [&_code]:whitespace-nowrap">
         <thead className="border-b border-line text-muted">
           <tr>
             {head.map((h) => (

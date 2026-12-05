@@ -13,7 +13,7 @@ export async function POST(req: Request) {
   if (!translationConfigured()) return Response.json({ error: "GEMINI_API_KEY is not set" }, { status: 503 });
   try {
     const r = await translateTop(await getDb(), lang);
-    await flush();
+    await flush("translations");
     return Response.json(r);
   } catch (e) {
     return Response.json({ error: String(e) }, { status: 502 });
@@ -41,6 +41,6 @@ export async function PUT(req: Request) {
       .insert(translations)
       .values(rows)
       .onConflictDoUpdate({ target: [translations.name, translations.lang], set: { source: sql`excluded.source`, text: sql`excluded.text`, createdAt: sql`now()` } });
-  await flush();
+  await flush("translations");
   return Response.json({ saved: rows.length, unknown: fixes.filter((f) => !source.has(f.name)).map((f) => f.name) });
 }
