@@ -2,10 +2,33 @@
   "name": "duom",
   "version": "1.0.0",
   "description": "Install MCP servers, skills, rules and stacks into Claude Code, Cursor, VS Code, Codex, Gemini CLI and more, checked for risk first, with undo.",
+  "homepage": "https://duom.cloud",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/studodoum-sys/DuoM.git",
+    "directory": "packages/cli"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "agent-skills",
+    "claude-code",
+    "cursor",
+    "codex",
+    "gemini-cli"
+  ],
   "type": "module",
-  "bin": { "duom": "bin/duom.mjs" },
-  "files": ["bin", "src", "!src/*.test.mjs"],
-  "engines": { "node": ">=20" },
+  "bin": {
+    "duom": "bin/duom.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "!src/*.test.mjs"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "test": "node --test src/files.test.mjs src/gateway.test.mjs",
     "prepublishOnly": "node -e \"import('./src/api.mjs').then(m => { if (!m.DEFAULT_API) { console.error('Set DEFAULT_API in src/api.mjs to the production URL first.'); process.exit(1) } })\""
