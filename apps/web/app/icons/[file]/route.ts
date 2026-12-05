@@ -2,7 +2,7 @@ import { connection } from "next/server";
 import { getFile } from "@/lib/file-store";
 import { MIME, type ImageType } from "@/lib/image";
 
-// Serves stored icons (lib/file-store.ts: R2 in production, .data/icons locally). Names are content hashes, so they
+// Serves stored icons (lib/file-store.ts: the files table in production, .data/icons locally). Names are content hashes, so they
 // never change: cache forever, at the CDN too (s-maxage), so each icon is fetched from storage about once.
 export async function GET(_: Request, { params }: RouteContext<"/icons/[file]">) {
   await connection();

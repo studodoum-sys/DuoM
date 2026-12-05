@@ -3,7 +3,7 @@ import { and, desc, eq, inArray, isNotNull, isNull, like, lt, ne, or, sql } from
 import sharp from "sharp";
 import type { Db } from "@/db/client";
 import { items } from "@/db/schema";
-import { getFile, putFile } from "./file-store";
+import { getFile, putFile, shrinkIcon } from "./file-store";
 import { type ImageType, MIME, usable } from "./image";
 import { faviconCandidates, iconSources } from "./icon-sources";
 import type { ServerJson } from "./install-config";
@@ -13,9 +13,11 @@ const MONTH = 30 * 86_400_000;
 // One image used by this many different makers is a template default (e.g. a framework's stock favicon), not an identity.
 const GENERIC_OWNERS = 5;
 
+// Named by the hash of the image as found, so the same source image always gets the same name (generic-image
+// detection compares these), and stored shrunk.
 export async function storeIcon(body: Uint8Array, type: ImageType) {
   const hash = createHash("sha256").update(body).digest("hex");
-  await putFile(`${hash}.${type}`, body, MIME[type]);
+  await putFile(`${hash}.${type}`, await shrinkIcon(body, type), MIME[type]);
   return { path: `/icons/${hash}.${type}`, hash };
 }
 
