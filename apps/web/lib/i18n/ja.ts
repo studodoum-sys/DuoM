@@ -463,10 +463,6 @@ export const ja: Dict = {
   },
   legal: {
     updated: "最終更新日 {date}",
-    officialNote: "",
-    draft: "草案です。[[채울 것]] の欄を埋め、施行日を決めるまでは効力がありません。",
-    baseLang: "基準言語: [[채울 것: 기준 언어 결정]]。",
-    englishLink: "英語の原文を読む",
     fallbackEn: "日本語訳は準備中のため、英語の文書を表示しています。",
   },
   mail: {

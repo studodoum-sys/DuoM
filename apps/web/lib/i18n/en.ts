@@ -451,10 +451,6 @@ export const en = {
   },
   legal: {
     updated: "Last updated {date}",
-    officialNote: "",
-    draft: "Draft. Not in force until the blanks marked [[채울 것]] are filled in and the effective date is set.",
-    baseLang: "Binding language: [[채울 것: 기준 언어 결정]].",
-    englishLink: "Read the English text",
     fallbackEn: "",
   },
   mail: {

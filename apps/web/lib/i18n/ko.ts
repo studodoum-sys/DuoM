@@ -463,10 +463,6 @@ export const ko: Dict = {
   },
   legal: {
     updated: "최종 수정일 {date}",
-    officialNote: "",
-    draft: "초안이에요. [[채울 것]] 칸을 채우고 시행일을 정하기 전까지는 효력이 없어요.",
-    baseLang: "기준 언어: [[채울 것: 기준 언어 결정]].",
-    englishLink: "영어 원문 보기",
     fallbackEn: "",
   },
   mail: {
