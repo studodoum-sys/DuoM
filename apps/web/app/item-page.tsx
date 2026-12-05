@@ -41,7 +41,7 @@ export async function ItemDetail({ name: pending }: { name: Promise<string> }) {
     <article className="fade-in space-y-6 pt-4">
       <header className="space-y-3 border-b border-line pb-6">
         <div className="flex items-start gap-4">
-          <ServerIcon icon={s.icon} name={s.name} title={s.title} size={64} maker={s.type === "skill"} />
+          <ServerIcon icon={s.icon} name={s.name} title={s.title} size={64} />
           <div className="min-w-0 flex-1 space-y-1">
             <div className="flex items-baseline justify-between gap-4">
               <h1 className="flex items-center gap-2 text-2xl font-semibold">

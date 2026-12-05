@@ -14,19 +14,9 @@ import { useI18n } from "./i18n";
 const TILES = ["#3b4a63", "#4a3b63", "#633b4f", "#63503b", "#3b6352", "#3b5c63", "#5a633b", "#4f4f57"];
 
 // Stored icon (served by DUOM itself), else a tile with initials.
-// `maker`: the icon is the maker's avatar (skills: every skill of a repo shares it), so the skill gets its own
-// initials tile and the avatar sits small in its corner.
-export function ServerIcon({ icon, name, title, size = 40, maker = false }: { icon: string | null; name: string; title: string; size?: number; maker?: boolean }) {
+export function ServerIcon({ icon, name, title, size = 40 }: { icon: string | null; name: string; title: string; size?: number }) {
   const [broken, setBroken] = useState(false);
   const box = { width: size, height: size };
-  if (maker && icon)
-    return (
-      <div className="relative shrink-0" style={box}>
-        <ServerIcon icon={null} name={name} title={title} size={size} />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={icon} alt="" loading="lazy" style={{ width: size * 0.42, height: size * 0.42 }} className="absolute -right-1 -bottom-1 rounded-[5px] bg-white object-contain ring-2 ring-surface" />
-      </div>
-    );
   if (icon && !broken)
     return (
       // eslint-disable-next-line @next/next/no-img-element
@@ -134,7 +124,7 @@ export function ServerCard({ s, sort, badge }: { s: CardRow; sort: string; badge
   return (
     <div className="fade-in group relative flex flex-col rounded-card border border-line bg-surface p-4 transition-colors duration-150 hover:border-muted/50">
       <div className="flex min-w-0 items-center gap-3">
-        <ServerIcon icon={s.icon} name={s.name} title={s.title} size={40} maker={s.type === "skill"} />
+        <ServerIcon icon={s.icon} name={s.name} title={s.title} size={40} />
         <div className="min-w-0 flex-1 leading-tight">
           <div className="flex items-center gap-1.5">
             <Link href={itemHref(s.name, s.type)} className="truncate text-[15px] font-semibold tracking-[-0.01em] after:absolute after:inset-0 after:rounded-card">
