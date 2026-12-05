@@ -2,14 +2,14 @@ import { desc, inArray } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getDb } from "@/db/client";
-import { items, requests } from "@/db/schema";
+import { items, requests, user } from "@/db/schema";
 import { getSession } from "@/lib/auth";
 import { ago } from "@/lib/format";
 import { fmt } from "@/lib/i18n/config";
 import { getLang, getT } from "@/lib/i18n/server";
 import { isAdmin } from "@/lib/permissions";
 import { ticket, type ReportReason } from "@/lib/requests";
-import { setHidden } from "./actions";
+import { setHidden, setMaker } from "./actions";
 
 export async function generateMetadata() {
   return { title: (await getT()).meta.admin };
@@ -33,6 +33,13 @@ async function Inbox() {
   const reports = rows.filter((r) => r.kind === "report");
   const waitlist = rows.filter((r) => r.kind === "waitlist");
   const names = [...new Set(reports.map((r) => r.item).filter((x): x is string => !!x))];
+  // shortcut: newest 300 accounts, no search; add search when there are more.
+  const accounts = await db
+    .select({ id: user.id, email: user.email, name: user.name, role: user.role, createdAt: user.createdAt })
+    .from(user)
+    .orderBy(desc(user.createdAt))
+    .limit(300);
+  const byEmail = new Map(accounts.map((a) => [a.email.toLowerCase(), a]));
   const state = new Map(
     names.length ? (await db.select({ name: items.name, hiddenAt: items.hiddenAt }).from(items).where(inArray(items.name, names))).map((x) => [x.name, x.hiddenAt]) : [],
   );
@@ -79,10 +86,46 @@ async function Inbox() {
               <span className="ml-auto text-muted" suppressHydrationWarning>
                 {ago(r.createdAt, lang)}
               </span>
+              {byEmail.get(r.email.toLowerCase()) ? (
+                <MakerButton a={byEmail.get(r.email.toLowerCase())!} t={t} />
+              ) : (
+                <span className="text-[12px] text-muted">{t.admin.noAccount}</span>
+              )}
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section className="space-y-3">
+        <h2 className="text-[17px] font-semibold">{fmt(t.admin.accounts, { n: accounts.length })}</h2>
+        <ul className="divide-y divide-line rounded-card border border-line">
+          {accounts.map((a) => (
+            <li key={a.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 text-[14px]">
+              <span>{a.email}</span>
+              {a.name && <span className="text-muted">{a.name}</span>}
+              <span className="rounded-full border border-line px-2 text-[12px] text-muted">{t.admin.roles[a.role as keyof typeof t.admin.roles] ?? a.role}</span>
+              <span className="ml-auto text-muted" suppressHydrationWarning>
+                {ago(a.createdAt, lang)}
+              </span>
+              <MakerButton a={a} t={t} />
             </li>
           ))}
         </ul>
       </section>
     </div>
+  );
+}
+
+// Admin roles are left alone (only plain users and makers switch), so no button for them.
+function MakerButton({ a, t }: { a: { id: string; role: string }; t: Awaited<ReturnType<typeof getT>> }) {
+  if (a.role !== "user" && a.role !== "maker") return null;
+  const maker = a.role === "maker";
+  return (
+    <form action={setMaker}>
+      <input type="hidden" name="id" value={a.id} />
+      <input type="hidden" name="maker" value={maker ? "0" : "1"} />
+      <button className={`press rounded-full border px-3 py-1 text-[12px] ${maker ? "border-line text-muted hover:text-fg" : "border-accent/50 text-accent hover:bg-accent/10"}`}>
+        {maker ? t.admin.unmakeMaker : t.admin.makeMaker}
+      </button>
+    </form>
   );
 }

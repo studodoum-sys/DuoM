@@ -32,6 +32,7 @@ export const en = {
     privacy: "Privacy",
   },
   menu: {
+    maker: "Maker",
     account: "Account menu",
     settings: "Settings",
     apiKeys: "API keys",
@@ -442,6 +443,11 @@ export const en = {
     reauth: "If it says to sign in again, sign out and back in first, then delete.",
   },
   admin: {
+    accounts: "Accounts ({n})",
+    makeMaker: "Make maker",
+    unmakeMaker: "Remove maker",
+    noAccount: "No account yet",
+    roles: { user: "User", maker: "Maker", moderator: "Moderator", admin: "Admin", super_admin: "Super admin" },
     h1: "Admin",
     reports: "Reports ({n})",
     noReports: "No reports.",

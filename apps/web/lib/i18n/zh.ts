@@ -32,6 +32,7 @@ export const zh: Dict = {
     privacy: "隐私",
   },
   menu: {
+    maker: "创作者",
     account: "账户菜单",
     settings: "设置",
     apiKeys: "API 密钥",
@@ -454,6 +455,11 @@ export const zh: Dict = {
     reauth: "如果提示需要重新登录,请先退出再登录,然后再删除。",
   },
   admin: {
+    accounts: "账号 ({n})",
+    makeMaker: "设为创作者",
+    unmakeMaker: "取消创作者",
+    noAccount: "尚未注册",
+    roles: { user: "用户", maker: "创作者", moderator: "版主", admin: "管理员", super_admin: "超级管理员" },
     h1: "管理",
     reports: "举报 ({n})",
     noReports: "没有举报。",

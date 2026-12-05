@@ -32,6 +32,7 @@ export const ja: Dict = {
     privacy: "プライバシー",
   },
   menu: {
+    maker: "メーカー",
     account: "アカウントメニュー",
     settings: "設定",
     apiKeys: "API キー",
@@ -454,6 +455,11 @@ export const ja: Dict = {
     reauth: "再ログインを求められた場合は、一度ログアウトして再度ログインしてから削除してください。",
   },
   admin: {
+    accounts: "アカウント ({n})",
+    makeMaker: "メーカーに指定",
+    unmakeMaker: "メーカー解除",
+    noAccount: "未登録",
+    roles: { user: "ユーザー", maker: "メーカー", moderator: "モデレーター", admin: "管理者", super_admin: "最高管理者" },
     h1: "管理",
     reports: "報告 ({n})",
     noReports: "報告はありません。",

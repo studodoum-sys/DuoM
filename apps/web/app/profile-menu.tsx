@@ -47,7 +47,7 @@ const Icon = ({ name }: { name: keyof typeof ICONS }) => (
 );
 
 // The account button in the header: the user's picture, opening a menu with settings, keys, theme and sign out.
-export function ProfileMenu({ name, email, image, admin }: { name: string; email: string; image?: string | null; admin: boolean }) {
+export function ProfileMenu({ name, email, image, admin, maker = false }: { name: string; email: string; image?: string | null; admin: boolean; maker?: boolean }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const router = useRouter();
@@ -88,7 +88,10 @@ export function ProfileMenu({ name, email, image, admin }: { name: string; email
           <div className="flex items-center gap-3 px-3 py-2">
             <Avatar name={name || email} image={image} size={36} />
             <div className="min-w-0">
-              <p className="truncate text-[14px] font-medium">{name || email}</p>
+              <p className="flex items-center gap-1.5 truncate text-[14px] font-medium">
+                {name || email}
+                {maker && <span className="shrink-0 rounded-full border border-accent/50 px-1.5 text-[11px] font-medium leading-4 text-accent">{t.menu.maker}</span>}
+              </p>
               <p className="truncate text-[12px] text-muted">{email}</p>
             </div>
           </div>

@@ -32,6 +32,7 @@ export const ko: Dict = {
     privacy: "개인정보 처리방침",
   },
   menu: {
+    maker: "제작자",
     account: "계정 메뉴",
     settings: "설정",
     apiKeys: "API 키",
@@ -454,6 +455,11 @@ export const ko: Dict = {
     reauth: "다시 로그인하라는 메시지가 나오면, 로그아웃 후 다시 로그인한 뒤 삭제하세요.",
   },
   admin: {
+    accounts: "계정 ({n})",
+    makeMaker: "제작자로 지정",
+    unmakeMaker: "제작자 해제",
+    noAccount: "아직 가입 안 함",
+    roles: { user: "사용자", maker: "제작자", moderator: "운영진", admin: "관리자", super_admin: "최고 관리자" },
     h1: "관리자",
     reports: "신고 ({n})",
     noReports: "신고가 없어요.",
