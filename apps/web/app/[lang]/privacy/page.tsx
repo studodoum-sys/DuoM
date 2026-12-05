@@ -103,7 +103,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
             ["[[채울 것: 호스팅 업체]]", "사이트와 데이터베이스 운영", "[[채울 것]]", "2번 항목 전부"],
             ["Google LLC", "Google 로그인 (이 방식을 고를 때만)", "미국", "Google 로그인 과정에서 이용자가 Google에 직접 제공하는 정보"],
             ["GitHub, Inc.", "GitHub 로그인 (이 방식을 고를 때만)", "미국", "GitHub 로그인 과정에서 이용자가 GitHub에 직접 제공하는 정보"],
-            ["Resend", "계정 메일 발송 (비밀번호 재설정, 이메일 주소 확인)", "미국", "이메일 주소, 메일 내용"],
+            ["Google LLC (Gmail) 또는 Resend", "계정 메일 발송 (가입 확인 코드, 비밀번호 재설정 코드)", "미국", "이메일 주소, 메일 내용"],
           ]}
         />
         <p>
@@ -240,7 +240,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
             ["[[채울 것: hosting provider]]", "Running the site and database", "[[채울 것]]", "Everything in section 2"],
             ["Google LLC", "Google sign-in (only if you choose it)", "USA", "What you give Google directly while signing in"],
             ["GitHub, Inc.", "GitHub sign-in (only if you choose it)", "USA", "What you give GitHub directly while signing in"],
-            ["Resend", "Sending account emails (password reset, email address check)", "USA", "Email address, the email's content"],
+            ["Google LLC (Gmail) or Resend", "Sending account emails (sign-up code, password reset code)", "USA", "Email address, the email's content"],
           ]}
         />
         <p>
