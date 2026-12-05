@@ -248,6 +248,9 @@ export const ja: DocsContent = {
           変更内容とリスクシグナルをツール内に表示し、承認を待ちます。ツールが確認できない場合は何もインストールせず、代わりにあなたに渡す CLI コマンドを
           エージェントに返します。取り消しは <C>{NPX} undo</C>。
         </Muted>
+        <Muted>
+          エージェントがサーバーをその場で起動して使うこともできます。<C>use_server</C> は最初の一回だけ承認を求め(実行するコマンド、読み取るキーの名前、リスクシグナルを表示)、サーバーを起動します。<C>call_tool</C> でそのツールを使い、<C>stop_server</C> で停止します。承認はセッション中有効で、セッションが終わるとすべて停止します。キーはエージェントを経由しません。<C>~/.duom/keys.env</C> に <C>NAME=value</C> の形で書くか、環境変数で設定してください。
+        </Muted>
         <Block label="Claude Code">{SAMPLES.localClaude}</Block>
         <Block label="JSON クライアント">{SAMPLES.localJson}</Block>
         <Muted>あとはエージェントに「テストを書くためのスキルを探して、このプロジェクトにインストールして」のように頼んでください。</Muted>

@@ -234,6 +234,9 @@ export const zh: DocsContent = {
           通过 <C>{NPX} mcp</C> 在你的机器上运行。工具:<C>search_catalog</C>、<C>get_item</C> 和 <C>install_item</C>。每次 <C>install_item</C> 都会在你的工具中
           显示将要改变的内容和风险信号,并等待你批准。如果你的工具无法询问你,它什么都不安装,而是把 CLI 命令交给智能体转给你。用 <C>{NPX} undo</C> 撤销。
         </Muted>
+        <Muted>
+          智能体也可以当场启动服务器并使用它。<C>use_server</C> 只在第一次请求批准(显示将运行的命令、读取的密钥名称和风险信号),然后启动服务器;<C>call_tool</C> 调用它的工具,<C>stop_server</C> 停止它。批准在会话期间有效,会话结束时所有服务器都会停止。密钥不经过智能体:以 <C>NAME=value</C> 的形式写入 <C>~/.duom/keys.env</C>,或设置为环境变量。
+        </Muted>
         <Block label="Claude Code">{SAMPLES.localClaude}</Block>
         <Block label="JSON 客户端">{SAMPLES.localJson}</Block>
         <Muted>然后对智能体说,例如“找一个写测试用的技能,并安装到这个项目”。</Muted>

@@ -47,7 +47,7 @@ The local DB is PGlite (Postgres embedded in the app), stored in `apps/web/.data
 - API keys: `/account/keys`. Format `duom_live_…`; only the SHA-256 hash is stored.
 - REST: `/api/v1/items`, `/api/v1/items/{name}`, `/api/v1/install/{name}?client=` (`/api/v1/servers` is MCP only)
 - Remote MCP: `/mcp` (Streamable HTTP; search_catalog, get_item, get_install_plan)
-- CLI and local MCP: `packages/cli` (`duom add | remove | undo | mcp`; the local install_item tool asks the user first). Locally: `DUOM_API_URL=http://localhost:3000 node packages/cli/bin/duom.mjs`.
+- CLI and local MCP: `packages/cli` (`duom add | remove | undo | mcp`; the local install_item tool asks the user first; use_server/call_tool run a catalog server for the agent after one approval per session, keys from ~/.duom/keys.env). Locally: `DUOM_API_URL=http://localhost:3000 node packages/cli/bin/duom.mjs`.
 - Publishing the CLI: set `DEFAULT_API` in `packages/cli/src/api.mjs` to the production URL (`npm publish` refuses until then), then `cd packages/cli && npm publish`. Reserve `duom` (and consider `duom-cli`, `@duom` org) on npm first.
 
 ## Environment

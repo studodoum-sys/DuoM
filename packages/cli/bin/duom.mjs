@@ -26,7 +26,8 @@ const USAGE = `duom: install MCP servers, skills, rules and stacks with a risk c
   duom remove <name>   take out one item you added (a stack name removes its members);
                        rules and MCP entries come out of the file, the rest of it stays as it is now
   duom undo            remove whatever the last add put in (a whole stack at once)
-  duom mcp      run the local MCP server (stdio) so an agent can install with your approval
+  duom mcp      run the local MCP server (stdio) so an agent can install, or run a server and use it
+                right away, with your approval (keys for those: ~/.duom/keys.env, NAME=value)
 
   DUOM_API_URL  another DUOM site, e.g. a self-hosted one (http://localhost:3000 while developing)
   DUOM_API_KEY  optional API key for higher rate limits`;
