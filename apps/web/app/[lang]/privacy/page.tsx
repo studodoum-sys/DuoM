@@ -38,14 +38,14 @@ function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
 }
 
 // shortcut: draft that follows what the code stores today (db/schema.ts, lib/auth.ts, proxy.ts, lib/api-guard.ts) and the
-// PIPC guideline's section order. Review it whenever a field, cookie or service is added. Blanks are [[채울 것: …]].
+// PIPC guideline's section order. Review it whenever a field, cookie or service is added.
 const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
   ko: {
     updated: "2026년 12월 5일",
     body: (
       <>
         <p>
-          [[채울 것: 운영자 이름]](이하 &quot;DuoM&quot;)은 개인정보 보호법에 따라 이용자의 개인정보를 보호하고 관련 고충을 처리하기 위해 이 처리방침을 둬요.
+          DuoM은 개인정보 보호법에 따라 이용자의 개인정보를 보호하고 관련 고충을 처리하기 위해 이 처리방침을 둬요.
           둘러보기, 검색, 설치에는 계정이 필요 없고, 분석 도구나 광고 추적기를 쓰지 않아요.
         </p>
 
@@ -78,8 +78,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
         />
         <p>
           Google·GitHub가 발급한 로그인 토큰은 그 계정으로 로그인하는 데 쓰고, 다른 곳에 쓰거나 다른 곳으로 보내지 않아요. 탈퇴하면 함께 지워져요.
-          계정 없이 쓸 때 저장하는 개인정보는 없어요. IP 주소는 요청 한도와 스팸 방지를 위해 서버 메모리에서만 최대 10분 동안 쓰고 저장하지 않아요. 다만 웹 서버와
-          호스팅 업체의 접속 기록: [[채울 것: 호스팅 업체의 접속 로그 보관 여부와 기간]].
+          계정 없이 쓸 때 저장하는 개인정보는 없어요. IP 주소는 요청 한도와 스팸 방지를 위해 서버 메모리에서만 최대 10분 동안 쓰고 저장하지 않아요.
         </p>
 
         <h2>3. 보유 기간과 파기</h2>
@@ -87,28 +86,27 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           head={["항목", "보유 기간"]}
           rows={[
             ["계정, 로그인 연결 정보, API 키", "탈퇴할 때까지. 탈퇴하면 바로 삭제"],
-            ["로그인 세션(IP, 브라우저 정보 포함)", "로그아웃하거나 만료될 때까지(최대 30일). 만료된 기록 정리: [[채울 것: 정리 주기]]"],
-            ["신고", "[[채울 것: 보관 기간]]"],
-            ["제작자 대기 명단", "[[채울 것: 보관 기간]] 또는 삭제를 요청할 때까지"],
+            ["로그인 세션(IP, 브라우저 정보 포함)", "로그아웃하거나 만료될 때까지(최대 30일)."],
+            ["신고", "처리가 끝날 때까지. 삭제를 요청하면 바로 지워요"],
+            ["제작자 대기 명단", "제작자 계정이 열려 안내를 보낼 때까지, 또는 삭제를 요청할 때까지"],
             ["올린 아이콘", "아이콘을 되돌리거나 항목이 사라질 때까지"],
-            ["법령에 따라 보관해야 하는 정보", "[[채울 것: 해당 법령과 기간, 없으면 이 줄 삭제]]"],
           ]}
         />
-        <p>보유 기간이 끝나면 데이터베이스에서 지워 복구할 수 없게 해요. 백업 사본: [[채울 것: 백업 보관 여부와 기간]].</p>
+        <p>보유 기간이 끝나면 데이터베이스에서 지워 복구할 수 없게 해요.</p>
 
         <h2>4. 처리 위탁과 국외 이전</h2>
         <Table
           head={["받는 곳", "하는 일", "국가", "항목"]}
           rows={[
-            ["[[채울 것: 호스팅 업체]]", "사이트와 데이터베이스 운영", "[[채울 것]]", "2번 항목 전부"],
+            ["Vercel Inc.", "사이트 운영 (서버는 싱가포르)", "미국 (서버: 싱가포르)", "2번 항목 전부"],
+            ["Neon Inc.", "데이터베이스 운영 (서버는 싱가포르)", "미국 (서버: 싱가포르)", "2번 항목 전부"],
             ["Google LLC", "Google 로그인 (이 방식을 고를 때만)", "미국", "Google 로그인 과정에서 이용자가 Google에 직접 제공하는 정보"],
             ["GitHub, Inc.", "GitHub 로그인 (이 방식을 고를 때만)", "미국", "GitHub 로그인 과정에서 이용자가 GitHub에 직접 제공하는 정보"],
             ["Google LLC (Gmail) 또는 Resend", "계정 메일 발송 (이메일 확인 코드, 비밀번호 재설정 코드)", "미국", "이메일 주소, 메일 내용"],
           ]}
         />
         <p>
-          국외 이전 시기와 방법: 로그인할 때 네트워크로 전송. 거부 방법: 이메일로 가입하면 Google·GitHub를 거치지 않아요. 호스팅이 국외인 경우: [[채울 것: 이전 국가,
-          일시, 방법, 보유 기간]]. 계정 메일은 API 키를 처음 만들기 전 이메일 확인을 요청할 때와 비밀번호 재설정을 요청할 때만 보내요. DuoM은 GitHub, npm, PyPI에서 공개 저장소 정보와 다운로드 수를 가져오지만, 이때 이용자의 개인정보는 보내지 않아요.
+          국외 이전 시기와 방법: 로그인할 때 네트워크로 전송. 거부 방법: 이메일로 가입하면 Google·GitHub를 거치지 않아요. 사이트와 데이터베이스는 이용할 때마다 네트워크로 싱가포르 서버에 저장·처리되고, 위 3번의 보유 기간 동안 보관돼요. 계정 메일은 API 키를 처음 만들기 전 이메일 확인을 요청할 때와 비밀번호 재설정을 요청할 때만 보내요. DuoM은 GitHub, npm, PyPI에서 공개 저장소 정보와 다운로드 수를 가져오지만, 이때 이용자의 개인정보는 보내지 않아요.
         </p>
 
         <h2>5. 제3자 제공</h2>
@@ -119,10 +117,10 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           <li>열람·정정: {to("/account", "설정")}에서 이름을 바꾸고 로그인 기록을 볼 수 있어요.</li>
           <li>삭제(탈퇴): {to("/account", "설정")}에서 직접 계정을 삭제할 수 있어요.</li>
           <li>
-            그 밖의 열람, 정정, 삭제, 처리 정지 요청: {to("/report", "신고 페이지")}에서 &quot;개인정보 요청&quot;을 고르거나 [[채울 것: 개인정보 전용 연락처]]로
+            그 밖의 열람, 정정, 삭제, 처리 정지 요청: {to("/report", "신고 페이지")}에서 &quot;개인정보 요청&quot;을 골라
             보내 주세요. 10일 안에 답해요.
           </li>
-          <li>법정대리인이나 위임받은 사람도 요청할 수 있어요. [[채울 것: 이용 가능 나이 정책에 따른 아동 개인정보 처리 문구]]</li>
+          <li>법정대리인이나 위임받은 사람도 요청할 수 있어요.</li>
         </ul>
 
         <h2>7. 안전성 확보 조치</h2>
@@ -132,7 +130,6 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           <li>로그인 쿠키는 자바스크립트로 읽을 수 없게(HttpOnly) 설정하고, HTTPS에서는 Secure로 보내요.</li>
           <li>관리자 기능은 서버에서 매번 권한을 확인해요.</li>
           <li>요청 한도와 스팸 방지 장치를 둬요.</li>
-          <li>[[채울 것: 접근 권한 관리, 접속 기록 보관, 암호화 저장 등 운영 중 실제로 하는 관리적·물리적 조치]]</li>
         </ul>
 
         <h2>8. 쿠키와 브라우저 저장소</h2>
@@ -152,7 +149,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
         </p>
 
         <h2>9. 개인정보 보호책임자</h2>
-        <p>[[채울 것: 개인정보 보호책임자 이름, 직책, 연락처]]</p>
+        <p>DuoM 운영자가 개인정보 보호책임자를 맡아요. 개인정보와 관련한 문의, 불만, 피해 구제는 {to("/report", "신고 페이지")}에서 &quot;개인정보 요청&quot;을 골라 보내 주세요.</p>
 
         <h2>10. 권익 침해 구제 방법</h2>
         <ul>
@@ -170,8 +167,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
 
         <h2>12. 시행일과 변경 이력</h2>
         <ul>
-          <li>시행일: [[채울 것: 시행일]]</li>
-          <li>2026년 12월 5일: 초안 작성</li>
+          <li>2026년 12월 5일: 시행</li>
           <li>바꿀 때는 시행 7일 전까지 이 페이지에 알려요. 중요한 변경은 30일 전까지 알려요.</li>
         </ul>
       </>
@@ -182,7 +178,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
     body: (
       <>
         <p>
-          [[채울 것: operator name]] (&quot;DuoM&quot;) keeps this policy to protect your personal data and handle complaints about it, following Korea&apos;s
+          DuoM keeps this policy to protect your personal data and handle complaints about it, following Korea&apos;s
           Personal Information Protection Act. Browsing, searching and installing need no account, and we use no analytics or ad trackers.
         </p>
 
@@ -216,7 +212,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
         <p>
           Sign-in tokens issued by Google or GitHub are used only to sign you in with that account, and are not used for or sent anywhere else. They are
           deleted with your account. Without an account we store no personal data. Your IP address is used in server memory only, for at most 10 minutes, for rate limits and spam
-          prevention, and is not stored. Web server and hosting access logs: [[채울 것: whether the host keeps access logs, and for how long]].
+          prevention, and is not stored.
         </p>
 
         <h2>3. How long we keep it, and deletion</h2>
@@ -224,28 +220,27 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           head={["Data", "Kept"]}
           rows={[
             ["Account, sign-in links, API keys", "Until you delete your account; then removed at once"],
-            ["Sessions (with IP and browser)", "Until you sign out or they expire (30 days at most). Clean-up of expired rows: [[채울 것: schedule]]"],
-            ["Reports", "[[채울 것: retention period]]"],
-            ["Maker waitlist", "[[채울 것: retention period]] or until you ask us to delete it"],
+            ["Sessions (with IP and browser)", "Until you sign out or they expire (30 days at most)."],
+            ["Reports", "Until handled; deleted at once if you ask"],
+            ["Maker waitlist", "Until maker accounts open and we tell you, or until you ask us to delete it"],
             ["Uploaded icons", "Until you reset the icon or the item is gone"],
-            ["Data the law requires us to keep", "[[채울 것: law and period, or remove this row]]"],
           ]}
         />
-        <p>When the period ends we delete it from the database so it can&apos;t be restored. Backups: [[채울 것: whether backups are kept, and for how long]].</p>
+        <p>When the period ends we delete it from the database so it can&apos;t be restored.</p>
 
         <h2>4. Processors and transfers abroad</h2>
         <Table
           head={["Who", "What for", "Country", "Data"]}
           rows={[
-            ["[[채울 것: hosting provider]]", "Running the site and database", "[[채울 것]]", "Everything in section 2"],
+            ["Vercel Inc.", "Running the site (servers in Singapore)", "USA (servers: Singapore)", "Everything in section 2"],
+            ["Neon Inc.", "Running the database (servers in Singapore)", "USA (servers: Singapore)", "Everything in section 2"],
             ["Google LLC", "Google sign-in (only if you choose it)", "USA", "What you give Google directly while signing in"],
             ["GitHub, Inc.", "GitHub sign-in (only if you choose it)", "USA", "What you give GitHub directly while signing in"],
             ["Google LLC (Gmail) or Resend", "Sending account emails (email check code, password reset code)", "USA", "Email address, the email's content"],
           ]}
         />
         <p>
-          When and how: sent over the network when you sign in. To avoid it, sign up with email; Google and GitHub are then not involved. If hosting is
-          abroad: [[채울 것: country, timing, method, retention]]. Account emails are sent only when you ask to confirm your email before your first API key, and when you ask for a password reset. DuoM fetches public repository data and download counts from GitHub, npm and PyPI, but
+          When and how: sent over the network when you sign in. To avoid it, sign up with email; Google and GitHub are then not involved. The site and database store and process data on servers in Singapore, sent over the network whenever you use DuoM, and keep it for the periods in section 3. Account emails are sent only when you ask to confirm your email before your first API key, and when you ask for a password reset. DuoM fetches public repository data and download counts from GitHub, npm and PyPI, but
           sends none of your personal data there.
         </p>
 
@@ -257,10 +252,9 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           <li>See and correct: change your name and see your sessions in {to("/account", "Settings")}.</li>
           <li>Delete: delete your account yourself in {to("/account", "Settings")}.</li>
           <li>
-            Anything else (a copy, corrections, deletion, stopping processing): choose &quot;Personal data request&quot; on the {to("/report", "report page")}
-            {" "}or write to [[채울 것: privacy contact]]. We reply within 10 days.
+            Anything else (a copy, corrections, deletion, stopping processing): choose &quot;Personal data request&quot; on the {to("/report", "report page")} We reply within 10 days.
           </li>
-          <li>A legal representative or someone you authorize may also ask. [[채울 것: wording on children&apos;s data, following the minimum-age decision]]</li>
+          <li>A legal representative or someone you authorize may also ask.</li>
         </ul>
 
         <h2>7. Security measures</h2>
@@ -270,7 +264,6 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           <li>The sign-in cookie can&apos;t be read by JavaScript (HttpOnly) and is sent Secure over HTTPS.</li>
           <li>Admin features check permissions on the server on every action.</li>
           <li>Rate limits and spam protection.</li>
-          <li>[[채울 것: administrative and physical measures actually in place: access control, access logs, encryption at rest, and so on]]</li>
         </ul>
 
         <h2>8. Cookies and browser storage</h2>
@@ -290,7 +283,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
         </p>
 
         <h2>9. Privacy officer</h2>
-        <p>[[채울 것: privacy officer&apos;s name, title and contact]]</p>
+        <p>The DuoM operator is the privacy officer. Send questions, complaints or requests about personal data by choosing &quot;Personal data request&quot; on the {to("/report", "report page")}.</p>
 
         <h2>10. Where to get help</h2>
         <ul>
@@ -308,8 +301,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
 
         <h2>12. Effective date and history</h2>
         <ul>
-          <li>Effective date: [[채울 것: effective date]]</li>
-          <li>December 5, 2026: first draft</li>
+          <li>December 5, 2026: in effect</li>
           <li>We announce changes on this page at least 7 days before they take effect, 30 days for significant ones.</li>
         </ul>
       </>

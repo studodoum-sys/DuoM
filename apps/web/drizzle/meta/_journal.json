@@ -71,6 +71,13 @@
       "when": 1796463977218,
       "tag": "0009_files",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796469399953,
+      "tag": "0010_skill_installs",
+      "breakpoints": true
     }
   ]
 }

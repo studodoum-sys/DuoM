@@ -87,6 +87,7 @@ export async function ItemDetail({ name: pending }: { name: Promise<string> }) {
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
           <span>{t.categories[s.category]}</span>
           {s.license && <span>{fmt(t.item.license, { license: s.license })}</span>}
+          {s.installs != null && <span title={t.card.installsTip}>{fmt(t.card.installsShort, { n: num(s.installs, lang) })}</span>}
           {s.stars != null && (
             <span title={c?.kind === "skill" ? fmt(t.card.repoStarsTip, { repo: c.repo }) : undefined}>
               {c?.kind === "skill" ? fmt(t.card.repoStarsShort, { n: num(s.stars, lang) }) : `★ GitHub ${num(s.stars, lang)}`}

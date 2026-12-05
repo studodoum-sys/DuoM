@@ -3,82 +3,102 @@ import { getSession } from "@/lib/auth";
 import { getLang, getT } from "@/lib/i18n/server";
 import { Code } from "@/app/code";
 import { RequestForm } from "@/app/request-form";
+import { DocsToc } from "../docs/toc";
 import { MAKERS } from "./content";
 
 export async function generateMetadata() {
   return { title: (await getT()).meta.makers };
 }
 
-const H2 = ({ children }: { children: React.ReactNode }) => <h2 className="text-xl font-semibold tracking-[-0.01em]">{children}</h2>;
-
 export default async function MakersPage() {
   const [t, lang] = await Promise.all([getT(), getLang()]);
   const c = MAKERS[lang];
+  const [mcp, skill] = c.paths;
+  const toc: [string, string][] = [
+    ["mcp", mcp.tag],
+    ["skill", skill.tag],
+    ["shown", c.shownTitle],
+    ["now", c.nowTitle],
+    ["soon", c.soonTitle],
+    ["join", c.joinTitle],
+  ];
   return (
-    <div className="fade-in mx-auto max-w-[960px] space-y-14 pt-6 pb-10">
-      <header className="max-w-[720px] space-y-3">
-        <h1 className="text-3xl font-semibold tracking-[-0.02em]">{t.makers.h1}</h1>
-        <p className="text-[16px] leading-7 text-muted">{c.lead}</p>
-      </header>
+    <div className="grid gap-10 pt-4 pb-10 lg:grid-cols-[220px_1fr]">
+      <div className="lg:sticky lg:top-6 lg:self-start">
+        <DocsToc items={toc} />
+      </div>
+      <article className="max-w-3xl space-y-12">
+        <header className="space-y-3">
+          <h1 className="text-3xl font-semibold tracking-[-0.02em]">{t.makers.h1}</h1>
+          <p className="text-[16px] leading-7 text-muted">{c.lead}</p>
+          <p className="text-[13px] text-muted">{c.pathsTitle}: {mcp.tag} · {skill.tag}</p>
+        </header>
 
-      <section className="space-y-5">
-        <H2>{c.pathsTitle}</H2>
-        <div className="grid gap-4 md:grid-cols-2">
-          {c.paths.map((p) => (
-            <div key={p.tag} className="flex flex-col gap-4 rounded-card border border-line bg-surface p-5">
-              <div className="space-y-1.5">
-                <span className="inline-block rounded-full border border-accent/40 px-2.5 text-[12px] font-medium leading-6 text-accent">{p.tag}</span>
-                <h3 className="text-[17px] font-semibold">{p.title}</h3>
-              </div>
+        {[
+          ["mcp", mcp],
+          ["skill", skill],
+        ].map(([id, p]) => {
+          const path = p as (typeof c.paths)[number];
+          return (
+            <Sec key={id as string} id={id as string} title={path.title} tag={path.tag}>
               <ol className="space-y-2.5 text-[14px] leading-6">
-                {p.steps.map((s, i) => (
+                {path.steps.map((s, i) => (
                   <li key={s} className="flex gap-3">
                     <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-line text-[11px] font-semibold tabular-nums">{i + 1}</span>
                     <span className="text-muted">{s}</span>
                   </li>
                 ))}
               </ol>
-              {p.code && <Code text={p.code} />}
-              <p className="mt-auto border-t border-line pt-3 text-[13px] leading-6 text-muted">{p.note}</p>
-            </div>
-          ))}
-        </div>
-      </section>
+              {path.code && <Code text={path.code} />}
+              <p className="rounded-card border border-line bg-surface px-4 py-3 text-[13px] leading-6 text-muted">{path.note}</p>
+            </Sec>
+          );
+        })}
 
-      <section className="space-y-5">
-        <H2>{c.shownTitle}</H2>
-        <div className="grid gap-px overflow-hidden rounded-card border border-line bg-line sm:grid-cols-2">
-          {c.shown.map((s) => (
-            <div key={s.title} className="space-y-1.5 bg-bg p-5">
-              <h3 className="text-[15px] font-semibold">{s.title}</h3>
-              <p className="text-[14px] leading-6 text-muted">{s.body}</p>
-            </div>
-          ))}
-        </div>
-      </section>
+        <Sec id="shown" title={c.shownTitle}>
+          <div className="grid gap-px overflow-hidden rounded-card border border-line bg-line sm:grid-cols-2">
+            {c.shown.map((s) => (
+              <div key={s.title} className="space-y-1.5 bg-bg p-5">
+                <h3 className="text-[15px] font-semibold">{s.title}</h3>
+                <p className="text-[14px] leading-6 text-muted">{s.body}</p>
+              </div>
+            ))}
+          </div>
+        </Sec>
 
-      <section className="grid gap-4 md:grid-cols-2">
-        <List title={c.nowTitle} items={c.now} mark="✓" />
-        <List title={c.soonTitle} items={c.soon} mark="◷" />
-      </section>
+        <Sec id="now" title={c.nowTitle}>
+          <List items={c.now} mark="✓" />
+        </Sec>
+        <Sec id="soon" title={c.soonTitle}>
+          <List items={c.soon} mark="◷" />
+        </Sec>
 
-      <section className="grid gap-6 rounded-card border border-line bg-surface p-6 md:grid-cols-[1fr_1.2fr]">
-        <div className="space-y-2">
-          <H2>{c.joinTitle}</H2>
+        <Sec id="join" title={c.joinTitle}>
           <p className="text-[14px] leading-6 text-muted">{t.makers.join}</p>
-        </div>
-        <Suspense fallback={<div className="h-80" />}>
-          <Form placeholder={t.makers.placeholder} done={t.makers.done} />
-        </Suspense>
-      </section>
+          <Suspense fallback={<div className="h-80" />}>
+            <Form placeholder={t.makers.placeholder} done={t.makers.done} />
+          </Suspense>
+        </Sec>
+      </article>
     </div>
   );
 }
 
-function List({ title, items, mark }: { title: string; items: string[]; mark: string }) {
+function Sec({ id, title, tag, children }: { id: string; title: string; tag?: string; children: React.ReactNode }) {
   return (
-    <div className="space-y-3 rounded-card border border-line p-5">
-      <h2 className="text-[15px] font-semibold">{title}</h2>
+    <section id={id} className="scroll-mt-16 space-y-4 lg:scroll-mt-6">
+      <div className="space-y-1.5">
+        {tag && <span className="inline-block rounded-full border border-accent/40 px-2.5 text-[12px] font-medium leading-6 text-accent">{tag}</span>}
+        <h2 className="text-xl font-semibold tracking-[-0.01em]">{title}</h2>
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function List({ items, mark }: { items: string[]; mark: string }) {
+  return (
+    <div className="rounded-card border border-line p-5">
       <ul className="space-y-2 text-[14px] leading-6">
         {items.map((x) => (
           <li key={x} className="flex gap-2.5">

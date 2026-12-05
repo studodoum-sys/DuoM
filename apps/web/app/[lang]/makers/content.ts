@@ -55,7 +55,7 @@ const en: MakersContent = {
     },
     {
       title: "Popularity score (0–100)",
-      body: "GitHub stars up to 45 + weekly npm/PyPI downloads up to 40 + freshness (updated within a year) up to 10 + verified domain 5. Every part is in the tooltip on each card.",
+      body: "GitHub stars up to 45 + weekly npm/PyPI downloads up to 40 + freshness (updated within a year) up to 10 + verified domain 5. Every part is in the tooltip on each card. For skills, downloads are the skill's own install count from skills.sh.",
     },
     {
       title: "Translations",
@@ -113,7 +113,7 @@ const ko: MakersContent = {
     },
     {
       title: "인기 점수 (0–100)",
-      body: "GitHub 별 최대 45 + 주간 npm/PyPI 다운로드 최대 40 + 최신성(1년 안에 업데이트) 최대 10 + 도메인 확인 5. 카드에 마우스를 올리면 항목별 점수가 보여요.",
+      body: "GitHub 별 최대 45 + 주간 npm/PyPI 다운로드 최대 40 + 최신성(1년 안에 업데이트) 최대 10 + 도메인 확인 5. 카드에 마우스를 올리면 항목별 점수가 보여요. 스킬은 다운로드 대신 skills.sh가 집계한 그 스킬의 설치 수를 써요.",
     },
     {
       title: "번역",
@@ -166,7 +166,7 @@ const ja: MakersContent = {
       body: "最初に見つかったものを使います: レジストリの icons → 確認済み io.github アカウントの GitHub アバター → サイトのファビコン → リポジトリ所有者のアバター → イニシャルのタイル。画像は DuoM に縮小して保存し、SVG は PNG に変換します。5 人以上の作者が共有するテンプレートアイコンは除外します。",
     },
     { title: "リスクシグナル", body: "MCP はレジストリのメタデータ、スキルはフォルダー内の全ファイルを自動で確認します。判定ではなく、読むべき箇所の目印です。誤りがあれば報告してください。" },
-    { title: "人気スコア (0–100)", body: "GitHub スター 最大 45 + 週間 npm/PyPI ダウンロード 最大 40 + 鮮度（1 年以内の更新）最大 10 + ドメイン確認 5。各カードのツールチップに内訳が出ます。" },
+    { title: "人気スコア (0–100)", body: "GitHub スター 最大 45 + 週間 npm/PyPI ダウンロード 最大 40 + 鮮度（1 年以内の更新）最大 10 + ドメイン確認 5。各カードのツールチップに内訳が出ます。スキルはダウンロードの代わりに skills.sh が集計したそのスキルのインストール数を使います。" },
     { title: "翻訳", body: "説明は韓国語・日本語・中国語に機械翻訳されます。原文を変えると、再翻訳まで原文のまま表示されます。" },
   ],
   nowTitle: "今できること",
@@ -215,7 +215,7 @@ const zh: MakersContent = {
       body: "取第一个找到的：注册表的 icons 字段 → 已验证 io.github 账号的 GitHub 头像 → 网站 favicon → 仓库所有者头像 → 首字母图块。图片会复制到 DuoM 并缩小保存，SVG 转为 PNG。5 位以上作者共用的模板图标会被跳过。",
     },
     { title: "风险信号", body: "MCP 检查注册表元数据，技能检查文件夹内的所有文件，均为自动检查。它提示你该读哪里，而不是结论。如有误报请举报。" },
-    { title: "热度分 (0–100)", body: "GitHub 星标最多 45 + 每周 npm/PyPI 下载最多 40 + 新鲜度（一年内更新）最多 10 + 域名验证 5。每张卡片的提示中都有明细。" },
+    { title: "热度分 (0–100)", body: "GitHub 星标最多 45 + 每周 npm/PyPI 下载最多 40 + 新鲜度（一年内更新）最多 10 + 域名验证 5。每张卡片的提示中都有明细。技能用 skills.sh 统计的该技能安装数代替下载量。" },
     { title: "翻译", body: "描述会机器翻译成韩语、日语和中文。修改原文后，在重新翻译前显示原文。" },
   ],
   nowTitle: "现在可以做的",

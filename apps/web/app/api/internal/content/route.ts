@@ -15,10 +15,11 @@ export async function POST(req: Request) {
   const only = new URL(req.url).searchParams.get("repo");
   const sources = only ? SKILL_SOURCES.filter((s) => s.repo === only) : SKILL_SOURCES;
   const db = await getDb();
+  const oidc = req.headers.get("x-vercel-oidc-token") ?? process.env.VERCEL_OIDC_TOKEN;
   const skills = [];
   // A few repos at a time: archives can be tens of MB.
   for (let i = 0; i < sources.length; i += 3)
-    skills.push(...(await Promise.all(sources.slice(i, i + 3).map((s) => importSkillRepo(db, s).catch((e) => ({ repo: s.repo, error: String(e) }))))));
+    skills.push(...(await Promise.all(sources.slice(i, i + 3).map((s) => importSkillRepo(db, s, oidc).catch((e) => ({ repo: s.repo, error: String(e) }))))));
   try {
     const content = await seedContent(db);
     revalidateCatalog();

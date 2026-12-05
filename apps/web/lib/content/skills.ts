@@ -38,7 +38,20 @@ const licenseIn = (files: TarFile[], dir: string) => {
   return f ? licenseFromText(decode(f.data)) : null;
 };
 
-export async function importSkillRepo(db: Db, src: SkillSource) {
+// Per-skill install counts from skills.sh, keyed by skill slug. Its API takes a Vercel OIDC token, which our functions
+// get on each request (x-vercel-oidc-token); without one (local runs) skills keep their stored counts.
+async function skillInstalls(repo: string, oidc: string | undefined) {
+  if (!oidc) return null;
+  const res = await fetch(`https://skills.sh/api/v1/skills?source=${encodeURIComponent(repo)}&per_page=500`, {
+    headers: { authorization: `Bearer ${oidc}`, "user-agent": "duom" },
+    signal: AbortSignal.timeout(10_000),
+  }).catch(() => null);
+  if (!res?.ok) return null;
+  const body = (await res.json().catch(() => null)) as { data?: { slug?: string; installs?: number }[] } | null;
+  return new Map((body?.data ?? []).filter((s) => s.slug && typeof s.installs === "number").map((s) => [s.slug!.toLowerCase(), s.installs!]));
+}
+
+export async function importSkillRepo(db: Db, src: SkillSource, oidc?: string) {
   const [owner, repo] = src.repo.split("/");
   const res = await safeFetch(`https://codeload.github.com/${owner}/${repo}/tar.gz/HEAD`, { maxBytes: 60 * 1024 * 1024, timeoutMs: 60_000 });
   if (!res) throw new Error(`${src.repo}: archive download failed`);
@@ -49,7 +62,7 @@ export async function importSkillRepo(db: Db, src: SkillSource) {
   const repoLicense = licenseIn(files, "");
   const skillDirs = files.filter((f) => /(^|\/)SKILL\.md$/.test(f.path)).map((f) => f.path.slice(0, -"SKILL.md".length));
 
-  const [count, icon] = await Promise.all([stars(src.repo), src.person ? null : storeIconFrom(`https://github.com/${owner}.png?size=128`)]);
+  const [count, icon, installs] = await Promise.all([stars(src.repo), src.person ? null : storeIconFrom(`https://github.com/${owner}.png?size=128`), skillInstalls(src.repo, oidc)]);
   const rows = [];
   const skipped: Record<string, number> = {};
   const skip = (why: string) => (skipped[why] = (skipped[why] ?? 0) + 1);
@@ -110,7 +123,9 @@ export async function importSkillRepo(db: Db, src: SkillSource) {
       signals,
       ...signalSummary(signals),
       stars: count,
-      popularity: popularityScore({ stars: count, downloads: null, updatedAt: new Date(own[0].mtime || Date.now()), domainVerified: false }),
+      installs: installs?.get(slug) ?? null,
+      // Installs are the skill's own number, so they separate skills of one repo; stars are the repo's.
+      popularity: popularityScore({ stars: count, downloads: installs?.get(slug) ?? null, updatedAt: new Date(own[0].mtime || Date.now()), domainVerified: false }),
     });
   }
 
@@ -140,8 +155,9 @@ export async function importSkillRepo(db: Db, src: SkillSource) {
           signalCount: sql`excluded.signal_count`,
           signalLevel: sql`excluded.signal_level`,
           stars: sql`coalesce(excluded.stars, ${items.stars})`,
-          // Stars unknown this run (rate limited): keep the stored score.
-          popularity: sql`case when excluded.stars is null then ${items.popularity} else excluded.popularity end`,
+          installs: sql`coalesce(excluded.installs, ${items.installs})`,
+          // Stars or installs unknown this run (rate limited, no token): keep the stored score.
+          popularity: sql`case when excluded.stars is null or (excluded.installs is null and ${items.installs} is not null) then ${items.popularity} else excluded.popularity end`,
         },
       });
   // Skills removed from the repo (or no longer licensed) leave the catalog.

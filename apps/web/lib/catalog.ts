@@ -72,6 +72,7 @@ export async function listServers(p: ListParams, page: number) {
       stars: items.stars,
       weeklyDownloads: items.weeklyDownloads,
       scoredDownloads: items.scoredDownloads,
+      installs: items.installs,
       popularity: items.popularity,
       category: items.category,
     })

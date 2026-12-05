@@ -76,7 +76,8 @@ export function SignalBadge({ count, level, type = "mcp", kinds }: { count: numb
 function metric(s: CardRow, sort: string, t: Dict, lang: string): { text: string; title?: string } {
   if (sort === "updated") return { text: ago(s.updatedAt, lang) };
   if (sort === "new") return { text: fmt(t.card.newShort, { ago: ago(s.firstSeenAt, lang) }) };
-  // Skills have no numbers of their own (stars belong to the whole repo), so no score that would tie a repo's skills.
+  // Skills: their own install count (skills.sh). Repo stars are shared by every skill of a repo, so they never rank here.
+  if (s.type === "skill") return s.installs != null ? { text: fmt(t.card.installsShort, { n: compact(s.installs, lang) }), title: t.card.installsTip } : { text: "" };
   if (s.type !== "mcp") return { text: "" };
   const p = popularityParts({
     stars: s.stars,
@@ -123,14 +124,7 @@ export function ServerCard({ s, sort, badge }: { s: CardRow; sort: string; badge
   const meta = [
     s.signalCount > 0 && <SignalBadge key="r" count={s.signalCount} level={s.signalLevel} />,
     tag && <span key="t">{tag}</span>,
-    s.stars != null &&
-      (s.type === "skill" ? (
-        <span key="s" title={fmt(t.card.repoStarsTip, { repo: s.name.split("/").slice(1, 3).join("/") })}>
-          {fmt(t.card.repoStarsShort, { n: compact(s.stars, lang) })}
-        </span>
-      ) : (
-        <span key="s">{fmt(t.card.starsShort, { n: compact(s.stars, lang) })}</span>
-      )),
+    s.stars != null && s.type !== "skill" && <span key="s">{fmt(t.card.starsShort, { n: compact(s.stars, lang) })}</span>,
     !!s.weeklyDownloads && (
       <span key="d" title={fmt(t.card.downloadsTitle, { n: num(s.weeklyDownloads, lang) })}>
         {fmt(t.card.downloadsShort, { n: compact(s.weeklyDownloads, lang) })}
