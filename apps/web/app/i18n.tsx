@@ -1,0 +1,42 @@
+"use client";
+
+import { createContext, useContext } from "react";
+import { LANG_COOKIE, LOCALE_NAMES, LOCALES, type Locale } from "@/lib/i18n/config";
+import type { Dict } from "@/lib/i18n";
+
+// The reader's dictionary for client components, set once by the root layout.
+const Ctx = createContext<{ lang: Locale; t: Dict } | null>(null);
+
+export function I18nProvider({ lang, t, children }: { lang: Locale; t: Dict; children: React.ReactNode }) {
+  return <Ctx.Provider value={{ lang, t }}>{children}</Ctx.Provider>;
+}
+
+export function useI18n() {
+  const v = useContext(Ctx);
+  if (!v) throw new Error("useI18n outside I18nProvider");
+  return v;
+}
+
+// Saves the choice in a cookie (read by the proxy) and reloads, so every part of the page, server-rendered or not, switches.
+export function setLanguage(l: Locale) {
+  document.cookie = `${LANG_COOKIE}=${l}; path=/; max-age=31536000; samesite=lax`;
+  location.reload();
+}
+
+export function LanguageSelect({ className = "", label }: { className?: string; label?: string }) {
+  const { lang, t } = useI18n();
+  return (
+    <select
+      aria-label={label ?? t.menu.language}
+      value={lang}
+      onChange={(e) => setLanguage(e.target.value as Locale)}
+      className={`h-9 rounded-full border border-line bg-bg px-3 text-[13px] text-fg ${className}`}
+    >
+      {LOCALES.map((l) => (
+        <option key={l} value={l}>
+          {LOCALE_NAMES[l]}
+        </option>
+      ))}
+    </select>
+  );
+}

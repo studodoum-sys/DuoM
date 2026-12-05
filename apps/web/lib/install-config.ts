@@ -1,0 +1,196 @@
+// Turns an official-registry server.json into copy-paste install configs per client.
+// Formats checked against each client's docs, 2026-12: Cursor and LM Studio deeplinks (base64 inner server object),
+// VS Code `vscode:mcp/install?<url-encoded {name, ...server}>`, Grok Build ~/.grok/config.toml + `grok mcp add`.
+// Deeplinks can break with client updates, so the copyable snippet is always offered too.
+
+export type Arg = { type: "positional" | "named"; name?: string; value?: string; valueHint?: string; default?: string; isRequired?: boolean };
+export type KeyVar = { name: string; description?: string; isSecret?: boolean; isRequired?: boolean };
+export type Pkg = {
+  registryType: string;
+  identifier: string;
+  version?: string;
+  transport?: { type: string };
+  runtimeArguments?: Arg[];
+  packageArguments?: Arg[];
+  environmentVariables?: KeyVar[];
+};
+export type Remote = { type: string; url: string; headers?: KeyVar[] };
+export type ServerJson = {
+  name: string;
+  title?: string;
+  description?: string;
+  version: string;
+  websiteUrl?: string;
+  repository?: { url?: string };
+  packages?: Pkg[];
+  remotes?: Remote[];
+};
+
+// `vars`: every value this launch reads (env vars for a package, headers for a remote), with the publisher's
+// descriptions, so the page lists what this exact option needs. `env`/`headers`: the ones that go into the config.
+export type Launch =
+  | { label: string; type: "stdio"; command: string; args: string[]; env: string[]; vars: KeyVar[] }
+  | { label: string; type: "http" | "sse"; url: string; headers: string[]; vars: KeyVar[] };
+
+// Named flags go in only when fixed by the publisher or required: servers list every optional flag they accept
+// (one lists 60), and passing them empty would change behaviour. Positional args are usually required, so they stay.
+const argv = (args: Arg[] = []) =>
+  args.flatMap((a) => {
+    if (a.type === "named") {
+      if (!a.name || (a.value === undefined && !a.isRequired)) return [];
+      const v = a.value ?? a.default ?? (a.valueHint ? `<${a.valueHint}>` : undefined);
+      return v === undefined ? [a.name] : [a.name, v];
+    }
+    const v = a.value ?? a.default ?? (a.valueHint ? `<${a.valueHint}>` : undefined);
+    return v === undefined ? [] : [v];
+  });
+
+export function launches(s: ServerJson): Launch[] {
+  const out: Launch[] = [];
+  for (const p of s.packages ?? []) {
+    // shortcut: packages that serve HTTP locally need a separate start step; only stdio packages listed for now
+    if (p.transport?.type && p.transport.type !== "stdio") continue;
+    // Optional settings stay out of the snippet (some servers list dozens); the detail page lists them.
+    const vars = p.environmentVariables ?? [];
+    const env = vars.filter((e) => e.isRequired || e.isSecret).map((e) => e.name);
+    const run = argv(p.runtimeArguments);
+    const tail = argv(p.packageArguments);
+    const id = p.identifier;
+    // Always pin the version: an unpinned npx/uvx run is itself a risk signal (mcp.unpinned-npx).
+    if (p.registryType === "npm")
+      out.push({ label: "npx", type: "stdio", command: "npx", args: ["-y", ...run, p.version ? `${id}@${p.version}` : id, ...tail], env, vars });
+    else if (p.registryType === "pypi")
+      out.push({ label: "uvx", type: "stdio", command: "uvx", args: [...run, p.version ? `${id}==${p.version}` : id, ...tail], env, vars });
+    else if (p.registryType === "oci") {
+      const image = /:[^/]+$/.test(id) || !p.version ? id : `${id}:${p.version}`;
+      out.push({ label: "Docker", type: "stdio", command: "docker", args: ["run", "-i", "--rm", ...run, ...env.flatMap((n) => ["-e", n]), image, ...tail], env, vars });
+    }
+  }
+  for (const r of s.remotes ?? []) {
+    const type = r.type === "sse" ? "sse" : "http";
+    out.push({ label: type === "sse" ? "Remote (SSE)" : "Remote (HTTP)", type, url: r.url, headers: (r.headers ?? []).map((h) => h.name), vars: r.headers ?? [] });
+  }
+  return out;
+}
+
+type FileTarget = { format: "json" | "toml"; key?: string; path: { default: string; win32?: string; darwin?: string } };
+type Method = "deeplink" | "command" | "snippet";
+
+export const CLIENTS = [
+  { id: "cursor", label: "Cursor", method: "deeplink", file: { format: "json", key: "mcpServers", path: { default: "~/.cursor/mcp.json" } } },
+  {
+    id: "vscode",
+    label: "VS Code",
+    method: "deeplink",
+    file: { format: "json", key: "servers", path: { default: "~/.config/Code/User/mcp.json", win32: "%APPDATA%/Code/User/mcp.json", darwin: "~/Library/Application Support/Code/User/mcp.json" } },
+  },
+  { id: "lmstudio", label: "LM Studio", method: "deeplink", file: { format: "json", key: "mcpServers", path: { default: "~/.lmstudio/mcp.json" } } },
+  { id: "claude-code", label: "Claude Code", method: "command", file: { format: "json", key: "mcpServers", path: { default: "~/.claude.json" } } },
+  { id: "codex", label: "Codex", method: "command", file: { format: "toml", path: { default: "~/.codex/config.toml" } } },
+  { id: "grok", label: "Grok Build", method: "command", file: { format: "toml", path: { default: "~/.grok/config.toml" } } },
+  { id: "gemini", label: "Gemini CLI", method: "snippet", file: { format: "json", key: "mcpServers", path: { default: "~/.gemini/settings.json" } } },
+] as const satisfies readonly { id: string; label: string; method: Method; file: FileTarget }[];
+export type ClientId = (typeof CLIENTS)[number]["id"];
+export const isClient = (id: string): id is ClientId => CLIENTS.some((c) => c.id === id);
+
+export const configKey = (s: ServerJson) => s.name.split("/").pop()!.replace(/[^\w-]/g, "-");
+
+const shq = (a: string) => (/^[\w@%+=:,./-]+$/.test(a) ? a : `'${a.replace(/'/g, `'\\''`)}'`);
+// Secrets never go into links or snippets: every value is left blank for the user to fill in.
+const blanks = (names: string[]) => Object.fromEntries(names.map((n) => [n, ""]));
+const opt = (k: string, names: string[]) => (names.length > 0 ? { [k]: blanks(names) } : {});
+const tomlTable = (names: string[]) => `{ ${names.map((n) => `${JSON.stringify(n)} = ""`).join(", ")} }`;
+const b64 = (s: string) => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
+
+// The server object each JSON-config client stores under its key.
+export function entry(client: ClientId, l: Launch): Record<string, unknown> {
+  const stdio = l.type === "stdio";
+  switch (client) {
+    case "vscode":
+    case "claude-code":
+      return stdio ? { type: "stdio", command: l.command, args: l.args, ...opt("env", l.env) } : { type: l.type, url: l.url, ...opt("headers", l.headers) };
+    case "gemini":
+      return stdio
+        ? { command: l.command, args: l.args, ...opt("env", l.env) }
+        : { [l.type === "http" ? "httpUrl" : "url"]: l.url, ...opt("headers", l.headers) };
+    default: // cursor, lmstudio
+      return stdio ? { command: l.command, args: l.args, ...opt("env", l.env) } : { url: l.url, ...opt("headers", l.headers) };
+  }
+}
+
+export function snippet(client: ClientId, name: string, l: Launch): string {
+  if (client === "codex" || client === "grok") {
+    const headerKey = client === "codex" ? "http_headers" : "headers";
+    return [
+      `[mcp_servers.${name}]`,
+      ...(l.type === "stdio"
+        ? [`command = ${JSON.stringify(l.command)}`, `args = ${JSON.stringify(l.args)}`, ...(l.env.length ? [`env = ${tomlTable(l.env)}`] : [])]
+        : [`url = ${JSON.stringify(l.url)}`, ...(l.headers.length ? [`${headerKey} = ${tomlTable(l.headers)}`] : [])]),
+    ].join("\n");
+  }
+  const key = (CLIENTS.find((c) => c.id === client)!.file as FileTarget).key!;
+  return JSON.stringify({ [key]: { [name]: entry(client, l) } }, null, 2);
+}
+
+// One-line terminal command, or null when the client's CLI cannot express this server (use the snippet).
+export function command(client: ClientId, name: string, l: Launch): string | null {
+  const stdio = l.type === "stdio";
+  const argv = stdio ? [l.command, ...l.args].map(shq) : [];
+  switch (client) {
+    case "claude-code":
+      return stdio
+        ? ["claude mcp add", ...l.env.map((n) => `-e ${n}=`), name, "--", ...argv].join(" ")
+        : ["claude mcp add --transport", l.type, ...l.headers.map((h) => `--header ${shq(`${h}: `)}`), name, l.url].join(" ");
+    case "grok":
+      return stdio
+        ? ["grok mcp add", name, ...l.env.map((n) => `-e ${n}=`), "--", ...argv].join(" ")
+        : ["grok mcp add --transport", l.type, name, l.url, ...l.headers.map((h) => `--header ${shq(`${h}: `)}`)].join(" ");
+    case "codex":
+      if (stdio) return ["codex mcp add", name, ...l.env.map((n) => `--env ${n}=`), "--", ...argv].join(" ");
+      // `codex mcp add --url` takes no custom headers and Codex has no SSE support: snippet only.
+      return l.type === "http" && !l.headers.length ? `codex mcp add ${name} --url ${shq(l.url)}` : null;
+    default:
+      return null;
+  }
+}
+
+export function deeplink(client: ClientId, name: string, l: Launch): string | null {
+  const e = entry(client, l);
+  switch (client) {
+    case "cursor":
+      return `cursor://anysphere.cursor-deeplink/mcp/install?name=${encodeURIComponent(name)}&config=${encodeURIComponent(b64(JSON.stringify(e)))}`;
+    case "vscode":
+      return `vscode:mcp/install?${encodeURIComponent(JSON.stringify({ name, ...e }))}`;
+    case "lmstudio":
+      return `lmstudio://add_mcp?name=${encodeURIComponent(name)}&config=${encodeURIComponent(b64(JSON.stringify(e)))}`;
+    default:
+      return null;
+  }
+}
+
+// The exact process that will run on the user's machine, shown next to every install button.
+export const runs = (l: Launch) => (l.type === "stdio" ? [l.command, ...l.args].map(shq).join(" ") : `connects to ${l.url}`);
+
+export const duomCommand = (serverName: string, client: ClientId) => `npx duom@1 add ${serverName} --client ${client}`;
+
+// Everything a client needs for one launch option; shared by the web page, the REST API and both MCP servers.
+export function installOptions(s: ServerJson) {
+  const name = configKey(s);
+  return launches(s).map((l) => ({
+    label: l.label,
+    runs: runs(l),
+    launch: l,
+    clients: CLIENTS.map((c) => ({
+      id: c.id,
+      label: c.label,
+      method: c.method,
+      deeplink: deeplink(c.id, name, l),
+      command: command(c.id, name, l),
+      snippet: snippet(c.id, name, l),
+      file: c.file,
+      entry: c.file.format === "json" ? entry(c.id, l) : null,
+      duom: duomCommand(s.name, c.id),
+    })),
+  }));
+}
+export type InstallOption = ReturnType<typeof installOptions>[number];

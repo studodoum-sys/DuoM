@@ -1,0 +1,187 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState, useSyncExternalStore } from "react";
+import { Field } from "@/app/field";
+import { useI18n } from "@/app/i18n";
+import { authClient } from "@/lib/auth-client";
+import { fmt } from "@/lib/i18n/config";
+
+const input = "h-10 w-full rounded-lg border border-line bg-bg px-3 text-[14px] text-fg placeholder:text-muted focus:border-fg/50 focus:outline-none disabled:opacity-60";
+const button = "press h-10 shrink-0 rounded-full border border-line px-5 text-[14px] hover:bg-surface disabled:opacity-50";
+
+// A form's busy flag and the line under it ("Saved." or the error).
+function useSubmit() {
+  const { t } = useI18n();
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const run = async (fn: () => Promise<{ error?: { message?: string } | null }>, ok: string) => {
+    setBusy(true);
+    setMsg(null);
+    const res = await fn();
+    setBusy(false);
+    setMsg(res.error ? { ok: false, text: res.error.message ?? t.common.failed } : { ok: true, text: ok });
+    return !res.error;
+  };
+  const line = msg && (
+    <p role={msg.ok ? "status" : "alert"} className={`fade-in text-[13px] ${msg.ok ? "text-muted" : "text-sev-high"}`}>
+      {msg.ok && "✓ "}
+      {msg.text}
+    </p>
+  );
+  return { busy, run, line };
+}
+
+export function NameForm({ name }: { name: string }) {
+  const router = useRouter();
+  const { t } = useI18n();
+  const { busy, run, line } = useSubmit();
+  const [value, setValue] = useState(name);
+  return (
+    <form
+      className="space-y-2"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        if (await run(() => authClient.updateUser({ name: value.trim() }), t.common.saved)) router.refresh();
+      }}
+    >
+      <div className="flex gap-2">
+        <input aria-label={t.settings.displayName} required maxLength={60} value={value} onChange={(e) => setValue(e.target.value)} className={input} />
+        <button disabled={busy || !value.trim() || value.trim() === name} className={button}>
+          {t.common.save}
+        </button>
+      </div>
+      {line}
+    </form>
+  );
+}
+
+export function PasswordForm() {
+  const { t } = useI18n();
+  const { busy, run, line } = useSubmit();
+  return (
+    <form
+      className="space-y-3"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        const form = e.currentTarget;
+        const f = new FormData(form);
+        const ok = await run(
+          () => authClient.changePassword({ currentPassword: String(f.get("current")), newPassword: String(f.get("next")), revokeOtherSessions: true }),
+          t.settings.passwordChanged,
+        );
+        if (ok) form.reset();
+      }}
+    >
+      <Field label={t.settings.current} required marks={{ required: t.request.required, optional: t.request.optional }}>
+        {(p) => <input {...p} name="current" type="password" required autoComplete="current-password" className={input} />}
+      </Field>
+      <Field label={t.settings.newPassword} required marks={{ required: t.request.required, optional: t.request.optional }}>
+        {(p) => <input {...p} name="next" type="password" required minLength={10} autoComplete="new-password" className={input} />}
+      </Field>
+      <button disabled={busy} className={button}>
+        {t.settings.changePassword}
+      </button>
+      {line}
+    </form>
+  );
+}
+
+// The tool install panels open on. Same browser storage the panels use, so picking there or here is the same choice.
+const STORE = "duom.client";
+const subscribe = (cb: () => void) => {
+  addEventListener("storage", cb);
+  return () => removeEventListener("storage", cb);
+};
+export function DefaultTool({ tools }: { tools: [id: string, label: string][] }) {
+  const { t } = useI18n();
+  const saved = useSyncExternalStore(subscribe, () => localStorage.getItem(STORE) ?? "", () => "");
+  const [value, setValue] = useState<string | null>(null);
+  return (
+    <select
+      aria-label={t.settings.tool}
+      value={value ?? saved}
+      onChange={(e) => {
+        setValue(e.target.value);
+        if (e.target.value) localStorage.setItem(STORE, e.target.value);
+        else localStorage.removeItem(STORE);
+      }}
+      className={`${input} max-w-xs`}
+    >
+      <option value="">{t.settings.askEachTime}</option>
+      {tools.map(([id, label]) => (
+        <option key={id} value={id}>
+          {label}
+        </option>
+      ))}
+    </select>
+  );
+}
+
+export function OtherSessions({ count }: { count: number }) {
+  const router = useRouter();
+  const { t } = useI18n();
+  const { busy, run, line } = useSubmit();
+  return (
+    <div className="space-y-2">
+      <p>{count > 1 ? fmt(t.settings.sessionsMany, { n: count }) : t.settings.sessionsOne}</p>
+      {count > 1 && (
+        <button
+          disabled={busy}
+          className={button}
+          onClick={async () => {
+            if (await run(() => authClient.revokeOtherSessions(), t.settings.othersOut)) router.refresh();
+          }}
+        >
+          {t.settings.signOutOthers}
+        </button>
+      )}
+      {line}
+    </div>
+  );
+}
+
+// Deleting removes the account, its sessions and its API keys. Typed confirmation, and the password when there is one.
+export function DeleteAccount({ email, hasPassword }: { email: string; hasPassword: boolean }) {
+  const router = useRouter();
+  const { t } = useI18n();
+  const [open, setOpen] = useState(false);
+  const [typed, setTyped] = useState("");
+  const { busy, run, line } = useSubmit();
+  if (!open)
+    return (
+      <button onClick={() => setOpen(true)} className="press h-10 rounded-full border border-sev-high/40 px-5 text-[14px] text-sev-high hover:bg-sev-high/10">
+        {t.settings.deleteButton}
+      </button>
+    );
+  return (
+    <form
+      className="fade-in space-y-3"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        const password = hasPassword ? String(new FormData(e.currentTarget).get("password")) : undefined;
+        if (await run(() => authClient.deleteUser({ password }), t.settings.deleted)) {
+          router.push("/");
+          router.refresh();
+        }
+      }}
+    >
+      <p className="text-[13px]">{fmt(t.settings.deleteConfirm, { email })}</p>
+      <input value={typed} onChange={(e) => setTyped(e.target.value)} aria-label={t.settings.typeEmail} placeholder={email} className={input} />
+      {hasPassword && <input name="password" type="password" required autoComplete="current-password" placeholder={t.signIn.password} className={input} />}
+      <div className="flex flex-wrap gap-2">
+        <button
+          disabled={busy || typed.trim().toLowerCase() !== email.toLowerCase()}
+          className="press h-10 rounded-full bg-sev-high px-5 text-[14px] font-medium text-white disabled:opacity-40"
+        >
+          {t.settings.deleteFinal}
+        </button>
+        <button type="button" onClick={() => setOpen(false)} className={button}>
+          {t.common.cancel}
+        </button>
+      </div>
+      {!hasPassword && <p className="text-[12px] text-muted">{t.settings.reauth}</p>}
+      {line}
+    </form>
+  );
+}

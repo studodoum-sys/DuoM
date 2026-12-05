@@ -1,0 +1,366 @@
+import Link from "next/link";
+import { Block, C, CLIENT_IDS, H3, McpClientsTable, Muted, NPX, RuleFilesTable, SAMPLES, Section, SITE, SkillFoldersTable, Table, type DocsContent } from "../parts";
+
+export const en: DocsContent = {
+  title: "DUOM docs",
+  intro:
+    "DUOM finds MCP servers, skills, rules and ready-made stacks for your coding agent, checks them for risk, and installs them into the tool you use with one command. Everything here works the same from the website, the CLI, the REST API and over MCP.",
+  toc: [
+    ["what", "What is in DUOM"],
+    ["quick-start", "Quick start"],
+    ["install-mcp", "Install an MCP server"],
+    ["install-skill", "Install a skill"],
+    ["install-rule", "Install a rule"],
+    ["install-stack", "Install a stack"],
+    ["cli", "DUOM CLI reference"],
+    ["risk", "Risk signals"],
+    ["sign-in", "Accounts and sign-in"],
+    ["api-keys", "API keys"],
+    ["agents", "Use DUOM from an AI agent"],
+    ["rest", "REST API"],
+    ["makers", "For makers"],
+    ["popularity", "Popularity score"],
+    ["licenses", "Licenses and credit"],
+    ["troubleshooting", "Troubleshooting"],
+    ["self-hosting", "Self-hosting and development"],
+  ],
+  body: (
+    <>
+      <Section id="what" title="What is in DUOM">
+        <Table
+          head={["Type", "What it is", "Where it lands", "Name looks like"]}
+          rows={[
+            ["MCP server", "A program that gives the agent new tools (GitHub, a database, a browser).", "Your client's MCP config file", <C key="m">io.github.owner/repo</C>],
+            ["Skill", "A folder with a SKILL.md: instructions (and sometimes scripts) the agent loads when a task needs them. One standard read by Claude Code, Codex, Cursor, Gemini CLI and others.", "Your tool's skills folder (see below)", <C key="s">skill/owner/repo/name</C>],
+            ["Rule", "Coding rules for one framework, written by DUOM, that the agent reads on every task.", "AGENTS.md, CLAUDE.md or GEMINI.md", <C key="r">rule/nextjs</C>],
+            ["Stack", "A ready-made set of MCP servers, skills and rules for one situation, e.g. Next.js + Supabase.", "Each member in its own place", <C key="k">stack/nextjs-supabase</C>],
+          ]}
+        />
+        <Muted>
+          MCP servers come from the official MCP Registry and are updated automatically. Skills are imported from public GitHub repositories, only
+          when their license allows it, pinned to the exact commit DUOM checked. Rules and stacks are written by DUOM.
+        </Muted>
+      </Section>
+
+      <Section id="quick-start" title="Quick start">
+        <ol className="list-decimal space-y-2 pl-5">
+          <li>Find something with the tabs at the top (MCP, Skills, Stacks, Rules) or the search box, which looks through every type.</li>
+          <li>Open it and read the risk signals on the right. A high signal is marked ⬣ and asks you to confirm before anything installs.</li>
+          <li>
+            Under <b>Install</b>, pick your tool. DUOM remembers it for next time. Then either click <b>Add to …</b> (one-click links for Cursor,
+            VS Code and LM Studio) or copy the command.
+          </li>
+          <li>
+            Changed your mind? <C>{NPX} remove &lt;name&gt;</C> takes out exactly what DUOM added, and <C>{NPX} undo</C> takes out the last add.
+          </li>
+        </ol>
+        <Block label="the same from a terminal, in your project folder">{SAMPLES.quick}</Block>
+      </Section>
+
+      <Section id="install-mcp" title="Install an MCP server">
+        <Muted>Every server page offers the ways your tool supports. All of them install the version DUOM checked, never @latest.</Muted>
+        <McpClientsTable
+          head={["Tool", "How", "Config file (macOS / Linux)", "Windows"]}
+          how={{ deeplink: "One-click link (also a command and a config)", command: "Terminal command", snippet: "Config snippet", linux: "Linux" }}
+        />
+        <Block label="with the DUOM CLI (works for every tool above; --option picks another way to run it)">{SAMPLES.mcp}</Block>
+        <Muted>
+          API keys are never put into links or commands. The config gets an empty value (for example <C>&quot;GITHUB_TOKEN&quot;: &quot;&quot;</C>) and
+          the page lists what to fill in under <b>What you need</b>. DUOM never sees your keys.
+        </Muted>
+      </Section>
+
+      <Section id="install-skill" title="Install a skill">
+        <Muted>
+          A skill is a folder. Installing it means copying that folder, at the commit DUOM checked, into the place your tool reads skills from. By
+          default it goes into the current project; add <C>--global</C> to make it available in every project.
+        </Muted>
+        <SkillFoldersTable head={["Tool", "Project folder", "With --global", "Checked against"]} unsupported="Not supported: no documented skills folder" docs="docs" />
+        <Block>{SAMPLES.skill}</Block>
+        <Muted>
+          Without <C>--client</C> a skill goes to <C>.agents/skills</C>, the shared folder Codex, Cursor, VS Code and Gemini CLI read. Claude Code does
+          not read it, so pass <C>--client claude-code</C> there. Each folder above comes from that tool&apos;s own documentation (checked December
+          2026); a tool with no documented folder is refused instead of guessed. Gemini CLI marks skills as a newer feature, and some Cursor users
+          report <C>.agents/skills</C> being picked up unreliably, which is why DUOM uses <C>.cursor/skills</C> for Cursor. DUOM refuses to overwrite a
+          folder that already exists. The skill&apos;s license file and a <C>DUOM-SOURCE.txt</C> notice (where it came from) are installed with it.
+        </Muted>
+      </Section>
+
+      <Section id="install-rule" title="Install a rule">
+        <Muted>
+          A rule is a block of text added to the instructions file your agent reads on every task. DUOM never rewrites that file: it adds one block
+          between markers (<C>&lt;!-- duom:rule/nextjs --&gt;</C> … <C>&lt;!-- /duom:rule/nextjs --&gt;</C>) at the end. The same rule is never added
+          twice, and <C>{NPX} remove rule/nextjs</C> takes out only that block, keeping anything you changed in the file since.
+        </Muted>
+        <RuleFilesTable head={["Tool", "File in your project"]} unsupported="Not supported: no documented rules file" />
+        <Muted>
+          Claude Code reads <C>CLAUDE.md</C>, and reads <C>AGENTS.md</C> only when there is no CLAUDE.md. So when your project has an AGENTS.md but no
+          CLAUDE.md, DUOM creates CLAUDE.md starting with <C>@AGENTS.md</C> (the import Anthropic documents), and your AGENTS.md keeps being read. If
+          the rule is already in an AGENTS.md that CLAUDE.md imports, DUOM doesn&apos;t add it again, so Claude doesn&apos;t read it twice.
+        </Muted>
+        <Block>{SAMPLES.rule}</Block>
+      </Section>
+
+      <Section id="install-stack" title="Install a stack">
+        <Muted>
+          A stack installs every member: MCP servers into your tool&apos;s config, skills into the skills folder, rules into the instructions file. You
+          see all members and all their risk signals first, and confirm once. If one member cannot be installed (for example it is already
+          configured, or your tool has no place for that type), it is skipped and the rest go ahead. <C>{NPX} remove stack/nextjs-supabase</C> takes
+          the whole stack out again.
+        </Muted>
+        <Block>{SAMPLES.stack}</Block>
+        <Muted>
+          Stacks that include MCP servers need <C>--client</C>, because MCP config files differ per tool.
+        </Muted>
+      </Section>
+
+      <Section id="cli" title="DUOM CLI reference">
+        <Muted>
+          Runs with Node.js 20 or newer; nothing to install beforehand. The examples pin the major version (<C>duom@1</C>) so a later incompatible
+          release never runs from a command you copied earlier. Before it writes anything it prints what will change and the risk signals, then
+          asks. A high risk signal always needs you to type <C>yes</C>; <C>--yes</C> alone does not skip it.
+        </Muted>
+        <Block>{SAMPLES.cli}</Block>
+        <Table
+          head={["Command", "What it does"]}
+          rows={[
+            [<C key="a">add</C>, "Check, show what changes, ask, then install."],
+            [<C key="r">remove</C>, "Take out one item you added, however long ago (a stack name removes its members)."],
+            [<C key="u">undo</C>, "Take out whatever the last add put in."],
+            [<C key="m">mcp</C>, "Start the local MCP server for agents (see Use DUOM from an AI agent)."],
+          ]}
+        />
+        <Table
+          head={["Option", "Meaning"]}
+          rows={[
+            [<C key="1">--client</C>, `Your tool: ${CLIENT_IDS}. Needed for MCP servers and for stacks that include them.`],
+            [<C key="2">--global</C>, "Skills: install into your home folder for every project."],
+            [<C key="3">--option N</C>, "MCP servers: use install option N (0 is the first) when a server runs several ways."],
+            [<C key="4">--yes</C>, "Skip the Install? question. Needed when there is no terminal to ask in."],
+            [<C key="5">--allow-high</C>, "Install despite high risk signals without asking. Use only after reading them."],
+          ]}
+        />
+        <Table
+          head={["Environment variable", "Meaning"]}
+          rows={[
+            [<C key="a">DUOM_API_URL</C>, "Only for a self-hosted DUOM (see Self-hosting). Leave it unset to use this site."],
+            [<C key="b">DUOM_API_KEY</C>, "Optional API key for the higher rate limit."],
+          ]}
+        />
+        <Muted>
+          The install history lives in <C>~/.duom/history.json</C>, with a safety copy of every file before DUOM changed it in <C>~/.duom/backups/</C>.{" "}
+          <C>remove</C> and <C>undo</C> don&apos;t restore those copies over your file: they take out only DUOM&apos;s entry (one MCP server entry, one
+          rule block, one skill folder), so your own later edits stay.
+        </Muted>
+      </Section>
+
+      <Section id="risk" title="Risk signals">
+        <Muted>
+          Signals are things worth a look before you install, with the evidence that triggered them. They are not a verdict: no signals does not
+          mean safe, and a signal does not mean malicious.
+        </Muted>
+        <Table
+          head={["Type", "What DUOM checks"]}
+          rows={[
+            ["MCP server", "Registry metadata: plain-HTTP remotes, unpinned versions, Docker access to your whole machine, secrets written into config, no source repository. The server's code is not scanned yet."],
+            [
+              "Skill",
+              "Every file of the skill: invisible characters that hide text (skill.hidden-text), instructions hidden in HTML comments, sending secret files or keys to a web address (skill.exfil-instruction), downloading and running code (skill.remote-exec), and whether it ships scripts (skill.scripts).",
+            ],
+            ["Rule", "Written by DUOM; plain text the agent reads. Nothing runs."],
+            ["Stack", "The signals of all its members, shown together."],
+          ]}
+        />
+        <Table
+          head={["Level", "What happens"]}
+          rows={[
+            [<span key="h" className="text-sev-high">⬣ high</span>, "Install asks for an explicit confirmation everywhere: the website, the CLI and the local MCP server."],
+            [<span key="m" className="text-sev-medium">▲ medium</span>, "Shown on the list and the page. Read it before installing."],
+            [<span key="l" className="text-sev-low">● low / info</span>, "Shown on the page for context."],
+          ]}
+        />
+      </Section>
+
+      <Section id="sign-in" title="Accounts and sign-in">
+        <Muted>
+          You don&apos;t need an account to browse or install. Sign in to create API keys and, if you publish MCP servers, to change their icon. Open{" "}
+          <Link href="/sign-in" className="underline">
+            Sign in
+          </Link>{" "}
+          and use Google, GitHub, or your email and a password (10 characters or more). With Google or GitHub, DUOM receives your name, email and
+          profile picture only, never access to your mail, files or repositories. In{" "}
+          <Link href="/account" className="underline">
+            Settings
+          </Link>{" "}
+          you can change your name and password, sign out other devices, pick the language and theme, and delete your account.
+        </Muted>
+        <Muted>
+          Changing a server&apos;s icon needs GitHub sign-in, because that is how DUOM checks the server under <C>io.github.&lt;login&gt;/</C> is yours.
+        </Muted>
+      </Section>
+
+      <Section id="api-keys" title="API keys">
+        <Muted>
+          You do not need a key to read DUOM: without one you get 30 requests a minute per IP address. A key raises that to 300 a minute and ties the
+          traffic to your account. Keys only read the catalog; they cannot change anything.
+        </Muted>
+        <ol className="list-decimal space-y-2 pl-5">
+          <li>
+            Sign in, open{" "}
+            <Link href="/account/keys" className="underline">
+              API keys
+            </Link>
+            , give the key a name (for example &quot;laptop&quot; or &quot;CI&quot;) and choose when it expires: 30 days, 90 days or never.
+          </li>
+          <li>
+            Copy the key right away. It looks like <C>duom_live_</C> followed by 32 letters and digits, and it is shown only once: DUOM keeps just a
+            fingerprint (a SHA-256 hash), so nobody, including DUOM, can show it to you again.
+          </li>
+          <li>
+            Under the key, DUOM shows the setup for Claude Code, Cursor, VS Code, Codex, the CLI and curl with your key already filled in: pick your
+            tool and copy. Everything sends it in the <C>Authorization</C> header. Never put a key in a URL.
+          </li>
+          <li>Lost it or leaked it? Revoke it on the same page and create a new one. Revoked keys stop working at once. Up to 20 keys can be active.</li>
+        </ol>
+        <Block label="the CLI and the local MCP server read DUOM_API_KEY (on Windows, setx applies to new terminals)">{SAMPLES.keys}</Block>
+        <Table
+          head={["Response", "Meaning"]}
+          rows={[
+            ["401 invalid_api_key", "The key is wrong, expired or revoked. Requests without any key still work at the anonymous limit."],
+            ["429 rate_limited", <span key="r">Too many requests this minute. Wait the seconds in the <C>retry-after</C> header.</span>],
+          ]}
+        />
+      </Section>
+
+      <Section id="agents" title="Use DUOM from an AI agent">
+        <Muted>There are two MCP servers. Use the remote one to let the agent search and plan; use the local one to let it install, with your approval.</Muted>
+        <H3>Remote MCP server (read-only)</H3>
+        <Muted>
+          Tools: <C>search_catalog</C> (every type, or one), <C>get_item</C> (details and risk signals), <C>get_install_plan</C> (exactly what an install
+          would change for your tool). It never touches your machine. The key header is optional.
+        </Muted>
+        <Block label="Claude Code">{SAMPLES.remoteClaude}</Block>
+        <Block label="Cursor (~/.cursor/mcp.json) and other JSON clients">{SAMPLES.remoteJson}</Block>
+        <Block label="VS Code (mcp.json)">{SAMPLES.remoteVscode}</Block>
+        <Block label="Codex (~/.codex/config.toml; Windows %USERPROFILE%\.codex\config.toml; the key comes from DUOM_API_KEY)">{SAMPLES.remoteCodex}</Block>
+        <H3>Local MCP server (can install)</H3>
+        <Muted>
+          Runs on your machine with <C>{NPX} mcp</C>. Tools: <C>search_catalog</C>, <C>get_item</C> and <C>install_item</C>. Every <C>install_item</C>{" "}
+          shows you what will change and the risk signals in your tool and waits for you to approve. If your tool cannot ask you, it installs nothing
+          and gives the agent the CLI command to hand to you instead. Undo with <C>{NPX} undo</C>.
+        </Muted>
+        <Block label="Claude Code">{SAMPLES.localClaude}</Block>
+        <Block label="JSON clients">{SAMPLES.localJson}</Block>
+        <Muted>Then ask your agent things like &quot;find a skill for writing tests and install it for this project&quot;.</Muted>
+      </Section>
+
+      <Section id="rest" title="REST API">
+        <Muted>
+          JSON over HTTPS, read-only. Base URL: <C>{SITE}</C>. Names in paths keep their slashes, e.g. <C>/api/v1/items/skill/owner/repo/name</C>.
+        </Muted>
+        <Table
+          head={["Endpoint", "Returns"]}
+          rows={[
+            [<C key="1">GET /api/v1/items</C>, "A ranked page (30) of items: type, name, title, description, risk summary, popularity score (0-100), GitHub stars, weekly downloads."],
+            [<C key="2">GET /api/v1/items/&#123;name&#125;</C>, "One item: owner, repository, license, files (skills), members (stacks), risk signals with evidence, install options (MCP)."],
+            [<C key="3">GET /api/v1/install/&#123;name&#125;?client=</C>, "What an install changes for one tool. Same data the CLI uses."],
+            [<C key="4">GET /api/v1/servers</C>, <span key="4b">MCP servers only; same parameters as <C>/items</C>.</span>],
+          ]}
+        />
+        <Table
+          head={["Parameter", "Values"]}
+          rows={[
+            [<C key="a">type</C>, "mcp, skill, stack, rule, all. Default: all when q is given, else mcp."],
+            [<C key="b">q</C>, "Words to find in the name, title or description."],
+            [<C key="c">sort</C>, <span key="c2">popular (default; by the <a href="#popularity" className="underline">popularity score</a>), updated, new.</span>],
+            [<C key="d">cat</C>, "A category id, e.g. database, browser, dev, security."],
+            [<C key="e">run</C>, "MCP only: npx, uvx, docker, remote."],
+            [<C key="f">all=1</C>, "MCP only: include entries without a source repository or with test-like names."],
+            [<C key="g">page</C>, "0, 1, 2 ... Check hasMore in the response."],
+          ]}
+        />
+        <Block>{SAMPLES.rest}</Block>
+      </Section>
+
+      <Section id="makers" title="For makers">
+        <ul className="list-disc space-y-2 pl-5 text-muted">
+          <li>
+            <b className="text-fg">MCP servers</b> appear when you publish them to the official MCP Registry. If your server is under{" "}
+            <C>io.github.&lt;your login&gt;/</C>, sign in with that GitHub account to upload its icon on its page (PNG, JPEG or WebP, up to 1 MB).
+          </li>
+          <li>
+            <b className="text-fg">Skills</b> are imported from a list of public repositories, checked again every day. A skill is listed only if its
+            folder or repository has an open license (MIT, Apache-2.0, BSD, ISC, MPL-2.0, CC0, CC-BY, Unlicense) and its SKILL.md has a name and a
+            description. Self-service registration is coming:{" "}
+            <Link href="/makers" className="underline">
+              join the maker waitlist
+            </Link>
+            .
+          </li>
+          <li>
+            Is something of yours listed that you want removed, or credited wrongly?{" "}
+            <Link href="/report" className="underline">
+              Tell us
+            </Link>
+            .
+          </li>
+          <li>Icons are copied to DUOM and checked; DUOM never loads images from other sites in your browser.</li>
+        </ul>
+      </Section>
+
+      <Section id="popularity" title="Popularity score">
+        <Muted>
+          The &quot;Popular&quot; order and the number on each MCP server and skill is a score from 0 to 100. Each part is on a log scale, so a package
+          pulled a million times by bots or CI can&apos;t bury everything else, and a remote server with no package to download still scores on
+          stars, freshness and verification.
+        </Muted>
+        <Table
+          head={["Part", "Points", "Full points at"]}
+          rows={[
+            ["GitHub stars of the repo (only when the repo belongs to the server's own GitHub namespace)", "45 × log10(1 + stars) / 5", "100,000 stars"],
+            ["Weekly downloads: npm + PyPI packages the registry links to this server", "40 × log10(1 + downloads) / 7", "10,000,000 a week"],
+            ["Freshness: days since the last update", "10 × (1 − days / 365)", "updated today; 0 after a year"],
+            ["Verified domain namespace (com.stripe/…): the registry checked the domain by DNS or HTTP", "5", ""],
+          ]}
+        />
+        <Muted>
+          Downloads count only when the package is really this server&apos;s: the registry checks the package names the server, and for any npm
+          package over 1,000 downloads a week DUOM also checks that it declares the same GitHub repository. Numbers refresh once a day, in batches.
+          Skills score on their repository&apos;s stars and freshness. Stacks and rules are DUOM&apos;s own and have no score.
+        </Muted>
+      </Section>
+
+      <Section id="licenses" title="Licenses and credit">
+        <Muted>
+          Skills are other people&apos;s work. DUOM lists one only under an open license, and decides which license applies in this order: a LICENSE
+          file in the skill&apos;s own folder, then the <C>license:</C> field of its SKILL.md, then the repository&apos;s LICENSE. Licenses that forbid
+          commercial use are left out.
+        </Muted>
+        <Muted>
+          MIT, Apache-2.0 and similar licenses still require the copyright notice and license text to go with every copy. So every skill install
+          includes the license file (the repository&apos;s, when the skill folder has none) and a <C>DUOM-SOURCE.txt</C> with the original repository,
+          the commit and the license. Each skill page names the author and links the original repository.
+        </Muted>
+      </Section>
+
+      <Section id="troubleshooting" title="Troubleshooting">
+        <Table
+          head={["Problem", "What to do"]}
+          rows={[
+            ["No GitHub button on the sign-in page", "This site hasn't set up GitHub sign-in. Use email and password."],
+            ["has no documented skills folder / rules file", "That tool has no documented place for this type. Pick another --client, or copy the files by hand."],
+            ["already configured / already exists / already in that file", <span key="a">It is installed already. <C>{NPX} remove &lt;name&gt;</C> first, or leave it.</span>],
+            ["The config file is not plain JSON", "Your config has comments. Add the server by hand with the config shown on its page."],
+            ["No terminal to confirm in", <span key="t">Run the command yourself in a terminal, or add <C>--yes</C> after reading the details.</span>],
+            ["A one-click link does nothing", "Your tool may not be installed or may be too old. Use the command or the config instead."],
+            ["429 rate_limited", <span key="r">Wait a minute, or use an <a href="#api-keys" className="underline">API key</a>.</span>],
+          ]}
+        />
+      </Section>
+
+      <Section id="self-hosting" title="Self-hosting and development">
+        <Muted>Only needed to run your own DUOM or to work on DUOM itself. How to run it, the environment variables and admin setup are in the repository README.</Muted>
+      </Section>
+    </>
+  ),
+};

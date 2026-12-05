@@ -1,0 +1,17 @@
+{
+  "name": "duom",
+  "version": "1.0.0",
+  "description": "Install MCP servers, skills, rules and stacks into Claude Code, Cursor, VS Code, Codex, Gemini CLI and more, checked for risk first, with undo.",
+  "type": "module",
+  "bin": { "duom": "bin/duom.mjs" },
+  "files": ["bin", "src", "!src/*.test.mjs"],
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test src/files.test.mjs",
+    "prepublishOnly": "node -e \"import('./src/api.mjs').then(m => { if (!m.DEFAULT_API) { console.error('Set DEFAULT_API in src/api.mjs to the production URL first.'); process.exit(1) } })\""
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "zod": "4.6.7"
+  }
+}

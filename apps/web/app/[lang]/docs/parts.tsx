@@ -1,0 +1,145 @@
+// Building blocks shared by every language's docs: layout pieces, and the tables generated from the install code,
+// so the documented paths can't drift from what the CLI does.
+import type { ReactNode } from "react";
+import { CLIENTS } from "@/lib/install-config";
+import { CLIENT_TARGETS } from "@/lib/item-install";
+import { Code } from "@/app/code";
+
+import { SITE } from "@/lib/site";
+export { SITE };
+export const NPX = "npx duom@1"; // pinned major: a future breaking 2.x never runs from an old copy-pasted command
+
+export type DocsContent = { title: string; intro: ReactNode; toc: [string, string][]; body: ReactNode };
+
+// Wraps instead of scrolling sideways, with a copy button.
+export const Block = ({ children, label }: { children: string; label?: string }) => <Code text={children} label={label} wrap />;
+
+export function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+  return (
+    <section id={id} className="scroll-mt-16 space-y-3 lg:scroll-mt-6">
+      <h2 className="text-xl font-semibold">
+        <a href={`#${id}`} className="hover:underline">
+          {title}
+        </a>
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+export const Muted = ({ children }: { children: ReactNode }) => <p className="text-muted">{children}</p>;
+export const C = ({ children }: { children: ReactNode }) => <code className="rounded bg-surface px-1 font-mono text-[13px] text-fg">{children}</code>;
+export const H3 = ({ children }: { children: ReactNode }) => <h3 className="pt-2 font-semibold">{children}</h3>;
+
+export function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
+  return (
+    <div className="overflow-x-auto rounded-card border border-line">
+      <table className="w-full text-left text-[13px]">
+        <thead className="border-b border-line text-muted">
+          <tr>
+            {head.map((h) => (
+              <th key={h} className="px-3 py-2 font-medium">
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-line">
+          {rows.map((r, i) => (
+            <tr key={i}>
+              {r.map((cell, j) => (
+                <td key={j} className="px-3 py-2 align-top">
+                  {cell}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+// MCP config locations per tool. `how` names the three install methods in the reader's language.
+export function McpClientsTable({ head, how }: { head: string[]; how: { deeplink: string; command: string; snippet: string; linux: string } }) {
+  return (
+    <Table
+      head={head}
+      rows={CLIENTS.map((x) => ({ ...x, p: x.file.path as { default: string; win32?: string; darwin?: string } })).map((c) => [
+        c.label,
+        how[c.method],
+        <span key={c.id}>
+          <C>{c.p.darwin ?? c.p.default}</C>
+          {c.p.darwin && (
+            <>
+              {" "}
+              ({how.linux} <C>{c.p.default}</C>)
+            </>
+          )}
+        </span>,
+        <C key={`${c.id}w`}>{c.p.win32 ?? c.p.default.replace("~", "%USERPROFILE%")}</C>,
+      ])}
+    />
+  );
+}
+
+export function SkillFoldersTable({ head, unsupported, docs }: { head: string[]; unsupported: string; docs: string }) {
+  return (
+    <Table
+      head={head}
+      rows={Object.entries(CLIENT_TARGETS).map(([id, t]) => [
+        t.label,
+        t.skills ? <C key={id}>{t.skills.folder}/&lt;name&gt;/</C> : <span key={id}>{unsupported}</span>,
+        t.skills ? <C key={`${id}g`}>{t.skills.global}/&lt;name&gt;/</C> : "",
+        <a key={`${id}s`} href={t.source} target="_blank" rel="noopener noreferrer" className="underline">
+          {t.label} {docs}
+        </a>,
+      ])}
+    />
+  );
+}
+
+export function RuleFilesTable({ head, unsupported }: { head: string[]; unsupported: string }) {
+  return <Table head={head} rows={Object.entries(CLIENT_TARGETS).map(([id, t]) => [t.label, t.rules ? <C key={id}>{t.rules}</C> : unsupported])} />;
+}
+
+export const CLIENT_IDS = CLIENTS.map((c) => c.id).join(", ");
+
+// Code samples are the same in every language (only their labels are translated).
+export const SAMPLES = {
+  quick: `${NPX} add stack/nextjs-supabase --client claude-code`,
+  mcp: `${NPX} add io.github.mongodb-js/mongodb-mcp-server --client cursor
+${NPX} add com.stripe/mcp --client codex --option 1`,
+  skill: `${NPX} add skill/anthropics/skills/frontend-design --client claude-code
+${NPX} add skill/obra/superpowers/test-driven-development --client cursor --global`,
+  rule: `${NPX} add rule/nextjs --client codex         # AGENTS.md
+${NPX} add rule/supabase --client claude-code  # CLAUDE.md`,
+  stack: `${NPX} add stack/nextjs-supabase --client cursor`,
+  cli: `${NPX} add <name> [--client <tool>] [--global] [--option N] [--yes] [--allow-high]
+${NPX} remove <name>
+${NPX} undo
+${NPX} mcp`,
+  keys: `curl -H "Authorization: Bearer duom_live_..." "${SITE}/api/v1/items?q=postgres"
+export DUOM_API_KEY=duom_live_...   # macOS / Linux
+setx DUOM_API_KEY duom_live_...     # Windows`,
+  remoteClaude: `claude mcp add --transport http duom ${SITE}/mcp --header "Authorization: Bearer duom_live_..."`,
+  remoteJson: `{
+  "mcpServers": {
+    "duom": { "url": "${SITE}/mcp", "headers": { "Authorization": "Bearer duom_live_..." } }
+  }
+}`,
+  remoteVscode: `{
+  "servers": {
+    "duom": { "type": "http", "url": "${SITE}/mcp", "headers": { "Authorization": "Bearer duom_live_..." } }
+  }
+}`,
+  remoteCodex: `[mcp_servers.duom]
+url = "${SITE}/mcp"
+bearer_token_env_var = "DUOM_API_KEY"
+
+# codex mcp add duom --url ${SITE}/mcp --bearer-token-env-var DUOM_API_KEY`,
+  localClaude: `claude mcp add duom-local -- npx -y duom@1 mcp`,
+  localJson: `{ "mcpServers": { "duom-local": { "command": "npx", "args": ["-y", "duom@1", "mcp"] } } }`,
+  rest: `curl "${SITE}/api/v1/items?type=skill&q=testing&sort=popular"
+curl "${SITE}/api/v1/install/rule/nextjs?client=claude-code"`,
+};

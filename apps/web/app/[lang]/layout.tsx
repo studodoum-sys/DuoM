@@ -1,0 +1,96 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { JetBrains_Mono } from "next/font/google";
+import { getSession } from "@/lib/auth";
+import { hasLocale, LOCALES } from "@/lib/i18n/config";
+import { getDict } from "@/lib/i18n";
+import { getT } from "@/lib/i18n/server";
+import { isAdmin } from "@/lib/permissions";
+import { SignInLink } from "@/app/auth-buttons";
+import { I18nProvider, LanguageSelect } from "@/app/i18n";
+import { NavTabs } from "@/app/nav-tabs";
+import { ProfileMenu } from "@/app/profile-menu";
+// Pretendard, self-hosted and split by Unicode range: a Korean page only downloads the glyph chunks it uses.
+import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
+import "@/app/globals.css";
+
+const mono = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"] });
+
+export async function generateStaticParams() {
+  return LOCALES.map((lang) => ({ lang }));
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return { title: { default: t.meta.title, template: "%s · DUOM" }, description: t.meta.description };
+}
+
+export default async function RootLayout({ children, params }: LayoutProps<"/[lang]">) {
+  const { lang } = await params;
+  if (!hasLocale(lang)) notFound();
+  const t = getDict(lang);
+  return (
+    <html lang={lang} className={`${mono.variable} antialiased`} suppressHydrationWarning>
+      <head>
+        {/* The saved theme, applied before the first paint so a light-mode page never flashes dark. Same rule as apply() in theme.tsx. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var t=localStorage.getItem("theme");if(t==="light"||(t==="system"&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.dataset.theme="light"}catch(e){}`,
+          }}
+        />
+      </head>
+      <body className="min-h-screen">
+        <I18nProvider lang={lang} t={t}>
+          <header className="mb-6 border-b border-line">
+            <nav className="mx-auto flex h-16 max-w-[1280px] items-center gap-7 px-6">
+              <Link href="/" aria-label={t.nav.home} className="mr-auto flex items-center">
+                <span className="block h-[19px] w-[69px] overflow-hidden">
+                  {/* The logo file is white on black with wide padding: crop to the wordmark, screen away the black. */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/duom-logo.png" alt="DUOM" className="logo -ml-[3.5px] -mt-[9.5px] h-[38px] w-[76px] max-w-none mix-blend-screen" />
+                </span>
+              </Link>
+              <Suspense fallback={null}>
+                <NavTabs />
+              </Suspense>
+              <LanguageSelect className="hidden h-8 sm:block" />
+              <Suspense fallback={<span className="h-9 w-9" />}>
+                <Account />
+              </Suspense>
+            </nav>
+          </header>
+          <main className="mx-auto max-w-[1280px] px-6 pb-16">{children}</main>
+          <footer className="mx-auto flex max-w-[1280px] flex-wrap items-center gap-x-5 gap-y-2 border-t border-line px-6 py-8 text-[13px] text-muted">
+            <span>{t.footer.tagline}</span>
+            <span className="flex-1" />
+            {(
+              [
+                ["/docs", t.footer.docs],
+                ["/makers", t.footer.makers],
+                ["/report", t.footer.report],
+                ["/terms", t.footer.terms],
+                ["/privacy", t.footer.privacy],
+              ] as const
+            ).map(([href, label]) => (
+              <Link key={href} href={href} className="hover:text-fg">
+                {label}
+              </Link>
+            ))}
+            {/* Anyone can switch language here, signed in or not. */}
+            <LanguageSelect className="sm:hidden" />
+          </footer>
+        </I18nProvider>
+      </body>
+    </html>
+  );
+}
+
+async function Account() {
+  const [session, t] = await Promise.all([getSession(), getT()]);
+  if (!session)
+    return <SignInLink label={t.nav.signIn} className="press rounded-full border border-line px-4 py-1.5 text-[14px] font-medium text-fg transition-colors hover:border-muted hover:bg-surface" />;
+  const u = session.user;
+  return <ProfileMenu name={u.name} email={u.email} image={u.image} admin={isAdmin(u)} />;
+}

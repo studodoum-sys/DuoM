@@ -1,0 +1,157 @@
+import Link from "next/link";
+import { connection } from "next/server";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { getServer, httpsOnly } from "@/lib/catalog";
+import { installOptions } from "@/lib/install-config";
+import { runLabel } from "@/lib/catalog-params";
+import { ago, dateLong, num } from "@/lib/format";
+import { fmt } from "@/lib/i18n/config";
+import { getLang, getT } from "@/lib/i18n/server";
+import { docInLang, inLang } from "@/lib/translate-page";
+import { TranslatedDoc } from "@/app/translated-doc";
+import { Description } from "@/app/description";
+import { ServerIcon } from "@/app/server-card";
+import { SignalsPanel } from "@/app/signals-panel";
+import { getSession } from "@/lib/auth";
+import { canEditServer } from "@/lib/permissions";
+import { getReadme, readmeBase } from "@/lib/readme";
+import { IconEditor } from "./icon-editor";
+import { InstallPanel } from "./install-tabs";
+import { Readme } from "./readme";
+
+export default function ServerPage({ params }: PageProps<"/[lang]/servers/[...name]">) {
+  return (
+    <Suspense fallback={null}>
+      <Detail params={params} />
+    </Suspense>
+  );
+}
+
+const ext = { target: "_blank", rel: "noopener noreferrer ugc nofollow" };
+const SOURCE: Record<string, string> = { npm: "npm", pypi: "PyPI", mcpb: "MCPB", nuget: "NuGet", cargo: "crates.io" };
+
+async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "params">) {
+  await connection(); // DB rows build Date objects: render at request time
+  const name = (await params).name.map(decodeURIComponent).join("/");
+  const [found, t, lang] = await Promise.all([getServer(name), getT(), getLang()]);
+  const s = found && (await inLang([found], lang))[0];
+  if (!s) notFound();
+  const source = (r: string) => (r === "oci" ? t.item.dockerImage : (SOURCE[r] ?? r));
+
+  const json = s.serverJson;
+  const options = installOptions(json);
+  const highSignals = s.signals.filter((x) => x.severity === "high").map((x) => x.message);
+  const website = httpsOnly(s.websiteUrl);
+  const repo = httpsOnly(s.repoUrl);
+  const subfolder = (json.repository as { subfolder?: string } | undefined)?.subfolder;
+  const base = readmeBase(s.repoUrl, subfolder);
+  const [readme, session] = await Promise.all([getReadme({ ...s, subfolder }), getSession()]);
+  const doc = readme ? await docInLang(s.name, readme, lang) : null;
+  const canEdit = canEditServer(session?.user as { role?: string; githubLogin?: string } | undefined, s.name);
+
+  const owner = website ?? repo;
+  const meta: [string, React.ReactNode][] = [
+    [t.item.metaCategory, t.categories[s.category]],
+    [t.item.metaRuns, s.kinds.map(runLabel).join(", ")],
+    ...(json.packages?.length
+      ? [[t.item.metaPackage, <span key="p" className="font-mono text-[12px]">{json.packages.map((p) => `${source(p.registryType)} ${p.identifier}`).join(", ")}</span>] as [string, React.ReactNode]]
+      : []),
+    ...(s.weeklyDownloads != null ? [[t.item.metaDownloads, num(s.weeklyDownloads, lang)] as [string, React.ReactNode]] : []),
+    ...(s.stars != null ? [[t.item.metaStars, num(s.stars, lang)] as [string, React.ReactNode]] : []),
+    [
+      t.item.metaPopularity,
+      <Link key="pop" href="/docs#popularity" className="underline decoration-line underline-offset-2 hover:decoration-fg">
+        {Math.round(s.popularity)}
+      </Link>,
+    ],
+    [
+      t.item.metaUpdated,
+      <span key="u">
+        {dateLong(s.registryUpdatedAt, lang)} <span className="text-muted">({ago(s.registryUpdatedAt, lang)})</span>
+      </span>,
+    ],
+    [t.item.metaVersion, <span key="v" className="font-mono text-[12px]">{s.version}</span>],
+    [t.item.metaLicense, s.license ?? t.item.licenseUnknown],
+    [t.item.metaId, <span key="id" className="break-all font-mono text-[12px]">{s.name}</span>],
+    [t.item.metaSource, t.item.sourceRegistry],
+  ];
+
+  return (
+    <article className="fade-in space-y-6 pt-4">
+      <header className="space-y-3 border-b border-line pb-6">
+        <div className="flex items-start gap-4">
+          <ServerIcon icon={s.icon} name={s.name} title={s.title} size={64} />
+          <div className="min-w-0 flex-1 space-y-1">
+            <h1 className="text-2xl font-semibold">{s.title}</h1>
+            <div className="flex flex-wrap items-center gap-x-3 text-muted">
+              {/* One link for the maker: their site if they list one, else the repository's owner. */}
+              {owner ? (
+                <a href={owner} {...ext} className="hover:text-fg">
+                  {s.ownerName} ↗
+                </a>
+              ) : (
+                <span>{s.ownerName}</span>
+              )}
+              {repo && website && (
+                <a href={repo} {...ext} className="hover:text-fg">
+                  {t.item.repository}
+                </a>
+              )}
+              <a href={`/report?item=${encodeURIComponent(s.name)}`} className="hover:text-fg">
+                {t.item.report}
+              </a>
+            </div>
+          </div>
+        </div>
+        <Description s={s} t={t} />
+        {canEdit && <IconEditor name={s.name} uploaded={s.iconSource === "upload"} />}
+      </header>
+
+      <div className="grid gap-8 md:grid-cols-[1fr_300px]">
+        <section className="min-w-0 space-y-3">
+          <h2 className="text-[17px] font-semibold">{t.item.install}</h2>
+          {options.length ? (
+            <InstallPanel options={options} highSignals={highSignals} />
+          ) : (
+            <p className="text-muted">{fmt(t.item.noInstall, { kinds: s.kinds.join(", ") })}</p>
+          )}
+          <h2 className="pt-8 text-[17px] font-semibold">{t.item.about}</h2>
+          {readme && base ? (
+            <TranslatedDoc
+              original={<Readme md={readme} base={base} />}
+              translated={doc?.translated ? <Readme md={doc.md} base={base} /> : undefined}
+              pending={!!doc?.pending}
+            />
+          ) : (
+            <p className="text-muted">
+              {base ? t.item.noReadme : t.item.githubOnly} {s.description}
+            </p>
+          )}
+        </section>
+
+        <aside className="min-w-0 space-y-4">
+          <SignalsPanel
+            signals={s.signals}
+            count={s.signalCount}
+            level={s.signalLevel}
+            type="mcp"
+            kinds={s.kinds}
+            note={t.signals.noteMcp}
+          />
+          <div className="rounded-card border border-line bg-surface p-4">
+            <h2 className="mb-3 text-[13px] font-semibold">{t.item.details}</h2>
+            <dl className="space-y-2.5 text-[13px]">
+              {meta.map(([k, v]) => (
+                <div key={k} className="grid grid-cols-[104px_1fr] gap-3">
+                  <dt className="text-muted">{k}</dt>
+                  <dd className="min-w-0">{v}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </aside>
+      </div>
+    </article>
+  );
+}
