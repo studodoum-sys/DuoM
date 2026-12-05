@@ -455,6 +455,11 @@ export const en = {
     fallbackEn: "",
   },
   mail: {
+    resetLead: "Here is your code to reset your DuoM password.",
+    verifyLead: "Here is your code to confirm your email on DuoM.",
+    expires: "Enter it on DuoM within 10 minutes.",
+    ignore: "If you didn't ask for this, you can ignore this email.",
+    ignoreReset: "If you didn't ask for this, you can ignore this email. Your password stays the same.",
     resetSubject: "Your DuoM password reset code",
     resetBody: "Your DuoM password reset code:\n\n{code}\n\nEnter it on the DuoM page within 10 minutes. If you didn't ask for this, ignore this email; your password stays the same.",
     verifySubject: "Your DuoM email check code",

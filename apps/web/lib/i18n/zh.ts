@@ -467,6 +467,11 @@ export const zh: Dict = {
     fallbackEn: "中文译本正在准备中,以下显示英文文本。",
   },
   mail: {
+    resetLead: "这是重置 DuoM 密码的验证码。",
+    verifyLead: "这是在 DuoM 验证邮箱地址的验证码。",
+    expires: "请在 10 分钟内在 DuoM 页面输入。",
+    ignore: "如果不是你本人操作，请忽略此邮件。",
+    ignoreReset: "如果不是你本人操作，请忽略此邮件。密码不会改变。",
     resetSubject: "DuoM 密码重置验证码",
     resetBody: "你的 DuoM 密码重置验证码：\n\n{code}\n\n请在 10 分钟内在 DuoM 页面输入。如果不是你本人操作，请忽略此邮件，你的密码不会改变。",
     verifySubject: "DuoM 邮箱验证码",

@@ -467,6 +467,11 @@ export const ko: Dict = {
     fallbackEn: "",
   },
   mail: {
+    resetLead: "DuoM 비밀번호를 다시 정하는 코드예요.",
+    verifyLead: "DuoM에서 이메일 주소를 확인하는 코드예요.",
+    expires: "10분 안에 DuoM 화면에 입력하세요.",
+    ignore: "내가 요청하지 않았다면 이 메일은 무시하세요.",
+    ignoreReset: "내가 요청하지 않았다면 이 메일은 무시하세요. 비밀번호는 바뀌지 않아요.",
     resetSubject: "DuoM 비밀번호 재설정 코드",
     resetBody: "DuoM 비밀번호 재설정 코드예요:\n\n{code}\n\n10분 안에 DuoM 화면에 입력하세요. 내가 요청하지 않았다면 이 메일은 무시하세요. 비밀번호는 바뀌지 않아요.",
     verifySubject: "DuoM 이메일 확인 코드",
