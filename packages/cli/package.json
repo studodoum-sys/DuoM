@@ -7,7 +7,7 @@
   "files": ["bin", "src", "!src/*.test.mjs"],
   "engines": { "node": ">=20" },
   "scripts": {
-    "test": "node --test src/files.test.mjs",
+    "test": "node --test src/files.test.mjs src/gateway.test.mjs",
     "prepublishOnly": "node -e \"import('./src/api.mjs').then(m => { if (!m.DEFAULT_API) { console.error('Set DEFAULT_API in src/api.mjs to the production URL first.'); process.exit(1) } })\""
   },
   "dependencies": {

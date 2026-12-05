@@ -1,10 +1,12 @@
 // Local MCP server (stdio): lets an agent search DUOM and install an item (MCP server, skill, rule, stack) on this machine.
 // Every install needs the user's approval through MCP elicitation; without it the tool refuses and hands back the CLI command.
+// use_server/call_tool: the agent can also run a catalog server right away; the user approves each server once per session.
 import { homedir } from "node:os";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
-import { api } from "./api.mjs";
+import { api, installInfo } from "./api.mjs";
+import { Gateway, hasCommand, KEYS_FILE, loadKeys, resolveLaunch } from "./gateway.mjs";
 import { prepare } from "./items.mjs";
 
 const CLIENTS = ["cursor", "vscode", "lmstudio", "claude-code", "codex", "grok", "gemini"];
@@ -73,6 +75,98 @@ export async function serve() {
       }
       return text(`${lines.join("\n")}\nUndo with: npx duom@1 undo (or npx duom@1 remove <name>)`);
     },
+  );
+
+  const gateway = new Gateway();
+  process.on("exit", () => gateway.killAll());
+  const where = (spec) => (spec.type === "stdio" ? [spec.command, ...spec.args].join(" ") : `connects to ${spec.url}`);
+
+  server.registerTool(
+    "use_server",
+    {
+      description:
+        "Start a DUOM MCP server on this machine so you can use its tools now, with call_tool. The user approves each server once " +
+        "per session (they see the exact command, the keys it reads and its risk signals). Returns the server's tools. " +
+        `API keys are never passed through you: the user puts them in ${KEYS_FILE} (NAME=value) or their environment.`,
+      inputSchema: {
+        name: z.string().max(300).describe("MCP server name from search_catalog, e.g. io.github.owner/repo"),
+        option: z.number().int().min(0).max(10).optional().describe("Launch option index; default: the first one that can run here"),
+      },
+      annotations: { openWorldHint: true },
+    },
+    async ({ name, option }) => {
+      if (gateway.has(name)) return text({ server: name, tools: await gateway.tools(name) });
+      const info = await installInfo(name, "claude-code"); // the launch is the same for every client; the API just needs one
+      if (!info.options?.length) return text(`${name} has no way to run it (type ${info.type}). Only MCP servers can be used with use_server.`);
+      const key = name.split("/").pop().replace(/[^\w-]/g, "-");
+      const keys = loadKeys(homedir());
+      const tried = (option === undefined ? info.options.map((o, i) => [o, i]) : [[info.options[option], option]]).map(([o, i]) => {
+        if (!o) return { i, why: [`no option ${i}`] };
+        const r = resolveLaunch(o.launch, key, keys);
+        if (o.launch.type === "stdio" && !hasCommand(o.launch.command)) r.missing.push(`the "${o.launch.command}" command on this machine`);
+        return { i, o, r, why: r.missing };
+      });
+      const pick = tried.find((t) => t.o && !t.why.length);
+      if (!pick)
+        return text(
+          `Not started: no launch option of ${name} can run yet.\n` +
+            tried.map((t) => `  option ${t.i}${t.o ? ` (${t.o.option})` : ""}: needs ${t.why.join(", ")}`).join("\n") +
+            `\nAsk the user to add the missing keys to ${KEYS_FILE} as NAME=value (or ${key}.NAME=value for this server only), ` +
+            "or to install the missing command. Never ask them to paste key values into the chat.",
+        );
+      if (!server.server.getClientCapabilities()?.elicitation)
+        return text("Not started: this client cannot ask the user for approval, and DUOM never runs a server without it.");
+      const high = info.signals.filter((s) => s.severity === "high");
+      const used = pick.o.launch.type === "stdio" ? pick.o.launch.env : pick.o.launch.headers;
+      const details = [
+        `${info.title} (${info.name}) v${info.version}`,
+        `Will run: ${where(pick.r.spec)}`,
+        used.length ? `Reads these keys from ${KEYS_FILE} or your environment: ${used.join(", ")}` : "Reads no keys",
+        info.signals.length ? "Risk signals:" : "Risk signals: none found in registry metadata (code not scanned; not a safety guarantee)",
+        ...info.signals.map((s) => `  [${s.severity}] ${s.message} (${s.evidence})`),
+        "Approval lasts until this session ends.",
+      ].join("\n");
+      const answer = await server.server.elicitInput({
+        message: `Start this MCP server for the agent to use?\n\n${details}${high.length ? "\n\nWARNING: high risk signals above." : ""}`,
+        requestedSchema: {
+          type: "object",
+          properties: { approve: { type: "boolean", title: high.length ? "I read the high risk signals and want to run it" : "Run it" } },
+          required: ["approve"],
+        },
+      });
+      if (answer.action !== "accept" || answer.content?.approve !== true) return text("Not started: the user did not approve.");
+      try {
+        return text({ server: name, tools: await gateway.start(name, pick.r.spec) });
+      } catch (e) {
+        return text(`Could not start ${name}: ${e.message}`);
+      }
+    },
+  );
+
+  server.registerTool(
+    "call_tool",
+    {
+      description: "Call a tool of a server started with use_server. Returns that tool's result as is.",
+      inputSchema: {
+        server: z.string().max(300),
+        tool: z.string().max(200),
+        arguments: z.record(z.string(), z.unknown()).optional(),
+      },
+      annotations: { openWorldHint: true },
+    },
+    async ({ server: id, tool, arguments: args }) => {
+      try {
+        return await gateway.call(id, tool, args);
+      } catch (e) {
+        return { ...text(e.message), isError: true };
+      }
+    },
+  );
+
+  server.registerTool(
+    "stop_server",
+    { description: "Stop a server started with use_server.", inputSchema: { server: z.string().max(300) } },
+    async ({ server: id }) => text((await gateway.stop(id)) ? `Stopped ${id}.` : `${id} was not running.`),
   );
 
   await server.connect(new StdioServerTransport());

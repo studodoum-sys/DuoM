@@ -247,6 +247,9 @@ export const ko: DocsContent = {
           내용과 위험 신호를 도구 안에서 보여 주고 승인을 기다려요. 도구가 물어볼 수 없으면 아무것도 설치하지 않고, 대신 사용자에게 전달할 CLI 명령을
           에이전트에게 줘요. 되돌리려면 <C>{NPX} undo</C>.
         </Muted>
+        <Muted>
+          에이전트가 서버를 바로 실행해서 쓰게 할 수도 있어요. <C>use_server</C>는 처음 한 번 승인을 받고(실행될 명령, 읽는 키 이름, 위험 신호를 보여 줘요) 서버를 띄우고, <C>call_tool</C>로 그 서버의 도구를 쓰고, <C>stop_server</C>로 꺼요. 승인은 세션 동안 유지되고, 세션이 끝나면 서버도 모두 꺼져요. 키는 에이전트를 거치지 않아요. <C>~/.duom/keys.env</C>에 <C>NAME=value</C>로 넣거나 환경 변수로 설정하세요.
+        </Muted>
         <Block label="Claude Code">{SAMPLES.localClaude}</Block>
         <Block label="JSON 클라이언트">{SAMPLES.localJson}</Block>
         <Muted>그다음 에이전트에게 &quot;테스트 작성용 스킬을 찾아서 이 프로젝트에 설치해 줘&quot;처럼 말해 보세요.</Muted>

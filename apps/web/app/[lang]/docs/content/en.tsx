@@ -249,6 +249,9 @@ export const en: DocsContent = {
           shows you what will change and the risk signals in your tool and waits for you to approve. If your tool cannot ask you, it installs nothing
           and gives the agent the CLI command to hand to you instead. Undo with <C>{NPX} undo</C>.
         </Muted>
+        <Muted>
+          It can also run a server for the agent to use right away: <C>use_server</C> starts it once you approve it (you see the exact command, the names of the keys it reads and its risk signals), <C>call_tool</C> uses its tools and <C>stop_server</C> stops it. Approval lasts for the session, and every server stops when it ends. Keys never pass through the agent: put them in <C>~/.duom/keys.env</C> as <C>NAME=value</C>, or in your environment.
+        </Muted>
         <Block label="Claude Code">{SAMPLES.localClaude}</Block>
         <Block label="JSON clients">{SAMPLES.localJson}</Block>
         <Muted>Then ask your agent things like &quot;find a skill for writing tests and install it for this project&quot;.</Muted>
