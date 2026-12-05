@@ -2,21 +2,21 @@ import Link from "next/link";
 import { Block, C, CLIENT_IDS, H3, McpClientsTable, Muted, NPX, RuleFilesTable, SAMPLES, Section, SITE, SkillFoldersTable, Table, type DocsContent } from "../parts";
 
 export const en: DocsContent = {
-  title: "DUOM docs",
+  title: "DuoM docs",
   intro:
-    "DUOM finds MCP servers, skills, rules and ready-made stacks for your coding agent, checks them for risk, and installs them into the tool you use with one command. Everything here works the same from the website, the CLI, the REST API and over MCP.",
+    "DuoM finds MCP servers, skills, rules and ready-made stacks for your coding agent, checks them for risk, and installs them into the tool you use with one command. Everything here works the same from the website, the CLI, the REST API and over MCP.",
   toc: [
-    ["what", "What is in DUOM"],
+    ["what", "What is in DuoM"],
     ["quick-start", "Quick start"],
     ["install-mcp", "Install an MCP server"],
     ["install-skill", "Install a skill"],
     ["install-rule", "Install a rule"],
     ["install-stack", "Install a stack"],
-    ["cli", "DUOM CLI reference"],
+    ["cli", "DuoM CLI reference"],
     ["risk", "Risk signals"],
     ["sign-in", "Accounts and sign-in"],
     ["api-keys", "API keys"],
-    ["agents", "Use DUOM from an AI agent"],
+    ["agents", "Use DuoM from an AI agent"],
     ["rest", "REST API"],
     ["makers", "For makers"],
     ["popularity", "Popularity score"],
@@ -26,19 +26,19 @@ export const en: DocsContent = {
   ],
   body: (
     <>
-      <Section id="what" title="What is in DUOM">
+      <Section id="what" title="What is in DuoM">
         <Table
           head={["Type", "What it is", "Where it lands", "Name looks like"]}
           rows={[
             ["MCP server", "A program that gives the agent new tools (GitHub, a database, a browser).", "Your client's MCP config file", <C key="m">io.github.owner/repo</C>],
             ["Skill", "A folder with a SKILL.md: instructions (and sometimes scripts) the agent loads when a task needs them. One standard read by Claude Code, Codex, Cursor, Gemini CLI and others.", "Your tool's skills folder (see below)", <C key="s">skill/owner/repo/name</C>],
-            ["Rule", "Coding rules for one framework, written by DUOM, that the agent reads on every task.", "AGENTS.md, CLAUDE.md or GEMINI.md", <C key="r">rule/nextjs</C>],
+            ["Rule", "Coding rules for one framework, written by DuoM, that the agent reads on every task.", "AGENTS.md, CLAUDE.md or GEMINI.md", <C key="r">rule/nextjs</C>],
             ["Stack", "A ready-made set of MCP servers, skills and rules for one situation, e.g. Next.js + Supabase.", "Each member in its own place", <C key="k">stack/nextjs-supabase</C>],
           ]}
         />
         <Muted>
           MCP servers come from the official MCP Registry and are updated automatically. Skills are imported from public GitHub repositories, only
-          when their license allows it, pinned to the exact commit DUOM checked. Rules and stacks are written by DUOM.
+          when their license allows it, pinned to the exact commit DuoM checked. Rules and stacks are written by DuoM.
         </Muted>
       </Section>
 
@@ -47,32 +47,32 @@ export const en: DocsContent = {
           <li>Find something with the tabs at the top (MCP, Skills, Stacks, Rules) or the search box, which looks through every type.</li>
           <li>Open it and read the risk signals on the right. A high signal is marked ⬣ and asks you to confirm before anything installs.</li>
           <li>
-            Under <b>Install</b>, pick your tool. DUOM remembers it for next time. Then either click <b>Add to …</b> (one-click links for Cursor,
+            Under <b>Install</b>, pick your tool. DuoM remembers it for next time. Then either click <b>Add to …</b> (one-click links for Cursor,
             VS Code and LM Studio) or copy the command.
           </li>
           <li>
-            Changed your mind? <C>{NPX} remove &lt;name&gt;</C> takes out exactly what DUOM added, and <C>{NPX} undo</C> takes out the last add.
+            Changed your mind? <C>{NPX} remove &lt;name&gt;</C> takes out exactly what DuoM added, and <C>{NPX} undo</C> takes out the last add.
           </li>
         </ol>
         <Block label="the same from a terminal, in your project folder">{SAMPLES.quick}</Block>
       </Section>
 
       <Section id="install-mcp" title="Install an MCP server">
-        <Muted>Every server page offers the ways your tool supports. All of them install the version DUOM checked, never @latest.</Muted>
+        <Muted>Every server page offers the ways your tool supports. All of them install the version DuoM checked, never @latest.</Muted>
         <McpClientsTable
           head={["Tool", "How", "Config file (macOS / Linux)", "Windows"]}
           how={{ deeplink: "One-click link (also a command and a config)", command: "Terminal command", snippet: "Config snippet", linux: "Linux" }}
         />
-        <Block label="with the DUOM CLI (works for every tool above; --option picks another way to run it)">{SAMPLES.mcp}</Block>
+        <Block label="with the DuoM CLI (works for every tool above; --option picks another way to run it)">{SAMPLES.mcp}</Block>
         <Muted>
           API keys are never put into links or commands. The config gets an empty value (for example <C>&quot;GITHUB_TOKEN&quot;: &quot;&quot;</C>) and
-          the page lists what to fill in under <b>What you need</b>. DUOM never sees your keys.
+          the page lists what to fill in under <b>What you need</b>. DuoM never sees your keys.
         </Muted>
       </Section>
 
       <Section id="install-skill" title="Install a skill">
         <Muted>
-          A skill is a folder. Installing it means copying that folder, at the commit DUOM checked, into the place your tool reads skills from. By
+          A skill is a folder. Installing it means copying that folder, at the commit DuoM checked, into the place your tool reads skills from. By
           default it goes into the current project; add <C>--global</C> to make it available in every project.
         </Muted>
         <SkillFoldersTable head={["Tool", "Project folder", "With --global", "Checked against"]} unsupported="Not supported: no documented skills folder" docs="docs" />
@@ -81,22 +81,22 @@ export const en: DocsContent = {
           Without <C>--client</C> a skill goes to <C>.agents/skills</C>, the shared folder Codex, Cursor, VS Code and Gemini CLI read. Claude Code does
           not read it, so pass <C>--client claude-code</C> there. Each folder above comes from that tool&apos;s own documentation (checked December
           2026); a tool with no documented folder is refused instead of guessed. Gemini CLI marks skills as a newer feature, and some Cursor users
-          report <C>.agents/skills</C> being picked up unreliably, which is why DUOM uses <C>.cursor/skills</C> for Cursor. DUOM refuses to overwrite a
+          report <C>.agents/skills</C> being picked up unreliably, which is why DuoM uses <C>.cursor/skills</C> for Cursor. DuoM refuses to overwrite a
           folder that already exists. The skill&apos;s license file and a <C>DUOM-SOURCE.txt</C> notice (where it came from) are installed with it.
         </Muted>
       </Section>
 
       <Section id="install-rule" title="Install a rule">
         <Muted>
-          A rule is a block of text added to the instructions file your agent reads on every task. DUOM never rewrites that file: it adds one block
+          A rule is a block of text added to the instructions file your agent reads on every task. DuoM never rewrites that file: it adds one block
           between markers (<C>&lt;!-- duom:rule/nextjs --&gt;</C> … <C>&lt;!-- /duom:rule/nextjs --&gt;</C>) at the end. The same rule is never added
           twice, and <C>{NPX} remove rule/nextjs</C> takes out only that block, keeping anything you changed in the file since.
         </Muted>
         <RuleFilesTable head={["Tool", "File in your project"]} unsupported="Not supported: no documented rules file" />
         <Muted>
           Claude Code reads <C>CLAUDE.md</C>, and reads <C>AGENTS.md</C> only when there is no CLAUDE.md. So when your project has an AGENTS.md but no
-          CLAUDE.md, DUOM creates CLAUDE.md starting with <C>@AGENTS.md</C> (the import Anthropic documents), and your AGENTS.md keeps being read. If
-          the rule is already in an AGENTS.md that CLAUDE.md imports, DUOM doesn&apos;t add it again, so Claude doesn&apos;t read it twice.
+          CLAUDE.md, DuoM creates CLAUDE.md starting with <C>@AGENTS.md</C> (the import Anthropic documents), and your AGENTS.md keeps being read. If
+          the rule is already in an AGENTS.md that CLAUDE.md imports, DuoM doesn&apos;t add it again, so Claude doesn&apos;t read it twice.
         </Muted>
         <Block>{SAMPLES.rule}</Block>
       </Section>
@@ -114,7 +114,7 @@ export const en: DocsContent = {
         </Muted>
       </Section>
 
-      <Section id="cli" title="DUOM CLI reference">
+      <Section id="cli" title="DuoM CLI reference">
         <Muted>
           Runs with Node.js 20 or newer; nothing to install beforehand. The examples pin the major version (<C>duom@1</C>) so a later incompatible
           release never runs from a command you copied earlier. Before it writes anything it prints what will change and the risk signals, then
@@ -127,7 +127,7 @@ export const en: DocsContent = {
             [<C key="a">add</C>, "Check, show what changes, ask, then install."],
             [<C key="r">remove</C>, "Take out one item you added, however long ago (a stack name removes its members)."],
             [<C key="u">undo</C>, "Take out whatever the last add put in."],
-            [<C key="m">mcp</C>, "Start the local MCP server for agents (see Use DUOM from an AI agent)."],
+            [<C key="m">mcp</C>, "Start the local MCP server for agents (see Use DuoM from an AI agent)."],
           ]}
         />
         <Table
@@ -143,13 +143,13 @@ export const en: DocsContent = {
         <Table
           head={["Environment variable", "Meaning"]}
           rows={[
-            [<C key="a">DUOM_API_URL</C>, "Only for a self-hosted DUOM (see Self-hosting). Leave it unset to use this site."],
+            [<C key="a">DUOM_API_URL</C>, "Only for a self-hosted DuoM (see Self-hosting). Leave it unset to use this site."],
             [<C key="b">DUOM_API_KEY</C>, "Optional API key for the higher rate limit."],
           ]}
         />
         <Muted>
-          The install history lives in <C>~/.duom/history.json</C>, with a safety copy of every file before DUOM changed it in <C>~/.duom/backups/</C>.{" "}
-          <C>remove</C> and <C>undo</C> don&apos;t restore those copies over your file: they take out only DUOM&apos;s entry (one MCP server entry, one
+          The install history lives in <C>~/.duom/history.json</C>, with a safety copy of every file before DuoM changed it in <C>~/.duom/backups/</C>.{" "}
+          <C>remove</C> and <C>undo</C> don&apos;t restore those copies over your file: they take out only DuoM&apos;s entry (one MCP server entry, one
           rule block, one skill folder), so your own later edits stay.
         </Muted>
       </Section>
@@ -160,14 +160,14 @@ export const en: DocsContent = {
           mean safe, and a signal does not mean malicious.
         </Muted>
         <Table
-          head={["Type", "What DUOM checks"]}
+          head={["Type", "What DuoM checks"]}
           rows={[
             ["MCP server", "Registry metadata: plain-HTTP remotes, unpinned versions, Docker access to your whole machine, secrets written into config, no source repository. The server's code is not scanned yet."],
             [
               "Skill",
               "Every file of the skill: invisible characters that hide text (skill.hidden-text), instructions hidden in HTML comments, sending secret files or keys to a web address (skill.exfil-instruction), downloading and running code (skill.remote-exec), and whether it ships scripts (skill.scripts).",
             ],
-            ["Rule", "Written by DUOM; plain text the agent reads. Nothing runs."],
+            ["Rule", "Written by DuoM; plain text the agent reads. Nothing runs."],
             ["Stack", "The signals of all its members, shown together."],
           ]}
         />
@@ -187,7 +187,7 @@ export const en: DocsContent = {
           <Link href="/sign-in" className="underline">
             Sign in
           </Link>{" "}
-          and use Google, GitHub, or your email and a password (10 characters or more). With Google or GitHub, DUOM receives your name, email and
+          and use Google, GitHub, or your email and a password (10 characters or more). With Google or GitHub, DuoM receives your name, email and
           profile picture only, never access to your mail, files or repositories. In{" "}
           <Link href="/account" className="underline">
             Settings
@@ -195,13 +195,13 @@ export const en: DocsContent = {
           you can change your name and password, sign out other devices, pick the language and theme, and delete your account.
         </Muted>
         <Muted>
-          Changing a server&apos;s icon needs GitHub sign-in, because that is how DUOM checks the server under <C>io.github.&lt;login&gt;/</C> is yours.
+          Changing a server&apos;s icon needs GitHub sign-in, because that is how DuoM checks the server under <C>io.github.&lt;login&gt;/</C> is yours.
         </Muted>
       </Section>
 
       <Section id="api-keys" title="API keys">
         <Muted>
-          You do not need a key to read DUOM: without one you get 30 requests a minute per IP address. A key raises that to 300 a minute and ties the
+          You do not need a key to read DuoM: without one you get 30 requests a minute per IP address. A key raises that to 300 a minute and ties the
           traffic to your account. Keys only read the catalog; they cannot change anything.
         </Muted>
         <ol className="list-decimal space-y-2 pl-5">
@@ -213,11 +213,11 @@ export const en: DocsContent = {
             , give the key a name (for example &quot;laptop&quot; or &quot;CI&quot;) and choose when it expires: 30 days, 90 days or never.
           </li>
           <li>
-            Copy the key right away. It looks like <C>duom_live_</C> followed by 32 letters and digits, and it is shown only once: DUOM keeps just a
-            fingerprint (a SHA-256 hash), so nobody, including DUOM, can show it to you again.
+            Copy the key right away. It looks like <C>duom_live_</C> followed by 32 letters and digits, and it is shown only once: DuoM keeps just a
+            fingerprint (a SHA-256 hash), so nobody, including DuoM, can show it to you again.
           </li>
           <li>
-            Under the key, DUOM shows the setup for Claude Code, Cursor, VS Code, Codex, the CLI and curl with your key already filled in: pick your
+            Under the key, DuoM shows the setup for Claude Code, Cursor, VS Code, Codex, the CLI and curl with your key already filled in: pick your
             tool and copy. Everything sends it in the <C>Authorization</C> header. Never put a key in a URL.
           </li>
           <li>Lost it or leaked it? Revoke it on the same page and create a new one. Revoked keys stop working at once. Up to 20 keys can be active.</li>
@@ -232,7 +232,7 @@ export const en: DocsContent = {
         />
       </Section>
 
-      <Section id="agents" title="Use DUOM from an AI agent">
+      <Section id="agents" title="Use DuoM from an AI agent">
         <Muted>There are two MCP servers. Use the remote one to let the agent search and plan; use the local one to let it install, with your approval.</Muted>
         <H3>Remote MCP server (read-only)</H3>
         <Muted>
@@ -307,7 +307,7 @@ export const en: DocsContent = {
             </Link>
             .
           </li>
-          <li>Icons are copied to DUOM and checked; DUOM never loads images from other sites in your browser.</li>
+          <li>Icons are copied to DuoM and checked; DuoM never loads images from other sites in your browser.</li>
         </ul>
       </Section>
 
@@ -328,14 +328,14 @@ export const en: DocsContent = {
         />
         <Muted>
           Downloads count only when the package is really this server&apos;s: the registry checks the package names the server, and for any npm
-          package over 1,000 downloads a week DUOM also checks that it declares the same GitHub repository. Numbers refresh once a day, in batches.
-          Skills score on their repository&apos;s stars and freshness. Stacks and rules are DUOM&apos;s own and have no score.
+          package over 1,000 downloads a week DuoM also checks that it declares the same GitHub repository. Numbers refresh once a day, in batches.
+          Skills score on their repository&apos;s stars and freshness. Stacks and rules are DuoM&apos;s own and have no score.
         </Muted>
       </Section>
 
       <Section id="licenses" title="Licenses and credit">
         <Muted>
-          Skills are other people&apos;s work. DUOM lists one only under an open license, and decides which license applies in this order: a LICENSE
+          Skills are other people&apos;s work. DuoM lists one only under an open license, and decides which license applies in this order: a LICENSE
           file in the skill&apos;s own folder, then the <C>license:</C> field of its SKILL.md, then the repository&apos;s LICENSE. Licenses that forbid
           commercial use are left out.
         </Muted>
@@ -362,7 +362,7 @@ export const en: DocsContent = {
       </Section>
 
       <Section id="self-hosting" title="Self-hosting and development">
-        <Muted>Only needed to run your own DUOM or to work on DUOM itself. How to run it, the environment variables and admin setup are in the repository README.</Muted>
+        <Muted>Only needed to run your own DuoM or to work on DuoM itself. How to run it, the environment variables and admin setup are in the repository README.</Muted>
       </Section>
     </>
   ),

@@ -2,21 +2,21 @@ import Link from "next/link";
 import { Block, C, CLIENT_IDS, H3, McpClientsTable, Muted, NPX, RuleFilesTable, SAMPLES, Section, SITE, SkillFoldersTable, Table, type DocsContent } from "../parts";
 
 export const zh: DocsContent = {
-  title: "DUOM 文档",
+  title: "DuoM 文档",
   intro:
-    "DUOM 为你的编程智能体查找 MCP 服务器、技能、规则和现成的组合,检查风险,并用一条命令安装到你使用的工具中。无论通过网站、CLI、REST API 还是 MCP,用法都一样。",
+    "DuoM 为你的编程智能体查找 MCP 服务器、技能、规则和现成的组合,检查风险,并用一条命令安装到你使用的工具中。无论通过网站、CLI、REST API 还是 MCP,用法都一样。",
   toc: [
-    ["what", "DUOM 里有什么"],
+    ["what", "DuoM 里有什么"],
     ["quick-start", "快速开始"],
     ["install-mcp", "安装 MCP 服务器"],
     ["install-skill", "安装技能"],
     ["install-rule", "安装规则"],
     ["install-stack", "安装组合"],
-    ["cli", "DUOM CLI 参考"],
+    ["cli", "DuoM CLI 参考"],
     ["risk", "风险信号"],
     ["sign-in", "账户与登录"],
     ["api-keys", "API 密钥"],
-    ["agents", "在 AI 智能体中使用 DUOM"],
+    ["agents", "在 AI 智能体中使用 DuoM"],
     ["rest", "REST API"],
     ["makers", "开发者指南"],
     ["popularity", "热度评分"],
@@ -26,18 +26,18 @@ export const zh: DocsContent = {
   ],
   body: (
     <>
-      <Section id="what" title="DUOM 里有什么">
+      <Section id="what" title="DuoM 里有什么">
         <Table
           head={["类型", "是什么", "安装到哪里", "名称形式"]}
           rows={[
             ["MCP 服务器", "为智能体提供新工具(GitHub、数据库、浏览器等)的程序。", "你的工具的 MCP 配置文件", <C key="m">io.github.owner/repo</C>],
             ["技能", "包含 SKILL.md 的文件夹:智能体在任务需要时加载的说明(有时带脚本)。Claude Code、Codex、Cursor、Gemini CLI 等都读取同一标准。", "你的工具的技能文件夹(见下文)", <C key="s">skill/owner/repo/name</C>],
-            ["规则", "DUOM 为某个框架编写的编码规则,智能体每次任务都会读取。", "AGENTS.md、CLAUDE.md 或 GEMINI.md", <C key="r">rule/nextjs</C>],
+            ["规则", "DuoM 为某个框架编写的编码规则,智能体每次任务都会读取。", "AGENTS.md、CLAUDE.md 或 GEMINI.md", <C key="r">rule/nextjs</C>],
             ["组合", "针对某种场景(如 Next.js + Supabase)准备好的一组 MCP 服务器、技能和规则。", "每个成员各自的位置", <C key="k">stack/nextjs-supabase</C>],
           ]}
         />
         <Muted>
-          MCP 服务器来自官方 MCP Registry,并自动更新。技能只从许可证允许的公开 GitHub 仓库导入,并固定在 DUOM 检查过的提交上。规则和组合由 DUOM 编写。
+          MCP 服务器来自官方 MCP Registry,并自动更新。技能只从许可证允许的公开 GitHub 仓库导入,并固定在 DuoM 检查过的提交上。规则和组合由 DuoM 编写。
         </Muted>
       </Section>
 
@@ -49,28 +49,28 @@ export const zh: DocsContent = {
             在<b>安装</b>下选择你的工具(下次会记住)。然后点击<b>添加到 …</b>(Cursor、VS Code 和 LM Studio 的一键链接)或复制命令。
           </li>
           <li>
-            改主意了? <C>{NPX} remove &lt;名称&gt;</C> 只移除 DUOM 添加的内容,<C>{NPX} undo</C> 撤销上一次添加。
+            改主意了? <C>{NPX} remove &lt;名称&gt;</C> 只移除 DuoM 添加的内容,<C>{NPX} undo</C> 撤销上一次添加。
           </li>
         </ol>
         <Block label="在终端中也一样,在项目文件夹里运行">{SAMPLES.quick}</Block>
       </Section>
 
       <Section id="install-mcp" title="安装 MCP 服务器">
-        <Muted>每个服务器页面都会列出你的工具支持的方式。无论哪种方式,安装的都是 DUOM 检查过的版本,而不是 @latest。</Muted>
+        <Muted>每个服务器页面都会列出你的工具支持的方式。无论哪种方式,安装的都是 DuoM 检查过的版本,而不是 @latest。</Muted>
         <McpClientsTable
           head={["工具", "方式", "配置文件 (macOS / Linux)", "Windows"]}
           how={{ deeplink: "一键链接(也提供命令和配置)", command: "终端命令", snippet: "配置片段", linux: "Linux" }}
         />
-        <Block label="使用 DUOM CLI(适用于上面所有工具;--option 选择其他运行方式)">{SAMPLES.mcp}</Block>
+        <Block label="使用 DuoM CLI(适用于上面所有工具;--option 选择其他运行方式)">{SAMPLES.mcp}</Block>
         <Muted>
           API 密钥永远不会放进链接或命令中。配置里是空值(例如 <C>&quot;GITHUB_TOKEN&quot;: &quot;&quot;</C>),需要填写什么列在页面的<b>所需内容</b>里。
-          DUOM 永远看不到你的密钥。
+          DuoM 永远看不到你的密钥。
         </Muted>
       </Section>
 
       <Section id="install-skill" title="安装技能">
         <Muted>
-          技能是一个文件夹。安装就是把 DUOM 检查过的那个提交中的文件夹,复制到你的工具读取技能的位置。默认安装到当前项目;加上 <C>--global</C>{" "}
+          技能是一个文件夹。安装就是把 DuoM 检查过的那个提交中的文件夹,复制到你的工具读取技能的位置。默认安装到当前项目;加上 <C>--global</C>{" "}
           可在所有项目中使用。
         </Muted>
         <SkillFoldersTable head={["工具", "项目文件夹", "使用 --global 时", "参考文档"]} unsupported="不支持:没有文档记载的技能文件夹" docs="文档" />
@@ -78,20 +78,20 @@ export const zh: DocsContent = {
         <Muted>
           不加 <C>--client</C> 时,技能会放到 <C>.agents/skills</C>,这是 Codex、Cursor、VS Code 和 Gemini CLI 共同读取的文件夹。Claude Code 不读取它,
           所以请加上 <C>--client claude-code</C>。上面的每个文件夹都来自对应工具的官方文档(2026 年 12 月核实);没有文档记载文件夹的工具会被拒绝,而不是靠猜。
-          Gemini CLI 将技能标为较新的功能,部分 Cursor 用户反映 <C>.agents/skills</C> 识别不稳定,所以 DUOM 为 Cursor 使用 <C>.cursor/skills</C>。DUOM
+          Gemini CLI 将技能标为较新的功能,部分 Cursor 用户反映 <C>.agents/skills</C> 识别不稳定,所以 DuoM 为 Cursor 使用 <C>.cursor/skills</C>。DuoM
           不会覆盖已存在的文件夹。技能的许可证文件和注明来源的 <C>DUOM-SOURCE.txt</C> 会一并安装。
         </Muted>
       </Section>
 
       <Section id="install-rule" title="安装规则">
         <Muted>
-          规则是一段文字,添加到智能体每次任务都会读取的说明文件中。DUOM 从不改写该文件:只在末尾的标记之间(<C>&lt;!-- duom:rule/nextjs --&gt;</C> …{" "}
+          规则是一段文字,添加到智能体每次任务都会读取的说明文件中。DuoM 从不改写该文件:只在末尾的标记之间(<C>&lt;!-- duom:rule/nextjs --&gt;</C> …{" "}
           <C>&lt;!-- /duom:rule/nextjs --&gt;</C>)添加一个区块。同一规则不会重复添加,<C>{NPX} remove rule/nextjs</C> 只移除该区块,你之后对文件的修改都会保留。
         </Muted>
         <RuleFilesTable head={["工具", "项目中的文件"]} unsupported="不支持:没有文档记载的规则文件" />
         <Muted>
-          Claude Code 读取 <C>CLAUDE.md</C>,只有在没有 CLAUDE.md 时才读取 <C>AGENTS.md</C>。因此当项目有 AGENTS.md 但没有 CLAUDE.md 时,DUOM 会创建以{" "}
-          <C>@AGENTS.md</C> 开头的 CLAUDE.md(Anthropic 文档中的导入方式),AGENTS.md 仍会被读取。如果规则已经在 CLAUDE.md 导入的 AGENTS.md 中,DUOM
+          Claude Code 读取 <C>CLAUDE.md</C>,只有在没有 CLAUDE.md 时才读取 <C>AGENTS.md</C>。因此当项目有 AGENTS.md 但没有 CLAUDE.md 时,DuoM 会创建以{" "}
+          <C>@AGENTS.md</C> 开头的 CLAUDE.md(Anthropic 文档中的导入方式),AGENTS.md 仍会被读取。如果规则已经在 CLAUDE.md 导入的 AGENTS.md 中,DuoM
           不会再次添加,这样 Claude 不会读两遍。
         </Muted>
         <Block>{SAMPLES.rule}</Block>
@@ -108,7 +108,7 @@ export const zh: DocsContent = {
         </Muted>
       </Section>
 
-      <Section id="cli" title="DUOM CLI 参考">
+      <Section id="cli" title="DuoM CLI 参考">
         <Muted>
           需要 Node.js 20 或更高版本,无需预先安装。示例固定了主版本(<C>duom@1</C>),所以你以前复制的命令不会运行到不兼容的新版本。写入任何内容前,它会显示将要
           改变的内容和风险信号,然后询问你。存在高风险信号时必须手动输入 <C>yes</C>,仅用 <C>--yes</C> 无法跳过。
@@ -120,7 +120,7 @@ export const zh: DocsContent = {
             [<C key="a">add</C>, "检查、显示变更、询问,然后安装。"],
             [<C key="r">remove</C>, "移除你添加过的某一项,无论多久以前(组合名称会移除其所有成员)。"],
             [<C key="u">undo</C>, "移除上一次 add 添加的内容。"],
-            [<C key="m">mcp</C>, "启动供智能体使用的本地 MCP 服务器(见“在 AI 智能体中使用 DUOM”)。"],
+            [<C key="m">mcp</C>, "启动供智能体使用的本地 MCP 服务器(见“在 AI 智能体中使用 DuoM”)。"],
           ]}
         />
         <Table
@@ -136,27 +136,27 @@ export const zh: DocsContent = {
         <Table
           head={["环境变量", "含义"]}
           rows={[
-            [<C key="a">DUOM_API_URL</C>, "仅用于自托管的 DUOM(见“自托管”)。使用本站时请不要设置。"],
+            [<C key="a">DUOM_API_URL</C>, "仅用于自托管的 DuoM(见“自托管”)。使用本站时请不要设置。"],
             [<C key="b">DUOM_API_KEY</C>, "可选的 API 密钥,用于更高的请求频率限制。"],
           ]}
         />
         <Muted>
-          安装记录保存在 <C>~/.duom/history.json</C>,DUOM 修改前每个文件的安全副本保存在 <C>~/.duom/backups/</C>。<C>remove</C> 和 <C>undo</C> 不会用副本覆盖
-          你的文件:它们只移除 DUOM 的条目(一个 MCP 服务器条目、一个规则区块、一个技能文件夹),所以你之后的修改都会保留。
+          安装记录保存在 <C>~/.duom/history.json</C>,DuoM 修改前每个文件的安全副本保存在 <C>~/.duom/backups/</C>。<C>remove</C> 和 <C>undo</C> 不会用副本覆盖
+          你的文件:它们只移除 DuoM 的条目(一个 MCP 服务器条目、一个规则区块、一个技能文件夹),所以你之后的修改都会保留。
         </Muted>
       </Section>
 
       <Section id="risk" title="风险信号">
         <Muted>信号是安装前值得一看的内容及其依据。它们不是结论:没有信号不代表安全,有信号也不代表恶意。</Muted>
         <Table
-          head={["类型", "DUOM 检查什么"]}
+          head={["类型", "DuoM 检查什么"]}
           rows={[
             ["MCP 服务器", "注册表元数据:明文 HTTP 远程地址、未固定的版本、可访问整台机器的 Docker、写入配置的密钥、没有源码仓库。尚未扫描服务器代码。"],
             [
               "技能",
               "技能的每个文件:隐藏文字的不可见字符(skill.hidden-text)、藏在 HTML 注释里的指令、把密钥文件或密钥发送到网址(skill.exfil-instruction)、下载并运行代码(skill.remote-exec),以及是否附带脚本(skill.scripts)。",
             ],
-            ["规则", "由 DUOM 编写,是智能体读取的纯文本。不会运行任何东西。"],
+            ["规则", "由 DuoM 编写,是智能体读取的纯文本。不会运行任何东西。"],
             ["组合", "汇总显示所有成员的信号。"],
           ]}
         />
@@ -176,20 +176,20 @@ export const zh: DocsContent = {
           <Link href="/sign-in" className="underline">
             登录
           </Link>
-          ,使用 Google、GitHub,或邮箱和密码(10 个字符以上)。使用 Google 或 GitHub 时,DUOM 只获取你的名字、邮箱和头像,不会访问你的邮件、文件或仓库。在
+          ,使用 Google、GitHub,或邮箱和密码(10 个字符以上)。使用 Google 或 GitHub 时,DuoM 只获取你的名字、邮箱和头像,不会访问你的邮件、文件或仓库。在
           <Link href="/account" className="underline">
             设置
           </Link>
           中可以修改名字和密码、退出其他设备、选择语言和主题,以及删除账户。
         </Muted>
         <Muted>
-          更换服务器图标需要 GitHub 登录,因为 DUOM 以此确认 <C>io.github.&lt;登录名&gt;/</C> 下的服务器属于你。
+          更换服务器图标需要 GitHub 登录,因为 DuoM 以此确认 <C>io.github.&lt;登录名&gt;/</C> 下的服务器属于你。
         </Muted>
       </Section>
 
       <Section id="api-keys" title="API 密钥">
         <Muted>
-          读取 DUOM 不需要密钥:没有密钥时,每个 IP 地址每分钟可请求 30 次。有密钥时提高到每分钟 300 次,并把请求关联到你的账户。密钥只能读取目录,无法修改任何内容。
+          读取 DuoM 不需要密钥:没有密钥时,每个 IP 地址每分钟可请求 30 次。有密钥时提高到每分钟 300 次,并把请求关联到你的账户。密钥只能读取目录,无法修改任何内容。
         </Muted>
         <ol className="list-decimal space-y-2 pl-5">
           <li>
@@ -200,7 +200,7 @@ export const zh: DocsContent = {
             ,给密钥起个名字(例如 &quot;laptop&quot; 或 &quot;CI&quot;),并选择过期时间:30 天、90 天或永不过期。
           </li>
           <li>
-            立即复制密钥。它的形式是 <C>duom_live_</C> 后跟 32 个字母和数字,只显示一次:DUOM 只保存指纹(SHA-256 哈希),所以包括 DUOM 在内,谁都无法再次显示它。
+            立即复制密钥。它的形式是 <C>duom_live_</C> 后跟 32 个字母和数字,只显示一次:DuoM 只保存指纹(SHA-256 哈希),所以包括 DuoM 在内,谁都无法再次显示它。
           </li>
           <li>
             密钥下方会显示已填好你的密钥的 Claude Code、Cursor、VS Code、Codex、CLI 和 curl 配置:选择工具并复制。它们都通过 <C>Authorization</C> 请求头发送。
@@ -218,7 +218,7 @@ export const zh: DocsContent = {
         />
       </Section>
 
-      <Section id="agents" title="在 AI 智能体中使用 DUOM">
+      <Section id="agents" title="在 AI 智能体中使用 DuoM">
         <Muted>有两个 MCP 服务器。只让智能体搜索和规划时用远程服务器;让它在你批准后安装时用本地服务器。</Muted>
         <H3>远程 MCP 服务器(只读)</H3>
         <Muted>
@@ -291,7 +291,7 @@ export const zh: DocsContent = {
             </Link>
             。
           </li>
-          <li>图标会复制到 DUOM 并经过检查;DUOM 从不在你的浏览器中加载其他网站的图片。</li>
+          <li>图标会复制到 DuoM 并经过检查;DuoM 从不在你的浏览器中加载其他网站的图片。</li>
         </ul>
       </Section>
 
@@ -310,14 +310,14 @@ export const zh: DocsContent = {
           ]}
         />
         <Muted>
-          只有当包确实属于该服务器时才计入下载量:注册表会检查包是否指向该服务器,对于每周下载超过 1,000 次的 npm 包,DUOM 还会检查它是否声明了同一个 GitHub
-          仓库。数据每天分批刷新一次。技能按其仓库的星标和新鲜度评分。组合和规则由 DUOM 自己编写,没有评分。
+          只有当包确实属于该服务器时才计入下载量:注册表会检查包是否指向该服务器,对于每周下载超过 1,000 次的 npm 包,DuoM 还会检查它是否声明了同一个 GitHub
+          仓库。数据每天分批刷新一次。技能按其仓库的星标和新鲜度评分。组合和规则由 DuoM 自己编写,没有评分。
         </Muted>
       </Section>
 
       <Section id="licenses" title="许可证与署名">
         <Muted>
-          技能是他人的作品。DUOM 只收录开放许可证的技能,并按以下顺序确定适用的许可证:技能自身文件夹中的 LICENSE 文件,然后是 SKILL.md 的 <C>license:</C>{" "}
+          技能是他人的作品。DuoM 只收录开放许可证的技能,并按以下顺序确定适用的许可证:技能自身文件夹中的 LICENSE 文件,然后是 SKILL.md 的 <C>license:</C>{" "}
           字段,最后是仓库的 LICENSE。禁止商业使用的许可证会被排除。
         </Muted>
         <Muted>
@@ -342,7 +342,7 @@ export const zh: DocsContent = {
       </Section>
 
       <Section id="self-hosting" title="自托管与开发">
-        <Muted>仅在自行运行 DUOM 或开发 DUOM 本身时需要。运行方法、环境变量和管理员设置见仓库 README。</Muted>
+        <Muted>仅在自行运行 DuoM 或开发 DuoM 本身时需要。运行方法、环境变量和管理员设置见仓库 README。</Muted>
       </Section>
     </>
   ),

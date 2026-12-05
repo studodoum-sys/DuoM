@@ -45,7 +45,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
     body: (
       <>
         <p>
-          [[채울 것: 운영자 이름]](이하 &quot;DUOM&quot;)은 개인정보 보호법에 따라 이용자의 개인정보를 보호하고 관련 고충을 처리하기 위해 이 처리방침을 둬요.
+          [[채울 것: 운영자 이름]](이하 &quot;DuoM&quot;)은 개인정보 보호법에 따라 이용자의 개인정보를 보호하고 관련 고충을 처리하기 위해 이 처리방침을 둬요.
           둘러보기, 검색, 설치에는 계정이 필요 없고, 분석 도구나 광고 추적기를 쓰지 않아요.
         </p>
 
@@ -108,7 +108,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
         />
         <p>
           국외 이전 시기와 방법: 로그인할 때 네트워크로 전송. 거부 방법: 이메일로 가입하면 Google·GitHub를 거치지 않아요. 호스팅이 국외인 경우: [[채울 것: 이전 국가,
-          일시, 방법, 보유 기간]]. 계정 메일은 API 키를 처음 만들기 전 이메일 확인을 요청할 때와 비밀번호 재설정을 요청할 때만 보내요. DUOM은 GitHub, npm, PyPI에서 공개 저장소 정보와 다운로드 수를 가져오지만, 이때 이용자의 개인정보는 보내지 않아요.
+          일시, 방법, 보유 기간]]. 계정 메일은 API 키를 처음 만들기 전 이메일 확인을 요청할 때와 비밀번호 재설정을 요청할 때만 보내요. DuoM은 GitHub, npm, PyPI에서 공개 저장소 정보와 다운로드 수를 가져오지만, 이때 이용자의 개인정보는 보내지 않아요.
         </p>
 
         <h2>5. 제3자 제공</h2>
@@ -164,8 +164,8 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
 
         <h2>11. CLI</h2>
         <p>
-          {code("npx duom")}은 설치할 내용을 DUOM API에 묻고, 스킬 파일은 GitHub에서 받아요. 설치 기록과 백업은 내 컴퓨터의 {code("~/.duom")}에만 남고, 내 파일에
-          대한 정보는 DUOM으로 보내지 않아요.
+          {code("npx duom")}은 설치할 내용을 DuoM API에 묻고, 스킬 파일은 GitHub에서 받아요. 설치 기록과 백업은 내 컴퓨터의 {code("~/.duom")}에만 남고, 내 파일에
+          대한 정보는 DuoM으로 보내지 않아요.
         </p>
 
         <h2>12. 시행일과 변경 이력</h2>
@@ -182,7 +182,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
     body: (
       <>
         <p>
-          [[채울 것: operator name]] (&quot;DUOM&quot;) keeps this policy to protect your personal data and handle complaints about it, following Korea&apos;s
+          [[채울 것: operator name]] (&quot;DuoM&quot;) keeps this policy to protect your personal data and handle complaints about it, following Korea&apos;s
           Personal Information Protection Act. Browsing, searching and installing need no account, and we use no analytics or ad trackers.
         </p>
 
@@ -245,7 +245,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
         />
         <p>
           When and how: sent over the network when you sign in. To avoid it, sign up with email; Google and GitHub are then not involved. If hosting is
-          abroad: [[채울 것: country, timing, method, retention]]. Account emails are sent only when you ask to confirm your email before your first API key, and when you ask for a password reset. DUOM fetches public repository data and download counts from GitHub, npm and PyPI, but
+          abroad: [[채울 것: country, timing, method, retention]]. Account emails are sent only when you ask to confirm your email before your first API key, and when you ask for a password reset. DuoM fetches public repository data and download counts from GitHub, npm and PyPI, but
           sends none of your personal data there.
         </p>
 
@@ -302,7 +302,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
 
         <h2>11. The CLI</h2>
         <p>
-          {code("npx duom")} asks the DUOM API what to install and downloads skill files from GitHub. Its install history and backups stay on your computer in{" "}
+          {code("npx duom")} asks the DuoM API what to install and downloads skill files from GitHub. Its install history and backups stay on your computer in{" "}
           {code("~/.duom")}; nothing about your files is sent to us.
         </p>
 

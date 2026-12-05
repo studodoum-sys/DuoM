@@ -2,21 +2,21 @@ import Link from "next/link";
 import { Block, C, CLIENT_IDS, H3, McpClientsTable, Muted, NPX, RuleFilesTable, SAMPLES, Section, SITE, SkillFoldersTable, Table, type DocsContent } from "../parts";
 
 export const ko: DocsContent = {
-  title: "DUOM 문서",
+  title: "DuoM 문서",
   intro:
-    "DUOM은 코딩 에이전트용 MCP 서버, 스킬, 규칙, 미리 구성된 스택을 찾아 위험 요소를 검사하고, 쓰는 도구에 명령 한 줄로 설치해 줘요. 웹사이트, CLI, REST API, MCP 어디서 쓰든 똑같이 동작해요.",
+    "DuoM은 코딩 에이전트용 MCP 서버, 스킬, 규칙, 미리 구성된 스택을 찾아 위험 요소를 검사하고, 쓰는 도구에 명령 한 줄로 설치해 줘요. 웹사이트, CLI, REST API, MCP 어디서 쓰든 똑같이 동작해요.",
   toc: [
-    ["what", "DUOM에 있는 것"],
+    ["what", "DuoM에 있는 것"],
     ["quick-start", "빠른 시작"],
     ["install-mcp", "MCP 서버 설치"],
     ["install-skill", "스킬 설치"],
     ["install-rule", "규칙 설치"],
     ["install-stack", "스택 설치"],
-    ["cli", "DUOM CLI 레퍼런스"],
+    ["cli", "DuoM CLI 레퍼런스"],
     ["risk", "위험 신호"],
     ["sign-in", "계정과 로그인"],
     ["api-keys", "API 키"],
-    ["agents", "AI 에이전트에서 DUOM 쓰기"],
+    ["agents", "AI 에이전트에서 DuoM 쓰기"],
     ["rest", "REST API"],
     ["makers", "제작자용 안내"],
     ["popularity", "인기 점수"],
@@ -26,19 +26,19 @@ export const ko: DocsContent = {
   ],
   body: (
     <>
-      <Section id="what" title="DUOM에 있는 것">
+      <Section id="what" title="DuoM에 있는 것">
         <Table
           head={["종류", "무엇인가요", "설치되는 곳", "이름 형태"]}
           rows={[
             ["MCP 서버", "에이전트에 새 도구(GitHub, 데이터베이스, 브라우저 등)를 주는 프로그램이에요.", "도구의 MCP 설정 파일", <C key="m">io.github.owner/repo</C>],
             ["스킬", "SKILL.md가 든 폴더예요. 작업에 필요할 때 에이전트가 불러오는 지침(가끔 스크립트 포함)이에요. Claude Code, Codex, Cursor, Gemini CLI 등이 같은 표준을 읽어요.", "도구의 스킬 폴더(아래 참고)", <C key="s">skill/owner/repo/name</C>],
-            ["규칙", "DUOM이 프레임워크별로 쓴 코딩 규칙으로, 에이전트가 모든 작업에서 읽어요.", "AGENTS.md, CLAUDE.md 또는 GEMINI.md", <C key="r">rule/nextjs</C>],
+            ["규칙", "DuoM이 프레임워크별로 쓴 코딩 규칙으로, 에이전트가 모든 작업에서 읽어요.", "AGENTS.md, CLAUDE.md 또는 GEMINI.md", <C key="r">rule/nextjs</C>],
             ["스택", "한 상황(예: Next.js + Supabase)에 맞춘 MCP 서버·스킬·규칙 묶음이에요.", "구성원마다 각자의 위치", <C key="k">stack/nextjs-supabase</C>],
           ]}
         />
         <Muted>
-          MCP 서버는 공식 MCP 레지스트리에서 가져오고 자동으로 갱신돼요. 스킬은 라이선스가 허용하는 공개 GitHub 저장소에서만 가져오고, DUOM이
-          검사한 커밋에 고정돼요. 규칙과 스택은 DUOM이 직접 써요.
+          MCP 서버는 공식 MCP 레지스트리에서 가져오고 자동으로 갱신돼요. 스킬은 라이선스가 허용하는 공개 GitHub 저장소에서만 가져오고, DuoM이
+          검사한 커밋에 고정돼요. 규칙과 스택은 DuoM이 직접 써요.
         </Muted>
       </Section>
 
@@ -51,28 +51,28 @@ export const ko: DocsContent = {
             명령을 복사하세요.
           </li>
           <li>
-            마음이 바뀌었나요? <C>{NPX} remove &lt;이름&gt;</C>은 DUOM이 추가한 것만 정확히 빼고, <C>{NPX} undo</C>는 마지막 추가를 되돌려요.
+            마음이 바뀌었나요? <C>{NPX} remove &lt;이름&gt;</C>은 DuoM이 추가한 것만 정확히 빼고, <C>{NPX} undo</C>는 마지막 추가를 되돌려요.
           </li>
         </ol>
         <Block label="터미널에서도 똑같이, 프로젝트 폴더에서">{SAMPLES.quick}</Block>
       </Section>
 
       <Section id="install-mcp" title="MCP 서버 설치">
-        <Muted>서버 페이지마다 도구가 지원하는 방법을 보여 줘요. 어느 방법이든 @latest가 아니라 DUOM이 검사한 버전을 설치해요.</Muted>
+        <Muted>서버 페이지마다 도구가 지원하는 방법을 보여 줘요. 어느 방법이든 @latest가 아니라 DuoM이 검사한 버전을 설치해요.</Muted>
         <McpClientsTable
           head={["도구", "방법", "설정 파일 (macOS / Linux)", "Windows"]}
           how={{ deeplink: "원클릭 링크 (명령과 설정도 제공)", command: "터미널 명령", snippet: "설정 조각", linux: "Linux" }}
         />
-        <Block label="DUOM CLI로 (위의 모든 도구에서 동작, --option으로 다른 실행 방식 선택)">{SAMPLES.mcp}</Block>
+        <Block label="DuoM CLI로 (위의 모든 도구에서 동작, --option으로 다른 실행 방식 선택)">{SAMPLES.mcp}</Block>
         <Muted>
           API 키는 링크나 명령에 절대 넣지 않아요. 설정에는 빈 값(예: <C>&quot;GITHUB_TOKEN&quot;: &quot;&quot;</C>)이 들어가고, 무엇을 채워야 하는지는
-          페이지의 <b>필요한 것</b>에 나와요. DUOM은 내 키를 볼 수 없어요.
+          페이지의 <b>필요한 것</b>에 나와요. DuoM은 내 키를 볼 수 없어요.
         </Muted>
       </Section>
 
       <Section id="install-skill" title="스킬 설치">
         <Muted>
-          스킬은 폴더예요. 설치는 DUOM이 검사한 커밋의 그 폴더를 도구가 스킬을 읽는 곳에 복사하는 거예요. 기본으로는 현재 프로젝트에 들어가고,{" "}
+          스킬은 폴더예요. 설치는 DuoM이 검사한 커밋의 그 폴더를 도구가 스킬을 읽는 곳에 복사하는 거예요. 기본으로는 현재 프로젝트에 들어가고,{" "}
           <C>--global</C>을 붙이면 모든 프로젝트에서 쓸 수 있어요.
         </Muted>
         <SkillFoldersTable head={["도구", "프로젝트 폴더", "--global일 때", "확인한 문서"]} unsupported="지원 안 함: 문서화된 스킬 폴더 없음" docs="문서" />
@@ -88,13 +88,13 @@ export const ko: DocsContent = {
 
       <Section id="install-rule" title="규칙 설치">
         <Muted>
-          규칙은 에이전트가 모든 작업에서 읽는 지침 파일에 추가되는 글이에요. DUOM은 그 파일을 다시 쓰지 않아요. 파일 끝에 표시
+          규칙은 에이전트가 모든 작업에서 읽는 지침 파일에 추가되는 글이에요. DuoM은 그 파일을 다시 쓰지 않아요. 파일 끝에 표시
           (<C>&lt;!-- duom:rule/nextjs --&gt;</C> … <C>&lt;!-- /duom:rule/nextjs --&gt;</C>) 사이로 블록 하나만 추가해요. 같은 규칙은 두 번 추가되지
           않고, <C>{NPX} remove rule/nextjs</C>는 그 블록만 빼서 그동안 내가 고친 내용은 그대로 남아요.
         </Muted>
         <RuleFilesTable head={["도구", "프로젝트 안의 파일"]} unsupported="지원 안 함: 문서화된 규칙 파일 없음" />
         <Muted>
-          Claude Code는 <C>CLAUDE.md</C>를 읽고, CLAUDE.md가 없을 때만 <C>AGENTS.md</C>를 읽어요. 그래서 프로젝트에 AGENTS.md만 있으면 DUOM은{" "}
+          Claude Code는 <C>CLAUDE.md</C>를 읽고, CLAUDE.md가 없을 때만 <C>AGENTS.md</C>를 읽어요. 그래서 프로젝트에 AGENTS.md만 있으면 DuoM은{" "}
           <C>@AGENTS.md</C>로 시작하는 CLAUDE.md를 만들어(Anthropic이 문서화한 가져오기 방식) AGENTS.md도 계속 읽히게 해요. CLAUDE.md가 가져오는
           AGENTS.md에 이미 규칙이 있으면 다시 추가하지 않아서, Claude가 두 번 읽지 않아요.
         </Muted>
@@ -113,7 +113,7 @@ export const ko: DocsContent = {
         </Muted>
       </Section>
 
-      <Section id="cli" title="DUOM CLI 레퍼런스">
+      <Section id="cli" title="DuoM CLI 레퍼런스">
         <Muted>
           Node.js 20 이상에서 동작하고, 미리 설치할 건 없어요. 예시는 메이저 버전을 고정해서(<C>duom@1</C>) 예전에 복사한 명령이 나중에 호환되지
           않는 버전으로 실행되지 않아요. 무언가 쓰기 전에 바뀔 내용과 위험 신호를 보여 주고 물어봐요. 높은 위험 신호가 있으면 항상 <C>yes</C>를 직접
@@ -126,7 +126,7 @@ export const ko: DocsContent = {
             [<C key="a">add</C>, "검사하고, 바뀔 내용을 보여 주고, 물어본 뒤 설치해요."],
             [<C key="r">remove</C>, "언제 추가했든 내가 추가한 항목 하나를 빼요(스택 이름이면 구성원 전체)."],
             [<C key="u">undo</C>, "마지막 add가 넣은 것을 빼요."],
-            [<C key="m">mcp</C>, "에이전트용 로컬 MCP 서버를 시작해요(AI 에이전트에서 DUOM 쓰기 참고)."],
+            [<C key="m">mcp</C>, "에이전트용 로컬 MCP 서버를 시작해요(AI 에이전트에서 DuoM 쓰기 참고)."],
           ]}
         />
         <Table
@@ -142,13 +142,13 @@ export const ko: DocsContent = {
         <Table
           head={["환경 변수", "뜻"]}
           rows={[
-            [<C key="a">DUOM_API_URL</C>, "직접 호스팅한 DUOM에만 써요(직접 호스팅 참고). 이 사이트를 쓰려면 비워 두세요."],
+            [<C key="a">DUOM_API_URL</C>, "직접 호스팅한 DuoM에만 써요(직접 호스팅 참고). 이 사이트를 쓰려면 비워 두세요."],
             [<C key="b">DUOM_API_KEY</C>, "더 높은 요청 한도를 위한 선택 사항 API 키예요."],
           ]}
         />
         <Muted>
-          설치 기록은 <C>~/.duom/history.json</C>에, DUOM이 바꾸기 전 모든 파일의 안전 사본은 <C>~/.duom/backups/</C>에 있어요. <C>remove</C>와{" "}
-          <C>undo</C>는 사본으로 파일을 덮어쓰지 않고 DUOM이 넣은 것(MCP 서버 항목 하나, 규칙 블록 하나, 스킬 폴더 하나)만 빼서, 그 뒤에 내가 고친
+          설치 기록은 <C>~/.duom/history.json</C>에, DuoM이 바꾸기 전 모든 파일의 안전 사본은 <C>~/.duom/backups/</C>에 있어요. <C>remove</C>와{" "}
+          <C>undo</C>는 사본으로 파일을 덮어쓰지 않고 DuoM이 넣은 것(MCP 서버 항목 하나, 규칙 블록 하나, 스킬 폴더 하나)만 빼서, 그 뒤에 내가 고친
           내용은 남아요.
         </Muted>
       </Section>
@@ -158,14 +158,14 @@ export const ko: DocsContent = {
           신호는 설치 전에 한번 볼 만한 것들과 그 근거예요. 판정이 아니에요. 신호가 없다고 안전한 것도, 신호가 있다고 악성인 것도 아니에요.
         </Muted>
         <Table
-          head={["종류", "DUOM이 검사하는 것"]}
+          head={["종류", "DuoM이 검사하는 것"]}
           rows={[
             ["MCP 서버", "레지스트리 메타데이터: 암호화 안 된 HTTP 원격 주소, 고정되지 않은 버전, 컴퓨터 전체에 접근하는 Docker 설정, 설정에 적힌 비밀 값, 소스 저장소 없음. 서버 코드는 아직 검사하지 않아요."],
             [
               "스킬",
               "스킬의 모든 파일: 글을 숨기는 보이지 않는 문자(skill.hidden-text), HTML 주석에 숨긴 지침, 비밀 파일이나 키를 웹 주소로 보내기(skill.exfil-instruction), 코드를 내려받아 실행하기(skill.remote-exec), 스크립트 포함 여부(skill.scripts).",
             ],
-            ["규칙", "DUOM이 쓴, 에이전트가 읽는 일반 글이에요. 아무것도 실행되지 않아요."],
+            ["규칙", "DuoM이 쓴, 에이전트가 읽는 일반 글이에요. 아무것도 실행되지 않아요."],
             ["스택", "모든 구성원의 신호를 한꺼번에 보여 줘요."],
           ]}
         />
@@ -185,7 +185,7 @@ export const ko: DocsContent = {
           <Link href="/sign-in" className="underline">
             로그인
           </Link>
-          에서 Google, GitHub, 또는 이메일과 비밀번호(10자 이상)로 로그인해요. Google이나 GitHub로 로그인하면 DUOM은 이름, 이메일, 프로필 사진만
+          에서 Google, GitHub, 또는 이메일과 비밀번호(10자 이상)로 로그인해요. Google이나 GitHub로 로그인하면 DuoM은 이름, 이메일, 프로필 사진만
           받고, 메일·파일·저장소에는 접근하지 않아요.{" "}
           <Link href="/account" className="underline">
             설정
@@ -199,7 +199,7 @@ export const ko: DocsContent = {
 
       <Section id="api-keys" title="API 키">
         <Muted>
-          DUOM을 읽는 데 키는 필요 없어요. 키 없이는 IP 주소당 1분에 30회까지 요청할 수 있어요. 키가 있으면 1분에 300회로 늘고 요청이 내 계정에
+          DuoM을 읽는 데 키는 필요 없어요. 키 없이는 IP 주소당 1분에 30회까지 요청할 수 있어요. 키가 있으면 1분에 300회로 늘고 요청이 내 계정에
           연결돼요. 키는 카탈로그를 읽기만 하고 아무것도 바꿀 수 없어요.
         </Muted>
         <ol className="list-decimal space-y-2 pl-5">
@@ -211,8 +211,8 @@ export const ko: DocsContent = {
             를 열어 키 이름(예: &quot;노트북&quot;, &quot;CI&quot;)을 정하고 만료 시점을 고르세요: 30일, 90일, 또는 만료 없음.
           </li>
           <li>
-            키를 바로 복사하세요. <C>duom_live_</C> 뒤에 영문과 숫자 32자가 붙은 형태이고, 한 번만 보여 줘요. DUOM은 지문(SHA-256 해시)만 저장해서
-            DUOM을 포함해 누구도 다시 보여 줄 수 없어요.
+            키를 바로 복사하세요. <C>duom_live_</C> 뒤에 영문과 숫자 32자가 붙은 형태이고, 한 번만 보여 줘요. DuoM은 지문(SHA-256 해시)만 저장해서
+            DuoM을 포함해 누구도 다시 보여 줄 수 없어요.
           </li>
           <li>
             키 아래에 Claude Code, Cursor, VS Code, Codex, CLI, curl용 설정이 내 키가 채워진 채로 나와요. 도구를 골라 복사하세요. 모두{" "}
@@ -230,7 +230,7 @@ export const ko: DocsContent = {
         />
       </Section>
 
-      <Section id="agents" title="AI 에이전트에서 DUOM 쓰기">
+      <Section id="agents" title="AI 에이전트에서 DuoM 쓰기">
         <Muted>MCP 서버가 두 개 있어요. 에이전트가 검색하고 계획만 하게 하려면 원격 서버를, 내 승인을 받아 설치까지 하게 하려면 로컬 서버를 쓰세요.</Muted>
         <H3>원격 MCP 서버 (읽기 전용)</H3>
         <Muted>
@@ -304,7 +304,7 @@ export const ko: DocsContent = {
             </Link>
             .
           </li>
-          <li>아이콘은 DUOM으로 복사해서 검사해요. DUOM은 브라우저에서 다른 사이트의 이미지를 불러오지 않아요.</li>
+          <li>아이콘은 DuoM으로 복사해서 검사해요. DuoM은 브라우저에서 다른 사이트의 이미지를 불러오지 않아요.</li>
         </ul>
       </Section>
 
@@ -323,15 +323,15 @@ export const ko: DocsContent = {
           ]}
         />
         <Muted>
-          다운로드는 패키지가 정말 이 서버의 것일 때만 세요. 레지스트리가 패키지가 서버를 가리키는지 확인하고, 주 1,000회가 넘는 npm 패키지는 DUOM이
+          다운로드는 패키지가 정말 이 서버의 것일 때만 세요. 레지스트리가 패키지가 서버를 가리키는지 확인하고, 주 1,000회가 넘는 npm 패키지는 DuoM이
           같은 GitHub 저장소를 선언하는지도 확인해요. 숫자는 하루에 한 번, 나눠서 갱신돼요. 스킬은 저장소의 별 수와 최신성으로 점수를 매겨요. 스택과
-          규칙은 DUOM이 만든 것이라 점수가 없어요.
+          규칙은 DuoM이 만든 것이라 점수가 없어요.
         </Muted>
       </Section>
 
       <Section id="licenses" title="라이선스와 출처 표기">
         <Muted>
-          스킬은 다른 사람의 작품이에요. DUOM은 오픈 라이선스인 것만 올리고, 적용할 라이선스를 이 순서로 정해요: 스킬 폴더 안의 LICENSE 파일, 그다음
+          스킬은 다른 사람의 작품이에요. DuoM은 오픈 라이선스인 것만 올리고, 적용할 라이선스를 이 순서로 정해요: 스킬 폴더 안의 LICENSE 파일, 그다음
           SKILL.md의 <C>license:</C> 필드, 그다음 저장소의 LICENSE. 상업적 이용을 금지하는 라이선스는 제외해요.
         </Muted>
         <Muted>
@@ -357,7 +357,7 @@ export const ko: DocsContent = {
       </Section>
 
       <Section id="self-hosting" title="직접 호스팅과 개발">
-        <Muted>DUOM을 직접 운영하거나 DUOM 자체를 개발할 때만 필요해요. 실행 방법, 환경 변수, 관리자 설정은 저장소의 README에 있어요.</Muted>
+        <Muted>DuoM을 직접 운영하거나 DuoM 자체를 개발할 때만 필요해요. 실행 방법, 환경 변수, 관리자 설정은 저장소의 README에 있어요.</Muted>
       </Section>
     </>
   ),

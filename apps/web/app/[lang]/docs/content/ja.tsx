@@ -2,21 +2,21 @@ import Link from "next/link";
 import { Block, C, CLIENT_IDS, H3, McpClientsTable, Muted, NPX, RuleFilesTable, SAMPLES, Section, SITE, SkillFoldersTable, Table, type DocsContent } from "../parts";
 
 export const ja: DocsContent = {
-  title: "DUOM ドキュメント",
+  title: "DuoM ドキュメント",
   intro:
-    "DUOM はコーディングエージェント向けの MCP サーバー、スキル、ルール、構成済みスタックを見つけ、リスクをチェックし、使っているツールにコマンド 1 つでインストールします。Web サイト、CLI、REST API、MCP のどこから使っても同じように動きます。",
+    "DuoM はコーディングエージェント向けの MCP サーバー、スキル、ルール、構成済みスタックを見つけ、リスクをチェックし、使っているツールにコマンド 1 つでインストールします。Web サイト、CLI、REST API、MCP のどこから使っても同じように動きます。",
   toc: [
-    ["what", "DUOM にあるもの"],
+    ["what", "DuoM にあるもの"],
     ["quick-start", "クイックスタート"],
     ["install-mcp", "MCP サーバーのインストール"],
     ["install-skill", "スキルのインストール"],
     ["install-rule", "ルールのインストール"],
     ["install-stack", "スタックのインストール"],
-    ["cli", "DUOM CLI リファレンス"],
+    ["cli", "DuoM CLI リファレンス"],
     ["risk", "リスクシグナル"],
     ["sign-in", "アカウントとログイン"],
     ["api-keys", "API キー"],
-    ["agents", "AI エージェントから DUOM を使う"],
+    ["agents", "AI エージェントから DuoM を使う"],
     ["rest", "REST API"],
     ["makers", "作者向け"],
     ["popularity", "人気スコア"],
@@ -26,19 +26,19 @@ export const ja: DocsContent = {
   ],
   body: (
     <>
-      <Section id="what" title="DUOM にあるもの">
+      <Section id="what" title="DuoM にあるもの">
         <Table
           head={["種類", "内容", "インストール先", "名前の形"]}
           rows={[
             ["MCP サーバー", "エージェントに新しいツール(GitHub、データベース、ブラウザなど)を与えるプログラム。", "ツールの MCP 設定ファイル", <C key="m">io.github.owner/repo</C>],
             ["スキル", "SKILL.md を含むフォルダー。タスクで必要になったときにエージェントが読み込む指示(スクリプトを含むことも)。Claude Code、Codex、Cursor、Gemini CLI などが同じ標準を読みます。", "ツールのスキルフォルダー(下記参照)", <C key="s">skill/owner/repo/name</C>],
-            ["ルール", "DUOM がフレームワークごとに書いたコーディングルール。エージェントがすべてのタスクで読みます。", "AGENTS.md、CLAUDE.md、GEMINI.md", <C key="r">rule/nextjs</C>],
+            ["ルール", "DuoM がフレームワークごとに書いたコーディングルール。エージェントがすべてのタスクで読みます。", "AGENTS.md、CLAUDE.md、GEMINI.md", <C key="r">rule/nextjs</C>],
             ["スタック", "特定の状況(例: Next.js + Supabase)向けの MCP サーバー・スキル・ルールのセット。", "メンバーごとにそれぞれの場所", <C key="k">stack/nextjs-supabase</C>],
           ]}
         />
         <Muted>
-          MCP サーバーは公式 MCP Registry から取得し、自動で更新されます。スキルはライセンスが許可する公開 GitHub リポジトリからのみ取り込み、DUOM が
-          チェックしたコミットに固定します。ルールとスタックは DUOM が書いています。
+          MCP サーバーは公式 MCP Registry から取得し、自動で更新されます。スキルはライセンスが許可する公開 GitHub リポジトリからのみ取り込み、DuoM が
+          チェックしたコミットに固定します。ルールとスタックは DuoM が書いています。
         </Muted>
       </Section>
 
@@ -51,28 +51,28 @@ export const ja: DocsContent = {
             押すか、コマンドをコピーします。
           </li>
           <li>
-            気が変わったら? <C>{NPX} remove &lt;名前&gt;</C> は DUOM が追加したものだけを取り除き、<C>{NPX} undo</C> は最後の追加を取り消します。
+            気が変わったら? <C>{NPX} remove &lt;名前&gt;</C> は DuoM が追加したものだけを取り除き、<C>{NPX} undo</C> は最後の追加を取り消します。
           </li>
         </ol>
         <Block label="ターミナルでも同じ。プロジェクトフォルダーで実行">{SAMPLES.quick}</Block>
       </Section>
 
       <Section id="install-mcp" title="MCP サーバーのインストール">
-        <Muted>各サーバーのページには、ツールが対応している方法が表示されます。どの方法でも @latest ではなく DUOM がチェックしたバージョンをインストールします。</Muted>
+        <Muted>各サーバーのページには、ツールが対応している方法が表示されます。どの方法でも @latest ではなく DuoM がチェックしたバージョンをインストールします。</Muted>
         <McpClientsTable
           head={["ツール", "方法", "設定ファイル (macOS / Linux)", "Windows"]}
           how={{ deeplink: "ワンクリックリンク(コマンドと設定も)", command: "ターミナルコマンド", snippet: "設定スニペット", linux: "Linux" }}
         />
-        <Block label="DUOM CLI で(上のすべてのツールで動作。--option で別の実行方法を選択)">{SAMPLES.mcp}</Block>
+        <Block label="DuoM CLI で(上のすべてのツールで動作。--option で別の実行方法を選択)">{SAMPLES.mcp}</Block>
         <Muted>
           API キーがリンクやコマンドに入ることはありません。設定には空の値(例: <C>&quot;GITHUB_TOKEN&quot;: &quot;&quot;</C>)が入り、何を入力するかは
-          ページの<b>必要なもの</b>に表示されます。DUOM があなたのキーを見ることはありません。
+          ページの<b>必要なもの</b>に表示されます。DuoM があなたのキーを見ることはありません。
         </Muted>
       </Section>
 
       <Section id="install-skill" title="スキルのインストール">
         <Muted>
-          スキルはフォルダーです。インストールとは、DUOM がチェックしたコミットのそのフォルダーを、ツールがスキルを読む場所にコピーすることです。既定では
+          スキルはフォルダーです。インストールとは、DuoM がチェックしたコミットのそのフォルダーを、ツールがスキルを読む場所にコピーすることです。既定では
           現在のプロジェクトに入り、<C>--global</C> を付けるとすべてのプロジェクトで使えます。
         </Muted>
         <SkillFoldersTable head={["ツール", "プロジェクトのフォルダー", "--global の場合", "確認したドキュメント"]} unsupported="非対応: 文書化されたスキルフォルダーなし" docs="ドキュメント" />
@@ -88,14 +88,14 @@ export const ja: DocsContent = {
 
       <Section id="install-rule" title="ルールのインストール">
         <Muted>
-          ルールは、エージェントがすべてのタスクで読む指示ファイルに追加されるテキストです。DUOM はそのファイルを書き換えません。末尾にマーカー
+          ルールは、エージェントがすべてのタスクで読む指示ファイルに追加されるテキストです。DuoM はそのファイルを書き換えません。末尾にマーカー
           (<C>&lt;!-- duom:rule/nextjs --&gt;</C> … <C>&lt;!-- /duom:rule/nextjs --&gt;</C>)で囲んだブロックを 1 つ追加するだけです。同じルールが 2 回
           追加されることはなく、<C>{NPX} remove rule/nextjs</C> はそのブロックだけを取り除くので、その後にあなたが加えた変更は残ります。
         </Muted>
         <RuleFilesTable head={["ツール", "プロジェクト内のファイル"]} unsupported="非対応: 文書化されたルールファイルなし" />
         <Muted>
           Claude Code は <C>CLAUDE.md</C> を読み、CLAUDE.md がないときだけ <C>AGENTS.md</C> を読みます。そのため AGENTS.md はあるが CLAUDE.md がない
-          プロジェクトでは、DUOM は <C>@AGENTS.md</C> で始まる CLAUDE.md を作成し(Anthropic が文書化しているインポート)、AGENTS.md も引き続き読まれる
+          プロジェクトでは、DuoM は <C>@AGENTS.md</C> で始まる CLAUDE.md を作成し(Anthropic が文書化しているインポート)、AGENTS.md も引き続き読まれる
           ようにします。CLAUDE.md がインポートする AGENTS.md にルールがすでにある場合は追加しないので、Claude が 2 回読むことはありません。
         </Muted>
         <Block>{SAMPLES.rule}</Block>
@@ -113,7 +113,7 @@ export const ja: DocsContent = {
         </Muted>
       </Section>
 
-      <Section id="cli" title="DUOM CLI リファレンス">
+      <Section id="cli" title="DuoM CLI リファレンス">
         <Muted>
           Node.js 20 以上で動き、事前のインストールは不要です。例ではメジャーバージョンを固定しているので(<C>duom@1</C>)、以前にコピーしたコマンドが
           互換性のない新しいリリースで実行されることはありません。何かを書き込む前に、変更内容とリスクシグナルを表示して確認します。高リスクのシグナルが
@@ -126,7 +126,7 @@ export const ja: DocsContent = {
             [<C key="a">add</C>, "チェックし、変更内容を表示し、確認してからインストールします。"],
             [<C key="r">remove</C>, "いつ追加したものでも、追加した項目を 1 つ取り除きます(スタック名ならメンバー全体)。"],
             [<C key="u">undo</C>, "最後の add が入れたものを取り除きます。"],
-            [<C key="m">mcp</C>, "エージェント用のローカル MCP サーバーを起動します(AI エージェントから DUOM を使う を参照)。"],
+            [<C key="m">mcp</C>, "エージェント用のローカル MCP サーバーを起動します(AI エージェントから DuoM を使う を参照)。"],
           ]}
         />
         <Table
@@ -142,13 +142,13 @@ export const ja: DocsContent = {
         <Table
           head={["環境変数", "意味"]}
           rows={[
-            [<C key="a">DUOM_API_URL</C>, "セルフホストした DUOM 用です(セルフホストを参照)。このサイトを使うなら未設定のままにします。"],
+            [<C key="a">DUOM_API_URL</C>, "セルフホストした DuoM 用です(セルフホストを参照)。このサイトを使うなら未設定のままにします。"],
             [<C key="b">DUOM_API_KEY</C>, "より高いレート制限のための任意の API キー。"],
           ]}
         />
         <Muted>
-          インストール履歴は <C>~/.duom/history.json</C> に、DUOM が変更する前の各ファイルの安全コピーは <C>~/.duom/backups/</C> にあります。{" "}
-          <C>remove</C> と <C>undo</C> はコピーでファイルを上書きせず、DUOM が入れたもの(MCP サーバーのエントリ 1 つ、ルールのブロック 1 つ、スキルの
+          インストール履歴は <C>~/.duom/history.json</C> に、DuoM が変更する前の各ファイルの安全コピーは <C>~/.duom/backups/</C> にあります。{" "}
+          <C>remove</C> と <C>undo</C> はコピーでファイルを上書きせず、DuoM が入れたもの(MCP サーバーのエントリ 1 つ、ルールのブロック 1 つ、スキルの
           フォルダー 1 つ)だけを取り除くので、その後のあなたの編集は残ります。
         </Muted>
       </Section>
@@ -159,14 +159,14 @@ export const ja: DocsContent = {
           あるとも限りません。
         </Muted>
         <Table
-          head={["種類", "DUOM がチェックする内容"]}
+          head={["種類", "DuoM がチェックする内容"]}
           rows={[
             ["MCP サーバー", "レジストリのメタデータ: 平文 HTTP のリモート、固定されていないバージョン、マシン全体にアクセスする Docker、設定に書かれたシークレット、ソースリポジトリがない。サーバーのコードはまだスキャンしていません。"],
             [
               "スキル",
               "スキルのすべてのファイル: テキストを隠す不可視文字(skill.hidden-text)、HTML コメントに隠された指示、秘密のファイルやキーを Web アドレスに送る指示(skill.exfil-instruction)、コードをダウンロードして実行する指示(skill.remote-exec)、スクリプトを含むかどうか(skill.scripts)。",
             ],
-            ["ルール", "DUOM が書いた、エージェントが読むプレーンテキスト。何も実行されません。"],
+            ["ルール", "DuoM が書いた、エージェントが読むプレーンテキスト。何も実行されません。"],
             ["スタック", "すべてのメンバーのシグナルをまとめて表示します。"],
           ]}
         />
@@ -186,7 +186,7 @@ export const ja: DocsContent = {
           <Link href="/sign-in" className="underline">
             ログイン
           </Link>
-          から Google、GitHub、またはメールアドレスとパスワード(10 文字以上)でログインします。Google や GitHub の場合、DUOM が受け取るのは名前、
+          から Google、GitHub、またはメールアドレスとパスワード(10 文字以上)でログインします。Google や GitHub の場合、DuoM が受け取るのは名前、
           メールアドレス、プロフィール写真だけで、メール・ファイル・リポジトリにはアクセスしません。
           <Link href="/account" className="underline">
             設定
@@ -200,7 +200,7 @@ export const ja: DocsContent = {
 
       <Section id="api-keys" title="API キー">
         <Muted>
-          DUOM を読むのにキーは不要です。キーなしでは IP アドレスごとに 1 分あたり 30 リクエストまでです。キーがあると 1 分あたり 300 に増え、
+          DuoM を読むのにキーは不要です。キーなしでは IP アドレスごとに 1 分あたり 30 リクエストまでです。キーがあると 1 分あたり 300 に増え、
           リクエストがあなたのアカウントに紐づきます。キーはカタログを読むだけで、何も変更できません。
         </Muted>
         <ol className="list-decimal space-y-2 pl-5">
@@ -212,8 +212,8 @@ export const ja: DocsContent = {
             を開き、キーに名前(例: &quot;laptop&quot;、&quot;CI&quot;)を付けて有効期限を選びます: 30 日、90 日、または無期限。
           </li>
           <li>
-            キーはすぐにコピーしてください。<C>duom_live_</C> の後に英数字 32 文字が続く形で、表示は 1 回だけです。DUOM はフィンガープリント(SHA-256
-            ハッシュ)しか保存しないため、DUOM を含め誰も再表示できません。
+            キーはすぐにコピーしてください。<C>duom_live_</C> の後に英数字 32 文字が続く形で、表示は 1 回だけです。DuoM はフィンガープリント(SHA-256
+            ハッシュ)しか保存しないため、DuoM を含め誰も再表示できません。
           </li>
           <li>
             キーの下に、Claude Code、Cursor、VS Code、Codex、CLI、curl 用の設定があなたのキー入りで表示されます。ツールを選んでコピーしてください。
@@ -231,7 +231,7 @@ export const ja: DocsContent = {
         />
       </Section>
 
-      <Section id="agents" title="AI エージェントから DUOM を使う">
+      <Section id="agents" title="AI エージェントから DuoM を使う">
         <Muted>MCP サーバーは 2 つあります。エージェントに検索と計画だけさせるならリモートを、あなたの承認付きでインストールまでさせるならローカルを使います。</Muted>
         <H3>リモート MCP サーバー(読み取り専用)</H3>
         <Muted>
@@ -305,7 +305,7 @@ export const ja: DocsContent = {
             </Link>
             。
           </li>
-          <li>アイコンは DUOM にコピーしてチェックします。DUOM がブラウザで他のサイトから画像を読み込むことはありません。</li>
+          <li>アイコンは DuoM にコピーしてチェックします。DuoM がブラウザで他のサイトから画像を読み込むことはありません。</li>
         </ul>
       </Section>
 
@@ -325,14 +325,14 @@ export const ja: DocsContent = {
         />
         <Muted>
           ダウンロード数は、パッケージが本当にこのサーバーのものである場合だけ数えます。レジストリがパッケージがサーバーを指していることを確認し、週 1,000
-          回を超える npm パッケージについては DUOM が同じ GitHub リポジトリを宣言しているかも確認します。数値は 1 日 1 回、分割して更新されます。スキルは
-          リポジトリのスターと鮮度でスコアが付きます。スタックとルールは DUOM 独自のものなのでスコアはありません。
+          回を超える npm パッケージについては DuoM が同じ GitHub リポジトリを宣言しているかも確認します。数値は 1 日 1 回、分割して更新されます。スキルは
+          リポジトリのスターと鮮度でスコアが付きます。スタックとルールは DuoM 独自のものなのでスコアはありません。
         </Muted>
       </Section>
 
       <Section id="licenses" title="ライセンスとクレジット">
         <Muted>
-          スキルは他の人の作品です。DUOM はオープンライセンスのものだけを掲載し、適用するライセンスを次の順で決めます: スキル自身のフォルダーの LICENSE
+          スキルは他の人の作品です。DuoM はオープンライセンスのものだけを掲載し、適用するライセンスを次の順で決めます: スキル自身のフォルダーの LICENSE
           ファイル、次に SKILL.md の <C>license:</C> フィールド、次にリポジトリの LICENSE。商用利用を禁止するライセンスは除外します。
         </Muted>
         <Muted>
@@ -358,7 +358,7 @@ export const ja: DocsContent = {
       </Section>
 
       <Section id="self-hosting" title="セルフホストと開発">
-        <Muted>DUOM を自分で運用する場合や DUOM 自体を開発する場合だけ必要です。実行方法、環境変数、管理者の設定はリポジトリの README にあります。</Muted>
+        <Muted>DuoM を自分で運用する場合や DuoM 自体を開発する場合だけ必要です。実行方法、環境変数、管理者の設定はリポジトリの README にあります。</Muted>
       </Section>
     </>
   ),

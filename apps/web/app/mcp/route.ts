@@ -20,7 +20,7 @@ function build() {
     "search_catalog",
     {
       description:
-        "Search the DUOM catalog: MCP servers, skills (SKILL.md), stacks (ready-made sets) and rule templates (AGENTS.md), ranked by popularity. " +
+        "Search the DuoM catalog: MCP servers, skills (SKILL.md), stacks (ready-made sets) and rule templates (AGENTS.md), ranked by popularity. " +
         "Returns names to pass to get_item and get_install_plan.",
       inputSchema: {
         query: z.string().max(100).optional().describe("Words to match in name or description"),

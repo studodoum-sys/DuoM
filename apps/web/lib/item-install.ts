@@ -34,7 +34,7 @@ export function skillInstall(c: SkillContent, slug: string, client: string, lice
   const notice = [
     `This skill was copied from https://github.com/${c.repo}/tree/${c.commit}/${c.dir}`,
     `License: ${license ?? "see the repository"}${files.some((f) => /^(LICEN[CS]E|COPYING)/i.test(f.path)) ? " (full text in this folder)" : ""}. Copyright stays with its authors.`,
-    `Installed with DUOM. Remove with: npx duom@1 remove ${"skill/" + c.repo.toLowerCase() + "/" + slug}`,
+    `Installed with DuoM. Remove with: npx duom@1 remove ${"skill/" + c.repo.toLowerCase() + "/" + slug}`,
   ].join("\n");
   return {
     folder: `${t.folder}/${slug}`, // inside the project

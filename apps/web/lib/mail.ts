@@ -20,7 +20,7 @@ export async function sendMail(to: string, subject: string, text: string) {
       auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
     });
     // Gmail rewrites any other sender to the signed-in mailbox anyway.
-    await transport.sendMail({ from: `DUOM <${process.env.SMTP_USER}>`, to, subject, text });
+    await transport.sendMail({ from: `DuoM <${process.env.SMTP_USER}>`, to, subject, text });
     return;
   }
   const res = await fetch("https://api.resend.com/emails", {
