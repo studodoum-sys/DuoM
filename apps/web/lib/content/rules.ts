@@ -1,5 +1,5 @@
 // Rule templates: coding rules an agent reads from AGENTS.md (CLAUDE.md for Claude Code, GEMINI.md for Gemini CLI).
-// Written by DUOM; `npx duom add rule/<id>` merges one into the project's file between duom markers.
+// Written by DUOM; `npx @duom/cli add rule/<id>` merges one into the project's file between duom markers.
 export type Rule = { id: string; title: string; description: string; category: string; body: string };
 
 export const RULES: Rule[] = [

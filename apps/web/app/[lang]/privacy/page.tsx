@@ -161,7 +161,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
 
         <h2>11. CLI</h2>
         <p>
-          {code("npx duom")}은 설치할 내용을 DuoM API에 묻고, 스킬 파일은 GitHub에서 받아요. 설치 기록과 백업은 내 컴퓨터의 {code("~/.duom")}에만 남고, 내 파일에
+          {code("npx @duom/cli")}은 설치할 내용을 DuoM API에 묻고, 스킬 파일은 GitHub에서 받아요. 설치 기록과 백업은 내 컴퓨터의 {code("~/.duom")}에만 남고, 내 파일에
           대한 정보는 DuoM으로 보내지 않아요.
         </p>
 
@@ -295,7 +295,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
 
         <h2>11. The CLI</h2>
         <p>
-          {code("npx duom")} asks the DuoM API what to install and downloads skill files from GitHub. Its install history and backups stay on your computer in{" "}
+          {code("npx @duom/cli")} asks the DuoM API what to install and downloads skill files from GitHub. Its install history and backups stay on your computer in{" "}
           {code("~/.duom")}; nothing about your files is sent to us.
         </p>
 

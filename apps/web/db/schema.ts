@@ -19,7 +19,7 @@ export const items = pgTable(
   "items",
   {
     // MCP: the registry name (io.github.owner/repo). Other types carry their type as the first segment
-    // (skill/owner/repo/name, stack/slug, rule/slug), which is also what `npx duom add` takes.
+    // (skill/owner/repo/name, stack/slug, rule/slug), which is also what `npx @duom/cli add` takes.
     name: text().primaryKey(),
     type: text().$type<ItemType>().notNull().default("mcp"),
     title: text().notNull(), // display title (lib/derive.ts), not the raw registry title

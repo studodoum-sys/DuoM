@@ -45,7 +45,7 @@ export async function serve() {
       description:
         "Install a DUOM item on this machine: an MCP server into a client's config, a skill into the project's skills folder, " +
         "a rule into AGENTS.md (or CLAUDE.md/GEMINI.md), or every member of a stack. The user must approve in their client; " +
-        "changed files are backed up and `npx duom@1 undo` reverts the whole install.",
+        "changed files are backed up and `npx @duom/cli@1 undo` reverts the whole install.",
       inputSchema: {
         name: z.string().max(300).describe("Item name, e.g. io.github.owner/repo, skill/owner/repo/name, rule/nextjs, stack/nextjs-supabase"),
         client: z.enum(CLIENTS).optional().describe("Required for MCP servers and stacks that include them"),
@@ -58,7 +58,7 @@ export async function serve() {
       const steps = await prepare(name, client ?? "", { cwd: process.cwd(), home: homedir(), global, option: option ?? 0 });
       const details = steps.map((s) => s.text).join("\n\n");
       const high = steps.flatMap((s) => s.high);
-      const cli = `npx duom@1 add ${name}${client ? ` --client ${client}` : ""}${global ? " --global" : ""}${option ? ` --option ${option}` : ""}`;
+      const cli = `npx @duom/cli@1 add ${name}${client ? ` --client ${client}` : ""}${global ? " --global" : ""}${option ? ` --option ${option}` : ""}`;
       if (!server.server.getClientCapabilities()?.elicitation)
         return text(`Not installed: this client cannot ask the user for approval.\n\n${details}\n\nAsk the user to run it themselves:\n${cli}`);
       const answer = await server.server.elicitInput({
@@ -76,7 +76,7 @@ export async function serve() {
           lines.push(`Skipped ${s.info.title}: ${e.message}`);
         }
       }
-      return text(`${lines.join("\n")}\nUndo with: npx duom@1 undo (or npx duom@1 remove <name>)`);
+      return text(`${lines.join("\n")}\nUndo with: npx @duom/cli@1 undo (or npx @duom/cli@1 remove <name>)`);
     },
   );
 

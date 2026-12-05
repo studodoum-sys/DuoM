@@ -7,7 +7,7 @@ import { Code } from "@/app/code";
 
 import { SITE } from "@/lib/site";
 export { SITE };
-export const NPX = "npx duom@1"; // pinned major: a future breaking 2.x never runs from an old copy-pasted command
+export const NPX = "npx @duom/cli@1"; // pinned major: a future breaking 2.x never runs from an old copy-pasted command
 
 export type DocsContent = { title: string; intro: ReactNode; toc: [string, string][]; body: ReactNode };
 
@@ -139,7 +139,7 @@ url = "${SITE}/mcp"
 bearer_token_env_var = "DUOM_API_KEY"
 
 # codex mcp add duom --url ${SITE}/mcp --bearer-token-env-var DUOM_API_KEY`,
-  localClaude: `claude mcp add duom-local -- npx -y duom@1 mcp`,
+  localClaude: `claude mcp add duom-local -- npx -y @duom/cli@1 mcp`,
   localJson: `{ "mcpServers": { "duom-local": { "command": "npx", "args": ["-y", "duom@1", "mcp"] } } }`,
   rest: `curl "${SITE}/api/v1/items?type=skill&q=testing&sort=popular"
 curl "${SITE}/api/v1/install/rule/nextjs?client=claude-code"`,
