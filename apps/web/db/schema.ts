@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { boolean, index, integer, jsonb, pgTable, primaryKey, real, serial, text, timestamp } from "drizzle-orm/pg-core";
+import { boolean, customType, index, integer, jsonb, pgTable, primaryKey, real, serial, text, timestamp } from "drizzle-orm/pg-core";
 import type { ServerJson } from "../lib/install-config";
 import type { Signal } from "../lib/signals";
 
@@ -168,3 +168,13 @@ export const translations = pgTable(
   },
   (t) => [primaryKey({ columns: [t.name, t.lang] })],
 );
+
+const bytea = customType<{ data: Uint8Array; driverData: Uint8Array }>({ dataType: () => "bytea" });
+
+// Stored files in production (lib/file-store.ts): icons, shrunk to 128px, and the generic-icon list. Serverless has
+// no lasting disk, and at ~90 MB they fit in the database, so no separate storage service is needed.
+export const files = pgTable("files", {
+  name: text().primaryKey(),
+  type: text().notNull(),
+  body: bytea().notNull(),
+});
