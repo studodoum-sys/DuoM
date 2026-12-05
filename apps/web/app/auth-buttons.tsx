@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { safeNext } from "@/lib/format";
+import { fmt } from "@/lib/i18n/config";
 import { Field } from "./field";
 import { useI18n } from "./i18n";
 
@@ -20,7 +21,7 @@ const input = "h-11 w-full rounded-xl border border-line bg-bg px-4 text-[15px] 
 const primary = "press h-11 w-full rounded-full bg-fg text-[15px] font-medium text-bg hover:bg-fg/90 disabled:opacity-50";
 const secondary = "press h-11 w-full rounded-full border border-line text-[15px] hover:bg-surface disabled:opacity-50";
 
-export function SignInForm({ github, google, next }: { github: boolean; google: boolean; next: string }) {
+export function SignInForm({ github, google, mail, next }: { github: boolean; google: boolean; mail: boolean; next: string }) {
   const router = useRouter();
   const { t } = useI18n();
   const [mode, setMode] = useState<"in" | "up">("in");
@@ -93,6 +94,13 @@ export function SignInForm({ github, google, next }: { github: boolean; google: 
         <Field label={t.signIn.password} required marks={marks} hint={mode === "up" ? t.signIn.passwordRule : undefined}>
           {(p) => <input {...p} name="password" type="password" required minLength={10} autoComplete={mode === "up" ? "new-password" : "current-password"} className={input} />}
         </Field>
+        {mode === "in" && mail && (
+          <p className="-mt-2 text-right text-[13px]">
+            <Link href="/forgot-password" className="text-muted underline hover:text-fg">
+              {t.signIn.forgot}
+            </Link>
+          </p>
+        )}
         {error && (
           <p role="alert" className="text-[13px] text-sev-high">
             {error}
@@ -147,5 +155,97 @@ export function SignOutButton({ className }: { className?: string }) {
     >
       {t.menu.signOut}
     </button>
+  );
+}
+
+// "Forgot password?": always says the link is on its way, so the page never tells whether an address has an account.
+export function ForgotForm() {
+  const { t } = useI18n();
+  const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState("");
+  const [error, setError] = useState("");
+  const marks = { required: t.request.required, optional: t.request.optional };
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const email = String(new FormData(e.currentTarget).get("email"));
+    setBusy(true);
+    setError("");
+    const res = await authClient.requestPasswordReset({ email, redirectTo: "/reset-password" });
+    setBusy(false);
+    if (res.error) return setError(t.signIn.tryLater); // unknown addresses still succeed: Better Auth never says
+    setSent(email);
+  }
+  if (sent) return <p className="rounded-xl border border-line p-4 text-[14px]">{fmt(t.signIn.linkSent, { email: sent })}</p>;
+  return (
+    <form onSubmit={submit} className="space-y-4">
+      <Field label={t.signIn.email} required marks={marks}>
+        {(p) => <input {...p} name="email" type="email" required autoComplete="email" className={input} />}
+      </Field>
+      {error && (
+        <p role="alert" className="text-[13px] text-sev-high">
+          {error}
+        </p>
+      )}
+      <button className={primary} disabled={busy}>
+        {busy ? t.signIn.oneMoment : t.signIn.sendLink}
+      </button>
+    </form>
+  );
+}
+
+// The page the email link lands on: Better Auth adds ?token=… (or ?error=INVALID_TOKEN when the link is stale).
+export function ResetForm({ token }: { token: string | null }) {
+  const { t } = useI18n();
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
+  const [error, setError] = useState("");
+  const marks = { required: t.request.required, optional: t.request.optional };
+  if (!token)
+    return (
+      <p className="rounded-xl border border-line p-4 text-[14px]">
+        {t.signIn.badLink}{" "}
+        <Link href="/forgot-password" className="underline">
+          {t.signIn.newLink}
+        </Link>
+      </p>
+    );
+  if (done)
+    return (
+      <p className="rounded-xl border border-line p-4 text-[14px]">
+        {t.signIn.resetDone}{" "}
+        <Link href="/sign-in" className="underline">
+          {t.signIn.signIn}
+        </Link>
+      </p>
+    );
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    const newPassword = String(f.get("password"));
+    if (newPassword !== String(f.get("confirm"))) return setError(t.signIn.mismatch);
+    setBusy(true);
+    setError("");
+    const res = await authClient.resetPassword({ newPassword, token: token! });
+    setBusy(false);
+    if (res.error) return setError(res.error.status === 400 ? t.signIn.badLink : t.signIn.tryLater);
+    setDone(true);
+  }
+  return (
+    <form onSubmit={submit} className="space-y-4">
+      <Field label={t.signIn.newPassword} required marks={marks} hint={t.signIn.passwordRule}>
+        {(p) => <input {...p} name="password" type="password" required minLength={10} autoComplete="new-password" className={input} />}
+      </Field>
+      <Field label={t.signIn.confirmPassword} required marks={marks}>
+        {(p) => <input {...p} name="confirm" type="password" required minLength={10} autoComplete="new-password" className={input} />}
+      </Field>
+      {error && (
+        <p role="alert" className="text-[13px] text-sev-high">
+          {error}
+        </p>
+      )}
+      <button className={primary} disabled={busy}>
+        {busy ? t.signIn.oneMoment : t.signIn.savePassword}
+      </button>
+    </form>
   );
 }

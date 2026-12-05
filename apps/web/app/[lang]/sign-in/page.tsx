@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { getSession, githubConfigured, googleConfigured } from "@/lib/auth";
 import { safeNext } from "@/lib/format";
+import { mailConfigured } from "@/lib/mail";
 import { rich } from "@/lib/i18n/rich";
 import { getT } from "@/lib/i18n/server";
 import { SignInForm } from "@/app/auth-buttons";
@@ -44,5 +45,5 @@ async function Form({ searchParams }: { searchParams: PageProps<"/[lang]/sign-in
   const { next } = await searchParams;
   const to = safeNext(typeof next === "string" ? next : null);
   if (await getSession()) redirect(to);
-  return <SignInForm github={githubConfigured()} google={googleConfigured()} next={to} />;
+  return <SignInForm github={githubConfigured()} google={googleConfigured()} mail={mailConfigured()} next={to} />;
 }
