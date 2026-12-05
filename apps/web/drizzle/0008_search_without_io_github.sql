@@ -1,0 +1,2 @@
+DROP INDEX "items_search_trgm";--> statement-breakpoint
+CREATE INDEX "items_search_trgm" ON "items" USING gin (("title" || ' ' || regexp_replace("name", '^io[.]github[.]', '') || ' ' || "description") gin_trgm_ops);

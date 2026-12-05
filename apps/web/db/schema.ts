@@ -68,7 +68,7 @@ export const items = pgTable(
     // The default "Popular" order, so the first page does not sort every row.
     index().on(t.featured.desc(), t.popularity.desc(), t.registryUpdatedAt.desc()),
     // Substring search (ILIKE %q%) over title, name and description.
-    index("items_search_trgm").using("gin", sql`(${t.title} || ' ' || ${t.name} || ' ' || ${t.description}) gin_trgm_ops`),
+    index("items_search_trgm").using("gin", sql`(${t.title} || ' ' || regexp_replace(${t.name}, '^io[.]github[.]', '') || ' ' || ${t.description}) gin_trgm_ops`),
   ],
 );
 

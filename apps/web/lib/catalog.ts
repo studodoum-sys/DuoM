@@ -8,11 +8,14 @@ import { ruleInstall, skillInstall } from "./item-install";
 
 export const PAGE_SIZE = 30;
 
+// Most registry names start with io.github., so "github" would match nearly everything: the prefix is left out.
+const searchName = sql`regexp_replace(${items.name}, '^io[.]github[.]', '')`;
 // Same expression as the items_search_trgm index, so substring search uses it.
-const searchText = sql`(${items.title} || ' ' || ${items.name} || ' ' || ${items.description})`;
+const searchText = sql`(${items.title} || ' ' || ${searchName} || ' ' || ${items.description})`;
+const likeOf = (q: string) => `%${q.replace(/[\\%_]/g, "\\$&")}%`;
 
 function where(p: ListParams) {
-  const like = `%${p.q.replace(/[\\%_]/g, "\\$&")}%`;
+  const like = likeOf(p.q);
   const run = RUNS.find((r) => r.id === p.run);
   return and(
     eq(items.status, "active"),
@@ -32,6 +35,16 @@ const ORDER: Record<string, SQL[]> = {
   updated: [desc(items.registryUpdatedAt), asc(items.name)],
   new: [desc(items.firstSeenAt), asc(items.name)],
 };
+
+// With a query, the exact title first, then items with it in the title or name, then description-only matches.
+const order = (p: ListParams) =>
+  p.q
+    ? [
+        sql`case when lower(${items.title}) = lower(${p.q}) then 0
+          when ${items.title} ILIKE ${likeOf(p.q)} or ${searchName} ILIKE ${likeOf(p.q)} then 1 else 2 end`,
+        ...ORDER[p.sort],
+      ]
+    : ORDER[p.sort];
 
 // List and count change only when a job runs (sync, icons, popularity, content import), and counting tens of
 // thousands of rows is the slow part of a click, so both are cached. Jobs call revalidateCatalog().
@@ -64,7 +77,7 @@ export async function listServers(p: ListParams, page: number) {
     })
     .from(items)
     .where(where(p))
-    .orderBy(...ORDER[p.sort])
+    .orderBy(...order(p))
     .limit(PAGE_SIZE + 1)
     .offset(page * PAGE_SIZE);
   return { rows: rows.slice(0, PAGE_SIZE), hasMore: rows.length > PAGE_SIZE };
