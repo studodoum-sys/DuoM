@@ -24,7 +24,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
-  return { title: { default: t.meta.title, template: "%s · DUOM" }, description: t.meta.description };
+  return { title: { default: t.meta.title, template: "%s · DuoM" }, description: t.meta.description };
 }
 
 export default async function RootLayout({ children, params }: LayoutProps<"/[lang]">) {

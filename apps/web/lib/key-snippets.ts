@@ -26,7 +26,7 @@ export function keySnippets(site: string, key: string): Snippet[] {
     },
     {
       id: "cli",
-      label: "DUOM CLI",
+      label: "DuoM CLI",
       text: `# macOS / Linux\nexport DUOM_API_KEY=${key}\n# Windows\nsetx DUOM_API_KEY ${key}\n\nnpx duom@1 add rule/nextjs --client claude-code`,
     },
     { id: "curl", label: "REST (curl)", text: `curl -H "Authorization: Bearer ${key}" "${site}/api/v1/items?q=postgres"` },

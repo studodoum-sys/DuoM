@@ -22,8 +22,8 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
       <>
         <h2>1. 목적과 적용 범위</h2>
         <p>
-          이 약관은 DUOM이 제공하는 웹사이트, API, 명령줄 도구 <code>duom</code>, 로컬 MCP 게이트웨이 <code>duom-local</code>(이하 모두 &quot;DUOM&quot;)를 쓸 때
-          운영자와 이용자 사이의 권리, 의무, 책임을 정해요. 계정이 없어도 DUOM을 쓰면 이 약관이 적용돼요.
+          이 약관은 DuoM이 제공하는 웹사이트, API, 명령줄 도구 <code>duom</code>, 로컬 MCP 게이트웨이 <code>duom-local</code>(이하 모두 &quot;DuoM&quot;)를 쓸 때
+          운영자와 이용자 사이의 권리, 의무, 책임을 정해요. 계정이 없어도 DuoM을 쓰면 이 약관이 적용돼요.
         </p>
 
         <h2>2. 운영자와 연락처</h2>
@@ -38,13 +38,13 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
         <h2>3. 용어의 뜻</h2>
         <ul>
           <li>
-            <strong>항목</strong>: DUOM 목록에 올라 있는 MCP 서버, 에이전트 스킬, 규칙, 스택.
+            <strong>항목</strong>: DuoM 목록에 올라 있는 MCP 서버, 에이전트 스킬, 규칙, 스택.
           </li>
           <li>
-            <strong>제작자</strong>: 항목을 만들어 공개한 사람이나 단체. DUOM 운영자가 아니에요.
+            <strong>제작자</strong>: 항목을 만들어 공개한 사람이나 단체. DuoM 운영자가 아니에요.
           </li>
           <li>
-            <strong>이용자</strong>: DUOM을 쓰는 모든 사람. 계정이 있으면 &quot;회원&quot;이라고도 해요.
+            <strong>이용자</strong>: DuoM을 쓰는 모든 사람. 계정이 있으면 &quot;회원&quot;이라고도 해요.
           </li>
           <li>
             <strong>위험 신호</strong>: 항목의 메타데이터와 (스킬의 경우) 파일을 자동으로 검사해서 찾은, 주의가 필요할 수 있는 점.
@@ -69,10 +69,10 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           <li>이 약관에 없는 내용은 관계 법령과 일반적인 상관례를 따라요.</li>
         </ul>
 
-        <h2>5. DUOM이 제공하는 것</h2>
+        <h2>5. DuoM이 제공하는 것</h2>
         <ul>
           <li>
-            <strong>카탈로그</strong>: 공식 MCP 레지스트리에 등록된 MCP 서버와, 오픈 라이선스로 공개된 GitHub 저장소의 스킬, 그리고 DUOM이 만든 규칙과 스택을 모아
+            <strong>카탈로그</strong>: 공식 MCP 레지스트리에 등록된 MCP 서버와, 오픈 라이선스로 공개된 GitHub 저장소의 스킬, 그리고 DuoM이 만든 규칙과 스택을 모아
             보여 줘요. 목록은 하루 한 번 자동으로 새로 고쳐요.
           </li>
           <li>
@@ -92,13 +92,13 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
             <strong>API</strong>: 카탈로그를 프로그램으로 조회할 수 있어요.
           </li>
         </ul>
-        <p>지금 DUOM은 무료예요. 유료 기능은 13조를 따라요.</p>
+        <p>지금 DuoM은 무료예요. 유료 기능은 13조를 따라요.</p>
 
         <h2>6. 다른 사람이 만든 항목</h2>
         <ul>
-          <li>목록의 항목은 DUOM이 만들거나 소유하거나 운영하는 것이 아니에요. 각 항목은 제작자의 것이며, 페이지에 표시된 각자의 라이선스를 따라요.</li>
-          <li>DUOM은 항목을 소개하고, 설치할 때 원본 저장소나 패키지에서 받아 오도록 안내해요. 스킬을 설치할 때는 라이선스 파일도 함께 받아요.</li>
-          <li>원격(Remote) 서버는 제작자의 서버에서 돌아가요. 그 서버로 보내는 데이터는 제작자의 정책을 따르고, DUOM은 그 코드를 확인할 수 없어요.</li>
+          <li>목록의 항목은 DuoM이 만들거나 소유하거나 운영하는 것이 아니에요. 각 항목은 제작자의 것이며, 페이지에 표시된 각자의 라이선스를 따라요.</li>
+          <li>DuoM은 항목을 소개하고, 설치할 때 원본 저장소나 패키지에서 받아 오도록 안내해요. 스킬을 설치할 때는 라이선스 파일도 함께 받아요.</li>
+          <li>원격(Remote) 서버는 제작자의 서버에서 돌아가요. 그 서버로 보내는 데이터는 제작자의 정책을 따르고, DuoM은 그 코드를 확인할 수 없어요.</li>
           <li>항목을 쓰려면 제작자의 약관이나 라이선스에 따로 동의해야 할 수 있어요. 그 조건을 지키는 것은 이용자의 몫이에요.</li>
         </ul>
 
@@ -118,7 +118,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           </li>
           <li>게이트웨이는 MCP 서버를 실행하기 전에 승인을 물어요. 승인한 서버는 내 컴퓨터에서 내 권한으로 실행되니, 무엇을 승인하는지 확인하세요.</li>
           <li>
-            게이트웨이에 쓰는 키(예: <code>~/.duom/keys.env</code>)는 내 컴퓨터에 남아 해당 서버를 실행할 때만 쓰이고, DUOM 서버로 보내지 않아요.
+            게이트웨이에 쓰는 키(예: <code>~/.duom/keys.env</code>)는 내 컴퓨터에 남아 해당 서버를 실행할 때만 쓰이고, DuoM 서버로 보내지 않아요.
           </li>
           <li>CLI와 게이트웨이는 있는 그대로 제공돼요. 중요한 설정 파일은 미리 백업해 두기를 권해요.</li>
         </ul>
@@ -135,7 +135,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
         <h2>10. 비밀번호, API 키, 요청 한도</h2>
         <ul>
           <li>비밀번호와 API 키는 이용자가 직접 관리해요. 남에게 알려 주거나 공개 저장소, 링크, 스크린샷에 넣지 마세요.</li>
-          <li>API 키는 만들 때 한 번만 보여 줘요. DUOM은 키 자체가 아니라 그 해시만 저장하므로, 잃어버리면 새로 만들어야 해요.</li>
+          <li>API 키는 만들 때 한 번만 보여 줘요. DuoM은 키 자체가 아니라 그 해시만 저장하므로, 잃어버리면 새로 만들어야 해요.</li>
           <li>유출이 의심되면 바로 {to("/account/keys", "API 키 페이지")}에서 키를 폐기하거나 비밀번호를 바꾸세요. 내 계정이 도용된 것 같으면 바로 알려 주세요.</li>
           <li>
             API에는 요청 한도가 있어요. 지금은 키 없이 분당 30회, 키를 쓰면 분당 300회예요. 한도는 서비스 상황에 따라 바뀔 수 있고, 바뀌면 문서에 적어요.
@@ -147,9 +147,9 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
         <p>다음과 같은 행동은 안 돼요.</p>
         <ul>
           <li>사이트나 API를 망가뜨리거나, 과부하를 주거나, 요청 한도를 우회하는 것 (여러 키나 IP를 돌려 쓰는 것 포함).</li>
-          <li>API를 쓰지 않고 사이트를 대량으로 긁어 가는 것, 또는 DUOM의 목록을 그대로 복제해 같은 서비스처럼 내놓는 것.</li>
-          <li>DUOM을 통해 악성코드를 퍼뜨리거나, 남의 계정이나 시스템에 허락 없이 접근하는 것.</li>
-          <li>제작자나 DUOM 운영자를 사칭하거나, 남의 작품을 내 것처럼 내세우는 것.</li>
+          <li>API를 쓰지 않고 사이트를 대량으로 긁어 가는 것, 또는 DuoM의 목록을 그대로 복제해 같은 서비스처럼 내놓는 것.</li>
+          <li>DuoM을 통해 악성코드를 퍼뜨리거나, 남의 계정이나 시스템에 허락 없이 접근하는 것.</li>
+          <li>제작자나 DuoM 운영자를 사칭하거나, 남의 작품을 내 것처럼 내세우는 것.</li>
           <li>권리가 없는 이미지를 아이콘으로 올리는 것, 또는 남을 해치거나 불법적인 내용을 올리는 것.</li>
           <li>거짓 신고를 되풀이하거나, 신고 기능으로 남을 괴롭히는 것.</li>
           <li>보안 취약점을 찾았다면 공개하기 전에 {to("/report", "신고 페이지")}로 먼저 알려 주세요.</li>
@@ -172,7 +172,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
         <ul>
           <li>내 항목을 내리고 싶거나, 해롭거나 라이선스를 어기는 항목, 잘못된 위험 신호가 있다면 {to("/report", "신고 페이지")}로 알려 주세요.</li>
           <li>받은 신고는 운영자가 검토해요. 필요하면 항목을 목록과 검색, API에서 숨기고, 상황에 따라 다시 보이게 할 수 있어요.</li>
-          <li>공식 레지스트리나 원본 저장소에 있는 항목 자체를 지우는 것은 DUOM이 할 수 없어요. 원본은 그 운영자나 제작자에게 요청해 주세요.</li>
+          <li>공식 레지스트리나 원본 저장소에 있는 항목 자체를 지우는 것은 DuoM이 할 수 없어요. 원본은 그 운영자나 제작자에게 요청해 주세요.</li>
         </ul>
 
         <h2>15. 이용 제한과 이의 제기</h2>
@@ -188,10 +188,10 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
         <h2>16. 콘텐츠와 권리</h2>
         <ul>
           <li>목록의 항목: 각 제작자의 것이에요. 항목의 이름, 설명, 아이콘은 그 항목을 소개하기 위해서만 보여 줘요.</li>
-          <li>DUOM이 만든 콘텐츠(사이트 디자인, 로고, 문서, 규칙 템플릿, 스택, 위험 신호 설명): [[채울 것: DUOM 콘텐츠 라이선스]].</li>
-          <li>DUOM의 이름과 로고는 운영자의 것이며, 허락 없이 DUOM과 관련된 것처럼 보이게 쓰면 안 돼요.</li>
+          <li>DuoM이 만든 콘텐츠(사이트 디자인, 로고, 문서, 규칙 템플릿, 스택, 위험 신호 설명): [[채울 것: DuoM 콘텐츠 라이선스]].</li>
+          <li>DuoM의 이름과 로고는 운영자의 것이며, 허락 없이 DuoM과 관련된 것처럼 보이게 쓰면 안 돼요.</li>
           <li>
-            내가 보낸 콘텐츠(올린 아이콘, 신고 내용): 권리는 나에게 있어요. DUOM이 서비스를 운영하는 데 필요한 범위(아이콘 표시, 크기 변환, 신고 처리)에서 무상으로
+            내가 보낸 콘텐츠(올린 아이콘, 신고 내용): 권리는 나에게 있어요. DuoM이 서비스를 운영하는 데 필요한 범위(아이콘 표시, 크기 변환, 신고 처리)에서 무상으로
             쓸 수 있게 허락하는 거예요. 아이콘을 되돌리거나 탈퇴하면 이 허락도 끝나요(이미 처리된 신고 기록은 제외).
           </li>
         </ul>
@@ -214,9 +214,9 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
 
         <h2>20. 책임의 제한</h2>
         <ul>
-          <li>카탈로그의 항목은 다른 사람이 만든 것이라, 항목 자체의 동작으로 생긴 손해는 DUOM에 귀책사유가 없는 한 DUOM이 책임지지 않아요.</li>
+          <li>카탈로그의 항목은 다른 사람이 만든 것이라, 항목 자체의 동작으로 생긴 손해는 DuoM에 귀책사유가 없는 한 DuoM이 책임지지 않아요.</li>
           <li>무료로 제공되는 위험 신호, 점수, 번역의 정확성은 보장하지 않아요.</li>
-          <li>DUOM의 고의 또는 과실로 생긴 손해는 법령에 따라 책임져요.</li>
+          <li>DuoM의 고의 또는 과실로 생긴 손해는 법령에 따라 책임져요.</li>
           <li>이 조항은 법률상 배제하거나 제한할 수 없는 책임을 줄이지 않아요.</li>
         </ul>
 
@@ -234,8 +234,8 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
       <>
         <h2>1. Purpose and scope</h2>
         <p>
-          These terms set out the rights, duties and responsibilities between the operator and you when you use the DUOM website, API, the command-line tool{" "}
-          <code>duom</code> and the local MCP gateway <code>duom-local</code> (together, &quot;DUOM&quot;). They apply whenever you use DUOM, with or without an
+          These terms set out the rights, duties and responsibilities between the operator and you when you use the DuoM website, API, the command-line tool{" "}
+          <code>duom</code> and the local MCP gateway <code>duom-local</code> (together, &quot;DuoM&quot;). They apply whenever you use DuoM, with or without an
           account.
         </p>
 
@@ -251,13 +251,13 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
         <h2>3. Definitions</h2>
         <ul>
           <li>
-            <strong>Item</strong>: an MCP server, agent skill, rule or stack listed on DUOM.
+            <strong>Item</strong>: an MCP server, agent skill, rule or stack listed on DuoM.
           </li>
           <li>
-            <strong>Maker</strong>: the person or organization that made and published an item. Not the DUOM operator.
+            <strong>Maker</strong>: the person or organization that made and published an item. Not the DuoM operator.
           </li>
           <li>
-            <strong>You</strong>: anyone using DUOM. With an account, also &quot;member&quot;.
+            <strong>You</strong>: anyone using DuoM. With an account, also &quot;member&quot;.
           </li>
           <li>
             <strong>Risk signal</strong>: a point that may need attention, found by automated checks of an item&apos;s metadata and, for skills, its files.
@@ -282,11 +282,11 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           <li>Anything these terms don&apos;t cover follows the applicable law and common commercial practice.</li>
         </ul>
 
-        <h2>5. What DUOM provides</h2>
+        <h2>5. What DuoM provides</h2>
         <ul>
           <li>
             <strong>Catalog</strong>: MCP servers from the official MCP registry, skills from openly licensed public GitHub repositories, and rules and stacks made
-            by DUOM. The list refreshes automatically once a day.
+            by DuoM. The list refreshes automatically once a day.
           </li>
           <li>
             <strong>Risk check</strong>: automated checks for risk signals on each item.
@@ -306,13 +306,13 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
             <strong>API</strong>: programmatic access to the catalog.
           </li>
         </ul>
-        <p>DUOM is free today. Paid features are covered by section 13.</p>
+        <p>DuoM is free today. Paid features are covered by section 13.</p>
 
         <h2>6. Items made by others</h2>
         <ul>
-          <li>Listed items are not made, owned or run by DUOM. Each belongs to its maker and is under its own license, shown on its page.</li>
-          <li>DUOM introduces items and points installs at the original repository or package. Skill installs include the license file.</li>
-          <li>Remote servers run on their maker&apos;s machines. Data you send to them follows the maker&apos;s policies, and DUOM cannot check their code.</li>
+          <li>Listed items are not made, owned or run by DuoM. Each belongs to its maker and is under its own license, shown on its page.</li>
+          <li>DuoM introduces items and points installs at the original repository or package. Skill installs include the license file.</li>
+          <li>Remote servers run on their maker&apos;s machines. Data you send to them follows the maker&apos;s policies, and DuoM cannot check their code.</li>
           <li>Using an item may require agreeing to its maker&apos;s terms or license. Keeping to those is up to you.</li>
         </ul>
 
@@ -333,7 +333,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           </li>
           <li>The gateway asks for your approval before it starts an MCP server. An approved server runs on your computer with your permissions, so check what you approve.</li>
           <li>
-            Keys you give the gateway (e.g. <code>~/.duom/keys.env</code>) stay on your computer, are used only to start the matching server, and are not sent to DUOM&apos;s
+            Keys you give the gateway (e.g. <code>~/.duom/keys.env</code>) stay on your computer, are used only to start the matching server, and are not sent to DuoM&apos;s
             servers.
           </li>
           <li>The CLI and the gateway are provided as they are. We recommend backing up important settings files first.</li>
@@ -351,7 +351,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
         <h2>10. Passwords, API keys and rate limits</h2>
         <ul>
           <li>You look after your password and API keys. Don&apos;t share them or put them in public repositories, links or screenshots.</li>
-          <li>An API key is shown once, when created. DUOM stores only its hash, not the key, so a lost key must be replaced.</li>
+          <li>An API key is shown once, when created. DuoM stores only its hash, not the key, so a lost key must be replaced.</li>
           <li>If one may have leaked, revoke it on the {to("/account/keys", "API keys page")} or change your password right away, and tell us if your account seems to be in someone else&apos;s hands.</li>
           <li>
             The API has rate limits: currently 30 requests per minute without a key and 300 with one. Limits may change with load; changes are written in the
@@ -364,9 +364,9 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
         <p>Don&apos;t:</p>
         <ul>
           <li>Break, overload or get around the rate limits of the site or API (including rotating keys or IP addresses).</li>
-          <li>Scrape the site in bulk instead of using the API, or copy DUOM&apos;s list wholesale to run as the same service.</li>
-          <li>Use DUOM to spread malware, or access others&apos; accounts or systems without permission.</li>
-          <li>Impersonate a maker or the DUOM operator, or pass off someone else&apos;s work as yours.</li>
+          <li>Scrape the site in bulk instead of using the API, or copy DuoM&apos;s list wholesale to run as the same service.</li>
+          <li>Use DuoM to spread malware, or access others&apos; accounts or systems without permission.</li>
+          <li>Impersonate a maker or the DuoM operator, or pass off someone else&apos;s work as yours.</li>
           <li>Upload an icon you have no right to use, or anything harmful or illegal.</li>
           <li>File false reports repeatedly or use reports to harass others.</li>
           <li>If you find a security hole, please {to("/report", "tell us")} before making it public.</li>
@@ -392,7 +392,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
         <ul>
           <li>If an item is yours and you want it removed, or it is harmful, breaks a license or shows a wrong risk signal, {to("/report", "tell us")}.</li>
           <li>The operator reviews every report. Where needed we hide the item from lists, search and the API, and may show it again later.</li>
-          <li>DUOM can&apos;t delete an item from the official registry or its source repository; ask their operators or the maker for that.</li>
+          <li>DuoM can&apos;t delete an item from the official registry or its source repository; ask their operators or the maker for that.</li>
         </ul>
 
         <h2>15. Suspension and appeals</h2>
@@ -408,10 +408,10 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
         <h2>16. Content and rights</h2>
         <ul>
           <li>Listed items belong to their makers. Their names, descriptions and icons are shown only to introduce them.</li>
-          <li>Content DUOM makes (site design, logo, docs, rule templates, stacks, risk signal texts): [[채울 것: DUOM content license]].</li>
-          <li>The DUOM name and logo belong to the operator; don&apos;t use them to suggest a connection with DUOM without permission.</li>
+          <li>Content DuoM makes (site design, logo, docs, rule templates, stacks, risk signal texts): [[채울 것: DuoM content license]].</li>
+          <li>The DuoM name and logo belong to the operator; don&apos;t use them to suggest a connection with DuoM without permission.</li>
           <li>
-            What you send (icons you upload, report text) stays yours. You let DUOM use it free of charge as far as running the service needs (showing and
+            What you send (icons you upload, report text) stays yours. You let DuoM use it free of charge as far as running the service needs (showing and
             resizing icons, handling reports). This ends when you reset the icon or delete your account, except for reports already handled.
           </li>
         </ul>
@@ -429,14 +429,14 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
         <ul>
           <li>We may change or stop features and remove items.</li>
           <li>We announce stops that significantly affect account holders in advance. If the whole service ends, we announce it [[채울 것: notice period]] before.</li>
-          <li>DUOM may be briefly unavailable for maintenance, outages, or problems at outside services (the registry, GitHub, hosting).</li>
+          <li>DuoM may be briefly unavailable for maintenance, outages, or problems at outside services (the registry, GitHub, hosting).</li>
         </ul>
 
         <h2>20. Limitation of liability</h2>
         <ul>
-          <li>Listed items are made by other people, so DUOM is not liable for damage caused by how an item itself behaves unless DUOM is at fault.</li>
+          <li>Listed items are made by other people, so DuoM is not liable for damage caused by how an item itself behaves unless DuoM is at fault.</li>
           <li>The accuracy of the free risk signals, scores and translations is not guaranteed.</li>
-          <li>DUOM is liable as the law provides for damage caused by its own intent or negligence.</li>
+          <li>DuoM is liable as the law provides for damage caused by its own intent or negligence.</li>
           <li>This section does not reduce any liability the law does not allow to be excluded or limited.</li>
         </ul>
 
