@@ -3,12 +3,12 @@
 /* DUOM tokens: pure black, grey steps, white for the one action that matters. Color only for risk signals,
    so the data stays the subject. Hierarchy comes from size and weight, not color. The light theme overrides these below. */
 @theme {
-  --color-bg: #000000;
-  --color-surface: #0d0d0d;
-  --color-line: #222222;
-  --color-fg: #f2f2f2;
-  --color-muted: #8f8f8f;
-  --color-accent: #3b8ff0; /* the logo's blue: active tab underline and the install/primary action only */
+  --color-bg: #4b4b4b; /* rgb(75,75,75): soft grey, so the blue cat logo sits well */
+  --color-surface: #555555;
+  --color-line: #676767;
+  --color-fg: #f7f7f7;
+  --color-muted: #c4c4c4;
+  --color-accent: #6aaaf5; /* the logo's blue: active tab underline and the install/primary action only */
   --color-on-accent: #000000;
   --color-sev-high: #f87171;
   --color-sev-medium: #fbbf24;
