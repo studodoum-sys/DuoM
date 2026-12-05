@@ -10,7 +10,7 @@ const USAGE = `duom: install MCP servers, skills, rules and stacks with a risk c
 
   duom add <name> [--client <${CLIENTS.join("|")}>] [--global] [--option N] [--yes] [--allow-high]
 
-    <name> is what the item's DUOM page shows, for example:
+    <name> is what the item's DuoM page shows, for example:
       io.github.owner/repo            MCP server  (needs --client)
       skill/owner/repo/skill-name     skill       -> the tool's skills folder (.claude/skills, .cursor/skills,
                                                    .github/skills, .gemini/skills; .agents/skills for codex or no --client)
@@ -29,7 +29,7 @@ const USAGE = `duom: install MCP servers, skills, rules and stacks with a risk c
   duom mcp      run the local MCP server (stdio) so an agent can install, or run a server and use it
                 right away, with your approval (keys for those: ~/.duom/keys.env, NAME=value)
 
-  DUOM_API_URL  another DUOM site, e.g. a self-hosted one (http://localhost:3000 while developing)
+  DUOM_API_URL  another DuoM site, e.g. a self-hosted one (http://localhost:3000 while developing)
   DUOM_API_KEY  optional API key for higher rate limits`;
 
 async function ask(question) {

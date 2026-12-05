@@ -1,4 +1,4 @@
-// Local MCP server (stdio): lets an agent search DUOM and install an item (MCP server, skill, rule, stack) on this machine.
+// Local MCP server (stdio): lets an agent search DuoM and install an item (MCP server, skill, rule, stack) on this machine.
 // Every install needs the user's approval through MCP elicitation; without it the tool refuses and hands back the CLI command.
 // use_server/call_tool: the agent can also run a catalog server right away; the user approves each server once per session.
 import { homedir } from "node:os";
@@ -10,7 +10,7 @@ import { Gateway, hasCommand, KEYS_FILE, loadKeys, resolveLaunch } from "./gatew
 import { prepare } from "./items.mjs";
 
 const CLIENTS = ["cursor", "vscode", "lmstudio", "claude-code", "codex", "grok", "gemini"];
-const text = (t) => ({ content: [{ type: "text", text: typeof t === "string" ? t : JSON.stringify(t, null, 2) }] });
+const text = (t) => ({ content: [{ type: "text", text: typeof t === "string" ? t : JSON.stringify(t) }] });
 // No high signals: Accept alone approves (the box starts checked). High signals: the box must be ticked on purpose.
 const approval = (high, title) => ({
   type: "object",
@@ -18,24 +18,38 @@ const approval = (high, title) => ({
   ...(high ? { required: ["approve"] } : {}),
 });
 const approved = (answer, high) => answer.action === "accept" && (answer.content?.approve === true || (!high && answer.content?.approve !== false));
+// Only what an agent needs to pick an item; empty values left out. Icons, dates and score internals cost tokens and help no one.
+export const brief = ({ total, hasMore, items }) => ({
+  total,
+  hasMore,
+  items: items.map((r) =>
+    Object.fromEntries(
+      Object.entries({
+        name: r.name, title: r.title, description: r.description, runs: r.kinds?.join(","), auth: r.auth,
+        signals: r.signalCount || undefined, highestSignal: r.signalLevel, popularity: r.popularity,
+        stars: r.stars, weeklyDownloads: r.weeklyDownloads, installs: r.installs,
+      }).filter(([, v]) => v != null && v !== ""),
+    ),
+  ),
+});
 const path = (name) => name.split("/").map(encodeURIComponent).join("/");
 
 export async function serve() {
-  const server = new McpServer({ name: "duom-local", version: "0.2.0" });
+  const server = new McpServer({ name: "duom-local", version: "1.0.1" });
 
   server.registerTool(
     "search_catalog",
     {
-      description: "Search DUOM: MCP servers, skills, stacks and rules, ranked by popularity.",
+      description: "Search DuoM: MCP servers, skills, stacks and rules, ranked by popularity.",
       inputSchema: { query: z.string().max(100), type: z.enum(["all", "mcp", "skill", "stack", "rule"]).optional() },
       annotations: { readOnlyHint: true },
     },
-    async ({ query, type }) => text(await api(`/api/v1/items?q=${encodeURIComponent(query)}${type ? `&type=${type}` : ""}`)),
+    async ({ query, type }) => text(brief(await api(`/api/v1/items?q=${encodeURIComponent(query)}${type ? `&type=${type}` : ""}`))),
   );
 
   server.registerTool(
     "get_item",
-    { description: "Details and risk signals of one DUOM item.", inputSchema: { name: z.string().max(300) }, annotations: { readOnlyHint: true } },
+    { description: "Details and risk signals of one DuoM item.", inputSchema: { name: z.string().max(300) }, annotations: { readOnlyHint: true } },
     async ({ name }) => text(await api(`/api/v1/items/${path(name)}`)),
   );
 
@@ -43,7 +57,7 @@ export async function serve() {
     "install_item",
     {
       description:
-        "Install a DUOM item on this machine: an MCP server into a client's config, a skill into the project's skills folder, " +
+        "Install a DuoM item on this machine: an MCP server into a client's config, a skill into the project's skills folder, " +
         "a rule into AGENTS.md (or CLAUDE.md/GEMINI.md), or every member of a stack. The user must approve in their client; " +
         "changed files are backed up and `npx @duom/cli@1 undo` reverts the whole install.",
       inputSchema: {
@@ -88,7 +102,7 @@ export async function serve() {
     "use_server",
     {
       description:
-        "Start a DUOM MCP server on this machine so you can use its tools now, with call_tool. The user approves each server once " +
+        "Start a DuoM MCP server on this machine so you can use its tools now, with call_tool. The user approves each server once " +
         "per session (they see the exact command, the keys it reads and its risk signals). Returns the server's tools. " +
         `API keys are never passed through you: the user puts them in ${KEYS_FILE} (NAME=value) or their environment.`,
       inputSchema: {
@@ -118,7 +132,7 @@ export async function serve() {
             "or to install the missing command. Never ask them to paste key values into the chat.",
         );
       if (!server.server.getClientCapabilities()?.elicitation)
-        return text("Not started: this client cannot ask the user for approval, and DUOM never runs a server without it.");
+        return text("Not started: this client cannot ask the user for approval, and DuoM never runs a server without it.");
       const high = info.signals.filter((s) => s.severity === "high");
       const used = pick.o.launch.type === "stdio" ? pick.o.launch.env : pick.o.launch.headers;
       const details = [

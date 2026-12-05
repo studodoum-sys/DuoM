@@ -8,9 +8,9 @@ import { parseParams, RUNS, SORTS, TYPES } from "@/lib/catalog-params";
 import { CATEGORIES } from "@/lib/categories";
 import { CLIENTS, isClient } from "@/lib/install-config";
 
-// Remote MCP server (plan §1): agents search DUOM and get install plans. Read-only: it never touches the caller's machine.
+// Remote MCP server (plan §1): agents search DuoM and get install plans. Read-only: it never touches the caller's machine.
 // Stateless Streamable HTTP: a fresh server per request, JSON responses.
-const text = (v: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(v, null, 2) }] });
+const text = (v: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(v) }] });
 const fail = (error: string) => ({ ...text({ error }), isError: true });
 
 function build() {
