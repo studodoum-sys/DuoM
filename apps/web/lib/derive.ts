@@ -1,0 +1,82 @@
+// Fields DUOM adds on top of a registry server.json. Pure functions: computed at sync time and stored.
+import type { ServerJson } from "./install-config.ts";
+import { classify } from "./categories.ts";
+import { scanMetadata, type Signal } from "./signals.ts";
+
+const GENERIC = /^(mcp|server|mcp[-_ ]?server|server[-_ ]?mcp|api|app|main|default|remote)$/i;
+
+export const humanize = (s: string) =>
+  s
+    .replace(/[-_.]+/g, " ")
+    .replace(/\b\w/g, (c) => c.toUpperCase())
+    .replace(/\bmcp\b/gi, "MCP")
+    .trim();
+
+// io.github.FunplayAI → FunplayAI, cloud.krova → krova. The registry verified this namespace (GitHub login or DNS).
+const nsLogin = (ns: string) => ns.match(/^io\.github\.(.+)$/i)?.[1];
+const nsLabel = (ns: string) => nsLogin(ns) ?? ns.split(".")[1] ?? ns;
+
+export function displayTitle(s: ServerJson) {
+  const t = s.title?.trim();
+  // A short all-lowercase title ("tiss") reads like a package id, not a name: rebuild it from the repo name.
+  const weak = !t || t.length < 4 || GENERIC.test(t) || (t.length <= 4 && t === t.toLowerCase());
+  if (!weak) return t;
+  const [ns, repo = ""] = s.name.split("/");
+  const h = humanize(repo.length >= 3 && !GENERIC.test(repo) ? repo : nsLabel(ns));
+  return /\bMCP\b/.test(h) ? h : `${h} MCP`;
+}
+
+// Maker comes from the verified namespace, never from repository.url, which publishers can set to anyone's repo.
+export function owner(s: ServerJson) {
+  const ns = s.name.split("/")[0];
+  const login = nsLogin(ns);
+  return login
+    ? { name: login, avatar: `https://github.com/${login}.png?size=64`, githubLogin: login }
+    : { name: ns.split(".").reverse().join("."), avatar: null, githubLogin: null };
+}
+
+// "owner/repo" when the repo belongs to the namespace's own GitHub account, else null (stars are only trusted then).
+export const ownRepo = (name: string, repoUrl: string | null) => {
+  const login = name.match(/^io\.github\.([^/]+)\//i)?.[1];
+  const m = repoUrl?.match(/^https:\/\/github\.com\/([\w.-]+)\/([\w.-]+?)(\.git)?\/?$/i);
+  return login && m && m[1].toLowerCase() === login.toLowerCase() ? `${m[1]}/${m[2]}`.toLowerCase() : null;
+};
+
+export const icon = (s: ServerJson & { icons?: { src?: string }[] }) =>
+  s.icons?.map((i) => i.src).find((u) => u?.startsWith("https://")) ?? null;
+
+const SECRET_NAME = /key|token|secret|password|auth/i;
+// "key": needs a credential; "none": runs without one; null: unknown (remote with no declared headers may use OAuth)
+export function auth(s: ServerJson): "key" | "none" | null {
+  const envs = (s.packages ?? []).flatMap((p) => p.environmentVariables ?? []);
+  const headers = (s.remotes ?? []).flatMap((r) => r.headers ?? []);
+  if ([...envs, ...headers].some((v) => v.isSecret || SECRET_NAME.test(v.name))) return "key";
+  return s.packages?.length ? "none" : null;
+}
+
+const TESTY = /\b(test|testing|demo|example|hello[- ]?world|sample|tmp|temp|playground)\b/i;
+// Shown in the default list only with a source repo, a real description and no test-like name.
+export const listed = (s: ServerJson) =>
+  !!s.repository?.url && (s.description ?? "").trim().length >= 20 && !TESTY.test(`${s.name} ${s.title ?? ""}`.replace(/[/._-]/g, " "));
+
+const RANK = { high: 3, medium: 2, low: 1, info: 0 } as const;
+export function signalSummary(signals: Signal[]) {
+  const real = signals.filter((x) => x.severity !== "info");
+  const top = real.sort((a, b) => RANK[b.severity] - RANK[a.severity])[0];
+  return { signalCount: real.length, signalLevel: top?.severity ?? null };
+}
+
+export function derive(s: ServerJson) {
+  const signals = scanMetadata(s);
+  const o = owner(s);
+  return {
+    title: displayTitle(s),
+    ownerName: o.name,
+    ownerAvatar: o.avatar,
+    auth: auth(s),
+    category: classify(`${s.name} ${s.title ?? ""} ${s.description ?? ""}`),
+    listed: listed(s),
+    signals,
+    ...signalSummary(signals),
+  };
+}

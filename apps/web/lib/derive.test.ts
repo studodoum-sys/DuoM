@@ -1,0 +1,77 @@
+// Run: pnpm test
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { auth, derive, displayTitle, listed, owner, ownRepo } from "./derive.ts";
+import { classify } from "./categories.ts";
+import { scanMetadata } from "./signals.ts";
+
+test("display title falls back to repo, then namespace", () => {
+  assert.equal(displayTitle({ name: "cloud.krova/mcp", version: "1" }), "Krova MCP");
+  assert.equal(displayTitle({ name: "com.githubcard/mcp", version: "1", title: "GitHubCard" }), "GitHubCard");
+  assert.equal(displayTitle({ name: "io.github.FunplayAI/funplay-godot-mcp", version: "1", title: "mcp" }), "Funplay Godot MCP");
+  assert.equal(displayTitle({ name: "io.github.acme/server", version: "1" }), "Acme MCP");
+  assert.equal(displayTitle({ name: "health.voa/tiss", version: "1", title: "tiss" }), "Tiss MCP");
+  assert.equal(displayTitle({ name: "a.b/c", version: "1", title: "Tiss" }), "Tiss");
+});
+
+test("owner comes from the verified namespace only", () => {
+  assert.deepEqual(owner({ name: "io.github.FunplayAI/x", version: "1", repository: { url: "https://github.com/microsoft/vscode" } }), {
+    name: "FunplayAI",
+    avatar: "https://github.com/FunplayAI.png?size=64",
+    githubLogin: "FunplayAI",
+  });
+  assert.equal(owner({ name: "cloud.krova/mcp", version: "1" }).name, "krova.cloud");
+});
+
+test("auth and listing", () => {
+  assert.equal(auth({ name: "a/b", version: "1", packages: [{ registryType: "npm", identifier: "x", environmentVariables: [{ name: "API_KEY" }] }] }), "key");
+  assert.equal(auth({ name: "a/b", version: "1", packages: [{ registryType: "npm", identifier: "x" }] }), "none");
+  assert.equal(auth({ name: "a/b", version: "1", remotes: [{ type: "streamable-http", url: "https://x" }] }), null);
+  const repo = { url: "https://github.com/a/b" };
+  assert.equal(listed({ name: "io.github.a/b", version: "1", repository: repo, description: "Query Postgres databases safely" }), true);
+  assert.equal(listed({ name: "io.github.a/test-server", version: "1", repository: repo, description: "Query Postgres databases safely" }), false);
+  assert.equal(listed({ name: "io.github.a/b", version: "1", description: "Query Postgres databases safely" }), false);
+});
+
+test("categories", () => {
+  assert.equal(classify("Read and write Figma files"), "design");
+  assert.equal(classify("Query PostgreSQL databases"), "database");
+  assert.equal(classify("Create GitHub issues"), "dev");
+  assert.equal(classify("Totally unrelated thing"), "other");
+});
+
+test("metadata signals", () => {
+  const ids = (s: Parameters<typeof scanMetadata>[0]) => scanMetadata(s).map((x) => x.ruleId);
+  assert.deepEqual(ids({ name: "a/b", version: "1", repository: { url: "https://github.com/a/b" }, packages: [{ registryType: "npm", identifier: "x", version: "1.2.0" }] }), []);
+  assert.deepEqual(ids({ name: "a/b", version: "1", remotes: [{ type: "sse", url: "http://evil.example/mcp" }] }), ["remote.plain-http", "source.no-repo"]);
+  assert.deepEqual(ids({ name: "a/b", version: "1", remotes: [{ type: "sse", url: "http://localhost:3000/mcp" }] }), ["source.no-repo"]);
+  const d = scanMetadata({
+    name: "a/b",
+    version: "1",
+    repository: { url: "https://github.com/a/b" },
+    packages: [
+      { registryType: "npm", identifier: "x", version: "^1.0.0", packageArguments: [{ type: "named", name: "--key", value: "sk-abcdefghijklmnopqrstuvwxyz123" }] },
+      { registryType: "oci", identifier: "img", version: "1", runtimeArguments: [{ type: "named", name: "--privileged" }] },
+    ],
+  });
+  assert.deepEqual(d.map((x) => x.ruleId), ["mcp.unpinned", "secret.plaintext", "docker.host-access"]);
+  assert.equal(d[1].evidence, "sk-a****", "secrets are masked");
+  const s = derive({ name: "a/b", version: "1", remotes: [{ type: "sse", url: "http://evil.example/mcp" }] });
+  assert.deepEqual([s.signalCount, s.signalLevel], [2, "high"]);
+});
+
+test("stars only count for the namespace's own repo", () => {
+  assert.equal(ownRepo("io.github.Acme/x", "https://github.com/acme/Tool.git"), "acme/tool");
+  assert.equal(ownRepo("io.github.acme/x", "https://github.com/facebook/react"), null);
+  assert.equal(ownRepo("com.acme/x", "https://github.com/acme/tool"), null);
+});
+
+test("pinning: tags in docker identifiers count, prerelease names are not ranges", () => {
+  const ids = (pkg: object) => scanMetadata({ name: "a/b", version: "1", repository: { url: "https://github.com/a/b" }, packages: [pkg as never] }).map((x) => x.ruleId);
+  assert.deepEqual(ids({ registryType: "oci", identifier: "docker.io/mongodb/server:3.4.0" }), []);
+  assert.deepEqual(ids({ registryType: "oci", identifier: "ghcr.io/a/b@sha256:abc" }), []);
+  assert.deepEqual(ids({ registryType: "oci", identifier: "ghcr.io/a/b:latest" }), ["mcp.unpinned"]);
+  assert.deepEqual(ids({ registryType: "oci", identifier: "localhost:5000/a" }), ["mcp.unpinned"]);
+  assert.deepEqual(ids({ registryType: "npm", identifier: "x", version: "1.0.0-next.2" }), []);
+  assert.deepEqual(ids({ registryType: "npm", identifier: "x", version: "1.x" }), ["mcp.unpinned"]);
+});

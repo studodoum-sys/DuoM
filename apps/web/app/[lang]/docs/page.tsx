@@ -1,0 +1,33 @@
+import { getLang, getT } from "@/lib/i18n/server";
+import type { Locale } from "@/lib/i18n/config";
+import { Muted, type DocsContent } from "./parts";
+import { DocsToc } from "./toc";
+import { en } from "./content/en";
+import { ja } from "./content/ja";
+import { ko } from "./content/ko";
+import { zh } from "./content/zh";
+
+const CONTENT: Record<Locale, DocsContent> = { en, ko, ja, zh };
+
+export async function generateMetadata() {
+  return { title: (await getT()).meta.docs };
+}
+
+export default async function Docs() {
+  const d = CONTENT[await getLang()];
+  return (
+    <div className="grid gap-10 pt-4 lg:grid-cols-[200px_1fr]">
+      <div className="lg:sticky lg:top-6 lg:self-start">
+        <DocsToc items={d.toc} />
+      </div>
+
+      <article className="max-w-3xl space-y-12 text-[15px] leading-7">
+        <header className="space-y-2">
+          <h1 className="text-3xl font-semibold">{d.title}</h1>
+          <Muted>{d.intro}</Muted>
+        </header>
+        {d.body}
+      </article>
+    </div>
+  );
+}

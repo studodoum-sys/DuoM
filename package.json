@@ -1,0 +1,10 @@
+{
+  "name": "duom",
+  "private": true,
+  "packageManager": "pnpm@10.33.0",
+  "scripts": {
+    "dev": "pnpm --filter @duom/web dev",
+    "build": "pnpm --filter @duom/web build",
+    "test": "pnpm --filter @duom/web test"
+  }
+}

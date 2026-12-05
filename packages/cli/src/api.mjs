@@ -1,0 +1,40 @@
+// The production site. Empty until the domain is decided; `npm publish` refuses while it is (scripts.prepublishOnly).
+// Never localhost: a published CLI pointing there would talk to whatever happens to run on the user's port 3000.
+export const DEFAULT_API = "";
+const base = process.env.DUOM_API_URL || DEFAULT_API;
+export const API = base.replace(/\/$/, "");
+
+export async function api(path) {
+  if (!API) throw new Error("No DUOM site set. For a self-hosted or local DUOM, set DUOM_API_URL (for example http://localhost:3000).");
+  const headers = process.env.DUOM_API_KEY ? { authorization: `Bearer ${process.env.DUOM_API_KEY}` } : {};
+  const res = await fetch(API + path, { headers });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body.error === "not_found" ? "Not found in DUOM. Check the name on the item's page." : `DUOM API error ${res.status}: ${body.error ?? "unknown"}`);
+  return body;
+}
+
+export const installInfo = (name, client = "") =>
+  api(`/api/v1/install/${name.split("/").map(encodeURIComponent).join("/")}${client ? `?client=${encodeURIComponent(client)}` : ""}`);
+
+// What will change on disk for one install option; shared by the CLI and the local MCP server.
+export function plan(info, optionIndex = 0) {
+  const o = info.options[optionIndex];
+  if (!o) throw new Error(`No install option ${optionIndex}. Options: ${info.options.map((x, i) => `${i}=${x.option}`).join(", ")}`);
+  const name = info.name.split("/").pop().replace(/[^\w-]/g, "-");
+  const high = info.signals.filter((s) => s.severity === "high");
+  const blanks = o.launch.type === "stdio" ? o.launch.env : o.launch.headers;
+  return { o, name, high, blanks };
+}
+
+export function describe(info, p) {
+  const lines = [
+    `${info.title} (${info.name}) v${info.version}`,
+    `Install option: ${p.o.option}`,
+    `Will run on your machine: ${p.o.runs}`,
+    `Config file: ${p.o.file.path.default}`,
+    info.signals.length ? "Risk signals:" : "Risk signals: none found in registry metadata (code not scanned; not a safety guarantee)",
+    ...info.signals.map((s) => `  [${s.severity}] ${s.message} (${s.evidence})`),
+  ];
+  if (p.blanks.length) lines.push(`You will need to fill in: ${p.blanks.join(", ")}`);
+  return lines.join("\n");
+}

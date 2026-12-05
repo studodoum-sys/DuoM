@@ -1,0 +1,170 @@
+import { sql } from "drizzle-orm";
+import { boolean, index, integer, jsonb, pgTable, primaryKey, real, serial, text, timestamp } from "drizzle-orm/pg-core";
+import type { ServerJson } from "../lib/install-config";
+import type { Signal } from "../lib/signals";
+
+// Everything in the catalog, one row per item, split by type. Registration, owner check, reviews and risk checks
+// work the same for every type; a new type only adds how it is filled in (lib/content/*) and how it installs.
+export const ITEM_TYPES = ["mcp", "skill", "stack", "rule", "agent", "command", "hook"] as const;
+export type ItemType = (typeof ITEM_TYPES)[number];
+
+// Type-specific data. MCP servers keep theirs in serverJson.
+export type ItemContent =
+  | { kind: "skill"; repo: string; commit: string; dir: string; files: { path: string; size: number }[]; licenseFile?: string } // licenseFile: repo-root LICENSE, installed too when the folder has none
+  | { kind: "rule"; body: string }
+  | { kind: "stack"; members: string[] };
+
+// Latest version of each item. Version history (item_versions) comes with GitHub registration in v0.3.
+export const items = pgTable(
+  "items",
+  {
+    // MCP: the registry name (io.github.owner/repo). Other types carry their type as the first segment
+    // (skill/owner/repo/name, stack/slug, rule/slug), which is also what `npx duom add` takes.
+    name: text().primaryKey(),
+    type: text().$type<ItemType>().notNull().default("mcp"),
+    title: text().notNull(), // display title (lib/derive.ts), not the raw registry title
+    description: text().notNull(),
+    version: text().notNull(),
+    repoUrl: text(),
+    websiteUrl: text(),
+    kinds: text().array().notNull(), // raw registry types: npm, pypi, oci, mcpb, remote ...
+    status: text().notNull(), // registry status: active, deprecated, deleted
+    source: text().notNull().default("official"),
+    featured: boolean().notNull().default(false),
+    serverJson: jsonb().$type<ServerJson>(), // MCP only
+    content: jsonb().$type<ItemContent>(), // other types
+    license: text(), // SPDX id; skills are only imported under a license that allows it
+    registryUpdatedAt: timestamp({ withTimezone: true }).notNull(),
+    firstSeenAt: timestamp({ withTimezone: true }).notNull(),
+    // Derived at sync time (lib/derive.ts)
+    ownerName: text().notNull(),
+    ownerAvatar: text(),
+    icon: text(), // our own copy: /icons/<sha256>.<ext> (lib/icons.ts), never a third-party URL
+    iconSource: text(), // upload | registry | favicon | github | null = none found (letter tile)
+    iconHash: text(),
+    iconCheckedAt: timestamp({ withTimezone: true }),
+    readmeMd: text(),
+    readmeFetchedAt: timestamp({ withTimezone: true }),
+    auth: text(), // key | none | null = unknown
+    category: text().notNull(),
+    categorySource: text().notNull().default("auto"), // manual = set by an admin, sync keeps it
+    listed: boolean().notNull(), // passes the quality bar for the default list
+    hiddenAt: timestamp({ withTimezone: true }), // set by an admin from a report: gone from lists, pages and the API; sync keeps it
+    signals: jsonb().$type<Signal[]>().notNull(),
+    signalCount: integer().notNull(),
+    signalLevel: text(),
+    // Popularity (lib/popularity.ts)
+    stars: integer(),
+    weeklyDownloads: integer(),
+    scoredDownloads: integer(), // what the score counts: general libraries (no "mcp" in name/keywords) at 10%
+    popularity: real().notNull().default(0),
+    popularityCheckedAt: timestamp({ withTimezone: true }),
+  },
+  (t) => [
+    index("servers_popularity_index").on(t.popularity),
+    index("servers_registry_updated_at_index").on(t.registryUpdatedAt),
+    index("servers_first_seen_at_index").on(t.firstSeenAt),
+    index().on(t.type),
+    // The default "Popular" order, so the first page does not sort every row.
+    index().on(t.featured.desc(), t.popularity.desc(), t.registryUpdatedAt.desc()),
+    // Substring search (ILIKE %q%) over title, name and description.
+    index("items_search_trgm").using("gin", sql`(${t.title} || ' ' || ${t.name} || ' ' || ${t.description}) gin_trgm_ops`),
+  ],
+);
+
+// Only finished runs count as the next incremental starting point.
+export const syncRuns = pgTable("sync_runs", {
+  id: serial().primaryKey(),
+  startedAt: timestamp({ withTimezone: true }).notNull(),
+  finishedAt: timestamp({ withTimezone: true }),
+  count: integer().notNull().default(0),
+  error: text(),
+});
+
+// ---- Accounts (Better Auth core tables; field names must match Better Auth's) ----
+export const user = pgTable("user", {
+  id: text().primaryKey(),
+  name: text().notNull(),
+  email: text().notNull().unique(),
+  emailVerified: boolean().notNull().default(false),
+  image: text(),
+  githubLogin: text(), // from the GitHub profile; used to match io.github.<login>/ server namespaces
+  role: text().notNull().default("user"), // user | moderator | admin | super_admin (plan §6)
+  createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+});
+
+export const session = pgTable("session", {
+  id: text().primaryKey(),
+  token: text().notNull().unique(),
+  userId: text().notNull().references(() => user.id, { onDelete: "cascade" }),
+  expiresAt: timestamp({ withTimezone: true }).notNull(),
+  ipAddress: text(),
+  userAgent: text(),
+  createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+});
+
+export const account = pgTable("account", {
+  id: text().primaryKey(),
+  accountId: text().notNull(), // GitHub numeric user id for providerId = github
+  providerId: text().notNull(),
+  userId: text().notNull().references(() => user.id, { onDelete: "cascade" }),
+  accessToken: text(),
+  refreshToken: text(),
+  idToken: text(),
+  accessTokenExpiresAt: timestamp({ withTimezone: true }),
+  refreshTokenExpiresAt: timestamp({ withTimezone: true }),
+  scope: text(),
+  password: text(),
+  createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+});
+
+export const verification = pgTable("verification", {
+  id: text().primaryKey(),
+  identifier: text().notNull(),
+  value: text().notNull(),
+  expiresAt: timestamp({ withTimezone: true }).notNull(),
+  createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+});
+
+// Plan §5: only the SHA-256 hash and a display prefix are stored; the key itself is shown once.
+export const apiKeys = pgTable("api_keys", {
+  id: serial().primaryKey(),
+  userId: text().notNull().references(() => user.id, { onDelete: "cascade" }),
+  name: text().notNull(),
+  prefix: text().notNull(),
+  keyHash: text().notNull().unique(),
+  scopes: text().array().notNull(),
+  lastUsedAt: timestamp({ withTimezone: true }),
+  expiresAt: timestamp({ withTimezone: true }),
+  revokedAt: timestamp({ withTimezone: true }),
+  createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+});
+
+// Messages people send from the site: maker waitlist sign-ups and reports / takedown requests. Read by admins.
+export const requests = pgTable("requests", {
+  id: serial().primaryKey(),
+  kind: text().notNull(), // "waitlist" | "report"
+  reason: text(), // reports: one of REPORT_REASONS (lib/requests.ts)
+  email: text().notNull(),
+  item: text(), // the item a report is about
+  message: text().notNull(),
+  createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+});
+
+// Machine translations of item descriptions (lib/translate.ts). `source` is the text it was made from, so a changed
+// description is shown in its original language until it is translated again.
+export const translations = pgTable(
+  "translations",
+  {
+    name: text().notNull(),
+    lang: text().notNull(),
+    source: text().notNull(),
+    text: text().notNull(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.name, t.lang] })],
+);

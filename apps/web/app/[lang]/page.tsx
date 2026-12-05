@@ -1,0 +1,42 @@
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { countServers, listServers } from "@/lib/catalog";
+import { parseParams } from "@/lib/catalog-params";
+import { getLang, getT } from "@/lib/i18n/server";
+import { inLang } from "@/lib/translate-page";
+import { CatalogControls } from "@/app/catalog-controls";
+import { ServerList } from "@/app/server-list";
+
+export default async function Home({ searchParams }: PageProps<"/[lang]">) {
+  const t = await getT();
+  return (
+    <div className="space-y-6 pt-4">
+      <h1 className="sr-only">{t.catalog.heading}</h1>
+      <Suspense fallback={<p className="text-muted">{t.common.loading}</p>}>
+        <Results searchParams={searchParams} />
+      </Suspense>
+    </div>
+  );
+}
+
+async function Results({ searchParams }: Pick<PageProps<"/[lang]">, "searchParams">) {
+  const t = await getT();
+  await connection(); // DB rows build Date objects: render at request time
+  const params = parseParams(await searchParams);
+  const [{ rows: raw, hasMore }, total, lang] = await Promise.all([listServers(params, 0), countServers(params), getLang()]);
+  const rows = await inLang(raw, lang);
+
+  return (
+    <div className="space-y-6">
+      <CatalogControls params={params} total={total} />
+      {rows.length === 0 ? (
+        <p className="rounded-card border border-line p-6 text-muted">
+          {total === 0 && !params.q ? t.catalog.empty : t.catalog.noMatch}
+        </p>
+      ) : (
+        // key: a new search starts a fresh list instead of appending to the old one
+        <ServerList key={JSON.stringify(params)} params={params} initial={rows} hasMore={hasMore} />
+      )}
+    </div>
+  );
+}

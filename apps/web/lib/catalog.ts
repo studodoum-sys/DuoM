@@ -1,0 +1,160 @@
+import { and, arrayContains, asc, count, desc, eq, inArray, isNull, sql, type SQL } from "drizzle-orm";
+import { cacheLife, cacheTag, revalidateTag } from "next/cache";
+import { getDb } from "@/db/client";
+import { items, type ItemType } from "@/db/schema";
+import { itemHref, RUNS, type ListParams } from "./catalog-params";
+import { installOptions } from "./install-config";
+import { ruleInstall, skillInstall } from "./item-install";
+
+export const PAGE_SIZE = 30;
+
+// Same expression as the items_search_trgm index, so substring search uses it.
+const searchText = sql`(${items.title} || ' ' || ${items.name} || ' ' || ${items.description})`;
+
+function where(p: ListParams) {
+  const like = `%${p.q.replace(/[\\%_]/g, "\\$&")}%`;
+  const run = RUNS.find((r) => r.id === p.run);
+  return and(
+    eq(items.status, "active"),
+    isNull(items.hiddenAt),
+    p.type === "all" ? undefined : eq(items.type, p.type as ItemType),
+    p.all ? undefined : eq(items.listed, true),
+    p.q ? sql`${searchText} ILIKE ${like}` : undefined,
+    run ? arrayContains(items.kinds, [run.raw]) : undefined,
+    p.cat ? eq(items.category, p.cat) : undefined,
+  );
+}
+
+// Name last: rows that tie (many skills share a date or a popularity of 0) keep one order, so
+// infinite scroll pages neither repeat nor skip rows.
+const ORDER: Record<string, SQL[]> = {
+  popular: [desc(items.featured), desc(items.popularity), desc(items.registryUpdatedAt), asc(items.name)],
+  updated: [desc(items.registryUpdatedAt), asc(items.name)],
+  new: [desc(items.firstSeenAt), asc(items.name)],
+};
+
+// List and count change only when a job runs (sync, icons, popularity, content import), and counting tens of
+// thousands of rows is the slow part of a click, so both are cached. Jobs call revalidateCatalog().
+export const CATALOG_TAG = "catalog";
+
+export async function listServers(p: ListParams, page: number) {
+  "use cache";
+  cacheTag(CATALOG_TAG);
+  cacheLife("hours");
+  const db = await getDb();
+  const rows = await db
+    .select({
+      name: items.name,
+      type: items.type,
+      title: items.title,
+      description: items.description,
+      ownerName: items.ownerName,
+      icon: items.icon,
+      kinds: items.kinds,
+      auth: items.auth,
+      signalCount: items.signalCount,
+      signalLevel: items.signalLevel,
+      updatedAt: items.registryUpdatedAt,
+      firstSeenAt: items.firstSeenAt,
+      stars: items.stars,
+      weeklyDownloads: items.weeklyDownloads,
+      scoredDownloads: items.scoredDownloads,
+      popularity: items.popularity,
+      category: items.category,
+    })
+    .from(items)
+    .where(where(p))
+    .orderBy(...ORDER[p.sort])
+    .limit(PAGE_SIZE + 1)
+    .offset(page * PAGE_SIZE);
+  return { rows: rows.slice(0, PAGE_SIZE), hasMore: rows.length > PAGE_SIZE };
+}
+export type CardRow = Awaited<ReturnType<typeof listServers>>["rows"][number];
+
+export async function countServers(p: ListParams) {
+  "use cache";
+  cacheTag(CATALOG_TAG);
+  cacheLife("hours");
+  const db = await getDb();
+  const [{ n }] = await db.select({ n: count() }).from(items).where(where(p));
+  return n;
+}
+
+export async function getItem(name: string) {
+  const db = await getDb();
+  const [row] = await db.select().from(items).where(and(eq(items.name, name), isNull(items.hiddenAt)));
+  return row;
+}
+
+// An MCP server, with its registry JSON known to be there.
+export async function getServer(name: string) {
+  const row = await getItem(name);
+  return row?.type === "mcp" && row.serverJson ? { ...row, serverJson: row.serverJson } : undefined;
+}
+
+// Registry data is third-party input: only plain https links reach an href.
+export const httpsOnly = (u?: string | null) => {
+  try {
+    return u && new URL(u).protocol === "https:" ? u : undefined;
+  } catch {
+    return undefined;
+  }
+};
+
+type Row = NonNullable<Awaited<ReturnType<typeof getItem>>>;
+
+// Public JSON shape of an item, shared by the REST API and the MCP servers.
+export function publicItem(s: Row) {
+  return {
+    name: s.name,
+    type: s.type,
+    title: s.title,
+    description: s.description,
+    version: s.version,
+    owner: s.ownerName,
+    repository: s.repoUrl,
+    website: s.websiteUrl,
+    runs: s.kinds,
+    category: s.category,
+    auth: s.auth,
+    signals: s.signals,
+    signalSummary: { count: s.signalCount, highest: s.signalLevel },
+    popularity: s.popularity, // 0-100, formula at /docs#popularity
+    githubStars: s.stars,
+    weeklyDownloads: s.weeklyDownloads, // npm + PyPI
+    license: s.license,
+    // Skill: pinned commit and files; stack: member item names.
+    ...(s.content?.kind === "skill" && { commit: s.content.commit, files: s.content.files.map((f) => f.path) }),
+    ...(s.content?.kind === "stack" && { members: s.content.members }),
+    updatedAt: s.registryUpdatedAt,
+    url: itemHref(s.name, s.type),
+    install: `npx duom@1 add ${s.name}`,
+  };
+}
+
+export async function getItems(names: string[]) {
+  if (!names.length) return new Map<string, Row>();
+  const db = await getDb();
+  const rows = await db.select().from(items).where(and(inArray(items.name, names), isNull(items.hiddenAt)));
+  return new Map(rows.map((r) => [r.name, r]));
+}
+
+// Everything needed to install one item for one client: the REST install endpoint, the MCP tool and the CLI all use this.
+export async function installPlan(s: Row, client: string) {
+  const base = { name: s.name, type: s.type, title: s.title, version: s.version, signals: s.signals, signalSummary: { count: s.signalCount, highest: s.signalLevel } };
+  const c = s.content;
+  if (s.type === "mcp" && s.serverJson)
+    return { ...base, options: installOptions(s.serverJson).map((o) => ({ option: o.label, runs: o.runs, launch: o.launch, ...o.clients.find((x) => x.id === client)! })) };
+  if (c?.kind === "skill") return { ...base, skill: skillInstall(c, s.name.split("/").pop()!, client, s.license) };
+  if (c?.kind === "rule") return { ...base, rule: ruleInstall(s.name, c.body, client) };
+  if (c?.kind === "stack") {
+    const found = await getItems(c.members);
+    const members = c.members.map((n) => ({ name: n, type: found.get(n)?.type ?? null, title: found.get(n)?.title ?? n, available: found.get(n)?.status === "active" }));
+    return { ...base, members };
+  }
+  return base;
+}
+
+// After a job or an admin changes the catalog: the next visit renders with fresh data. Not "max": with it the list
+// baked into the page's prerendered RSC (kept on disk by next start) kept showing old scores after a rescore.
+export const revalidateCatalog = () => revalidateTag(CATALOG_TAG, { expire: 0 });

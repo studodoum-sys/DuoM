@@ -1,0 +1,362 @@
+import Link from "next/link";
+import { Block, C, CLIENT_IDS, H3, McpClientsTable, Muted, NPX, RuleFilesTable, SAMPLES, Section, SITE, SkillFoldersTable, Table, type DocsContent } from "../parts";
+
+export const ja: DocsContent = {
+  title: "DUOM ドキュメント",
+  intro:
+    "DUOM はコーディングエージェント向けの MCP サーバー、スキル、ルール、構成済みスタックを見つけ、リスクをチェックし、使っているツールにコマンド 1 つでインストールします。Web サイト、CLI、REST API、MCP のどこから使っても同じように動きます。",
+  toc: [
+    ["what", "DUOM にあるもの"],
+    ["quick-start", "クイックスタート"],
+    ["install-mcp", "MCP サーバーのインストール"],
+    ["install-skill", "スキルのインストール"],
+    ["install-rule", "ルールのインストール"],
+    ["install-stack", "スタックのインストール"],
+    ["cli", "DUOM CLI リファレンス"],
+    ["risk", "リスクシグナル"],
+    ["sign-in", "アカウントとログイン"],
+    ["api-keys", "API キー"],
+    ["agents", "AI エージェントから DUOM を使う"],
+    ["rest", "REST API"],
+    ["makers", "作者向け"],
+    ["popularity", "人気スコア"],
+    ["licenses", "ライセンスとクレジット"],
+    ["troubleshooting", "トラブルシューティング"],
+    ["self-hosting", "セルフホストと開発"],
+  ],
+  body: (
+    <>
+      <Section id="what" title="DUOM にあるもの">
+        <Table
+          head={["種類", "内容", "インストール先", "名前の形"]}
+          rows={[
+            ["MCP サーバー", "エージェントに新しいツール(GitHub、データベース、ブラウザなど)を与えるプログラム。", "ツールの MCP 設定ファイル", <C key="m">io.github.owner/repo</C>],
+            ["スキル", "SKILL.md を含むフォルダー。タスクで必要になったときにエージェントが読み込む指示(スクリプトを含むことも)。Claude Code、Codex、Cursor、Gemini CLI などが同じ標準を読みます。", "ツールのスキルフォルダー(下記参照)", <C key="s">skill/owner/repo/name</C>],
+            ["ルール", "DUOM がフレームワークごとに書いたコーディングルール。エージェントがすべてのタスクで読みます。", "AGENTS.md、CLAUDE.md、GEMINI.md", <C key="r">rule/nextjs</C>],
+            ["スタック", "特定の状況(例: Next.js + Supabase)向けの MCP サーバー・スキル・ルールのセット。", "メンバーごとにそれぞれの場所", <C key="k">stack/nextjs-supabase</C>],
+          ]}
+        />
+        <Muted>
+          MCP サーバーは公式 MCP Registry から取得し、自動で更新されます。スキルはライセンスが許可する公開 GitHub リポジトリからのみ取り込み、DUOM が
+          チェックしたコミットに固定します。ルールとスタックは DUOM が書いています。
+        </Muted>
+      </Section>
+
+      <Section id="quick-start" title="クイックスタート">
+        <ol className="list-decimal space-y-2 pl-5">
+          <li>上部のタブ(MCP、スキル、スタック、ルール)か、すべての種類を検索できる検索ボックスで探します。</li>
+          <li>項目を開き、右側のリスクシグナルを確認します。高リスクは ⬣ で示され、インストール前に確認を求めます。</li>
+          <li>
+            <b>インストール</b>の下で使っているツールを選びます(次回も記憶されます)。<b>…に追加</b>(Cursor、VS Code、LM Studio 用のワンクリックリンク)を
+            押すか、コマンドをコピーします。
+          </li>
+          <li>
+            気が変わったら? <C>{NPX} remove &lt;名前&gt;</C> は DUOM が追加したものだけを取り除き、<C>{NPX} undo</C> は最後の追加を取り消します。
+          </li>
+        </ol>
+        <Block label="ターミナルでも同じ。プロジェクトフォルダーで実行">{SAMPLES.quick}</Block>
+      </Section>
+
+      <Section id="install-mcp" title="MCP サーバーのインストール">
+        <Muted>各サーバーのページには、ツールが対応している方法が表示されます。どの方法でも @latest ではなく DUOM がチェックしたバージョンをインストールします。</Muted>
+        <McpClientsTable
+          head={["ツール", "方法", "設定ファイル (macOS / Linux)", "Windows"]}
+          how={{ deeplink: "ワンクリックリンク(コマンドと設定も)", command: "ターミナルコマンド", snippet: "設定スニペット", linux: "Linux" }}
+        />
+        <Block label="DUOM CLI で(上のすべてのツールで動作。--option で別の実行方法を選択)">{SAMPLES.mcp}</Block>
+        <Muted>
+          API キーがリンクやコマンドに入ることはありません。設定には空の値(例: <C>&quot;GITHUB_TOKEN&quot;: &quot;&quot;</C>)が入り、何を入力するかは
+          ページの<b>必要なもの</b>に表示されます。DUOM があなたのキーを見ることはありません。
+        </Muted>
+      </Section>
+
+      <Section id="install-skill" title="スキルのインストール">
+        <Muted>
+          スキルはフォルダーです。インストールとは、DUOM がチェックしたコミットのそのフォルダーを、ツールがスキルを読む場所にコピーすることです。既定では
+          現在のプロジェクトに入り、<C>--global</C> を付けるとすべてのプロジェクトで使えます。
+        </Muted>
+        <SkillFoldersTable head={["ツール", "プロジェクトのフォルダー", "--global の場合", "確認したドキュメント"]} unsupported="非対応: 文書化されたスキルフォルダーなし" docs="ドキュメント" />
+        <Block>{SAMPLES.skill}</Block>
+        <Muted>
+          <C>--client</C> なしの場合、Codex、Cursor、VS Code、Gemini CLI が共通で読む <C>.agents/skills</C> に入ります。Claude Code はこのフォルダーを
+          読まないので、<C>--client claude-code</C> を付けてください。上の各フォルダーはそれぞれのツールの公式ドキュメントで確認したものです(2026 年
+          12 月)。文書化されたフォルダーがないツールは推測せずに拒否します。Gemini CLI はスキルを新しい機能としており、一部の Cursor ユーザーから{" "}
+          <C>.agents/skills</C> の認識が不安定との報告があるため、Cursor には <C>.cursor/skills</C> を使います。既存のフォルダーは上書きしません。スキルの
+          ライセンスファイルと出典を記した <C>DUOM-SOURCE.txt</C> も一緒にインストールされます。
+        </Muted>
+      </Section>
+
+      <Section id="install-rule" title="ルールのインストール">
+        <Muted>
+          ルールは、エージェントがすべてのタスクで読む指示ファイルに追加されるテキストです。DUOM はそのファイルを書き換えません。末尾にマーカー
+          (<C>&lt;!-- duom:rule/nextjs --&gt;</C> … <C>&lt;!-- /duom:rule/nextjs --&gt;</C>)で囲んだブロックを 1 つ追加するだけです。同じルールが 2 回
+          追加されることはなく、<C>{NPX} remove rule/nextjs</C> はそのブロックだけを取り除くので、その後にあなたが加えた変更は残ります。
+        </Muted>
+        <RuleFilesTable head={["ツール", "プロジェクト内のファイル"]} unsupported="非対応: 文書化されたルールファイルなし" />
+        <Muted>
+          Claude Code は <C>CLAUDE.md</C> を読み、CLAUDE.md がないときだけ <C>AGENTS.md</C> を読みます。そのため AGENTS.md はあるが CLAUDE.md がない
+          プロジェクトでは、DUOM は <C>@AGENTS.md</C> で始まる CLAUDE.md を作成し(Anthropic が文書化しているインポート)、AGENTS.md も引き続き読まれる
+          ようにします。CLAUDE.md がインポートする AGENTS.md にルールがすでにある場合は追加しないので、Claude が 2 回読むことはありません。
+        </Muted>
+        <Block>{SAMPLES.rule}</Block>
+      </Section>
+
+      <Section id="install-stack" title="スタックのインストール">
+        <Muted>
+          スタックはすべてのメンバーをインストールします。MCP サーバーはツールの設定に、スキルはスキルフォルダーに、ルールは指示ファイルに入ります。先に
+          すべてのメンバーとリスクシグナルを表示し、確認は 1 回だけです。インストールできないメンバー(すでに設定済み、またはツールにその種類の置き場所が
+          ないなど)はスキップし、残りを進めます。<C>{NPX} remove stack/nextjs-supabase</C> でスタック全体を取り除けます。
+        </Muted>
+        <Block>{SAMPLES.stack}</Block>
+        <Muted>
+          MCP サーバーを含むスタックには <C>--client</C> が必要です。MCP 設定ファイルはツールごとに違うためです。
+        </Muted>
+      </Section>
+
+      <Section id="cli" title="DUOM CLI リファレンス">
+        <Muted>
+          Node.js 20 以上で動き、事前のインストールは不要です。例ではメジャーバージョンを固定しているので(<C>duom@1</C>)、以前にコピーしたコマンドが
+          互換性のない新しいリリースで実行されることはありません。何かを書き込む前に、変更内容とリスクシグナルを表示して確認します。高リスクのシグナルが
+          あるときは必ず <C>yes</C> の入力が必要で、<C>--yes</C> だけではスキップできません。
+        </Muted>
+        <Block>{SAMPLES.cli}</Block>
+        <Table
+          head={["コマンド", "内容"]}
+          rows={[
+            [<C key="a">add</C>, "チェックし、変更内容を表示し、確認してからインストールします。"],
+            [<C key="r">remove</C>, "いつ追加したものでも、追加した項目を 1 つ取り除きます(スタック名ならメンバー全体)。"],
+            [<C key="u">undo</C>, "最後の add が入れたものを取り除きます。"],
+            [<C key="m">mcp</C>, "エージェント用のローカル MCP サーバーを起動します(AI エージェントから DUOM を使う を参照)。"],
+          ]}
+        />
+        <Table
+          head={["オプション", "意味"]}
+          rows={[
+            [<C key="1">--client</C>, `使っているツール: ${CLIENT_IDS}。MCP サーバーと、それを含むスタックで必要です。`],
+            [<C key="2">--global</C>, "スキル: ホームフォルダーにインストールし、すべてのプロジェクトで使います。"],
+            [<C key="3">--option N</C>, "MCP サーバー: 実行方法が複数あるとき N 番目のインストールオプションを使います(0 が最初)。"],
+            [<C key="4">--yes</C>, "「インストールしますか?」の確認を省きます。確認できるターミナルがないときに必要です。"],
+            [<C key="5">--allow-high</C>, "高リスクのシグナルがあっても確認なしでインストールします。シグナルを読んだ後にだけ使ってください。"],
+          ]}
+        />
+        <Table
+          head={["環境変数", "意味"]}
+          rows={[
+            [<C key="a">DUOM_API_URL</C>, "セルフホストした DUOM 用です(セルフホストを参照)。このサイトを使うなら未設定のままにします。"],
+            [<C key="b">DUOM_API_KEY</C>, "より高いレート制限のための任意の API キー。"],
+          ]}
+        />
+        <Muted>
+          インストール履歴は <C>~/.duom/history.json</C> に、DUOM が変更する前の各ファイルの安全コピーは <C>~/.duom/backups/</C> にあります。{" "}
+          <C>remove</C> と <C>undo</C> はコピーでファイルを上書きせず、DUOM が入れたもの(MCP サーバーのエントリ 1 つ、ルールのブロック 1 つ、スキルの
+          フォルダー 1 つ)だけを取り除くので、その後のあなたの編集は残ります。
+        </Muted>
+      </Section>
+
+      <Section id="risk" title="リスクシグナル">
+        <Muted>
+          シグナルは、インストール前に確認する価値のある点と、その根拠です。判定ではありません。シグナルがないから安全とは限らず、シグナルがあるから悪意が
+          あるとも限りません。
+        </Muted>
+        <Table
+          head={["種類", "DUOM がチェックする内容"]}
+          rows={[
+            ["MCP サーバー", "レジストリのメタデータ: 平文 HTTP のリモート、固定されていないバージョン、マシン全体にアクセスする Docker、設定に書かれたシークレット、ソースリポジトリがない。サーバーのコードはまだスキャンしていません。"],
+            [
+              "スキル",
+              "スキルのすべてのファイル: テキストを隠す不可視文字(skill.hidden-text)、HTML コメントに隠された指示、秘密のファイルやキーを Web アドレスに送る指示(skill.exfil-instruction)、コードをダウンロードして実行する指示(skill.remote-exec)、スクリプトを含むかどうか(skill.scripts)。",
+            ],
+            ["ルール", "DUOM が書いた、エージェントが読むプレーンテキスト。何も実行されません。"],
+            ["スタック", "すべてのメンバーのシグナルをまとめて表示します。"],
+          ]}
+        />
+        <Table
+          head={["レベル", "どうなるか"]}
+          rows={[
+            [<span key="h" className="text-sev-high">⬣ 高</span>, "Web サイト、CLI、ローカル MCP サーバーのどこでも、インストール時に明示的な確認を求めます。"],
+            [<span key="m" className="text-sev-medium">▲ 中</span>, "一覧とページに表示されます。インストール前に読んでください。"],
+            [<span key="l" className="text-sev-low">● 低 / 情報</span>, "参考としてページに表示されます。"],
+          ]}
+        />
+      </Section>
+
+      <Section id="sign-in" title="アカウントとログイン">
+        <Muted>
+          閲覧やインストールにアカウントは不要です。API キーを作るとき、また MCP サーバーを公開している場合はそのアイコンを変えるときにログインします。{" "}
+          <Link href="/sign-in" className="underline">
+            ログイン
+          </Link>
+          から Google、GitHub、またはメールアドレスとパスワード(10 文字以上)でログインします。Google や GitHub の場合、DUOM が受け取るのは名前、
+          メールアドレス、プロフィール写真だけで、メール・ファイル・リポジトリにはアクセスしません。
+          <Link href="/account" className="underline">
+            設定
+          </Link>
+          では名前とパスワードの変更、他のデバイスからのログアウト、言語とテーマの選択、アカウントの削除ができます。
+        </Muted>
+        <Muted>
+          サーバーのアイコン変更には GitHub ログインが必要です。<C>io.github.&lt;ログイン名&gt;/</C> 配下のサーバーがあなたのものか、それで確認するためです。
+        </Muted>
+      </Section>
+
+      <Section id="api-keys" title="API キー">
+        <Muted>
+          DUOM を読むのにキーは不要です。キーなしでは IP アドレスごとに 1 分あたり 30 リクエストまでです。キーがあると 1 分あたり 300 に増え、
+          リクエストがあなたのアカウントに紐づきます。キーはカタログを読むだけで、何も変更できません。
+        </Muted>
+        <ol className="list-decimal space-y-2 pl-5">
+          <li>
+            ログインして
+            <Link href="/account/keys" className="underline">
+              API キー
+            </Link>
+            を開き、キーに名前(例: &quot;laptop&quot;、&quot;CI&quot;)を付けて有効期限を選びます: 30 日、90 日、または無期限。
+          </li>
+          <li>
+            キーはすぐにコピーしてください。<C>duom_live_</C> の後に英数字 32 文字が続く形で、表示は 1 回だけです。DUOM はフィンガープリント(SHA-256
+            ハッシュ)しか保存しないため、DUOM を含め誰も再表示できません。
+          </li>
+          <li>
+            キーの下に、Claude Code、Cursor、VS Code、Codex、CLI、curl 用の設定があなたのキー入りで表示されます。ツールを選んでコピーしてください。
+            どれも <C>Authorization</C> ヘッダーで送ります。キーを URL に入れないでください。
+          </li>
+          <li>なくした、漏れた? 同じページで無効化して新しく作ってください。無効化したキーはすぐに使えなくなります。有効なキーは 20 個までです。</li>
+        </ol>
+        <Block label="CLI とローカル MCP サーバーは DUOM_API_KEY を読みます(Windows の setx は新しいターミナルから有効)">{SAMPLES.keys}</Block>
+        <Table
+          head={["レスポンス", "意味"]}
+          rows={[
+            ["401 invalid_api_key", "キーが間違っているか、期限切れか、無効化されています。キーなしのリクエストは匿名の制限で引き続き使えます。"],
+            ["429 rate_limited", <span key="r">この 1 分間のリクエストが多すぎます。<C>retry-after</C> ヘッダーの秒数だけ待ってください。</span>],
+          ]}
+        />
+      </Section>
+
+      <Section id="agents" title="AI エージェントから DUOM を使う">
+        <Muted>MCP サーバーは 2 つあります。エージェントに検索と計画だけさせるならリモートを、あなたの承認付きでインストールまでさせるならローカルを使います。</Muted>
+        <H3>リモート MCP サーバー(読み取り専用)</H3>
+        <Muted>
+          ツール: <C>search_catalog</C>(すべての種類または 1 つ)、<C>get_item</C>(詳細とリスクシグナル)、<C>get_install_plan</C>(あなたのツールに
+          インストールすると正確に何が変わるか)。あなたのマシンには触れません。キーのヘッダーは任意です。
+        </Muted>
+        <Block label="Claude Code">{SAMPLES.remoteClaude}</Block>
+        <Block label="Cursor (~/.cursor/mcp.json) とその他の JSON クライアント">{SAMPLES.remoteJson}</Block>
+        <Block label="VS Code (mcp.json)">{SAMPLES.remoteVscode}</Block>
+        <Block label="Codex (~/.codex/config.toml、Windows は %USERPROFILE%\.codex\config.toml。キーは DUOM_API_KEY から)">{SAMPLES.remoteCodex}</Block>
+        <H3>ローカル MCP サーバー(インストール可能)</H3>
+        <Muted>
+          <C>{NPX} mcp</C> であなたのマシン上で動きます。ツール: <C>search_catalog</C>、<C>get_item</C>、<C>install_item</C>。<C>install_item</C> は毎回、
+          変更内容とリスクシグナルをツール内に表示し、承認を待ちます。ツールが確認できない場合は何もインストールせず、代わりにあなたに渡す CLI コマンドを
+          エージェントに返します。取り消しは <C>{NPX} undo</C>。
+        </Muted>
+        <Block label="Claude Code">{SAMPLES.localClaude}</Block>
+        <Block label="JSON クライアント">{SAMPLES.localJson}</Block>
+        <Muted>あとはエージェントに「テストを書くためのスキルを探して、このプロジェクトにインストールして」のように頼んでください。</Muted>
+      </Section>
+
+      <Section id="rest" title="REST API">
+        <Muted>
+          HTTPS 経由の JSON で、読み取り専用です。ベース URL: <C>{SITE}</C>。パス内の名前はスラッシュをそのまま使います。例: <C>/api/v1/items/skill/owner/repo/name</C>。
+        </Muted>
+        <Table
+          head={["エンドポイント", "返すもの"]}
+          rows={[
+            [<C key="1">GET /api/v1/items</C>, "ランキング順の項目 1 ページ(30 件): 種類、名前、タイトル、説明、リスク概要、人気スコア(0-100)、GitHub スター、週間ダウンロード数。"],
+            [<C key="2">GET /api/v1/items/&#123;name&#125;</C>, "項目 1 件: オーナー、リポジトリ、ライセンス、ファイル(スキル)、メンバー(スタック)、根拠付きのリスクシグナル、インストールオプション(MCP)。"],
+            [<C key="3">GET /api/v1/install/&#123;name&#125;?client=</C>, "1 つのツールへのインストールで変わる内容。CLI と同じデータです。"],
+            [<C key="4">GET /api/v1/servers</C>, <span key="4b">MCP サーバーのみ。パラメーターは <C>/items</C> と同じです。</span>],
+          ]}
+        />
+        <Table
+          head={["パラメーター", "値"]}
+          rows={[
+            [<C key="a">type</C>, "mcp、skill、stack、rule、all。既定: q があれば all、なければ mcp。"],
+            [<C key="b">q</C>, "名前、タイトル、説明から探す語。"],
+            [<C key="c">sort</C>, <span key="c2">popular(既定。<a href="#popularity" className="underline">人気スコア</a>順)、updated、new。</span>],
+            [<C key="d">cat</C>, "カテゴリー id。例: database、browser、dev、security。"],
+            [<C key="e">run</C>, "MCP のみ: npx、uvx、docker、remote。"],
+            [<C key="f">all=1</C>, "MCP のみ: ソースリポジトリがない項目やテストのような名前の項目も含めます。"],
+            [<C key="g">page</C>, "0、1、2 ... レスポンスの hasMore を確認してください。"],
+          ]}
+        />
+        <Block>{SAMPLES.rest}</Block>
+      </Section>
+
+      <Section id="makers" title="作者向け">
+        <ul className="list-disc space-y-2 pl-5 text-muted">
+          <li>
+            <b className="text-fg">MCP サーバー</b>は公式 MCP Registry に公開すると表示されます。サーバーが <C>io.github.&lt;あなたのログイン名&gt;/</C>{" "}
+            配下にある場合、その GitHub アカウントでログインすると、サーバーのページでアイコンをアップロードできます(PNG、JPEG、WebP、最大 1 MB)。
+          </li>
+          <li>
+            <b className="text-fg">スキル</b>は公開リポジトリのリストから取り込み、毎日再チェックします。フォルダーかリポジトリにオープンライセンス(MIT、
+            Apache-2.0、BSD、ISC、MPL-2.0、CC0、CC-BY、Unlicense)があり、SKILL.md に名前と説明がある場合だけ掲載されます。セルフサービス登録は準備中です:
+            <Link href="/makers" className="underline">
+              作者ウェイトリストに登録
+            </Link>
+            。
+          </li>
+          <li>
+            あなたのものが掲載されていて削除したい、またはクレジットが間違っている?
+            <Link href="/report" className="underline">
+              お知らせください
+            </Link>
+            。
+          </li>
+          <li>アイコンは DUOM にコピーしてチェックします。DUOM がブラウザで他のサイトから画像を読み込むことはありません。</li>
+        </ul>
+      </Section>
+
+      <Section id="popularity" title="人気スコア">
+        <Muted>
+          「人気」順と、各 MCP サーバー・スキルの数値は 0 から 100 のスコアです。各要素は対数スケールなので、ボットや CI に 100 万回取得された
+          パッケージが他をすべて埋もれさせることはなく、ダウンロードするパッケージのないリモートサーバーもスター、鮮度、認証でスコアが付きます。
+        </Muted>
+        <Table
+          head={["要素", "点数", "満点の条件"]}
+          rows={[
+            ["リポジトリの GitHub スター(リポジトリがサーバー自身の GitHub 名前空間に属する場合のみ)", "45 × log10(1 + スター) / 5", "スター 100,000"],
+            ["週間ダウンロード: レジストリがこのサーバーに紐づけた npm + PyPI パッケージ", "40 × log10(1 + ダウンロード) / 7", "週 10,000,000 回"],
+            ["鮮度: 最終更新からの日数", "10 × (1 − 日数 / 365)", "今日更新、1 年後に 0"],
+            ["認証済みドメイン名前空間(com.stripe/…): レジストリが DNS か HTTP でドメインを確認済み", "5", ""],
+          ]}
+        />
+        <Muted>
+          ダウンロード数は、パッケージが本当にこのサーバーのものである場合だけ数えます。レジストリがパッケージがサーバーを指していることを確認し、週 1,000
+          回を超える npm パッケージについては DUOM が同じ GitHub リポジトリを宣言しているかも確認します。数値は 1 日 1 回、分割して更新されます。スキルは
+          リポジトリのスターと鮮度でスコアが付きます。スタックとルールは DUOM 独自のものなのでスコアはありません。
+        </Muted>
+      </Section>
+
+      <Section id="licenses" title="ライセンスとクレジット">
+        <Muted>
+          スキルは他の人の作品です。DUOM はオープンライセンスのものだけを掲載し、適用するライセンスを次の順で決めます: スキル自身のフォルダーの LICENSE
+          ファイル、次に SKILL.md の <C>license:</C> フィールド、次にリポジトリの LICENSE。商用利用を禁止するライセンスは除外します。
+        </Muted>
+        <Muted>
+          MIT や Apache-2.0 などのライセンスでも、すべてのコピーに著作権表示とライセンス文を添える必要があります。そのため、スキルをインストールすると必ず
+          ライセンスファイル(スキルフォルダーにない場合はリポジトリのもの)と、元のリポジトリ・コミット・ライセンスを記した <C>DUOM-SOURCE.txt</C> が
+          含まれます。各スキルのページには作者名と元のリポジトリへのリンクを表示します。
+        </Muted>
+      </Section>
+
+      <Section id="troubleshooting" title="トラブルシューティング">
+        <Table
+          head={["問題", "対処"]}
+          rows={[
+            ["ログインページに GitHub ボタンがない", "このサイトでは GitHub ログインが設定されていません。メールアドレスとパスワードを使ってください。"],
+            ["has no documented skills folder / rules file", "そのツールにはこの種類の文書化された置き場所がありません。別の --client を選ぶか、手動でファイルをコピーしてください。"],
+            ["already configured / already exists / already in that file", <span key="a">すでにインストール済みです。先に <C>{NPX} remove &lt;名前&gt;</C> するか、そのままにしてください。</span>],
+            ["The config file is not plain JSON", "設定ファイルにコメントがあります。ページの設定を見て手動で追加してください。"],
+            ["No terminal to confirm in", <span key="t">ターミナルで自分でコマンドを実行するか、内容を読んだうえで <C>--yes</C> を付けてください。</span>],
+            ["ワンクリックリンクを押しても何も起きない", "ツールがインストールされていないか、古すぎる可能性があります。コマンドか設定を使ってください。"],
+            ["429 rate_limited", <span key="r">1 分待つか、<a href="#api-keys" className="underline">API キー</a>を使ってください。</span>],
+          ]}
+        />
+      </Section>
+
+      <Section id="self-hosting" title="セルフホストと開発">
+        <Muted>DUOM を自分で運用する場合や DUOM 自体を開発する場合だけ必要です。実行方法、環境変数、管理者の設定はリポジトリの README にあります。</Muted>
+      </Section>
+    </>
+  ),
+};

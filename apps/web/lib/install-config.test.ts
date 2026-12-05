@@ -1,0 +1,105 @@
+// Run: pnpm test
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { command, configKey, deeplink, installOptions, launches, snippet, type ServerJson } from "./install-config.ts";
+
+const s: ServerJson = {
+  name: "com.githubcard/mcp",
+  version: "0.2.0",
+  packages: [
+    {
+      registryType: "npm",
+      identifier: "@ghcardhq/ghcard",
+      version: "0.2.0",
+      transport: { type: "stdio" },
+      packageArguments: [{ type: "positional", value: "mcp" }],
+      environmentVariables: [{ name: "GHCARD_API_KEY", isSecret: true }, { name: "LOG_LEVEL" }],
+    },
+    { registryType: "npm", identifier: "local-http", version: "1.0.0", transport: { type: "streamable-http" } },
+    { registryType: "oci", identifier: "ghcr.io/x/y", version: "2.1.0", environmentVariables: [{ name: "TOKEN", isRequired: true }] },
+  ],
+  remotes: [{ type: "streamable-http", url: "https://githubcard.com/mcp", headers: [{ name: "Authorization" }] }],
+};
+
+const [npm, docker, remote] = launches(s);
+
+test("skips non-stdio packages, pins versions, leaves out optional env", () => {
+  assert.equal(launches(s).length, 3);
+  const { vars, ...rest } = npm;
+  assert.deepEqual(rest, { label: "npx", type: "stdio", command: "npx", args: ["-y", "@ghcardhq/ghcard@0.2.0", "mcp"], env: ["GHCARD_API_KEY"] });
+  // Every value this option reads, optional ones included, for the "What you need" box of this option only.
+  assert.deepEqual(vars.map((v) => v.name), ["GHCARD_API_KEY", "LOG_LEVEL"]);
+  assert.deepEqual(remote.vars.map((v) => v.name), ["Authorization"]);
+  assert.deepEqual(docker.type === "stdio" && docker.args, ["run", "-i", "--rm", "-e", "TOKEN", "ghcr.io/x/y:2.1.0"]);
+});
+
+test("commands per client", () => {
+  const k = configKey(s);
+  assert.equal(k, "mcp");
+  assert.equal(command("claude-code", k, npm), "claude mcp add -e GHCARD_API_KEY= mcp -- npx -y @ghcardhq/ghcard@0.2.0 mcp");
+  assert.equal(command("claude-code", k, remote), "claude mcp add --transport http --header 'Authorization: ' mcp https://githubcard.com/mcp");
+  assert.equal(command("grok", k, npm), "grok mcp add mcp -e GHCARD_API_KEY= -- npx -y @ghcardhq/ghcard@0.2.0 mcp");
+  assert.equal(command("codex", k, npm), "codex mcp add mcp --env GHCARD_API_KEY= -- npx -y @ghcardhq/ghcard@0.2.0 mcp");
+  assert.equal(command("codex", k, remote), null, "codex CLI cannot set headers");
+  assert.equal(command("cursor", k, npm), null);
+});
+
+test("snippets per client", () => {
+  assert.deepEqual(JSON.parse(snippet("cursor", "mcp", npm)), {
+    mcpServers: { mcp: { command: "npx", args: ["-y", "@ghcardhq/ghcard@0.2.0", "mcp"], env: { GHCARD_API_KEY: "" } } },
+  });
+  assert.deepEqual(JSON.parse(snippet("vscode", "mcp", remote)), {
+    servers: { mcp: { type: "http", url: "https://githubcard.com/mcp", headers: { Authorization: "" } } },
+  });
+  assert.deepEqual(JSON.parse(snippet("gemini", "mcp", remote)), { mcpServers: { mcp: { httpUrl: "https://githubcard.com/mcp", headers: { Authorization: "" } } } });
+  assert.equal(snippet("codex", "mcp", npm), '[mcp_servers.mcp]\ncommand = "npx"\nargs = ["-y","@ghcardhq/ghcard@0.2.0","mcp"]\nenv = { "GHCARD_API_KEY" = "" }');
+  assert.equal(snippet("grok", "mcp", remote), '[mcp_servers.mcp]\nurl = "https://githubcard.com/mcp"\nheaders = { "Authorization" = "" }');
+});
+
+test("deeplinks carry the server object and no secret values", () => {
+  const cur = new URL(deeplink("cursor", "mcp", npm)!);
+  assert.equal(cur.protocol, "cursor:");
+  assert.deepEqual(JSON.parse(atob(cur.searchParams.get("config")!)), { command: "npx", args: ["-y", "@ghcardhq/ghcard@0.2.0", "mcp"], env: { GHCARD_API_KEY: "" } });
+  const lm = new URL(deeplink("lmstudio", "mcp", remote)!);
+  assert.equal(lm.host, "add_mcp");
+  assert.deepEqual(JSON.parse(atob(lm.searchParams.get("config")!)), { url: "https://githubcard.com/mcp", headers: { Authorization: "" } });
+  const vs = deeplink("vscode", "mcp", npm)!;
+  assert.ok(vs.startsWith("vscode:mcp/install?"));
+  assert.deepEqual(JSON.parse(decodeURIComponent(vs.slice("vscode:mcp/install?".length))), {
+    name: "mcp", type: "stdio", command: "npx", args: ["-y", "@ghcardhq/ghcard@0.2.0", "mcp"], env: { GHCARD_API_KEY: "" },
+  });
+  assert.equal(deeplink("codex", "mcp", npm), null);
+});
+
+test("install options bundle every client and the exact command that runs", () => {
+  const [o] = installOptions(s);
+  assert.equal(o.runs, "npx -y @ghcardhq/ghcard@0.2.0 mcp");
+  assert.equal(o.clients.length, 7);
+  assert.equal(o.clients.find((c) => c.id === "grok")!.duom, "npx duom@1 add com.githubcard/mcp --client grok");
+});
+
+test("shell-quotes placeholders", () => {
+  const [l] = launches({ name: "a/b", version: "1", packages: [{ registryType: "pypi", identifier: "p", version: "1", packageArguments: [{ type: "positional", valueHint: "path dir" }] }] });
+  assert.equal(command("claude-code", "b", l), "claude mcp add b -- uvx p==1 '<path dir>'");
+});
+
+test("optional named flags are left out, fixed and required ones kept", () => {
+  const [l] = launches({
+    name: "a/b",
+    version: "1",
+    packages: [
+      {
+        registryType: "npm",
+        identifier: "p",
+        version: "1",
+        packageArguments: [
+          { type: "named", name: "--readOnly" },
+          { type: "named", name: "--transport", default: "stdio" },
+          { type: "named", name: "--mode", value: "fast" },
+          { type: "named", name: "--db", isRequired: true, valueHint: "url" },
+        ],
+      },
+    ],
+  });
+  assert.deepEqual(l.type === "stdio" && l.args, ["-y", "p@1", "--mode", "fast", "--db", "<url>"]);
+});

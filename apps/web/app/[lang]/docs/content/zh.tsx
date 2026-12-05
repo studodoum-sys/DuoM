@@ -1,0 +1,346 @@
+import Link from "next/link";
+import { Block, C, CLIENT_IDS, H3, McpClientsTable, Muted, NPX, RuleFilesTable, SAMPLES, Section, SITE, SkillFoldersTable, Table, type DocsContent } from "../parts";
+
+export const zh: DocsContent = {
+  title: "DUOM 文档",
+  intro:
+    "DUOM 为你的编程智能体查找 MCP 服务器、技能、规则和现成的组合,检查风险,并用一条命令安装到你使用的工具中。无论通过网站、CLI、REST API 还是 MCP,用法都一样。",
+  toc: [
+    ["what", "DUOM 里有什么"],
+    ["quick-start", "快速开始"],
+    ["install-mcp", "安装 MCP 服务器"],
+    ["install-skill", "安装技能"],
+    ["install-rule", "安装规则"],
+    ["install-stack", "安装组合"],
+    ["cli", "DUOM CLI 参考"],
+    ["risk", "风险信号"],
+    ["sign-in", "账户与登录"],
+    ["api-keys", "API 密钥"],
+    ["agents", "在 AI 智能体中使用 DUOM"],
+    ["rest", "REST API"],
+    ["makers", "开发者指南"],
+    ["popularity", "热度评分"],
+    ["licenses", "许可证与署名"],
+    ["troubleshooting", "故障排查"],
+    ["self-hosting", "自托管与开发"],
+  ],
+  body: (
+    <>
+      <Section id="what" title="DUOM 里有什么">
+        <Table
+          head={["类型", "是什么", "安装到哪里", "名称形式"]}
+          rows={[
+            ["MCP 服务器", "为智能体提供新工具(GitHub、数据库、浏览器等)的程序。", "你的工具的 MCP 配置文件", <C key="m">io.github.owner/repo</C>],
+            ["技能", "包含 SKILL.md 的文件夹:智能体在任务需要时加载的说明(有时带脚本)。Claude Code、Codex、Cursor、Gemini CLI 等都读取同一标准。", "你的工具的技能文件夹(见下文)", <C key="s">skill/owner/repo/name</C>],
+            ["规则", "DUOM 为某个框架编写的编码规则,智能体每次任务都会读取。", "AGENTS.md、CLAUDE.md 或 GEMINI.md", <C key="r">rule/nextjs</C>],
+            ["组合", "针对某种场景(如 Next.js + Supabase)准备好的一组 MCP 服务器、技能和规则。", "每个成员各自的位置", <C key="k">stack/nextjs-supabase</C>],
+          ]}
+        />
+        <Muted>
+          MCP 服务器来自官方 MCP Registry,并自动更新。技能只从许可证允许的公开 GitHub 仓库导入,并固定在 DUOM 检查过的提交上。规则和组合由 DUOM 编写。
+        </Muted>
+      </Section>
+
+      <Section id="quick-start" title="快速开始">
+        <ol className="list-decimal space-y-2 pl-5">
+          <li>用顶部的标签(MCP、技能、组合、规则)或可搜索所有类型的搜索框查找。</li>
+          <li>打开项目,阅读右侧的风险信号。高风险用 ⬣ 标记,安装前会要求你确认。</li>
+          <li>
+            在<b>安装</b>下选择你的工具(下次会记住)。然后点击<b>添加到 …</b>(Cursor、VS Code 和 LM Studio 的一键链接)或复制命令。
+          </li>
+          <li>
+            改主意了? <C>{NPX} remove &lt;名称&gt;</C> 只移除 DUOM 添加的内容,<C>{NPX} undo</C> 撤销上一次添加。
+          </li>
+        </ol>
+        <Block label="在终端中也一样,在项目文件夹里运行">{SAMPLES.quick}</Block>
+      </Section>
+
+      <Section id="install-mcp" title="安装 MCP 服务器">
+        <Muted>每个服务器页面都会列出你的工具支持的方式。无论哪种方式,安装的都是 DUOM 检查过的版本,而不是 @latest。</Muted>
+        <McpClientsTable
+          head={["工具", "方式", "配置文件 (macOS / Linux)", "Windows"]}
+          how={{ deeplink: "一键链接(也提供命令和配置)", command: "终端命令", snippet: "配置片段", linux: "Linux" }}
+        />
+        <Block label="使用 DUOM CLI(适用于上面所有工具;--option 选择其他运行方式)">{SAMPLES.mcp}</Block>
+        <Muted>
+          API 密钥永远不会放进链接或命令中。配置里是空值(例如 <C>&quot;GITHUB_TOKEN&quot;: &quot;&quot;</C>),需要填写什么列在页面的<b>所需内容</b>里。
+          DUOM 永远看不到你的密钥。
+        </Muted>
+      </Section>
+
+      <Section id="install-skill" title="安装技能">
+        <Muted>
+          技能是一个文件夹。安装就是把 DUOM 检查过的那个提交中的文件夹,复制到你的工具读取技能的位置。默认安装到当前项目;加上 <C>--global</C>{" "}
+          可在所有项目中使用。
+        </Muted>
+        <SkillFoldersTable head={["工具", "项目文件夹", "使用 --global 时", "参考文档"]} unsupported="不支持:没有文档记载的技能文件夹" docs="文档" />
+        <Block>{SAMPLES.skill}</Block>
+        <Muted>
+          不加 <C>--client</C> 时,技能会放到 <C>.agents/skills</C>,这是 Codex、Cursor、VS Code 和 Gemini CLI 共同读取的文件夹。Claude Code 不读取它,
+          所以请加上 <C>--client claude-code</C>。上面的每个文件夹都来自对应工具的官方文档(2026 年 12 月核实);没有文档记载文件夹的工具会被拒绝,而不是靠猜。
+          Gemini CLI 将技能标为较新的功能,部分 Cursor 用户反映 <C>.agents/skills</C> 识别不稳定,所以 DUOM 为 Cursor 使用 <C>.cursor/skills</C>。DUOM
+          不会覆盖已存在的文件夹。技能的许可证文件和注明来源的 <C>DUOM-SOURCE.txt</C> 会一并安装。
+        </Muted>
+      </Section>
+
+      <Section id="install-rule" title="安装规则">
+        <Muted>
+          规则是一段文字,添加到智能体每次任务都会读取的说明文件中。DUOM 从不改写该文件:只在末尾的标记之间(<C>&lt;!-- duom:rule/nextjs --&gt;</C> …{" "}
+          <C>&lt;!-- /duom:rule/nextjs --&gt;</C>)添加一个区块。同一规则不会重复添加,<C>{NPX} remove rule/nextjs</C> 只移除该区块,你之后对文件的修改都会保留。
+        </Muted>
+        <RuleFilesTable head={["工具", "项目中的文件"]} unsupported="不支持:没有文档记载的规则文件" />
+        <Muted>
+          Claude Code 读取 <C>CLAUDE.md</C>,只有在没有 CLAUDE.md 时才读取 <C>AGENTS.md</C>。因此当项目有 AGENTS.md 但没有 CLAUDE.md 时,DUOM 会创建以{" "}
+          <C>@AGENTS.md</C> 开头的 CLAUDE.md(Anthropic 文档中的导入方式),AGENTS.md 仍会被读取。如果规则已经在 CLAUDE.md 导入的 AGENTS.md 中,DUOM
+          不会再次添加,这样 Claude 不会读两遍。
+        </Muted>
+        <Block>{SAMPLES.rule}</Block>
+      </Section>
+
+      <Section id="install-stack" title="安装组合">
+        <Muted>
+          组合会安装所有成员:MCP 服务器写入工具配置,技能放入技能文件夹,规则写入说明文件。你会先看到所有成员及其风险信号,只需确认一次。无法安装的成员
+          (例如已配置,或你的工具没有放这类内容的位置)会被跳过,其余继续安装。<C>{NPX} remove stack/nextjs-supabase</C> 可以把整个组合移除。
+        </Muted>
+        <Block>{SAMPLES.stack}</Block>
+        <Muted>
+          包含 MCP 服务器的组合需要 <C>--client</C>,因为每个工具的 MCP 配置文件不同。
+        </Muted>
+      </Section>
+
+      <Section id="cli" title="DUOM CLI 参考">
+        <Muted>
+          需要 Node.js 20 或更高版本,无需预先安装。示例固定了主版本(<C>duom@1</C>),所以你以前复制的命令不会运行到不兼容的新版本。写入任何内容前,它会显示将要
+          改变的内容和风险信号,然后询问你。存在高风险信号时必须手动输入 <C>yes</C>,仅用 <C>--yes</C> 无法跳过。
+        </Muted>
+        <Block>{SAMPLES.cli}</Block>
+        <Table
+          head={["命令", "作用"]}
+          rows={[
+            [<C key="a">add</C>, "检查、显示变更、询问,然后安装。"],
+            [<C key="r">remove</C>, "移除你添加过的某一项,无论多久以前(组合名称会移除其所有成员)。"],
+            [<C key="u">undo</C>, "移除上一次 add 添加的内容。"],
+            [<C key="m">mcp</C>, "启动供智能体使用的本地 MCP 服务器(见“在 AI 智能体中使用 DUOM”)。"],
+          ]}
+        />
+        <Table
+          head={["选项", "含义"]}
+          rows={[
+            [<C key="1">--client</C>, `你的工具:${CLIENT_IDS}。安装 MCP 服务器及包含它们的组合时必需。`],
+            [<C key="2">--global</C>, "技能:安装到主目录,供所有项目使用。"],
+            [<C key="3">--option N</C>, "MCP 服务器:有多种运行方式时使用第 N 个安装选项(0 为第一个)。"],
+            [<C key="4">--yes</C>, "跳过“是否安装?”的询问。没有可询问的终端时需要。"],
+            [<C key="5">--allow-high</C>, "即使有高风险信号也不询问直接安装。请在阅读信号后再使用。"],
+          ]}
+        />
+        <Table
+          head={["环境变量", "含义"]}
+          rows={[
+            [<C key="a">DUOM_API_URL</C>, "仅用于自托管的 DUOM(见“自托管”)。使用本站时请不要设置。"],
+            [<C key="b">DUOM_API_KEY</C>, "可选的 API 密钥,用于更高的请求频率限制。"],
+          ]}
+        />
+        <Muted>
+          安装记录保存在 <C>~/.duom/history.json</C>,DUOM 修改前每个文件的安全副本保存在 <C>~/.duom/backups/</C>。<C>remove</C> 和 <C>undo</C> 不会用副本覆盖
+          你的文件:它们只移除 DUOM 的条目(一个 MCP 服务器条目、一个规则区块、一个技能文件夹),所以你之后的修改都会保留。
+        </Muted>
+      </Section>
+
+      <Section id="risk" title="风险信号">
+        <Muted>信号是安装前值得一看的内容及其依据。它们不是结论:没有信号不代表安全,有信号也不代表恶意。</Muted>
+        <Table
+          head={["类型", "DUOM 检查什么"]}
+          rows={[
+            ["MCP 服务器", "注册表元数据:明文 HTTP 远程地址、未固定的版本、可访问整台机器的 Docker、写入配置的密钥、没有源码仓库。尚未扫描服务器代码。"],
+            [
+              "技能",
+              "技能的每个文件:隐藏文字的不可见字符(skill.hidden-text)、藏在 HTML 注释里的指令、把密钥文件或密钥发送到网址(skill.exfil-instruction)、下载并运行代码(skill.remote-exec),以及是否附带脚本(skill.scripts)。",
+            ],
+            ["规则", "由 DUOM 编写,是智能体读取的纯文本。不会运行任何东西。"],
+            ["组合", "汇总显示所有成员的信号。"],
+          ]}
+        />
+        <Table
+          head={["级别", "会发生什么"]}
+          rows={[
+            [<span key="h" className="text-sev-high">⬣ 高</span>, "在网站、CLI 和本地 MCP 服务器中安装时,都需要明确确认。"],
+            [<span key="m" className="text-sev-medium">▲ 中</span>, "显示在列表和页面上。安装前请阅读。"],
+            [<span key="l" className="text-sev-low">● 低 / 信息</span>, "作为参考显示在页面上。"],
+          ]}
+        />
+      </Section>
+
+      <Section id="sign-in" title="账户与登录">
+        <Muted>
+          浏览和安装不需要账户。创建 API 密钥,或者你发布了 MCP 服务器并想更换其图标时,请登录。打开
+          <Link href="/sign-in" className="underline">
+            登录
+          </Link>
+          ,使用 Google、GitHub,或邮箱和密码(10 个字符以上)。使用 Google 或 GitHub 时,DUOM 只获取你的名字、邮箱和头像,不会访问你的邮件、文件或仓库。在
+          <Link href="/account" className="underline">
+            设置
+          </Link>
+          中可以修改名字和密码、退出其他设备、选择语言和主题,以及删除账户。
+        </Muted>
+        <Muted>
+          更换服务器图标需要 GitHub 登录,因为 DUOM 以此确认 <C>io.github.&lt;登录名&gt;/</C> 下的服务器属于你。
+        </Muted>
+      </Section>
+
+      <Section id="api-keys" title="API 密钥">
+        <Muted>
+          读取 DUOM 不需要密钥:没有密钥时,每个 IP 地址每分钟可请求 30 次。有密钥时提高到每分钟 300 次,并把请求关联到你的账户。密钥只能读取目录,无法修改任何内容。
+        </Muted>
+        <ol className="list-decimal space-y-2 pl-5">
+          <li>
+            登录后打开
+            <Link href="/account/keys" className="underline">
+              API 密钥
+            </Link>
+            ,给密钥起个名字(例如 &quot;laptop&quot; 或 &quot;CI&quot;),并选择过期时间:30 天、90 天或永不过期。
+          </li>
+          <li>
+            立即复制密钥。它的形式是 <C>duom_live_</C> 后跟 32 个字母和数字,只显示一次:DUOM 只保存指纹(SHA-256 哈希),所以包括 DUOM 在内,谁都无法再次显示它。
+          </li>
+          <li>
+            密钥下方会显示已填好你的密钥的 Claude Code、Cursor、VS Code、Codex、CLI 和 curl 配置:选择工具并复制。它们都通过 <C>Authorization</C> 请求头发送。
+            切勿把密钥放进 URL。
+          </li>
+          <li>丢失或泄露了?在同一页面吊销并新建一个。吊销的密钥立即失效。最多可同时有 20 个有效密钥。</li>
+        </ol>
+        <Block label="CLI 和本地 MCP 服务器读取 DUOM_API_KEY(Windows 上 setx 对新开的终端生效)">{SAMPLES.keys}</Block>
+        <Table
+          head={["响应", "含义"]}
+          rows={[
+            ["401 invalid_api_key", "密钥错误、已过期或已吊销。不带密钥的请求仍按匿名限制正常工作。"],
+            ["429 rate_limited", <span key="r">本分钟请求过多。请等待 <C>retry-after</C> 请求头中的秒数。</span>],
+          ]}
+        />
+      </Section>
+
+      <Section id="agents" title="在 AI 智能体中使用 DUOM">
+        <Muted>有两个 MCP 服务器。只让智能体搜索和规划时用远程服务器;让它在你批准后安装时用本地服务器。</Muted>
+        <H3>远程 MCP 服务器(只读)</H3>
+        <Muted>
+          工具:<C>search_catalog</C>(所有类型或某一类型)、<C>get_item</C>(详情和风险信号)、<C>get_install_plan</C>(安装到你的工具时具体会改变什么)。
+          它从不接触你的机器。密钥请求头是可选的。
+        </Muted>
+        <Block label="Claude Code">{SAMPLES.remoteClaude}</Block>
+        <Block label="Cursor (~/.cursor/mcp.json) 及其他 JSON 客户端">{SAMPLES.remoteJson}</Block>
+        <Block label="VS Code (mcp.json)">{SAMPLES.remoteVscode}</Block>
+        <Block label="Codex (~/.codex/config.toml;Windows 为 %USERPROFILE%\.codex\config.toml;密钥来自 DUOM_API_KEY)">{SAMPLES.remoteCodex}</Block>
+        <H3>本地 MCP 服务器(可安装)</H3>
+        <Muted>
+          通过 <C>{NPX} mcp</C> 在你的机器上运行。工具:<C>search_catalog</C>、<C>get_item</C> 和 <C>install_item</C>。每次 <C>install_item</C> 都会在你的工具中
+          显示将要改变的内容和风险信号,并等待你批准。如果你的工具无法询问你,它什么都不安装,而是把 CLI 命令交给智能体转给你。用 <C>{NPX} undo</C> 撤销。
+        </Muted>
+        <Block label="Claude Code">{SAMPLES.localClaude}</Block>
+        <Block label="JSON 客户端">{SAMPLES.localJson}</Block>
+        <Muted>然后对智能体说,例如“找一个写测试用的技能,并安装到这个项目”。</Muted>
+      </Section>
+
+      <Section id="rest" title="REST API">
+        <Muted>
+          通过 HTTPS 的 JSON,只读。基础 URL:<C>{SITE}</C>。路径中的名称保留斜杠,例如 <C>/api/v1/items/skill/owner/repo/name</C>。
+        </Muted>
+        <Table
+          head={["端点", "返回"]}
+          rows={[
+            [<C key="1">GET /api/v1/items</C>, "按排名的一页项目(30 个):类型、名称、标题、描述、风险摘要、热度评分(0-100)、GitHub 星标、每周下载量。"],
+            [<C key="2">GET /api/v1/items/&#123;name&#125;</C>, "单个项目:所有者、仓库、许可证、文件(技能)、成员(组合)、带依据的风险信号、安装选项(MCP)。"],
+            [<C key="3">GET /api/v1/install/&#123;name&#125;?client=</C>, "安装到某个工具时会改变什么。与 CLI 使用的数据相同。"],
+            [<C key="4">GET /api/v1/servers</C>, <span key="4b">仅 MCP 服务器;参数与 <C>/items</C> 相同。</span>],
+          ]}
+        />
+        <Table
+          head={["参数", "取值"]}
+          rows={[
+            [<C key="a">type</C>, "mcp、skill、stack、rule、all。默认:有 q 时为 all,否则为 mcp。"],
+            [<C key="b">q</C>, "在名称、标题或描述中查找的词。"],
+            [<C key="c">sort</C>, <span key="c2">popular(默认,按<a href="#popularity" className="underline">热度评分</a>)、updated、new。</span>],
+            [<C key="d">cat</C>, "分类 id,例如 database、browser、dev、security。"],
+            [<C key="e">run</C>, "仅 MCP:npx、uvx、docker、remote。"],
+            [<C key="f">all=1</C>, "仅 MCP:包括没有源码仓库或名称像测试的条目。"],
+            [<C key="g">page</C>, "0、1、2 ... 请查看响应中的 hasMore。"],
+          ]}
+        />
+        <Block>{SAMPLES.rest}</Block>
+      </Section>
+
+      <Section id="makers" title="开发者指南">
+        <ul className="list-disc space-y-2 pl-5 text-muted">
+          <li>
+            <b className="text-fg">MCP 服务器</b>发布到官方 MCP Registry 后就会出现。如果你的服务器在 <C>io.github.&lt;你的登录名&gt;/</C> 下,用该 GitHub
+            账户登录即可在服务器页面上传图标(PNG、JPEG 或 WebP,最大 1 MB)。
+          </li>
+          <li>
+            <b className="text-fg">技能</b>从一组公开仓库导入,每天重新检查。只有当文件夹或仓库采用开放许可证(MIT、Apache-2.0、BSD、ISC、MPL-2.0、CC0、CC-BY、
+            Unlicense),且 SKILL.md 有名称和描述时才会收录。自助登记即将推出:
+            <Link href="/makers" className="underline">
+              加入开发者候补名单
+            </Link>
+            。
+          </li>
+          <li>
+            你的作品被收录但想下架,或署名有误?
+            <Link href="/report" className="underline">
+              告诉我们
+            </Link>
+            。
+          </li>
+          <li>图标会复制到 DUOM 并经过检查;DUOM 从不在你的浏览器中加载其他网站的图片。</li>
+        </ul>
+      </Section>
+
+      <Section id="popularity" title="热度评分">
+        <Muted>
+          “热门”排序以及每个 MCP 服务器和技能上的数字,是 0 到 100 的评分。每一项都按对数计算,所以被机器人或 CI 下载上百万次的包不会压过其他所有项目,
+          没有可下载包的远程服务器也能凭星标、新鲜度和认证获得分数。
+        </Muted>
+        <Table
+          head={["项目", "分数", "满分条件"]}
+          rows={[
+            ["仓库的 GitHub 星标(仅当仓库属于服务器自己的 GitHub 命名空间时)", "45 × log10(1 + 星标) / 5", "100,000 星"],
+            ["每周下载量:注册表关联到此服务器的 npm + PyPI 包", "40 × log10(1 + 下载量) / 7", "每周 10,000,000 次"],
+            ["新鲜度:距上次更新的天数", "10 × (1 − 天数 / 365)", "今天更新;一年后为 0"],
+            ["已验证的域名命名空间(com.stripe/…):注册表已通过 DNS 或 HTTP 验证域名", "5", ""],
+          ]}
+        />
+        <Muted>
+          只有当包确实属于该服务器时才计入下载量:注册表会检查包是否指向该服务器,对于每周下载超过 1,000 次的 npm 包,DUOM 还会检查它是否声明了同一个 GitHub
+          仓库。数据每天分批刷新一次。技能按其仓库的星标和新鲜度评分。组合和规则由 DUOM 自己编写,没有评分。
+        </Muted>
+      </Section>
+
+      <Section id="licenses" title="许可证与署名">
+        <Muted>
+          技能是他人的作品。DUOM 只收录开放许可证的技能,并按以下顺序确定适用的许可证:技能自身文件夹中的 LICENSE 文件,然后是 SKILL.md 的 <C>license:</C>{" "}
+          字段,最后是仓库的 LICENSE。禁止商业使用的许可证会被排除。
+        </Muted>
+        <Muted>
+          MIT、Apache-2.0 等许可证仍要求每份副本都附带版权声明和许可证文本。因此每次安装技能都会包含许可证文件(技能文件夹没有时使用仓库的)和一个注明原始仓库、
+          提交和许可证的 <C>DUOM-SOURCE.txt</C>。每个技能页面都会署名作者并链接到原始仓库。
+        </Muted>
+      </Section>
+
+      <Section id="troubleshooting" title="故障排查">
+        <Table
+          head={["问题", "解决方法"]}
+          rows={[
+            ["登录页面没有 GitHub 按钮", "本站尚未配置 GitHub 登录。请使用邮箱和密码。"],
+            ["has no documented skills folder / rules file", "该工具没有为此类型记载的位置。请选择其他 --client,或手动复制文件。"],
+            ["already configured / already exists / already in that file", <span key="a">已经安装过了。请先运行 <C>{NPX} remove &lt;名称&gt;</C>,或保持不变。</span>],
+            ["The config file is not plain JSON", "你的配置文件中有注释。请参照页面上的配置手动添加服务器。"],
+            ["No terminal to confirm in", <span key="t">请自己在终端中运行命令,或在阅读详情后加上 <C>--yes</C>。</span>],
+            ["一键链接没有反应", "你的工具可能未安装或版本太旧。请改用命令或配置。"],
+            ["429 rate_limited", <span key="r">等待一分钟,或使用 <a href="#api-keys" className="underline">API 密钥</a>。</span>],
+          ]}
+        />
+      </Section>
+
+      <Section id="self-hosting" title="自托管与开发">
+        <Muted>仅在自行运行 DUOM 或开发 DUOM 本身时需要。运行方法、环境变量和管理员设置见仓库 README。</Muted>
+      </Section>
+    </>
+  ),
+};
