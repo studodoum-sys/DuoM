@@ -44,17 +44,20 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
       <body className="min-h-screen">
         <I18nProvider lang={lang} t={t}>
           <header className="mb-6 border-b border-line">
-            <nav className="mx-auto flex h-16 max-w-[1280px] items-center gap-7 px-6">
-              <Link href="/" aria-label={t.nav.home} className="mr-auto flex items-center">
+            {/* Phones: logo and account on top, the tabs in a scrolling row underneath. From sm up: one 64px row. */}
+            <nav className="mx-auto flex max-w-[1280px] flex-wrap items-center gap-x-7 px-6 sm:h-16 sm:flex-nowrap">
+              <Link href="/" aria-label={t.nav.home} className="mr-auto flex h-14 items-center sm:h-auto">
                 <span className="block h-[19px] w-[69px] overflow-hidden">
                   {/* The logo file is white on black with wide padding: crop to the wordmark, screen away the black. */}
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src="/duom-logo.png" alt="DUOM" className="logo -ml-[3.5px] -mt-[9.5px] h-[38px] w-[76px] max-w-none mix-blend-screen" />
                 </span>
               </Link>
-              <Suspense fallback={null}>
-                <NavTabs />
-              </Suspense>
+              <div className="order-last -mx-6 flex h-11 w-[calc(100%+3rem)] gap-6 overflow-x-auto whitespace-nowrap px-6 sm:order-none sm:mx-0 sm:h-full sm:w-auto sm:gap-7 sm:overflow-visible sm:px-0">
+                <Suspense fallback={null}>
+                  <NavTabs />
+                </Suspense>
+              </div>
               <LanguageSelect className="hidden h-8 sm:block" />
               <Suspense fallback={<span className="h-9 w-9" />}>
                 <Account />

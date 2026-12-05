@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { CardRow } from "@/lib/catalog";
 import type { ListParams } from "@/lib/catalog-params";
@@ -8,8 +7,6 @@ import { loadServers } from "./actions";
 import { useI18n } from "./i18n";
 import { ServerCard } from "./server-card";
 
-// What the right-hand number means: follows the sort. Stacks and rules have no score.
-const header = (p: ListParams) => (p.sort === "updated" ? "lastUpdate" : p.sort === "new" ? "firstPublished" : p.type === "stack" || p.type === "rule" ? "" : "popularity");
 
 // A grid of same-height cards, filled left to right; the next page loads when the sentinel nears the viewport.
 export function ServerList({ params, initial, hasMore: initialMore }: { params: ListParams; initial: CardRow[]; hasMore: boolean }) {
@@ -47,13 +44,6 @@ export function ServerList({ params, initial, hasMore: initialMore }: { params: 
 
   return (
     <>
-      {header(params) === "popularity" && (
-        <div className="-mt-1 mb-3 flex justify-end text-[12px] text-muted">
-          <Link href="/docs#popularity" className="press hover:text-fg" title={t.catalog.popularityTip}>
-            {t.catalog.popularity} ⓘ
-          </Link>
-        </div>
-      )}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {rows.map((s) => (
           <ServerCard key={s.name} s={s} sort={params.sort} badge={params.type === "all"} />

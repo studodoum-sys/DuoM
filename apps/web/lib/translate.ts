@@ -1,4 +1,4 @@
-import { and, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import type { Db } from "../db/client";
 import { items, translations } from "../db/schema.ts";
 
@@ -90,16 +90,25 @@ export async function translateInBackground(db: Db, rows: WithText[], lang: stri
   }
 }
 
-// Job: the most popular listed items that still lack a translation, 40 per call.
+// Job: the most popular listed items that still lack a translation, 40 per call. One query that walks the popularity
+// index and stops at 40 (NOT EXISTS hits the translations primary key): PGlite runs in the server's process, so a
+// slow query here stalls every page while it runs. Names are unique, so the insert never sees one twice.
 export async function translateTop(db: Db, lang: string) {
-  const rows = await db
+  const todo = await db
     .select({ name: items.name, description: items.description })
     .from(items)
-    .leftJoin(translations, and(eq(translations.name, items.name), eq(translations.lang, lang)))
-    .where(and(eq(items.status, "active"), eq(items.listed, true), isNull(items.hiddenAt), isNull(translations.name)))
-    .orderBy(sql`${items.popularity} desc`)
+    .where(
+      and(
+        eq(items.status, "active"),
+        eq(items.listed, true),
+        isNull(items.hiddenAt),
+        sql`btrim(${items.description}) <> ''`,
+        sql`not exists (select 1 from ${translations} where ${translations.name} = ${items.name} and ${translations.lang} = ${lang})`,
+      ),
+    )
+    .orderBy(desc(items.popularity))
     .limit(40);
-  return { translated: await translateMissing(db, rows, lang) };
+  return { translated: await translateMissing(db, todo, lang) };
 }
 
 

@@ -400,8 +400,7 @@ export const ja: Dict = {
     placeholderNote: "キーを作成するとここに入ります。それまではキーの場所はプレースホルダーです。",
     filledIn: "新しいキーが入力済みです。使うツールの設定をコピーしてください。",
     verifyTitle: "まずメールアドレスを確認してください",
-    verifyBody: "DUOM でメールアドレスを確認するためのコード:\n\n{code}\n\n10分以内に DUOM の画面で入力してください。心当たりがない場合はこのメールを無視してください。",
-    sendCode: "コードを送信",
+    verifyBody: "API キーはアカウントに紐づくため、メールアドレスを一度だけ確認します。",
     verifyFirst: "まずこのページでメールアドレスを確認してください。",
   },
   settings: {
@@ -470,6 +469,6 @@ export const ja: Dict = {
     resetSubject: "DUOM パスワード再設定コード",
     resetBody: "DUOM パスワード再設定コード:\n\n{code}\n\n10分以内に DUOM の画面で入力してください。心当たりがない場合はこのメールを無視してください。パスワードは変わりません。",
     verifySubject: "DUOM メールアドレス確認コード",
-    verifyBody: "DUOM へようこそ。登録確認コード:\n\n{code}\n\n10分以内に DUOM の画面で入力してください。DUOM アカウントを作成していない場合は、このメールを無視してください。",
+    verifyBody: "DUOM でメールアドレスを確認するためのコード:\n\n{code}\n\n10分以内に DUOM の画面で入力してください。心当たりがない場合はこのメールを無視してください。",
   },
 };

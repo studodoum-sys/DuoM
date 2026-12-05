@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useOptimistic, useState, useTransition } from "react";
 import { CATEGORIES } from "@/lib/categories";
@@ -160,6 +161,15 @@ export function CatalogControls({ params, total }: { params: ListParams; total: 
             >
               ⓘ
             </span>
+          )}
+          {/* What the number on each card means, on the same line instead of a row of its own. */}
+          {params.sort !== "updated" && params.sort !== "new" && params.type !== "stack" && params.type !== "rule" && (
+            <>
+              <span className="mx-2 text-line">|</span>
+              <Link href="/docs#popularity" className="text-muted hover:text-fg" title={t.catalog.popularityTip}>
+                {t.catalog.popularity} ⓘ
+              </Link>
+            </>
           )}
         </span>
       </div>

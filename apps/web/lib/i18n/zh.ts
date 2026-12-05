@@ -400,8 +400,7 @@ export const zh: Dict = {
     placeholderNote: "创建密钥后会自动填入此处。在此之前,密钥位置为占位符。",
     filledIn: "新密钥已填好,复制对应工具的配置即可。",
     verifyTitle: "请先确认你的邮箱",
-    verifyBody: "用于在 DUOM 确认邮箱地址的验证码：\n\n{code}\n\n请在 10 分钟内在 DUOM 页面输入。如果不是你本人操作，请忽略此邮件。",
-    sendCode: "发送验证码",
+    verifyBody: "API 密钥与你的账户绑定，所以需要确认一次邮箱地址。",
     verifyFirst: "请先在本页确认你的邮箱。",
   },
   settings: {
@@ -470,6 +469,6 @@ export const zh: Dict = {
     resetSubject: "DUOM 密码重置验证码",
     resetBody: "你的 DUOM 密码重置验证码：\n\n{code}\n\n请在 10 分钟内在 DUOM 页面输入。如果不是你本人操作，请忽略此邮件，你的密码不会改变。",
     verifySubject: "DUOM 邮箱验证码",
-    verifyBody: "欢迎使用 DUOM。你的注册验证码：\n\n{code}\n\n请在 10 分钟内在 DUOM 页面输入。如果你没有创建 DUOM 账户，请忽略此邮件。",
+    verifyBody: "用于在 DUOM 确认邮箱地址的验证码：\n\n{code}\n\n请在 10 分钟内在 DUOM 页面输入。如果不是你本人操作，请忽略此邮件。",
   },
 };
