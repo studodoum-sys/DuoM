@@ -27,6 +27,7 @@ export function SignInForm({ github, google, mail, next }: { github: boolean; go
   const [mode, setMode] = useState<"in" | "up">("in");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [codeFor, setCodeFor] = useState("");
   const to = safeNext(next);
   const marks = { required: t.request.required, optional: t.request.optional };
 
@@ -37,15 +38,37 @@ export function SignInForm({ github, google, mail, next }: { github: boolean; go
     const password = String(f.get("password"));
     setBusy(true);
     setError("");
-    const res =
-      mode === "in"
-        ? await authClient.signIn.email({ email, password })
-        : await authClient.signUp.email({ email, password, name: String(f.get("name") || email.split("@")[0]) });
-    setBusy(false);
-    if (res.error) return setError(t.signIn.failed);
+    if (mode === "up") {
+      const res = await authClient.signUp.email({ email, password, name: String(f.get("name") || email.split("@")[0]) });
+      setBusy(false);
+      if (res.error) return setError(res.error.status === 429 ? t.signIn.tryLater : t.signIn.signUpFailed);
+      if (mail) return setCodeFor(email); // the code is on its way; no session until it is entered
+    } else {
+      const res = await authClient.signIn.email({ email, password });
+      if (res.error?.status === 403 && mail) {
+        // Account made but never checked: send a fresh code and ask for it.
+        await authClient.emailOtp.sendVerificationOtp({ email, type: "email-verification" });
+        setBusy(false);
+        return setCodeFor(email);
+      }
+      setBusy(false);
+      if (res.error) return setError(res.error.status === 429 ? t.signIn.tryLater : t.signIn.failed);
+    }
     router.push(to);
     router.refresh();
   }
+
+  if (codeFor)
+    return (
+      <CodeStep
+        email={codeFor}
+        onBack={() => setCodeFor("")}
+        onDone={() => {
+          router.push(to);
+          router.refresh();
+        }}
+      />
+    );
 
   return (
     <div className="space-y-5">
@@ -158,57 +181,100 @@ export function SignOutButton({ className }: { className?: string }) {
   );
 }
 
-// "Forgot password?": always says the link is on its way, so the page never tells whether an address has an account.
-export function ForgotForm() {
+const codeInput = `${input} text-center text-[22px] tracking-[0.5em] font-mono`;
+
+// The 6-digit code from the sign-up email. Entering it confirms the address and signs in.
+function CodeStep({ email, onBack, onDone }: { email: string; onBack: () => void; onDone: () => void }) {
   const { t } = useI18n();
   const [busy, setBusy] = useState(false);
-  const [sent, setSent] = useState("");
   const [error, setError] = useState("");
+  const [note, setNote] = useState("");
   const marks = { required: t.request.required, optional: t.request.optional };
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const email = String(new FormData(e.currentTarget).get("email"));
+    const otp = String(new FormData(e.currentTarget).get("code")).replace(/\D/g, "");
     setBusy(true);
     setError("");
-    const res = await authClient.requestPasswordReset({ email, redirectTo: "/reset-password" });
+    const res = await authClient.emailOtp.verifyEmail({ email, otp });
     setBusy(false);
-    if (res.error) return setError(t.signIn.tryLater); // unknown addresses still succeed: Better Auth never says
-    setSent(email);
+    if (res.error) return setError(res.error.status === 429 ? t.signIn.tryLater : t.signIn.badCode);
+    onDone();
   }
-  if (sent) return <p className="rounded-xl border border-line p-4 text-[14px]">{fmt(t.signIn.linkSent, { email: sent })}</p>;
+  async function resend() {
+    setError("");
+    const res = await authClient.emailOtp.sendVerificationOtp({ email, type: "email-verification" });
+    setNote(res.error ? t.signIn.tryLater : t.signIn.resent);
+  }
   return (
-    <form onSubmit={submit} className="space-y-4">
-      <Field label={t.signIn.email} required marks={marks}>
-        {(p) => <input {...p} name="email" type="email" required autoComplete="email" className={input} />}
-      </Field>
-      {error && (
-        <p role="alert" className="text-[13px] text-sev-high">
-          {error}
-        </p>
-      )}
-      <button className={primary} disabled={busy}>
-        {busy ? t.signIn.oneMoment : t.signIn.sendLink}
-      </button>
-    </form>
+    <div className="space-y-4">
+      <p className="text-[14px]">{fmt(t.signIn.codeSent, { email })}</p>
+      <form onSubmit={submit} className="space-y-4">
+        <Field label={t.signIn.codeLabel} required marks={marks}>
+          {(p) => <input {...p} name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} required autoFocus className={codeInput} />}
+        </Field>
+        {error && (
+          <p role="alert" className="text-[13px] text-sev-high">
+            {error}
+          </p>
+        )}
+        <button className={primary} disabled={busy}>
+          {busy ? t.signIn.oneMoment : t.signIn.verify}
+        </button>
+      </form>
+      <p className="flex justify-between text-[13px] text-muted" aria-live="polite">
+        <button className="underline hover:text-fg" onClick={onBack}>
+          {t.signIn.backToSignIn}
+        </button>
+        <span>
+          {note && <span className="mr-2">{note}</span>}
+          <button className="underline hover:text-fg" onClick={resend}>
+            {t.signIn.resend}
+          </button>
+        </span>
+      </p>
+      <p className="text-[12px] text-muted">{t.signIn.codeNoMail}</p>
+    </div>
   );
 }
 
-// The page the email link lands on: Better Auth adds ?token=… (or ?error=INVALID_TOKEN when the link is stale).
-export function ResetForm({ token }: { token: string | null }) {
+// "Forgot password?": email → code → new password. Always says the code is on its way, so the page never tells
+// whether an address has an account.
+export function ForgotForm() {
   const { t } = useI18n();
   const [busy, setBusy] = useState(false);
+  const [email, setEmail] = useState("");
   const [done, setDone] = useState(false);
   const [error, setError] = useState("");
   const marks = { required: t.request.required, optional: t.request.optional };
-  if (!token)
-    return (
-      <p className="rounded-xl border border-line p-4 text-[14px]">
-        {t.signIn.badLink}{" "}
-        <Link href="/forgot-password" className="underline">
-          {t.signIn.newLink}
-        </Link>
-      </p>
-    );
+
+  async function request(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const to = String(new FormData(e.currentTarget).get("email"));
+    setBusy(true);
+    setError("");
+    const res = await authClient.emailOtp.requestPasswordReset({ email: to });
+    setBusy(false);
+    if (res.error) return setError(t.signIn.tryLater);
+    setEmail(to);
+  }
+  async function reset(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    const password = String(f.get("password"));
+    if (password !== String(f.get("confirm"))) return setError(t.signIn.mismatch);
+    setBusy(true);
+    setError("");
+    const res = await authClient.emailOtp.resetPassword({ email, otp: String(f.get("code")).replace(/\D/g, ""), password });
+    setBusy(false);
+    if (res.error) return setError(res.error.status === 429 ? t.signIn.tryLater : t.signIn.badCode);
+    setDone(true);
+  }
+
+  const alert = error && (
+    <p role="alert" className="text-[13px] text-sev-high">
+      {error}
+    </p>
+  );
   if (done)
     return (
       <p className="rounded-xl border border-line p-4 text-[14px]">
@@ -218,31 +284,31 @@ export function ResetForm({ token }: { token: string | null }) {
         </Link>
       </p>
     );
-  async function submit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const f = new FormData(e.currentTarget);
-    const newPassword = String(f.get("password"));
-    if (newPassword !== String(f.get("confirm"))) return setError(t.signIn.mismatch);
-    setBusy(true);
-    setError("");
-    const res = await authClient.resetPassword({ newPassword, token: token! });
-    setBusy(false);
-    if (res.error) return setError(res.error.status === 400 ? t.signIn.badLink : t.signIn.tryLater);
-    setDone(true);
-  }
+  if (!email)
+    return (
+      <form onSubmit={request} className="space-y-4">
+        <Field label={t.signIn.email} required marks={marks}>
+          {(p) => <input {...p} name="email" type="email" required autoComplete="email" className={input} />}
+        </Field>
+        {alert}
+        <button className={primary} disabled={busy}>
+          {busy ? t.signIn.oneMoment : t.signIn.sendLink}
+        </button>
+      </form>
+    );
   return (
-    <form onSubmit={submit} className="space-y-4">
+    <form onSubmit={reset} className="space-y-4">
+      <p className="text-[14px]">{fmt(t.signIn.linkSent, { email })}</p>
+      <Field label={t.signIn.codeLabel} required marks={marks}>
+        {(p) => <input {...p} name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} required autoFocus className={codeInput} />}
+      </Field>
       <Field label={t.signIn.newPassword} required marks={marks} hint={t.signIn.passwordRule}>
         {(p) => <input {...p} name="password" type="password" required minLength={10} autoComplete="new-password" className={input} />}
       </Field>
       <Field label={t.signIn.confirmPassword} required marks={marks}>
         {(p) => <input {...p} name="confirm" type="password" required minLength={10} autoComplete="new-password" className={input} />}
       </Field>
-      {error && (
-        <p role="alert" className="text-[13px] text-sev-high">
-          {error}
-        </p>
-      )}
+      {alert}
       <button className={primary} disabled={busy}>
         {busy ? t.signIn.oneMoment : t.signIn.savePassword}
       </button>

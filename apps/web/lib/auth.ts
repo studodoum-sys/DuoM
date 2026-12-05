@@ -1,6 +1,7 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
+import { emailOTP } from "better-auth/plugins";
 import { eq } from "drizzle-orm";
 import { headers } from "next/headers";
 import { dbNow, getDb } from "@/db/client";
@@ -19,29 +20,10 @@ function create() {
   return betterAuth({
     database: drizzleAdapter(dbNow(), { provider: "pg", schema }),
     // Email and password works with no setup, so sign-in is never blocked on an OAuth app.
-    // With mail set up (RESEND_API_KEY + EMAIL_FROM): password reset by email, and a check email after sign-up.
-    // The check is not required to sign in: an unchecked address still grants nothing (see the admin hook below).
-    emailAndPassword: {
-      enabled: true,
-      minPasswordLength: 10,
-      revokeSessionsOnPasswordReset: true,
-      ...(mailConfigured() && {
-        sendResetPassword: async ({ user, url }: { user: { email: string }; url: string }, request?: Request) => {
-          const t = mailT(request).mail;
-          await sendMail(user.email, t.resetSubject, fmt(t.resetBody, { url }));
-        },
-      }),
-    },
-    ...(mailConfigured() && {
-      emailVerification: {
-        sendOnSignUp: true,
-        autoSignInAfterVerification: true,
-        sendVerificationEmail: async ({ user, url }: { user: { email: string }; url: string }, request?: Request) => {
-          const t = mailT(request).mail;
-          await sendMail(user.email, t.verifySubject, fmt(t.verifyBody, { url }));
-        },
-      },
-    }),
+    // With mail set up (see lib/mail.ts) a new email account must enter a 6-digit code from its inbox before it can sign in,
+    // and "Forgot password?" resets by code. Without mail, accounts work unchecked (an unchecked address grants nothing: see the admin hook).
+    emailAndPassword: { enabled: true, minPasswordLength: 10, revokeSessionsOnPasswordReset: true, requireEmailVerification: mailConfigured() },
+    emailVerification: { autoSignInAfterVerification: true },
     socialProviders: {
       // Google: callback <BETTER_AUTH_URL>/api/auth/callback/google (Google Cloud Console → OAuth client, type Web application).
       // Only providers with keys are registered, so an unset one is simply absent instead of a broken button.
@@ -81,7 +63,26 @@ function create() {
         },
       },
     },
-    plugins: [nextCookies()],
+    plugins: [
+      ...(mailConfigured()
+        ? [
+            emailOTP({
+              otpLength: 6,
+              expiresIn: 10 * 60,
+              allowedAttempts: 5,
+              sendVerificationOnSignUp: true,
+              overrideDefaultEmailVerification: true,
+              disableSignUp: true, // codes never create accounts; sign-up goes through the form (password + terms)
+              async sendVerificationOTP({ email, otp, type }, ctx) {
+                const t = mailT(ctx?.request).mail;
+                const reset = type === "forget-password";
+                await sendMail(email, reset ? t.resetSubject : t.verifySubject, fmt(reset ? t.resetBody : t.verifyBody, { code: otp }));
+              },
+            }),
+          ]
+        : []),
+      nextCookies(),
+    ],
   });
 }
 
