@@ -23,6 +23,7 @@ export const ja: Dict = {
     types: { mcp: "MCP", skill: "スキル", stack: "スタック", rule: "ルール" },
   },
   footer: {
+    contact: "お問い合わせ",
     tagline: "DuoM: インストール前にチェックする、エージェント用の MCP サーバー、スキル、ルール",
     docs: "ドキュメント",
     makers: "作者の方へ",

@@ -23,6 +23,7 @@ export const en = {
     types: { mcp: "MCP", skill: "Skills", stack: "Stacks", rule: "Rules" } as Record<string, string>,
   },
   footer: {
+    contact: "Contact",
     tagline: "DuoM: MCP servers, skills and rules for your agent, checked before install",
     docs: "Docs",
     makers: "For makers",

@@ -23,6 +23,7 @@ export const zh: Dict = {
     types: { mcp: "MCP", skill: "技能", stack: "组合", rule: "规则" },
   },
   footer: {
+    contact: "联系我们",
     tagline: "DuoM:安装前先检查的智能体 MCP 服务器、技能和规则",
     docs: "文档",
     makers: "开发者专区",
