@@ -87,6 +87,8 @@ body {
 .markdown blockquote { border-left: 3px solid var(--color-line); padding-left: 12px; color: var(--color-muted); }
 .markdown table { display: block; overflow-x: auto; border-collapse: collapse; font-size: 13px; }
 .markdown th, .markdown td { border: 1px solid var(--color-line); padding: 6px 10px; text-align: left; }
-.markdown img { display: inline-block; max-width: 100%; max-height: 320px; width: auto; height: auto; object-fit: contain; }
+/* A README's own width/height (e.g. 24px logos inline with text) must win, so no width/height here except for images that give none. */
+.markdown img { display: inline-block; max-width: 100%; max-height: 320px; object-fit: contain; vertical-align: middle; }
+.markdown img:not([height]) { height: auto; }
 .markdown hr { border-color: var(--color-line); }
 .markdown p:has(> a > img), .markdown p:has(> img) { line-height: 1; }
