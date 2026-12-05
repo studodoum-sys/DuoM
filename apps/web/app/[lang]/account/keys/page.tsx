@@ -91,11 +91,11 @@ async function Keys() {
         <p className="text-[12px] text-muted">{t.keys.leaked}</p>
       </section>
   );
-  // An unchecked email address gets no new key; checking needs mail, so without it nothing is asked.
-  if (mailConfigured() && !session.user.emailVerified)
+  // An unchecked email address never gets a key. Checking needs mail: without it, say so instead of skipping the check.
+  if (!session.user.emailVerified)
     return (
       <div className="space-y-6">
-        <VerifyEmail email={session.user.email} />
+        {mailConfigured() ? <VerifyEmail email={session.user.email} /> : <p className="text-[14px] text-muted">{t.keys.verifyUnavailable}</p>}
         {list}
       </div>
     );

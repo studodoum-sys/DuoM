@@ -408,6 +408,7 @@ export const ja: Dict = {
     verifyTitle: "まずメールアドレスを確認してください",
     verifyBody: "API キーはアカウントに紐づくため、メールアドレスを一度だけ確認します。",
     verifyFirst: "まずこのページでメールアドレスを確認してください。",
+    verifyUnavailable: "現在メールの確認を一時的に行えないため、新しいキーを作成できません。Google か GitHub でログインするか、しばらくしてからお試しください。",
   },
   settings: {
     h1: "設定",
