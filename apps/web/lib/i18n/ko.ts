@@ -104,6 +104,8 @@ export const ko: Dict = {
     domainTip: "도메인 확인됨: 레지스트리가 이 네임스페이스의 도메인 소유를 확인했어요.",
     githubTip: "레지스트리가 확인한 GitHub 계정",
     starsShort: "★ {n}",
+    repoStarsShort: "저장소 ★ {n}",
+    repoStarsTip: "이 스킬 하나가 아니라 {repo} 저장소 전체가 받은 GitHub 별 수예요.",
     downloadsShort: "↓ 주 {n}",
     scoreShort: "점수 {score}/100",
     scoreParts: "인기 점수 {score}/100 = 별 {s} + 다운로드 {d} + 최신성 {f} + 도메인 확인 {v}.",

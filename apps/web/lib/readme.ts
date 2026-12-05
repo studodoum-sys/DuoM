@@ -1,4 +1,5 @@
 import { eq } from "drizzle-orm";
+import { after } from "next/server";
 import { getDb } from "@/db/client";
 import { items } from "@/db/schema";
 
@@ -18,23 +19,31 @@ export function readmeBase(repoUrl: string | null, subfolder?: string) {
   };
 }
 
+// All spellings at once, first one in this order wins: a repo without a README costs one round trip, not five.
 async function fetchReadme(raw: string) {
-  for (const f of ["README.md", "readme.md", "Readme.md", "README.MD", "README"]) {
-    const res = await fetch(raw + f, { signal: AbortSignal.timeout(5000) }).catch(() => null);
-    if (res?.ok) return (await res.text()).slice(0, MAX);
-  }
-  return null;
+  const res = await Promise.all(
+    ["README.md", "readme.md", "Readme.md", "README.MD", "README"].map((f) =>
+      fetch(raw + f, { signal: AbortSignal.timeout(5000) }).then((r) => (r.ok ? r.text() : null), () => null),
+    ),
+  );
+  return res.find((t) => t !== null)?.slice(0, MAX) ?? null;
 }
 
-// README for the detail page: cached in the DB for a day, fetched from GitHub on the first view after that.
+// README for the detail page: cached in the DB for a day. A stale copy is shown at once and refreshed after the response;
+// only an item seen for the first time waits for GitHub.
 export async function getReadme(s: { name: string; repoUrl: string | null; readmeMd: string | null; readmeFetchedAt: Date | null; subfolder?: string }) {
   if (s.readmeFetchedAt && Date.now() - s.readmeFetchedAt.getTime() < DAY) return s.readmeMd;
   const base = readmeBase(s.repoUrl, s.subfolder);
   if (!base) return null;
-  const md = await fetchReadme(base.raw);
-  // A failed fetch keeps the old copy; the next view retries.
-  if (md === null && s.readmeMd) return s.readmeMd;
-  const db = await getDb();
-  await db.update(items).set({ readmeMd: md, readmeFetchedAt: new Date() }).where(eq(items.name, s.name));
-  return md;
+  const refresh = async () => {
+    const md = await fetchReadme(base.raw);
+    // A failed fetch keeps the old copy; the next view retries.
+    if (md === null && s.readmeMd) return s.readmeMd;
+    const db = await getDb();
+    await db.update(items).set({ readmeMd: md, readmeFetchedAt: new Date() }).where(eq(items.name, s.name));
+    return md;
+  };
+  if (!s.readmeFetchedAt) return refresh();
+  after(() => refresh().catch(() => {}));
+  return s.readmeMd;
 }

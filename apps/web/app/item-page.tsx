@@ -41,7 +41,7 @@ export async function ItemDetail({ name: pending }: { name: Promise<string> }) {
     <article className="fade-in space-y-6 pt-4">
       <header className="space-y-3 border-b border-line pb-6">
         <div className="flex items-start gap-4">
-          <ServerIcon icon={s.icon} name={s.name} title={s.title} size={64} />
+          <ServerIcon icon={s.icon} name={s.name} title={s.title} size={64} maker={s.type === "skill"} />
           <div className="min-w-0 flex-1 space-y-1">
             <div className="flex items-baseline justify-between gap-4">
               <h1 className="flex items-center gap-2 text-2xl font-semibold">
@@ -86,13 +86,12 @@ export async function ItemDetail({ name: pending }: { name: Promise<string> }) {
         )}
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
           <span>{t.categories[s.category]}</span>
-          {s.type === "skill" && (
-            <Link href="/docs#popularity" className="hover:text-fg">
-              {fmt(t.item.popularity, { n: Math.round(s.popularity) })}
-            </Link>
-          )}
           {s.license && <span>{fmt(t.item.license, { license: s.license })}</span>}
-          {s.stars != null && <span>★ GitHub {num(s.stars, lang)}</span>}
+          {s.stars != null && (
+            <span title={c?.kind === "skill" ? fmt(t.card.repoStarsTip, { repo: c.repo }) : undefined}>
+              {c?.kind === "skill" ? fmt(t.card.repoStarsShort, { n: num(s.stars, lang) }) : `★ GitHub ${num(s.stars, lang)}`}
+            </span>
+          )}
           {c?.kind === "skill" && <span>{fmt(t.item.files, { n: c.files.length })}</span>}
           {c?.kind === "stack" && <span>{fmt(t.item.items, { n: c.members.length })}</span>}
           <span>{fmt(t.item.updated, { ago: ago(s.registryUpdatedAt, lang) })}</span>
