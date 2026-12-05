@@ -8,7 +8,7 @@ import { getSession } from "@/lib/auth";
 import { hasLocale, LOCALES } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n";
 import { getT } from "@/lib/i18n/server";
-import { isAdmin } from "@/lib/permissions";
+import { isAdmin, isMaker } from "@/lib/permissions";
 import { SignInLink } from "@/app/auth-buttons";
 import { I18nProvider, LanguageSelect } from "@/app/i18n";
 import { NavTabs } from "@/app/nav-tabs";
@@ -101,5 +101,5 @@ async function Account() {
   if (!session)
     return <SignInLink label={t.nav.signIn} className="press rounded-full border border-line px-4 py-1.5 text-[14px] font-medium text-fg transition-colors hover:border-muted hover:bg-surface" />;
   const u = session.user;
-  return <ProfileMenu name={u.name} email={u.email} image={u.image} admin={isAdmin(u)} />;
+  return <ProfileMenu name={u.name} email={u.email} image={u.image} admin={isAdmin(u)} maker={isMaker(u)} />;
 }

@@ -90,7 +90,7 @@ export const user = pgTable("user", {
   emailVerified: boolean().notNull().default(false),
   image: text(),
   githubLogin: text(), // from the GitHub profile; used to match io.github.<login>/ server namespaces
-  role: text().notNull().default("user"), // user | moderator | admin | super_admin (plan §6)
+  role: text().notNull().default("user"), // user | maker | moderator | admin | super_admin (plan §6); maker is set by an admin
   createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
 });
