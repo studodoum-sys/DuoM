@@ -408,6 +408,7 @@ export const ko: Dict = {
     verifyTitle: "먼저 이메일을 확인해 주세요",
     verifyBody: "API 키는 내 계정에 연결돼서, 이메일 주소를 한 번만 확인해요.",
     verifyFirst: "먼저 이 페이지에서 이메일을 확인하세요.",
+    verifyUnavailable: "지금은 이메일 확인을 잠시 할 수 없어서 새 키를 만들 수 없어요. Google이나 GitHub로 로그인하거나 잠시 뒤에 다시 시도하세요.",
   },
   settings: {
     h1: "설정",

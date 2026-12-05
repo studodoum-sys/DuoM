@@ -396,6 +396,7 @@ export const en = {
     verifyTitle: "Confirm your email first",
     verifyBody: "API keys are tied to your account, so we check your email address once.",
     verifyFirst: "Confirm your email on this page first.",
+    verifyUnavailable: "Email checking is paused for a moment, so new keys can't be made yet. Sign in with Google or GitHub, or try again later.",
   },
   settings: {
     h1: "Settings",

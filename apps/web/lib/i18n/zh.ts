@@ -408,6 +408,7 @@ export const zh: Dict = {
     verifyTitle: "请先确认你的邮箱",
     verifyBody: "API 密钥与你的账户绑定，所以需要确认一次邮箱地址。",
     verifyFirst: "请先在本页确认你的邮箱。",
+    verifyUnavailable: "邮箱验证暂时不可用,所以现在无法创建新密钥。请用 Google 或 GitHub 登录,或稍后再试。",
   },
   settings: {
     h1: "设置",
