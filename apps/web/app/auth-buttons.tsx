@@ -27,7 +27,6 @@ export function SignInForm({ github, google, mail, next }: { github: boolean; go
   const [mode, setMode] = useState<"in" | "up">("in");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [codeFor, setCodeFor] = useState("");
   const to = safeNext(next);
   const marks = { required: t.request.required, optional: t.request.optional };
 
@@ -38,37 +37,16 @@ export function SignInForm({ github, google, mail, next }: { github: boolean; go
     const password = String(f.get("password"));
     setBusy(true);
     setError("");
-    if (mode === "up") {
-      const res = await authClient.signUp.email({ email, password, name: String(f.get("name") || email.split("@")[0]) });
-      setBusy(false);
-      if (res.error) return setError(res.error.status === 429 ? t.signIn.tryLater : t.signIn.signUpFailed);
-      if (mail) return setCodeFor(email); // the code is on its way; no session until it is entered
-    } else {
-      const res = await authClient.signIn.email({ email, password });
-      if (res.error?.status === 403 && mail) {
-        // Account made but never checked: send a fresh code and ask for it.
-        await authClient.emailOtp.sendVerificationOtp({ email, type: "email-verification" });
-        setBusy(false);
-        return setCodeFor(email);
-      }
-      setBusy(false);
-      if (res.error) return setError(res.error.status === 429 ? t.signIn.tryLater : t.signIn.failed);
-    }
+    const res =
+      mode === "in"
+        ? await authClient.signIn.email({ email, password })
+        : await authClient.signUp.email({ email, password, name: String(f.get("name") || email.split("@")[0]) });
+    setBusy(false);
+    if (res.error) return setError(res.error.status === 429 ? t.signIn.tryLater : mode === "in" ? t.signIn.failed : t.signIn.signUpFailed);
     router.push(to);
     router.refresh();
   }
 
-  if (codeFor)
-    return (
-      <CodeStep
-        email={codeFor}
-        onBack={() => setCodeFor("")}
-        onDone={() => {
-          router.push(to);
-          router.refresh();
-        }}
-      />
-    );
 
   return (
     <div className="space-y-5">
@@ -183,8 +161,43 @@ export function SignOutButton({ className }: { className?: string }) {
 
 const codeInput = `${input} text-center text-[22px] tracking-[0.5em] font-mono`;
 
-// The 6-digit code from the sign-up email. Entering it confirms the address and signs in.
-function CodeStep({ email, onBack, onDone }: { email: string; onBack: () => void; onDone: () => void }) {
+// Checking a signed-in user's email address by a 6-digit code (asked for before the first API key).
+export function VerifyEmail({ email }: { email: string }) {
+  const router = useRouter();
+  const { t } = useI18n();
+  const [sent, setSent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  if (sent) return <CodeStep email={email} onDone={() => router.refresh()} />;
+  return (
+    <div className="space-y-3 rounded-card border border-line p-5">
+      <h2 className="text-[16px] font-semibold">{t.keys.verifyTitle}</h2>
+      <p className="text-[14px] text-muted">{fmt(t.keys.verifyBody, { email })}</p>
+      {error && (
+        <p role="alert" className="text-[13px] text-sev-high">
+          {error}
+        </p>
+      )}
+      <button
+        className="press h-10 rounded-full bg-fg px-5 text-[14px] font-medium text-bg hover:bg-fg/90 disabled:opacity-50"
+        disabled={busy}
+        onClick={async () => {
+          setBusy(true);
+          setError("");
+          const res = await authClient.emailOtp.sendVerificationOtp({ email, type: "email-verification" });
+          setBusy(false);
+          if (res.error) return setError(t.signIn.tryLater);
+          setSent(true);
+        }}
+      >
+        {busy ? t.signIn.oneMoment : t.keys.sendCode}
+      </button>
+    </div>
+  );
+}
+
+// The 6-digit code from the email. Entering it confirms the address.
+function CodeStep({ email, onDone }: { email: string; onDone: () => void }) {
   const { t } = useI18n();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -221,18 +234,12 @@ function CodeStep({ email, onBack, onDone }: { email: string; onBack: () => void
           {busy ? t.signIn.oneMoment : t.signIn.verify}
         </button>
       </form>
-      <p className="flex justify-between text-[13px] text-muted" aria-live="polite">
-        <button className="underline hover:text-fg" onClick={onBack}>
-          {t.signIn.backToSignIn}
+      <p className="text-right text-[13px] text-muted" aria-live="polite">
+        {note && <span className="mr-2">{note}</span>}
+        <button className="underline hover:text-fg" onClick={resend}>
+          {t.signIn.resend}
         </button>
-        <span>
-          {note && <span className="mr-2">{note}</span>}
-          <button className="underline hover:text-fg" onClick={resend}>
-            {t.signIn.resend}
-          </button>
-        </span>
       </p>
-      <p className="text-[12px] text-muted">{t.signIn.codeNoMail}</p>
     </div>
   );
 }

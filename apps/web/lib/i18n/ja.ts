@@ -351,7 +351,6 @@ export const ja: Dict = {
     resend: "コードを再送信",
     resent: "新しいコードを送信しました。",
     badCode: "コードが正しくないか、期限切れです。確認するか、新しいコードを受け取ってください。",
-    codeNoMail: "メールが届きませんか? 登録済みのメールアドレスにはコードは送られません。戻ってログインしてください。",
   },
   keys: {
     h1: "API キー",
@@ -400,6 +399,10 @@ export const ja: Dict = {
     keyPlaceholder: "<YOUR_DUOM_KEY>",
     placeholderNote: "キーを作成するとここに入ります。それまではキーの場所はプレースホルダーです。",
     filledIn: "新しいキーが入力済みです。使うツールの設定をコピーしてください。",
+    verifyTitle: "まずメールアドレスを確認してください",
+    verifyBody: "DUOM でメールアドレスを確認するためのコード:\n\n{code}\n\n10分以内に DUOM の画面で入力してください。心当たりがない場合はこのメールを無視してください。",
+    sendCode: "コードを送信",
+    verifyFirst: "まずこのページでメールアドレスを確認してください。",
   },
   settings: {
     h1: "設定",
@@ -466,7 +469,7 @@ export const ja: Dict = {
   mail: {
     resetSubject: "DUOM パスワード再設定コード",
     resetBody: "DUOM パスワード再設定コード:\n\n{code}\n\n10分以内に DUOM の画面で入力してください。心当たりがない場合はこのメールを無視してください。パスワードは変わりません。",
-    verifySubject: "DUOM 登録確認コード",
+    verifySubject: "DUOM メールアドレス確認コード",
     verifyBody: "DUOM へようこそ。登録確認コード:\n\n{code}\n\n10分以内に DUOM の画面で入力してください。DUOM アカウントを作成していない場合は、このメールを無視してください。",
   },
 };
