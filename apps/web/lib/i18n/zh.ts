@@ -463,10 +463,6 @@ export const zh: Dict = {
   },
   legal: {
     updated: "最后更新于 {date}",
-    officialNote: "",
-    draft: "草案。在填写 [[채울 것]] 空白并确定生效日期之前不生效。",
-    baseLang: "以哪种语言为准: [[채울 것: 기준 언어 결정]]。",
-    englishLink: "阅读英文原文",
     fallbackEn: "中文译本正在准备中,以下显示英文文本。",
   },
   mail: {
