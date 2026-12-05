@@ -467,6 +467,11 @@ export const ja: Dict = {
     fallbackEn: "日本語訳は準備中のため、英語の文書を表示しています。",
   },
   mail: {
+    resetLead: "DuoM のパスワードを再設定するコードです。",
+    verifyLead: "DuoM でメールアドレスを確認するコードです。",
+    expires: "10 分以内に DuoM の画面に入力してください。",
+    ignore: "心当たりがない場合は、このメールを無視してください。",
+    ignoreReset: "心当たりがない場合は、このメールを無視してください。パスワードは変わりません。",
     resetSubject: "DuoM パスワード再設定コード",
     resetBody: "DuoM パスワード再設定コード:\n\n{code}\n\n10分以内に DuoM の画面で入力してください。心当たりがない場合はこのメールを無視してください。パスワードは変わりません。",
     verifySubject: "DuoM メールアドレス確認コード",

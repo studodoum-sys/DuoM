@@ -7,7 +7,7 @@ import { headers } from "next/headers";
 import { dbNow, getDb } from "@/db/client";
 import * as schema from "@/db/schema";
 import { fmt } from "./i18n/config";
-import { mailConfigured, mailT, sendMail } from "./mail";
+import { codeMailHtml, mailConfigured, mailT, sendMail } from "./mail";
 
 export const githubConfigured = () => !!(process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET);
 export const googleConfigured = () => !!(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
@@ -86,9 +86,16 @@ function create() {
               overrideDefaultEmailVerification: true,
               disableSignUp: true, // codes never create accounts; sign-up goes through the form (password + terms)
               async sendVerificationOTP({ email, otp, type }, ctx) {
-                const t = mailT(ctx?.request).mail;
+                const d = mailT(ctx?.request);
+                const t = d.mail;
                 const reset = type === "forget-password";
-                await sendMail(email, reset ? t.resetSubject : t.verifySubject, fmt(reset ? t.resetBody : t.verifyBody, { code: otp }));
+                // The code leads the subject, so it shows in the inbox and notification without opening the mail.
+                await sendMail(
+                  email,
+                  `${otp} · ${reset ? t.resetSubject : t.verifySubject}`,
+                  fmt(reset ? t.resetBody : t.verifyBody, { code: otp }),
+                  codeMailHtml({ lead: reset ? t.resetLead : t.verifyLead, code: otp, expires: t.expires, ignore: reset ? t.ignoreReset : t.ignore, contact: d.footer.contact }),
+                );
               },
             }),
           ]
