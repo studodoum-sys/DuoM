@@ -45,9 +45,16 @@ try {
     ).rows;
     const json = new Set(cols.filter((c) => c.data_type === "jsonb" || c.data_type === "json").map((c) => c.column_name));
     const names = cols.map((c) => `"${c.column_name}"`).join(", ");
+    // Paged in primary-key order: unique, so no row is read twice or skipped (translations' key is name + lang).
+    const key = (
+      await src.query(
+        "select a.attname from pg_index i join pg_attribute a on a.attrelid = i.indrelid and a.attnum = any(i.indkey) where i.indrelid = $1::regclass and i.indisprimary",
+        [`"${table}"`],
+      )
+    ).rows.map((r) => `"${r.attname}"`).join(", ");
     let copied = 0;
     for (let off = 0; ; off += BATCH) {
-      const batch = (await src.query(`select ${names} from "${table}" order by 1 limit ${BATCH} offset ${off}`)).rows;
+      const batch = (await src.query(`select ${names} from "${table}" order by ${key} limit ${BATCH} offset ${off}`)).rows;
       if (!batch.length) break;
       const values = [];
       const tuples = batch.map((row) => `(${cols.map((c) => (values.push(json.has(c.column_name) && row[c.column_name] !== null ? JSON.stringify(row[c.column_name]) : row[c.column_name]), `$${values.length}`)).join(", ")})`);
