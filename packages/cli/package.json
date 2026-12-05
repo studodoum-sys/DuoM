@@ -1,5 +1,5 @@
 {
-  "name": "duom",
+  "name": "@duom/cli",
   "version": "1.0.0",
   "description": "Install MCP servers, skills, rules and stacks into Claude Code, Cursor, VS Code, Codex, Gemini CLI and more, checked for risk first, with undo.",
   "homepage": "https://duom.cloud",
@@ -36,5 +36,8 @@
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
     "zod": "4.6.7"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

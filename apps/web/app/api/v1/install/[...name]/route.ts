@@ -3,7 +3,7 @@ import { badRequest, guard, notFound, ok } from "@/lib/api-guard";
 import { getItem, installPlan } from "@/lib/catalog";
 import { CLIENTS, isClient } from "@/lib/install-config";
 
-// GET /api/v1/install/{item name}?client=cursor: what `npx duom add` and agents need to install one item.
+// GET /api/v1/install/{item name}?client=cursor: what `npx @duom/cli add` and agents need to install one item.
 // MCP servers need a client; skills and rules default to the cross-tool locations (.agents/skills, AGENTS.md).
 export async function GET(req: Request, { params }: RouteContext<"/api/v1/install/[...name]">) {
   await connection();

@@ -1,11 +1,11 @@
-# duom
+# @duom/cli
 
 Install MCP servers, agent skills, rules and stacks from [DuoM](https://duom.cloud) into your AI coding tool, checked for risk first, with a backup and undo.
 
 ```sh
-npx duom@1 add io.github.github/github-mcp-server --client claude-code
-npx duom@1 add skill/anthropics/skills/pdf --client cursor
-npx duom@1 undo
+npx @duom/cli@1 add io.github.github/github-mcp-server --client claude-code
+npx @duom/cli@1 add skill/anthropics/skills/pdf --client cursor
+npx @duom/cli@1 undo
 ```
 
 Clients: Claude Code, Cursor, VS Code (Copilot), Codex, Gemini CLI, LM Studio, Grok.

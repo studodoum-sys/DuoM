@@ -79,7 +79,7 @@ async function add(args) {
     }
   }
   if (failed === steps.length) throw new Error("Nothing was installed.");
-  console.log(`Undo with: npx duom@1 undo   (or later: npx duom@1 remove ${name})`);
+  console.log(`Undo with: npx @duom/cli@1 undo   (or later: npx @duom/cli@1 remove ${name})`);
 }
 
 const [cmd, ...rest] = process.argv.slice(2);
