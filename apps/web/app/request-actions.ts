@@ -2,12 +2,20 @@
 
 import { and, eq } from "drizzle-orm";
 import { headers } from "next/headers";
+import { after } from "next/server";
 import { getDb } from "@/db/client";
 import { requests } from "@/db/schema";
 import { hit } from "@/lib/api-guard";
 import { getItem } from "@/lib/catalog";
 import { actionT } from "@/lib/i18n/server";
+import { mailConfigured, sendMail } from "@/lib/mail";
 import { REPORT_REASONS, ticket } from "@/lib/requests";
+import { CONTACT_EMAIL, SITE } from "@/lib/site";
+
+// The operator hears about every new sign-up and report by email (after the reply, so a mail error never fails the form).
+const notify = (subject: string, lines: string[]) => {
+  if (mailConfigured()) after(() => sendMail(CONTACT_EMAIL, subject, [...lines, "", `${SITE}/admin`].join("\n")).catch(() => {}));
+};
 
 type Field = "email" | "item" | "reason" | "message";
 export type RequestState = { ok?: boolean; ticket?: string; updated?: boolean; error?: string; errors?: Partial<Record<Field, string>>; values?: Record<string, string> };
@@ -47,8 +55,10 @@ export async function sendRequest(_: RequestState, f: FormData): Promise<Request
       return { ok: true, updated: true };
     }
     await db.insert(requests).values({ kind, email, message });
+    notify(`[DuoM] 제작자 대기 명단: ${email}`, [`이메일: ${email}`, `만드는 것: ${message || "(비어 있음)"}`]);
     return { ok: true };
   }
   const [row] = await db.insert(requests).values({ kind, reason, email, item: item || null, message }).returning({ id: requests.id });
+  notify(`[DuoM] 신고 ${ticket(row.id)}: ${reason}`, [`이메일: ${email}`, `항목: ${item || "(없음)"}`, `사유: ${reason}`, "", message]);
   return { ok: true, ticket: ticket(row.id) };
 }
