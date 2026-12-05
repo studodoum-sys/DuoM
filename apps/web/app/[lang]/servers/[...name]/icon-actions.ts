@@ -40,7 +40,7 @@ export async function uploadIcon(_: IconState, form: FormData): Promise<IconStat
   // PNG, JPEG and WebP only: SVG can carry script and ICO is low quality.
   const type = sniff(body);
   if (type !== "png" && type !== "jpg" && type !== "webp") return { error: t.icon.badType };
-  const stored = storeIcon(body, type);
+  const stored = await storeIcon(body, type);
   await e.db.update(items).set({ icon: stored.path, iconHash: stored.hash, iconSource: "upload", iconCheckedAt: new Date() }).where(eq(items.name, name));
   refresh(name);
   revalidateCatalog();

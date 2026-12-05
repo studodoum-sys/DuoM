@@ -3,6 +3,9 @@ import { revalidateCatalog } from "@/lib/catalog";
 import { authorized } from "@/lib/internal-auth";
 import { recheckAll, recheckDownloads, refreshPopularity, rescorePopularity } from "@/lib/popularity";
 
+// Vercel: the longest a function may run on the free plan (with fluid compute).
+export const maxDuration = 300;
+
 // Refreshes one batch; call until `remaining` is 0. Run after each sync. ?rescore=1 recomputes all scores from stored numbers.
 export async function POST(req: Request) {
   if (!authorized(req)) return Response.json({ error: "unauthorized" }, { status: 401 });

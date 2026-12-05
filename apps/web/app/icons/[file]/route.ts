@@ -1,21 +1,20 @@
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
 import { connection } from "next/server";
-import { ICON_DIR } from "@/lib/icons";
+import { getFile } from "@/lib/file-store";
 import { MIME, type ImageType } from "@/lib/image";
 
-// Serves stored icons. Names are content hashes, so they never change: cache forever.
+// Serves stored icons (lib/file-store.ts: R2 in production, .data/icons locally). Names are content hashes, so they
+// never change: cache forever, at the CDN too (s-maxage), so each icon is fetched from storage about once.
 export async function GET(_: Request, { params }: RouteContext<"/icons/[file]">) {
   await connection();
   const { file } = await params;
   const m = file.match(/^[a-f0-9]{64}\.(png|jpg|gif|webp|ico)$/);
   if (!m) return new Response("not found", { status: 404 });
-  const body = await readFile(join(ICON_DIR, file)).catch(() => null);
+  const body = await getFile(file).catch(() => null);
   if (!body) return new Response("not found", { status: 404 });
   return new Response(body, {
     headers: {
       "content-type": MIME[m[1] as ImageType],
-      "cache-control": "public, max-age=31536000, immutable",
+      "cache-control": "public, max-age=31536000, s-maxage=31536000, immutable",
       "x-content-type-options": "nosniff",
       // Defence in depth: SVGs are converted to PNG before storing, and nothing stored is allowed to run anything.
       "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; sandbox",
