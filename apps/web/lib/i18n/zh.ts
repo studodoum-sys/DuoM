@@ -104,6 +104,8 @@ export const zh: Dict = {
     domainTip: "域名已验证:注册表已确认该命名空间拥有此域名。",
     githubTip: "经注册表验证的 GitHub 账户",
     starsShort: "★ {n}",
+    repoStarsShort: "仓库 ★ {n}",
+    repoStarsTip: "这是整个 {repo} 仓库的 GitHub 星标数，不是这个技能单独的。",
     downloadsShort: "↓ 每周 {n}",
     scoreShort: "评分 {score}/100",
     scoreParts: "热度分 {score}/100 = 星标 {s} + 下载 {d} + 新鲜度 {f} + 域名验证 {v}。",

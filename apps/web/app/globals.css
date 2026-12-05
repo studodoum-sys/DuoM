@@ -8,7 +8,7 @@
   --color-line: #222222;
   --color-fg: #f2f2f2;
   --color-muted: #8f8f8f;
-  --color-accent: #50b2d5; /* the logo's teal: active tab underline and the install/primary action only */
+  --color-accent: #3b8ff0; /* the logo's blue: active tab underline and the install/primary action only */
   --color-on-accent: #000000;
   --color-sev-high: #f87171;
   --color-sev-medium: #fbbf24;
@@ -28,15 +28,16 @@ html[data-theme="light"] {
   --color-line: #e4e4e7;
   --color-fg: #18181b;
   --color-muted: #6b6b73;
-  --color-accent: #1a7fa6;
+  --color-accent: #1d6fd1;
   --color-on-accent: #ffffff;
   --color-sev-high: #dc2626;
   --color-sev-medium: #b45309;
   --color-sev-low: #2563eb;
   --color-sev-info: #6b6b73;
 }
-/* The wordmark file is white on black: on a light page, turn it black on white. */
-html[data-theme="light"] .logo { filter: invert(1); mix-blend-mode: multiply; }
+/* Wordmark: the "M" is navy in the light file and near-white in the dark one. */
+html[data-theme="light"] .logo-dark { display: none; }
+html[data-theme="light"] .logo-light { display: block; }
 
 /* Native controls (scrollbars, selects, date pickers) follow the theme: no white bars on a charcoal page. */
 html { color-scheme: dark; scrollbar-color: var(--color-line) transparent; }
