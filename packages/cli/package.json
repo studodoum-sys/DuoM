@@ -1,6 +1,6 @@
 {
   "name": "@duom/cli",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Install MCP servers, skills, rules and stacks into Claude Code, Cursor, VS Code, Codex, Gemini CLI and more, checked for risk first, with undo.",
   "homepage": "https://duom.cloud",
   "repository": {

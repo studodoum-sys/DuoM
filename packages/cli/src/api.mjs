@@ -6,11 +6,11 @@ const base = process.env.DUOM_API_URL || DEFAULT_API;
 export const API = base.replace(/\/$/, "");
 
 export async function api(path) {
-  if (!API) throw new Error("No DUOM site set. For a self-hosted or local DUOM, set DUOM_API_URL (for example http://localhost:3000).");
+  if (!API) throw new Error("No DuoM site set. For a self-hosted or local DuoM, set DUOM_API_URL (for example http://localhost:3000).");
   const headers = process.env.DUOM_API_KEY ? { authorization: `Bearer ${process.env.DUOM_API_KEY}` } : {};
   const res = await fetch(API + path, { headers });
   const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(body.error === "not_found" ? "Not found in DUOM. Check the name on the item's page." : `DUOM API error ${res.status}: ${body.error ?? "unknown"}`);
+  if (!res.ok) throw new Error(body.error === "not_found" ? "Not found in DuoM. Check the name on the item's page." : `DuoM API error ${res.status}: ${body.error ?? "unknown"}`);
   return body;
 }
 

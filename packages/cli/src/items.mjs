@@ -1,4 +1,4 @@
-// Turns any DUOM item (MCP server, skill, rule, stack) into install steps: what will change, its risk signals, and apply().
+// Turns any DuoM item (MCP server, skill, rule, stack) into install steps: what will change, its risk signals, and apply().
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve, sep } from "node:path";
 import { describe, installInfo, plan } from "./api.mjs";
@@ -39,7 +39,7 @@ function skillStep(info, opts) {
   return {
     info,
     high: highOf(info),
-    text: [`${info.title} (${info.name}) @${info.version}`, `Skill folder: ${dir}`, `Files: ${info.skill.files.length} from GitHub at the checked commit (license included), plus a source notice`, ...signalLines(info, "skill files read by DUOM")].join("\n"),
+    text: [`${info.title} (${info.name}) @${info.version}`, `Skill folder: ${dir}`, `Files: ${info.skill.files.length} from GitHub at the checked commit (license included), plus a source notice`, ...signalLines(info, "skill files read by DuoM")].join("\n"),
     async apply(meta) {
       if (existsSync(dir)) throw new Error(`${dir} already exists. Remove it first.`);
       // Download everything before writing anything, so a failed download leaves no half-installed skill.
@@ -102,7 +102,7 @@ async function step(name, client, opts) {
   if (info.type === "skill") return skillStep(info, opts);
   if (info.type === "rule") return ruleStep(info, opts);
   if (info.type === "mcp" || info.options) return mcpStep(info, client, opts);
-  throw new Error(`${name}: DUOM cannot install this type (${info.type}) yet.`);
+  throw new Error(`${name}: DuoM cannot install this type (${info.type}) yet.`);
 }
 
 // One step per item; a stack expands to its members.
