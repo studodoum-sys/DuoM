@@ -1,5 +1,4 @@
-https://img.shields.io/badge/%E2%80%A2%20Badge%201%20(npm)%3A%20Label%EC%97%90%20npm%20%2F%20Message%EC%97%90%20%40duom%2Fcli%20%2F%20Color%EC%97%90%20CB3837
-
+![Static Badge](https://img.shields.io/badge/%40duom%2Fcli?label=npm&color=red)
 
 
 **English** · [한국어](README.ko.md) · [日本語](README.ja.md) · [中文](README.zh.md)
