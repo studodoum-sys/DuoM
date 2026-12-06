@@ -1,7 +1,7 @@
 import { and, asc, eq, gte, inArray, isNotNull, isNull, lt, or, sql } from "drizzle-orm";
 import type { Db } from "../db/client";
 import { items } from "../db/schema.ts";
-import { ownRepo } from "./derive.ts";
+import { claimedRepo, namespaceDomain, sameSite } from "./derive.ts";
 import { domainVerified, popularityScore } from "./popularity-score.ts";
 
 export { domainVerified, popularityParts, popularityScore } from "./popularity-score.ts";
@@ -73,13 +73,13 @@ async function pypiDownloads(ids: string[]) {
 // GitHub stars, counted only when the repo belongs to the namespace's GitHub account:
 // repository.url is self-declared, so a server could otherwise point at a famous repo and take its stars.
 async function githubStars(repos: string[], token: string) {
-  const out = new Map<string, number>();
+  const out = new Map<string, { stars: number; site: string | null }>();
   for (let i = 0; i < repos.length; i += 80) {
     const chunk = repos.slice(i, i + 80);
     const query = `{${chunk
       .map((r, k) => {
         const [o, n] = r.split("/");
-        return `r${k}: repository(owner: ${JSON.stringify(o)}, name: ${JSON.stringify(n)}) { stargazerCount }`;
+        return `r${k}: repository(owner: ${JSON.stringify(o)}, name: ${JSON.stringify(n)}) { stargazerCount owner { ... on Organization { websiteUrl } ... on User { websiteUrl } } }`;
       })
       .join("\n")}}`;
     const res = await fetch("https://api.github.com/graphql", {
@@ -89,7 +89,7 @@ async function githubStars(repos: string[], token: string) {
     });
     if (!res.ok) throw new Error(`github responded ${res.status}`);
     const { data } = await res.json();
-    chunk.forEach((r, k) => data?.[`r${k}`] && out.set(r, data[`r${k}`].stargazerCount));
+    chunk.forEach((r, k) => data?.[`r${k}`] && out.set(r, { stars: data[`r${k}`].stargazerCount, site: data[`r${k}`].owner?.websiteUrl ?? null }));
   }
   return out;
 }
@@ -112,7 +112,7 @@ export async function refreshPopularity(db: Db, limit = 3000) {
   const [npm, pypi, stars] = await Promise.all([
     npmDownloads([...new Set(rows.flatMap((r) => pkgs(r, "npm")))]),
     pypiDownloads([...new Set(rows.flatMap((r) => pkgs(r, "pypi")))]),
-    token ? githubStars([...new Set(rows.map((r) => ownRepo(r.name, r.repoUrl)).filter((r): r is string => !!r))], token) : new Map<string, number>(),
+    token ? githubStars([...new Set(rows.map((r) => claimedRepo(r.name, r.repoUrl)).filter((r): r is string => !!r))], token) : new Map<string, { stars: number; site: string | null }>(),
   ]);
   // A package with 1K+ weekly downloads must declare the same GitHub repo as the server, or its downloads don't count.
   const meta = await npmMeta([...npm].filter(([, d]) => d >= 1000).map(([id]) => id));
@@ -139,8 +139,10 @@ export async function refreshPopularity(db: Db, limit = 3000) {
           d = (d ?? 0) + pypi.get(id)!;
           scored += pypi.get(id)!;
         }
-      const repo = ownRepo(r.name, r.repoUrl);
-      const s = repo && stars.has(repo) ? stars.get(repo)! : null;
+      const repo = claimedRepo(r.name, r.repoUrl);
+      const g = repo ? stars.get(repo) : undefined;
+      // io.github.<login> repos are the login's own; a company namespace needs the account's website to be its domain.
+      const s = g && (r.name.startsWith("io.github.") || sameSite(g.site, namespaceDomain(r.name))) ? g.stars : null;
       const popularity = popularityScore({ stars: s, downloads: d === null ? null : scored, updatedAt: r.updatedAt, domainVerified: domainVerified(r.name) });
       await tx.update(items).set({ stars: s, weeklyDownloads: d, scoredDownloads: d === null ? null : Math.round(scored), popularity, popularityCheckedAt: now }).where(eq(items.name, r.name));
     }

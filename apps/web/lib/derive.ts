@@ -42,6 +42,28 @@ export const ownRepo = (name: string, repoUrl: string | null) => {
   return login && m && m[1].toLowerCase() === login.toLowerCase() ? `${m[1]}/${m[2]}`.toLowerCase() : null;
 };
 
+// A company namespace's repo (com.stripe/mcp → github.com/stripe/…): its stars count only if the GitHub account's own
+// website is that domain (checked in the popularity job), so a look-alike domain can't borrow a famous repo.
+export const claimedRepo = (name: string, repoUrl: string | null) => {
+  if (name.startsWith("io.github.")) return ownRepo(name, repoUrl);
+  const m = repoUrl?.match(/^https:\/\/github\.com\/([\w.-]+)\/([\w.-]+?)(\.git)?\/?$/i);
+  return m ? `${m[1]}/${m[2]}`.toLowerCase() : null;
+};
+
+// com.figma.mcp/x → mcp.figma.com
+export const namespaceDomain = (name: string) => name.split("/")[0].split(".").reverse().join(".").toLowerCase();
+
+// The account's website (https://www.stripe.com) is the namespace domain or a parent of it.
+export const sameSite = (website: string | null | undefined, domain: string) => {
+  let host: string;
+  try {
+    host = new URL(website ?? "").hostname.toLowerCase().replace(/^www\./, "");
+  } catch {
+    return false;
+  }
+  return host.includes(".") && (domain === host || domain.endsWith(`.${host}`));
+};
+
 export const icon = (s: ServerJson & { icons?: { src?: string }[] }) =>
   s.icons?.map((i) => i.src).find((u) => u?.startsWith("https://")) ?? null;
 
