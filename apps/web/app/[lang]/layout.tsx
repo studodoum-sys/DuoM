@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CONTACT_EMAIL, SITE } from "@/lib/site";
+import { CONTACT_EMAIL, OG_IMAGE, SITE } from "@/lib/site";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -25,7 +25,14 @@ export async function generateStaticParams() {
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
-  return { metadataBase: new URL(SITE), title: { default: t.meta.title, template: "%s · DuoM" }, description: t.meta.description };
+  return {
+    metadataBase: new URL(SITE),
+    title: { default: t.meta.title, template: "%s · DuoM" },
+    description: t.meta.description,
+    keywords: ["MCP server", "MCP directory", "agent skills", "AI agent", "Claude Code", "Cursor", "Codex", "Gemini CLI", "AGENTS.md rules"],
+    openGraph: { type: "website", siteName: "DuoM", title: t.meta.title, description: t.meta.description, images: [OG_IMAGE] },
+    twitter: { card: "summary_large_image" },
+  };
 }
 
 export default async function RootLayout({ children, params }: LayoutProps<"/[lang]">) {

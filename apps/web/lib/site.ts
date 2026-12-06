@@ -2,5 +2,8 @@
 // Unset, examples show a placeholder rather than a local address, so nobody copies a command that points at their own machine.
 export const SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://<duom-site>").replace(/\/$/, "");
 
+// Picture shown when a DuoM link is shared (Slack, Discord, X ...).
+export const OG_IMAGE = { url: "/duom-og.png", width: 1200, height: 630, alt: "DuoM" };
+
 // Where people write to the operator (footer, terms, privacy).
 export const CONTACT_EMAIL = "studo.doum@gmail.com";
