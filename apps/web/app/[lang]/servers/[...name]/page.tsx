@@ -21,7 +21,8 @@ import { InstallPanel } from "./install-tabs";
 import { Readme } from "./readme";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/servers/[...name]">) {
-  return itemMeta((await params).name.map(decodeURIComponent).join("/"));
+  const p = await params;
+  return itemMeta(p.name.map(decodeURIComponent).join("/"), p.lang);
 }
 
 export default function ServerPage({ params }: PageProps<"/[lang]/servers/[...name]">) {

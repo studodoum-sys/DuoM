@@ -3,9 +3,14 @@ import { Suspense } from "react";
 import { countServers, listServers } from "@/lib/catalog";
 import { parseParams } from "@/lib/catalog-params";
 import { getLang, getT } from "@/lib/i18n/server";
+import { langAlternates } from "@/lib/i18n/config";
 import { inLang } from "@/lib/translate-page";
 import { CatalogControls } from "@/app/catalog-controls";
 import { ServerList } from "@/app/server-list";
+
+export async function generateMetadata() {
+  return { alternates: langAlternates("/", await getLang()) };
+}
 
 export default async function Home({ searchParams }: PageProps<"/[lang]">) {
   const t = await getT();

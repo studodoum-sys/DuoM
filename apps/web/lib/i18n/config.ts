@@ -10,6 +10,18 @@ export const LANG_HEADER = "x-duom-lang";
 
 export const hasLocale = (x: unknown): x is Locale => LOCALES.includes(x as Locale);
 
+// English lives at the plain address (/docs); every other language has its own (/ko/docs), so search engines can index each.
+export const localePath = (path: string, l: Locale) =>
+  l === DEFAULT_LOCALE ? path : `/${l}${path === "/" || path.startsWith("/?") ? path.slice(1) : path}`;
+// "/ko/docs" → "/docs": the page's address without its language.
+export const stripLocale = (path: string) => path.replace(/^\/(ko|ja|zh)(?=\/|$)/, "") || "/";
+
+// hreflang links for a page: each language's address, plain (English) as the default.
+export const langAlternates = (path: string, l: Locale) => ({
+  canonical: localePath(path, l),
+  languages: { ...(Object.fromEntries(LOCALES.map((x) => [x, localePath(path, x)])) as Record<Locale, string>), "x-default": path },
+});
+
 // The saved choice if there is one, else the best match in Accept-Language ("ko-KR,ko;q=0.9,en;q=0.8"), else English.
 export function pickLocale(cookie: string | undefined, acceptLanguage: string | null): Locale {
   if (hasLocale(cookie)) return cookie;

@@ -4,7 +4,7 @@ import { itemMeta } from "@/lib/catalog";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/rule/[slug]">) {
   const p = await params;
-  return itemMeta(`rule/${decodeURIComponent(p.slug)}`);
+  return itemMeta(`rule/${decodeURIComponent(p.slug)}`, p.lang);
 }
 
 export default function RulePage({ params }: PageProps<"/[lang]/rule/[slug]">) {

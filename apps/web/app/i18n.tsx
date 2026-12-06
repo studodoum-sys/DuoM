@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext } from "react";
-import { LANG_COOKIE, LOCALE_NAMES, LOCALES, type Locale } from "@/lib/i18n/config";
+import { LANG_COOKIE, LOCALE_NAMES, LOCALES, stripLocale, type Locale } from "@/lib/i18n/config";
 import type { Dict } from "@/lib/i18n";
 
 // The reader's dictionary for client components, set once by the root layout.
@@ -17,10 +17,11 @@ export function useI18n() {
   return v;
 }
 
-// Saves the choice in a cookie (read by the proxy) and reloads, so every part of the page, server-rendered or not, switches.
+// Saves the choice in a cookie (read by the proxy) and reloads the page at its plain address, so a /ko/... address
+// doesn't keep its language, and every part of the page, server-rendered or not, switches.
 export function setLanguage(l: Locale) {
   document.cookie = `${LANG_COOKIE}=${l}; path=/; max-age=31536000; samesite=lax`;
-  location.reload();
+  location.assign(stripLocale(location.pathname) + location.search);
 }
 
 export function LanguageSelect({ className = "", label }: { className?: string; label?: string }) {

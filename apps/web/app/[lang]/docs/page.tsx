@@ -1,4 +1,5 @@
 import { getLang, getT } from "@/lib/i18n/server";
+import { langAlternates } from "@/lib/i18n/config";
 import type { Locale } from "@/lib/i18n/config";
 import { Muted, type DocsContent } from "./parts";
 import { DocsToc } from "./toc";
@@ -10,7 +11,7 @@ import { zh } from "./content/zh";
 const CONTENT: Record<Locale, DocsContent> = { en, ko, ja, zh };
 
 export async function generateMetadata() {
-  return { title: (await getT()).meta.docs };
+  return { title: (await getT()).meta.docs, alternates: langAlternates("/docs", await getLang()) };
 }
 
 export default async function Docs() {
