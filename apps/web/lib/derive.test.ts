@@ -1,7 +1,7 @@
 // Run: pnpm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { auth, derive, displayTitle, listed, owner, ownRepo } from "./derive.ts";
+import { auth, claimedRepo, derive, displayTitle, listed, namespaceDomain, owner, ownRepo, sameSite } from "./derive.ts";
 import { classify } from "./categories.ts";
 import { scanMetadata } from "./signals.ts";
 
@@ -64,6 +64,14 @@ test("stars only count for the namespace's own repo", () => {
   assert.equal(ownRepo("io.github.Acme/x", "https://github.com/acme/Tool.git"), "acme/tool");
   assert.equal(ownRepo("io.github.acme/x", "https://github.com/facebook/react"), null);
   assert.equal(ownRepo("com.acme/x", "https://github.com/acme/tool"), null);
+  assert.equal(claimedRepo("com.stripe/mcp", "https://github.com/stripe/agent-toolkit"), "stripe/agent-toolkit");
+  assert.equal(claimedRepo("io.github.acme/x", "https://github.com/facebook/react"), null);
+  assert.equal(namespaceDomain("com.figma.mcp/mcp"), "mcp.figma.com");
+  assert.ok(sameSite("https://stripe.com", "stripe.com"));
+  assert.ok(sameSite("https://www.figma.com/", "mcp.figma.com"));
+  assert.ok(!sameSite("https://stripe.com", "stripe.xyz")); // look-alike domain
+  assert.ok(!sameSite("https://evilstripe.com", "stripe.com"));
+  assert.ok(!sameSite(null, "stripe.com"));
 });
 
 test("pinning: tags in docker identifiers count, prerelease names are not ranges", () => {
