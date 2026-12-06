@@ -1,6 +1,44 @@
-# DUOM
+# DuoM
 
-A catalog of MCP servers, skills, rules and ready-made stacks for coding agents: install into your tool with one command, checked for risk first. User docs: `/docs` on the running site.
+**English** · [한국어](README.ko.md) · [日本語](README.ja.md) · [中文](README.zh.md)
+
+**Find MCP servers and agent skills, check their risk signals, and install them with one command. Or let your AI agent find and use them itself.**
+
+🌐 https://duom.cloud · 📦 [`@duom/cli`](https://www.npmjs.com/package/@duom/cli)
+
+## What it does
+
+- **Search** about 50,000 MCP servers from the official MCP registry and 500+ agent skills (SKILL.md), plus ready-made stacks and rule templates. Synced daily.
+- **Risk signals before you install**: does it need secrets, is it remote-only so its code can't be checked, does a skill hide instructions or dangerous commands. These are signals to read, not a safety guarantee.
+- **Popularity score** (0-100) from GitHub stars, npm/PyPI downloads, freshness and a verified domain, with the breakdown shown.
+- **One-command install** for Claude Code, Cursor, Codex, Gemini CLI, VS Code (Copilot), LM Studio and Grok. It checks again before writing, backs up your config, and can be undone.
+- **Your agent finds and uses tools itself**: connect DuoM once and your agent can search the catalog mid-task, ask you to approve a server, then start it and use its tools right away. Server API keys stay in a local file and never pass through the agent.
+- English, Korean, Japanese and Chinese.
+
+## Quick start
+
+```bash
+# Install an item (the name is shown on its DuoM page)
+npx @duom/cli add io.github.owner/repo --client claude-code
+
+# Undo the last install
+npx @duom/cli undo
+
+# Let your agent search DuoM and use servers itself (Claude Code)
+claude mcp add duom-local -- npx -y @duom/cli@1 mcp
+```
+
+- Remote, read-only MCP (search and install plans): `https://duom.cloud/mcp`
+- An API key (from your account page) is optional and only raises rate limits: set `DUOM_API_KEY`.
+- Full guide: https://duom.cloud/docs
+
+## Contact
+
+studo.doum@gmail.com · Report a problem with an item: the "Report" link on its page.
+
+---
+
+# Development
 
 ## Running it
 
@@ -20,14 +58,14 @@ curl -X POST localhost:3000/api/internal/icons -H "authorization: Bearer $SYNC_S
 # One-off, for icon stores made before SVG conversion existed
 curl -X POST "localhost:3000/api/internal/icons?convert-svg=1" -H "authorization: Bearer $SYNC_SECRET"
 
-# Skills from lib/content/skill-sources.ts, then DUOM's rules and stacks (about 20 seconds). Run daily
+# Skills from lib/content/skill-sources.ts, then DuoM's rules and stacks (about 20 seconds). Run daily
 curl -X POST localhost:3000/api/internal/content -H "authorization: Bearer $SYNC_SECRET"
 
 pnpm test   # install configs, derivation, risk signals, skill import (tar, license, skill scan)
-pnpm --filter duom test   # CLI: config writing, rule merge, block-only remove/undo, CLAUDE.md + AGENTS.md, skill paths
+pnpm --filter @duom/cli test   # CLI: config writing, rule merge, block-only remove/undo, CLAUDE.md + AGENTS.md, skill paths
 ```
 
-The local DB is PGlite (Postgres embedded in the app), stored in `apps/web/.data/`. Only one process can open it, so don't run two servers at once. Before deploying, swap the driver in `apps/web/db/client.ts` for Neon.
+Without `DATABASE_URL` the DB is PGlite (Postgres embedded in the app), stored in `apps/web/.data/`. Only one process can open it, so don't run two servers at once. With `DATABASE_URL` set (production: Neon) it uses that Postgres; apply migrations with `pnpm db:migrate` before deploying a schema change.
 
 ## Structure
 
@@ -42,29 +80,28 @@ The local DB is PGlite (Postgres embedded in the app), stored in `apps/web/.data
 
 ## Sign-in, API keys, and agent access
 
-- Sign-in: email + password works with no setup (no email verification yet). Google (`GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET`, redirect `<BETTER_AUTH_URL>/api/auth/callback/google`) and GitHub OAuth are optional (Better Auth); each button shows only when its keys are set. Use separate OAuth apps for dev and prod. Create a GitHub OAuth app (callback `<BETTER_AUTH_URL>/api/auth/callback/github`) and set `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`. A GitHub numeric id in `SUPER_ADMIN_GITHUB_IDS` becomes super admin on first sign-in.
+- Sign-in: email + password works with no setup. Google (`GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET`, redirect `<BETTER_AUTH_URL>/api/auth/callback/google`) and GitHub OAuth are optional (Better Auth); each button shows only when its keys are set. Use separate OAuth apps for dev and prod. Create a GitHub OAuth app (callback `<BETTER_AUTH_URL>/api/auth/callback/github`) and set `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`. A GitHub numeric id in `SUPER_ADMIN_GITHUB_IDS` becomes super admin on first sign-in.
 - Admin: `SUPER_ADMIN_EMAILS` (first Google sign-in with that Google-verified address, on an account not made with a password) or `SUPER_ADMIN_GITHUB_IDS` (first GitHub sign-in); or, with the app stopped, `pnpm --filter @duom/web make-admin <email>` (`--remove` to undo). Admins see `/admin` (reports and maker waitlist) and can change any server's icon.
 - API keys: `/account/keys`. Format `duom_live_…`; only the SHA-256 hash is stored.
 - REST: `/api/v1/items`, `/api/v1/items/{name}`, `/api/v1/install/{name}?client=` (`/api/v1/servers` is MCP only)
 - Remote MCP: `/mcp` (Streamable HTTP; search_catalog, get_item, get_install_plan)
 - CLI and local MCP: `packages/cli` (`duom add | remove | undo | mcp`; the local install_item tool asks the user first; use_server/call_tool run a catalog server for the agent after one approval per session, keys from ~/.duom/keys.env). Locally: `DUOM_API_URL=http://localhost:3000 node packages/cli/bin/duom.mjs`.
-- Publishing the CLI: set `DEFAULT_API` in `packages/cli/src/api.mjs` to the production URL (`npm publish` refuses until then), then `cd packages/cli && npm publish`. Reserve `duom` (and consider `duom-cli`, `@duom` org) on npm first.
+- The CLI is published as [`@duom/cli`](https://www.npmjs.com/package/@duom/cli). `DEFAULT_API` in `packages/cli/src/api.mjs` is the Vercel URL on purpose: if a domain ever lapsed, a new owner could not answer installed CLIs. Release: bump the version in `packages/cli/package.json`, then `cd packages/cli && npm publish`.
 
 ## Environment
 
 - `NEXT_PUBLIC_SITE_URL`: the site's public address. Every absolute URL the site prints (docs, legal pages, API key examples) comes from it. Default for local runs: `http://localhost:3000`. Older `.env.local` files used `SITE_URL`: rename it.
 - `SYNC_SECRET`: bearer token for the `/api/internal/*` jobs.
 - `GITHUB_TOKEN` (optional): GitHub stars for the popularity score and higher GitHub API limits. Without it stars are left out of the score.
-- Account emails (optional): `SMTP_USER` + `SMTP_PASS` (a Gmail address and its app password; `SMTP_HOST`/`SMTP_PORT` for another mailbox) or `RESEND_API_KEY` + `EMAIL_FROM` (Resend; `EMAIL_FROM` must be on a domain verified in Resend, `onboarding@resend.dev` only reaches your own Resend account). Sign-up never waits for mail. With either set, an account confirms its email by a 6-digit code before its first API key (Google/GitHub accounts come confirmed), and "Forgot password?" resets by code. Without them nothing is checked and the link is hidden.
+- Account emails (optional): `SMTP_USER` + `SMTP_PASS` (a Gmail address and its app password; `SMTP_HOST`/`SMTP_PORT` for another mailbox) or `RESEND_API_KEY` + `EMAIL_FROM` (Resend; `EMAIL_FROM` must be on a domain verified in Resend, `onboarding@resend.dev` only reaches your own Resend account). Sign-up never waits for mail. With either set, an account confirms its email by a 6-digit code before its first API key (Google/GitHub accounts come confirmed), and "Forgot password?" resets by code. Without them, accounts with an unconfirmed email cannot create API keys (the keys page says so) and the reset link is hidden.
 - `GEMINI_API_KEY` (optional): machine-translates item descriptions into ko, ja and zh (Google AI Studio key; model `GEMINI_MODEL`, default `gemini-flash-lite-latest`). Pages translate what they show in the background; `POST /api/internal/translate?lang=ko` pre-translates the 40 most popular untranslated items per call. A translation is kept once made. To correct one by hand: `PUT /api/internal/translate` with `{"lang":"ko","items":[{"name":"…","text":"…"}]}`.
-- `CONTACT_EMAIL` (optional): shown on the report page.
-- Sign-in and admin variables: see below.
+- `CONTACT_EMAIL` (optional): shown on the report page. The public contact in the footer and legal pages is `CONTACT_EMAIL` in `lib/site.ts`.
 
 ## Troubleshooting (self-hosting)
 
 | Problem | Fix |
 |---|---|
-| CLI says `No DUOM site set` | The CLI has no production URL built in yet. Set `DUOM_API_URL` (for a local run: `http://localhost:3000`). |
+| CLI talks to the hosted site | Set `DUOM_API_URL` to your own site (for a local run: `http://localhost:3000`). |
 | DB errors after a build | PGlite allows one process. Stop the server before `pnpm build`, and never run two servers on the same `.data/`. |
 
 ## Languages
@@ -77,3 +114,8 @@ Pages live under `app/[lang]`; `proxy.ts` picks the language from the `lang` coo
 - An image shared by 5 or more different makers (a template's default favicon, for example) is dropped because it doesn't tell servers apart.
 - Upload: on the detail page, a signed-in maker whose GitHub login matches `io.github.<login>/`, or an admin. PNG, JPEG or WebP, 1 MB or smaller.
 - README: fetched from GitHub when the detail page is viewed and cached for a day. Raw HTML is sanitized.
+
+## Deployment
+
+- Vercel (functions pinned to `sin1` in `vercel.json`, next to the Neon database) with `DATABASE_URL` and the variables above.
+- Daily jobs: `.github/workflows/jobs.yml` calls the `/api/internal/*` jobs at 03:00 KST. Repository secrets: `DUOM_URL` (the deployment's `*.vercel.app` address) and `SYNC_SECRET` (the same value as on Vercel). Run it once by hand from the Actions tab after setting them.
