@@ -146,6 +146,8 @@ export const ja: Dict = {
     title: "リスクシグナル",
     severity: { high: "高", medium: "中", low: "低", info: "情報" },
     messages: {
+      "Likely reads text written by others and can also take actions, so injected text could trigger them": "他人が書いたテキストを読み、送信や削除などの操作もできるようです。埋め込まれた指示がその操作を実行させる可能性があります",
+      "Likely passes text written by others to the agent, which can carry hidden instructions": "他人が書いたテキストをエージェントに渡すようです。そのテキストに隠れた指示が含まれる可能性があります",
       "Connects over unencrypted HTTP, so keys and data can be exposed": "暗号化されていない HTTP で接続するため、キーやデータが漏れるおそれがあります",
       "Version is not pinned, so each run can install different code": "バージョンが固定されていないため、実行のたびに別のコードが入る可能性があります",
       "The container can reach your whole machine or Docker": "コンテナがマシン全体や Docker にアクセスできます",
