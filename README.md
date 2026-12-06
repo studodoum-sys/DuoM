@@ -1,5 +1,4 @@
-![Static Badge](https://img.shields.io/badge/%40duom%2Fcli?label=npm&color=red)
-
+![Static Badge](https://img.shields.io/badge/%40duom%252Fcli?label=npm&color=red)
 
 **English** · [한국어](README.ko.md) · [日本語](README.ja.md) · [中文](README.zh.md)
 
