@@ -1,9 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { DEFAULT_LOCALE, hasLocale, LANG_COOKIE, LANG_HEADER, pickLocale } from "@/lib/i18n/config";
+import { DEFAULT_LOCALE, hasLocale, LANG_COOKIE, LANG_HEADER, localePath, pickLocale } from "@/lib/i18n/config";
 
-// Every page lives under app/[lang], but addresses stay the same in every language (/docs, not /ko/docs):
-// the language comes from the cookie the picker sets, else the browser's Accept-Language, and the request is
-// rewritten to /<lang>/... inside the server. /ko/... (and ja, zh) addresses show that language directly.
+// Every page lives under app/[lang]. English is at the plain address (/docs); Korean, Japanese and Chinese at their own
+// (/ko/docs). A plain address sends a reader of another language (the picker's cookie, else the browser's
+// Accept-Language) to that language's address; English is rewritten to /en/... inside the server.
 export function proxy(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
   const first = pathname.split("/")[1];
@@ -24,6 +24,15 @@ export function proxy(req: NextRequest) {
     return res;
   }
   const lang = pickLocale(req.cookies.get(LANG_COOKIE)?.value, req.headers.get("accept-language"));
+  // Someone who reads Korean, Japanese or Chinese goes to that language's own address. Only page loads (GET/HEAD):
+  // a form post must reach its page. Crawlers send no cookie or language, so they stay on English.
+  if (lang !== DEFAULT_LOCALE && (req.method === "GET" || req.method === "HEAD")) {
+    const url = new URL(localePath(pathname, lang), req.url);
+    url.search = search;
+    const res = NextResponse.redirect(url);
+    res.headers.set("Vary", "Cookie, Accept-Language");
+    return res;
+  }
   const url = req.nextUrl.clone();
   url.pathname = `/${lang}${pathname === "/" ? "" : pathname}`;
   const headers = new Headers(req.headers);
