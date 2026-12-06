@@ -1,7 +1,6 @@
 <img width="1376" height="768" alt="Gemini_Generated_Image_4ymvgi4ymvgi4ymv (1)" src="https://github.com/user-attachments/assets/e52217ab-09b6-470f-b452-6280ae7244fc" />
-[![npm](https://shields.io)](https://www.npmjs.com/package/@duom/cli)
-[![GitHub stars](https://shields.io)](https://github.com/studodoum-sys/DuoM)
-[![License: AGPL-3.0](https://shields.io)](https://github.com/studodoum-sys/DuoM?tab=AGPL-3.0-1-ov-file)
+[![npm](https://shields.io)](https://www.npmjs.com/package/@duom/cli) [![GitHub stars](https://shields.io)](https://github.com/studodoum-sys/DuoM) [![License: AGPL-3.0](https://shields.io)](https://github.com)
+
 
 **English** · [한국어](README.ko.md) · [日本語](README.ja.md) · [中文](README.zh.md)
 
