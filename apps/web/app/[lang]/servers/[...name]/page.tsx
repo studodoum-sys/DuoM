@@ -79,7 +79,16 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
     [t.item.metaVersion, <span key="v" className="font-mono text-[12px]">{s.version}</span>],
     [t.item.metaLicense, s.license ?? t.item.licenseUnknown],
     [t.item.metaId, <span key="id" className="break-all font-mono text-[12px]">{s.name}</span>],
-    [t.item.metaSource, t.item.sourceRegistry],
+    [
+      t.item.metaSource,
+      s.source === "vendor" && s.websiteUrl ? (
+        <a key="src" href={s.websiteUrl} target="_blank" rel="noopener noreferrer" className="underline decoration-line underline-offset-2 hover:decoration-fg">
+          {t.item.sourceVendor}
+        </a>
+      ) : (
+        t.item.sourceRegistry
+      ),
+    ],
   ];
 
   return (

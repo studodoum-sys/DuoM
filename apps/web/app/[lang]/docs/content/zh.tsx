@@ -6,6 +6,7 @@ export const zh: DocsContent = {
   intro:
     "DuoM 为你的编程智能体查找 MCP 服务器、技能、规则和现成的组合,检查风险,并用一条命令安装到你使用的工具中。无论通过网站、CLI、REST API 还是 MCP,用法都一样。",
   toc: [
+    ["basics", "什么是 MCP、技能、规则和组合?"],
     ["what", "DuoM 里有什么"],
     ["quick-start", "快速开始"],
     ["install-mcp", "安装 MCP 服务器"],
@@ -26,6 +27,35 @@ export const zh: DocsContent = {
   ],
   body: (
     <>
+      <Section id="basics" title="什么是 MCP、技能、规则和组合?">
+        <p>Claude Code、Cursor、Codex 等 AI 编程代理默认只会对话和改代码。下面四种是给代理增加能力的不同方式。</p>
+        <H3>MCP 服务器:代理的手</H3>
+        <p>
+          让代理直接使用外部服务的程序。有了 GitHub 的 MCP,代理可以读 Issue、开 PR;有了 Notion 的 MCP,可以读写页面。MCP(Model Context Protocol)是这种连接方式的标准。有的服务器在你的电脑上运行(npm、PyPI、Docker),远程服务器则在公司那边,通常只需登录该服务。
+        </p>
+        <H3>技能:代理的工作手册</H3>
+        <p>
+          一个含有 SKILL.md 的文件夹,写明如何做好某类任务(有时附带脚本),比如生成 PDF、先写测试。代理平时只知道技能的名称和一句话简介,只有任务需要时才读取全文,所以装很多也负担不大。
+        </p>
+        <H3>规则:项目的内部规范</H3>
+        <p>写在 AGENTS.md、CLAUDE.md 等文件中的编码规则。与技能不同,代理<b>每次任务都会</b>读取。规则只是文字,不会运行任何东西。</p>
+        <H3>组合:套餐</H3>
+        <p>某个场景(例如 Next.js + Supabase)所需的 MCP 服务器、技能和规则的集合,一条命令全部安装。</p>
+        <Table
+          head={["当你想要", "选择"]}
+          rows={[
+            ["让代理直接操作数据库、Slack、支付等外部服务", "MCP 服务器"],
+            ["让代理每次都用同一种方式做好某类任务", "技能"],
+            ["让代理始终遵守本项目的编码规范", "规则"],
+            ["新项目一次配齐所需的一切", "组合"],
+          ]}
+        />
+        <H3>“官方”标记</H3>
+        <p>
+          由产品背后的公司提供的 MCP 服务器(GitHub、Stripe、Notion、Figma 等)带有<b>官方</b>标记,并排在列表前面。大多数来自官方 MCP Registry;Slack、Asana、HubSpot、Higgsfield、Roblox Studio 等注册表中没有的公司官方服务器,由 DuoM 核对公司文档后添加,其详情页的来源处附有文档链接。
+        </p>
+      </Section>
+
       <Section id="what" title="DuoM 里有什么">
         <Table
           head={["类型", "是什么", "安装到哪里", "名称形式"]}

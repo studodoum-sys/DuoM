@@ -87,3 +87,12 @@ test("pinning: tags in docker identifiers count, prerelease names are not ranges
   assert.deepEqual(ids({ registryType: "npm", identifier: "x", version: "1.0.0-next.2" }), []);
   assert.deepEqual(ids({ registryType: "npm", identifier: "x", version: "1.x" }), ["mcp.unpinned"]);
 });
+
+test("official company servers", async () => {
+  const { VENDOR_SERVERS, vendorOf } = await import("./vendors.ts");
+  const d = derive({ name: "com.notion/mcp", version: "1", description: "Notion", remotes: [{ type: "streamable-http", url: "https://mcp.notion.com/mcp" }] });
+  assert.deepEqual([d.listed, d.featured], [true, true], "listed without a repo");
+  assert.equal(vendorOf("io.github.PagerDuty/pagerduty-mcp"), "PagerDuty", "namespace match ignores case");
+  assert.equal(derive({ name: "app.vercel.someone/x", version: "1" }).featured, false, "a vercel.app subdomain is not Vercel");
+  for (const s of VENDOR_SERVERS) assert.ok(vendorOf(s.name), s.name);
+});
