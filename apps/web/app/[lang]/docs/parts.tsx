@@ -28,14 +28,19 @@ export function Section({ id, title, children }: { id: string; title: string; ch
 }
 
 export const Muted = ({ children }: { children: ReactNode }) => <p className="text-muted">{children}</p>;
-export const C = ({ children }: { children: ReactNode }) => <code className="rounded bg-surface px-1 font-mono text-[13px] text-fg">{children}</code>;
+// Long paths may wrap, but only right after a "/": a file or folder name never splits.
+const slashBreaks = (c: ReactNode) =>
+  typeof c === "string" ? c.split("/").flatMap((part, i, all) => (i < all.length - 1 ? [`${part}/`, <wbr key={i} />] : [part])) : c;
+export const C = ({ children }: { children: ReactNode }) => (
+  <code className="rounded bg-surface px-1 font-mono text-[13px] text-fg">{slashBreaks(children)}</code>
+);
 export const H3 = ({ children }: { children: ReactNode }) => <h3 className="pt-2 font-semibold">{children}</h3>;
 
 export function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
   return (
     <div className="overflow-x-auto rounded-card border border-line">
-      {/* Names and paths never break mid-token: the table scrolls sideways on narrow screens instead. */}
-      <table className="w-full text-left text-[13px] [&_code]:whitespace-nowrap">
+      {/* Paths wrap only after "/" (see C); the first column (tool or type names) never wraps, and prose keeps a readable width. */}
+      <table className="w-full text-left text-[13px] [&_td]:min-w-[7.5rem] [&_td:first-child]:min-w-0 [&_td:first-child]:whitespace-nowrap [&_th]:whitespace-nowrap">
         <thead className="border-b border-line text-muted">
           <tr>
             {head.map((h) => (
