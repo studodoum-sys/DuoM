@@ -1,14 +1,5 @@
-<p align="center">
-  <a href="https://www.npmjs.com/package/@duom/cli">
-    <img src="https://shields.io" alt="npm" />
-  </a>
-  <a href="https://github.com/studodoum-sys/DuoM">
-    <img src="https://shields.io" alt="GitHub" />
-  </a>
-  <a href="https://github.com">
-    <img src="https://shields.io" alt="License: AGPL-3.0" />
-  </a>
-</p>
+https://img.shields.io/badge/%E2%80%A2%20Badge%201%20(npm)%3A%20Label%EC%97%90%20npm%20%2F%20Message%EC%97%90%20%40duom%2Fcli%20%2F%20Color%EC%97%90%20CB3837
+
 
 
 **English** · [한국어](README.ko.md) · [日本語](README.ja.md) · [中文](README.zh.md)
