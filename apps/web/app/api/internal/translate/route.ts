@@ -7,7 +7,8 @@ import { translatable, translateTop, translationConfigured } from "@/lib/transla
 // Vercel: the longest a function may run on the free plan (with fluid compute).
 export const maxDuration = 300;
 
-// Translates the 40 most popular untranslated descriptions into ?lang= (ko, ja or zh). Call repeatedly to go further;
+// Translates the most popular untranslated descriptions into ?lang= (ko, ja or zh) for about four minutes. Call until
+// `remaining` is 0;
 // pages also translate what they show on their own.
 export async function POST(req: Request) {
   if (!authorized(req)) return Response.json({ error: "unauthorized" }, { status: 401 });

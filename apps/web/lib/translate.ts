@@ -57,14 +57,14 @@ export async function translateTexts(texts: string[], lang: string): Promise<str
 }
 
 // Translates the given rows that have no translation yet and stores the results.
-export async function translateMissing(db: Db, rows: WithText[], lang: string) {
+export async function translateMissing(db: Db, rows: WithText[], lang: string, max = 40) {
   if (!translatable(lang) || !translationConfigured() || rows.length === 0) return 0;
   const have = await db
     .select({ name: translations.name })
     .from(translations)
     .where(and(eq(translations.lang, lang), inArray(translations.name, rows.map((r) => r.name))));
   const current = new Set(have.map((h) => h.name));
-  const todo = rows.filter((r) => r.description.trim() && !current.has(r.name)).slice(0, 40);
+  const todo = rows.filter((r) => r.description.trim() && !current.has(r.name)).slice(0, max);
   if (!todo.length) return 0;
   const out = await translateTexts(todo.map((r) => r.description), lang);
   if (!out) return 0;
@@ -90,27 +90,40 @@ export async function translateInBackground(db: Db, rows: WithText[], lang: stri
   }
 }
 
-// Job: the most popular listed items that still lack a translation, 40 per call. One query that walks the popularity
-// index and stops at 40 (NOT EXISTS hits the translations primary key): PGlite runs in the server's process, so a
-// slow query here stalls every page while it runs. Names are unique, so the insert never sees one twice.
-export async function translateTop(db: Db, lang: string) {
-  const todo = await db
-    .select({ name: items.name, description: items.description })
-    .from(items)
-    .where(
-      and(
-        eq(items.status, "active"),
-        eq(items.listed, true),
-        isNull(items.hiddenAt),
-        sql`btrim(${items.description}) <> ''`,
-        sql`not exists (select 1 from ${translations} where ${translations.name} = ${items.name} and ${translations.lang} = ${lang})`,
-      ),
-    )
-    .orderBy(desc(items.popularity))
-    .limit(40);
-  return { translated: await translateMissing(db, todo, lang) };
+// Job: the most popular listed items that still lack a translation, BATCH per Gemini request, for as long as `budgetMs`
+// allows. Each batch is stored as soon as it is back, so a timeout or a quota error keeps what was done. One query per
+// batch walks the popularity index and stops at BATCH (NOT EXISTS hits the translations primary key).
+const BATCH = 80;
+export async function translateTop(db: Db, lang: string, budgetMs = 230_000) {
+  const untranslated = and(
+    eq(items.status, "active"),
+    eq(items.listed, true),
+    isNull(items.hiddenAt),
+    sql`btrim(${items.description}) <> ''`,
+    sql`not exists (select 1 from ${translations} where ${translations.name} = ${items.name} and ${translations.lang} = ${lang})`,
+  );
+  const end = Date.now() + budgetMs;
+  let translated = 0;
+  // A batch Gemini answers badly (wrong length) is stepped over (offset), so one odd text can't block the rest;
+  // three bad batches in a row means stop for now.
+  let misses = 0;
+  let skip = 0;
+  while (Date.now() < end && misses < 3) {
+    const todo = await db.select({ name: items.name, description: items.description }).from(items).where(untranslated).orderBy(desc(items.popularity)).limit(BATCH).offset(skip);
+    if (!todo.length) break;
+    try {
+      const n = await translateMissing(db, todo, lang, BATCH);
+      translated += n;
+      misses = n ? 0 : misses + 1;
+      if (!n) skip += BATCH;
+    } catch (e) {
+      // Quota or outage: report it without `remaining`, so the nightly loop moves on.
+      return { translated, error: String(e) };
+    }
+  }
+  const [{ n }] = await db.select({ n: sql<number>`count(*)::int` }).from(items).where(untranslated);
+  return { translated, remaining: n };
 }
-
 
 // Long Markdown (READMEs, SKILL.md). Plain-text answer, accepted only if it keeps every code fence and a sane length.
 export const DOC_MAX = 40_000; // shortcut: longer documents stay in English; split by section if users ask for them
