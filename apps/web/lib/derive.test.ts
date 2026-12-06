@@ -45,6 +45,10 @@ test("metadata signals", () => {
   assert.deepEqual(ids({ name: "a/b", version: "1", repository: { url: "https://github.com/a/b" }, packages: [{ registryType: "npm", identifier: "x", version: "1.2.0" }] }), []);
   assert.deepEqual(ids({ name: "a/b", version: "1", remotes: [{ type: "sse", url: "http://evil.example/mcp" }] }), ["remote.plain-http", "source.no-repo"]);
   assert.deepEqual(ids({ name: "a/b", version: "1", remotes: [{ type: "sse", url: "http://localhost:3000/mcp" }] }), ["source.no-repo"]);
+  const base = { name: "a/b", version: "1", repository: { url: "https://github.com/a/b" } };
+  assert.deepEqual(ids({ ...base, description: "Read your Gmail inbox and send replies" }), ["inject.read-write"]);
+  assert.deepEqual(ids({ ...base, description: "Search messages in Slack channels" }), ["inject.third-party"]);
+  assert.deepEqual(ids({ ...base, description: "Query a Postgres database and send results" }), []);
   const d = scanMetadata({
     name: "a/b",
     version: "1",

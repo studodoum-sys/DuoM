@@ -146,6 +146,8 @@ export const zh: Dict = {
     title: "风险信号",
     severity: { high: "高", medium: "中", low: "低", info: "提示" },
     messages: {
+      "Likely reads text written by others and can also take actions, so injected text could trigger them": "似乎会读取他人撰写的文本，并且还能执行发送、删除等操作，注入的指令可能触发这些操作",
+      "Likely passes text written by others to the agent, which can carry hidden instructions": "似乎会把他人撰写的文本交给代理，其中可能藏有隐藏指令",
       "Connects over unencrypted HTTP, so keys and data can be exposed": "通过未加密的 HTTP 连接,密钥和数据可能泄露",
       "Version is not pinned, so each run can install different code": "版本未固定,每次运行都可能安装不同的代码",
       "The container can reach your whole machine or Docker": "容器可以访问你的整台机器或 Docker",

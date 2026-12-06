@@ -146,6 +146,8 @@ export const ko: Dict = {
     title: "위험 신호",
     severity: { high: "높음", medium: "중간", low: "낮음", info: "정보" },
     messages: {
+      "Likely reads text written by others and can also take actions, so injected text could trigger them": "남이 쓴 글을 읽고 전송·삭제 같은 동작도 할 수 있는 것 같아요. 글에 숨은 지시가 그 동작을 실행시킬 수 있어요",
+      "Likely passes text written by others to the agent, which can carry hidden instructions": "남이 쓴 글을 에이전트에게 넘기는 것 같아요. 그 글에 숨은 지시가 들어 있을 수 있어요",
       "Connects over unencrypted HTTP, so keys and data can be exposed": "암호화되지 않은 HTTP로 연결해서 키와 데이터가 노출될 수 있어요",
       "Version is not pinned, so each run can install different code": "버전이 고정되지 않아 실행할 때마다 다른 코드가 설치될 수 있어요",
       "The container can reach your whole machine or Docker": "컨테이너가 컴퓨터 전체나 Docker에 접근할 수 있어요",
