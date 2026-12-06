@@ -3,6 +3,8 @@
 
 [English](README.md) · [한국어](README.ko.md) · [日本語](README.ja.md) · **中文**
 
+[![Website](https://img.shields.io/website?url=https%3A%2F%2Fduom.cloud&label=duom.cloud&style=flat-square)](https://duom.cloud) [![npm](https://img.shields.io/npm/v/%40duom%2Fcli?style=flat-square&logo=npm&label=%40duom%2Fcli)](https://www.npmjs.com/package/@duom/cli) [![npm downloads](https://img.shields.io/npm/dm/%40duom%2Fcli?style=flat-square&label=downloads)](https://www.npmjs.com/package/@duom/cli) [![License: AGPL-3.0](https://img.shields.io/github/license/studodoum-sys/DuoM?style=flat-square)](LICENSE) [![GitHub stars](https://img.shields.io/github/stars/studodoum-sys/DuoM?style=flat-square&logo=github)](https://github.com/studodoum-sys/DuoM/stargazers) [![MCP](https://img.shields.io/badge/MCP-remote%20%2B%20local-8A2BE2?style=flat-square)](https://duom.cloud/docs#agents) [![X](https://img.shields.io/badge/follow-%40official__duom-000000?style=flat-square&logo=x)](https://x.com/official_duom)
+
 **查找 MCP 服务器和智能体技能,查看风险信号,一条命令完成安装。也可以让 AI 智能体自己查找并使用。**
 
 🌐 https://duom.cloud · 📦 [`@duom/cli`](https://www.npmjs.com/package/@duom/cli)
