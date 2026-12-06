@@ -2,6 +2,7 @@ import { and, arrayContains, asc, count, desc, eq, inArray, isNull, sql, type SQ
 import { cacheLife, cacheTag, revalidateTag } from "next/cache";
 import { getDb } from "@/db/client";
 import { OG_IMAGE } from "./site";
+import { DEFAULT_LOCALE, hasLocale, langAlternates } from "./i18n/config";
 import { items, type ItemType } from "@/db/schema";
 import { itemHref, RUNS, type ListParams } from "./catalog-params";
 import { installOptions } from "./install-config";
@@ -103,11 +104,21 @@ export async function getItem(name: string) {
 }
 
 // Title and description of an item page, for search engines and link previews.
-export async function itemMeta(name: string) {
+export async function itemMeta(name: string, lang: string) {
   const s = await getItem(name);
+  if (!s) return {};
+  const path = itemPath(s.name, s.type);
   // openGraph is replaced, not merged, by a page: the share picture is repeated here.
-  return s ? { title: s.title, description: s.description, openGraph: { title: s.title, description: s.description, images: [OG_IMAGE] } } : {};
+  return {
+    title: s.title,
+    description: s.description,
+    openGraph: { title: s.title, description: s.description, images: [OG_IMAGE] },
+    alternates: langAlternates(path, hasLocale(lang) ? lang : DEFAULT_LOCALE),
+  };
 }
+
+// An item's address with each name segment URL-encoded.
+export const itemPath = (name: string, type: string) => itemHref(name, type).split("/").map(encodeURIComponent).join("/");
 
 // Every item page a search engine should know: listed, active, not hidden. Most popular first, under the 50,000-URL sitemap limit.
 export async function sitemapRows() {

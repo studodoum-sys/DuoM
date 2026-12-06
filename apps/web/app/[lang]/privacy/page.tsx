@@ -1,10 +1,11 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { getLang, getT } from "@/lib/i18n/server";
+import { langAlternates } from "@/lib/i18n/config";
 import { Legal } from "@/app/legal";
 
 export async function generateMetadata() {
-  return { title: (await getT()).meta.privacy };
+  return { title: (await getT()).meta.privacy, alternates: langAlternates("/privacy", await getLang()) };
 }
 
 const to = (href: string, text: string) => (

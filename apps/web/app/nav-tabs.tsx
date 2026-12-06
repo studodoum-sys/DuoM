@@ -3,6 +3,7 @@
 import Link, { useLinkStatus } from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { TYPES } from "@/lib/catalog-params";
+import { stripLocale } from "@/lib/i18n/config";
 import { useI18n } from "./i18n";
 
 // Dims the tab the moment it is clicked, before the new list arrives.
@@ -13,7 +14,7 @@ function Label({ text }: { text: string }) {
 
 // Top navigation: one tab per item type. A search with no type picked shows every type, so no tab is active then.
 export function NavTabs() {
-  const path = usePathname();
+  const path = stripLocale(usePathname());
   const sp = useSearchParams();
   const { t } = useI18n();
   const current = path === "/" ? (sp.get("type") ?? (sp.get("q") ? "all" : "mcp")) : path.split("/")[1] === "servers" ? "mcp" : path.split("/")[1];

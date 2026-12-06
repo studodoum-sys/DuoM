@@ -1,16 +1,25 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { hasLocale, LANG_COOKIE, LANG_HEADER, pickLocale } from "@/lib/i18n/config";
+import { DEFAULT_LOCALE, hasLocale, LANG_COOKIE, LANG_HEADER, pickLocale } from "@/lib/i18n/config";
 
 // Every page lives under app/[lang], but addresses stay the same in every language (/docs, not /ko/docs):
 // the language comes from the cookie the picker sets, else the browser's Accept-Language, and the request is
-// rewritten to /<lang>/... inside the server. A shared /ko/... link sets the language and redirects to the plain address.
+// rewritten to /<lang>/... inside the server. /ko/... (and ja, zh) addresses show that language directly.
 export function proxy(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
   const first = pathname.split("/")[1];
   if (hasLocale(first)) {
-    const url = new URL(pathname.slice(first.length + 1) || "/", req.url);
-    url.search = search;
-    const res = NextResponse.redirect(url);
+    // /ko/..., /ja/..., /zh/...: that language at its own address (the one search engines index). /en/... has no page of
+    // its own: English is the plain address. Either way the choice is remembered for plain addresses.
+    let res: NextResponse;
+    if (first === DEFAULT_LOCALE) {
+      const url = new URL(pathname.slice(first.length + 1) || "/", req.url);
+      url.search = search;
+      res = NextResponse.redirect(url);
+    } else {
+      const headers = new Headers(req.headers);
+      headers.set(LANG_HEADER, first);
+      res = NextResponse.next({ request: { headers } });
+    }
     res.cookies.set(LANG_COOKIE, first, { path: "/", maxAge: 31536000, sameSite: "lax" });
     return res;
   }

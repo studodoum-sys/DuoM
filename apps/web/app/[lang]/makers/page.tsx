@@ -1,13 +1,14 @@
 import { Suspense } from "react";
 import { getSession } from "@/lib/auth";
 import { getLang, getT } from "@/lib/i18n/server";
+import { langAlternates } from "@/lib/i18n/config";
 import { Code } from "@/app/code";
 import { RequestForm } from "@/app/request-form";
 import { DocsToc } from "../docs/toc";
 import { MAKERS } from "./content";
 
 export async function generateMetadata() {
-  return { title: (await getT()).meta.makers };
+  return { title: (await getT()).meta.makers, alternates: langAlternates("/makers", await getLang()) };
 }
 
 export default async function MakersPage() {
