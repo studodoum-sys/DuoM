@@ -2,7 +2,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { getServer, httpsOnly } from "@/lib/catalog";
+import { getServer, httpsOnly, itemMeta } from "@/lib/catalog";
 import { installOptions } from "@/lib/install-config";
 import { runLabel } from "@/lib/catalog-params";
 import { ago, dateLong, num } from "@/lib/format";
@@ -19,6 +19,10 @@ import { getReadme, readmeBase } from "@/lib/readme";
 import { IconEditor } from "./icon-editor";
 import { InstallPanel } from "./install-tabs";
 import { Readme } from "./readme";
+
+export async function generateMetadata({ params }: PageProps<"/[lang]/servers/[...name]">) {
+  return itemMeta((await params).name.map(decodeURIComponent).join("/"));
+}
 
 export default function ServerPage({ params }: PageProps<"/[lang]/servers/[...name]">) {
   return (

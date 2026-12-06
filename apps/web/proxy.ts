@@ -27,5 +27,5 @@ export function proxy(req: NextRequest) {
 
 export const config = {
   // Pages only: not API routes, the remote MCP endpoint, stored icons, build files or static files at the root.
-  matcher: ["/((?!api/|mcp$|mcp/|icons/|_next/|icon\.png$|apple-icon\.png$|duom-[a-z-]+\.png$|favicon\.ico$|robots\.txt$|sitemap\.xml$).*)"],
+  matcher: ["/((?!api/|mcp$|mcp/|icons/|_next/|icon\.png$|apple-icon\.png$|duom-[a-z-]+\.png$|favicon\.ico$|robots\.txt$|sitemap\.xml$|llms\.txt$).*)"],
 };

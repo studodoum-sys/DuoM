@@ -1,5 +1,11 @@
 import { Suspense } from "react";
 import { ItemDetail } from "@/app/item-page";
+import { itemMeta } from "@/lib/catalog";
+
+export async function generateMetadata({ params }: PageProps<"/[lang]/skill/[...path]">) {
+  const p = await params;
+  return itemMeta(`skill/${p.path.map(decodeURIComponent).join("/")}`);
+}
 
 export default function SkillPage({ params }: PageProps<"/[lang]/skill/[...path]">) {
   return (

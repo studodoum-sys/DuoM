@@ -1,5 +1,11 @@
 import { Suspense } from "react";
 import { ItemDetail } from "@/app/item-page";
+import { itemMeta } from "@/lib/catalog";
+
+export async function generateMetadata({ params }: PageProps<"/[lang]/rule/[slug]">) {
+  const p = await params;
+  return itemMeta(`rule/${decodeURIComponent(p.slug)}`);
+}
 
 export default function RulePage({ params }: PageProps<"/[lang]/rule/[slug]">) {
   return (
