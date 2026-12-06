@@ -1,4 +1,5 @@
 # DuoM
+![Uploading Gemini_Generated_Image_4ymvgi4ymvgi4ymv (1).png…]()
 
 **English** · [한국어](README.ko.md) · [日本語](README.ja.md) · [中文](README.zh.md)
 
