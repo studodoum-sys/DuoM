@@ -146,7 +146,7 @@ Found a problem with an item? Use **Report** on its page.
 <details>
 <summary>Run DuoM locally</summary>
 
-Requirements: Node.js 22+, pnpm. PostgreSQL is optional.
+Requirements: Node.js 20+, pnpm. PostgreSQL is optional.
 
 ```bash
 git clone https://github.com/studodoum-sys/DuoM.git
