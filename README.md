@@ -33,6 +33,10 @@ claude mcp add duom-local -- npx -y @duom/cli@1 mcp
 - An API key (from your account page) is optional and only raises rate limits: set `DUOM_API_KEY`.
 - Full guide: https://duom.cloud/docs
 
+## License
+
+[AGPL-3.0](LICENSE). You may use, change and share this code, including commercially. If you run a changed version as a service for others, you must publish your changed source under the same license.
+
 ## Contact
 
 studo.doum@gmail.com · Report a problem with an item: the "Report" link on its page.

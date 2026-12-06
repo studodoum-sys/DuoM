@@ -32,6 +32,10 @@ claude mcp add duom-local -- npx -y @duom/cli@1 mcp
 - API 密钥是可选的。在账户页面创建并设置为 `DUOM_API_KEY`,可以提高使用上限。
 - 完整指南: https://duom.cloud/docs
 
+## 许可证
+
+[AGPL-3.0](LICENSE)。任何人都可以使用、修改和分享本代码,包括商业用途。但如果用修改后的版本为他人提供服务,必须以同一许可证公开修改后的源代码。
+
 ## 联系
 
 studo.doum@gmail.com · 条目有问题时,请点击该页面上的"举报"。

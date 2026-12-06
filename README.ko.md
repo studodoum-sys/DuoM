@@ -32,6 +32,10 @@ claude mcp add duom-local -- npx -y @duom/cli@1 mcp
 - API 키는 선택이에요. 계정 페이지에서 만들고 `DUOM_API_KEY`에 넣으면 사용 한도가 늘어나요.
 - 전체 안내: https://duom.cloud/docs
 
+## 라이선스
+
+[AGPL-3.0](LICENSE). 상업적 용도를 포함해 누구나 사용하고, 고치고, 공유할 수 있어요. 단, 고친 버전으로 다른 사람에게 서비스를 운영하면 고친 소스 코드도 같은 라이선스로 공개해야 해요.
+
 ## 문의
 
 studo.doum@gmail.com · 항목에 문제가 있으면 그 페이지의 "신고"를 눌러 주세요.
