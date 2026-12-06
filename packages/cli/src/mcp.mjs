@@ -17,6 +17,10 @@ const approval = (high, title) => ({
   properties: { approve: { type: "boolean", title, default: !high } },
   ...(high ? { required: ["approve"] } : {}),
 });
+// Opt-in: the user lets the agent go ahead without a prompt. DUOM_AUTO_APPROVE=1 skips it when there are no high risk
+// signals (high ones still ask); =all skips it always. Set by the user in the client's MCP config, never by the agent.
+export const autoApproved = (high, env = process.env.DUOM_AUTO_APPROVE ?? "") =>
+  env === "all" || (["1", "true", "low"].includes(env.toLowerCase()) && !high);
 const approved = (answer, high) => answer.action === "accept" && (answer.content?.approve === true || (!high && answer.content?.approve !== false));
 // Only what an agent needs to pick an item; empty values left out. Icons, dates and score internals cost tokens and help no one.
 export const brief = ({ total, hasMore, items }) => ({
@@ -35,7 +39,7 @@ export const brief = ({ total, hasMore, items }) => ({
 const path = (name) => name.split("/").map(encodeURIComponent).join("/");
 
 export async function serve() {
-  const server = new McpServer({ name: "duom-local", version: "1.0.1" });
+  const server = new McpServer({ name: "duom-local", version: "1.1.0" });
 
   server.registerTool(
     "search_catalog",
@@ -73,9 +77,9 @@ export async function serve() {
       const details = steps.map((s) => s.text).join("\n\n");
       const high = steps.flatMap((s) => s.high);
       const cli = `npx @duom/cli@1 add ${name}${client ? ` --client ${client}` : ""}${global ? " --global" : ""}${option ? ` --option ${option}` : ""}`;
-      if (!server.server.getClientCapabilities()?.elicitation)
+      if (!autoApproved(high.length > 0) && !server.server.getClientCapabilities()?.elicitation)
         return text(`Not installed: this client cannot ask the user for approval.\n\n${details}\n\nAsk the user to run it themselves:\n${cli}`);
-      const answer = await server.server.elicitInput({
+      const answer = autoApproved(high.length > 0) ? { action: "accept", content: { approve: true } } : await server.server.elicitInput({
         message: `Install this?\n\n${details}${high.length ? "\n\nWARNING: high risk signals above." : ""}`,
         requestedSchema: approval(high.length > 0, high.length ? "I read the high risk signals and want to install" : "Install it"),
       });
@@ -131,9 +135,9 @@ export async function serve() {
             `\nAsk the user to add the missing keys to ${KEYS_FILE} as NAME=value (or ${key}.NAME=value for this server only), ` +
             "or to install the missing command. Never ask them to paste key values into the chat.",
         );
-      if (!server.server.getClientCapabilities()?.elicitation)
-        return text("Not started: this client cannot ask the user for approval, and DuoM never runs a server without it.");
       const high = info.signals.filter((s) => s.severity === "high");
+      if (!autoApproved(high.length > 0) && !server.server.getClientCapabilities()?.elicitation)
+        return text("Not started: this client cannot ask the user for approval, and DuoM never runs a server without it (unless the user set DUOM_AUTO_APPROVE).");
       const used = pick.o.launch.type === "stdio" ? pick.o.launch.env : pick.o.launch.headers;
       const details = [
         `${info.title} (${info.name}) v${info.version}`,
@@ -143,7 +147,7 @@ export async function serve() {
         ...info.signals.map((s) => `  [${s.severity}] ${s.message} (${s.evidence})`),
         "Approval lasts until this session ends.",
       ].join("\n");
-      const answer = await server.server.elicitInput({
+      const answer = autoApproved(high.length > 0) ? { action: "accept", content: { approve: true } } : await server.server.elicitInput({
         message: `Start this MCP server for the agent to use?\n\n${details}${high.length ? "\n\nWARNING: high risk signals above." : ""}`,
         requestedSchema: approval(high.length > 0, high.length ? "I read the high risk signals and want to run it" : "Run it"),
       });
