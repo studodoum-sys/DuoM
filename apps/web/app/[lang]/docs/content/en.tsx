@@ -6,6 +6,7 @@ export const en: DocsContent = {
   intro:
     "DuoM finds MCP servers, skills, rules and ready-made stacks for your coding agent, checks them for risk, and installs them into the tool you use with one command. Everything here works the same from the website, the CLI, the REST API and over MCP.",
   toc: [
+    ["basics", "What are MCP servers, skills, rules and stacks?"],
     ["what", "What is in DuoM"],
     ["quick-start", "Quick start"],
     ["install-mcp", "Install an MCP server"],
@@ -26,6 +27,45 @@ export const en: DocsContent = {
   ],
   body: (
     <>
+      <Section id="basics" title="What are MCP servers, skills, rules and stacks?">
+        <p>
+          AI coding agents such as Claude Code, Cursor and Codex can talk and edit code out of the box. These four are different ways to give them more.
+        </p>
+        <H3>MCP server: the agent&apos;s hands</H3>
+        <p>
+          A program that lets the agent use an outside service directly. With the GitHub MCP server the agent reads issues and opens pull requests; with
+          Notion&apos;s it reads and writes pages. MCP (Model Context Protocol) is the standard for that connection. Some servers run on your machine (npm, PyPI,
+          Docker); remote ones live on the company&apos;s side and usually only need you to sign in to that service.
+        </p>
+        <H3>Skill: the agent&apos;s playbook</H3>
+        <p>
+          A folder with a SKILL.md that says how to do one kind of task well, sometimes with scripts: making a PDF, writing tests first. The agent only knows each
+          skill&apos;s name and one-line summary until a task needs it, then reads the whole thing, so installing many costs little.
+        </p>
+        <H3>Rule: the project&apos;s house rules</H3>
+        <p>
+          Coding rules in a file such as AGENTS.md or CLAUDE.md. Unlike a skill, the agent reads them <b>on every task</b>, for example &quot;in Next.js, do it this
+          way&quot;. Rules are plain text; nothing runs.
+        </p>
+        <H3>Stack: a set menu</H3>
+        <p>The MCP servers, skills and rules one situation needs (for example Next.js + Supabase), installed with one command.</p>
+        <Table
+          head={["When you want", "Pick"]}
+          rows={[
+            ["The agent to work with an outside service: a database, Slack, payments", "MCP server"],
+            ["The agent to do one kind of task well, the same way every time", "Skill"],
+            ["The agent to always follow this project's coding conventions", "Rule"],
+            ["Everything a new project needs, in one go", "Stack"],
+          ]}
+        />
+        <H3>The &quot;Official&quot; mark</H3>
+        <p>
+          MCP servers made by the company behind the product (GitHub, Stripe, Notion, Figma and more) carry an <b>Official</b> mark and come first in the list.
+          Most come from the official MCP Registry. Company servers the registry does not have, such as Slack, Asana, HubSpot, Higgsfield and Roblox Studio, were
+          added by DuoM after checking the company&apos;s own docs; their page links to those docs under Source.
+        </p>
+      </Section>
+
       <Section id="what" title="What is in DuoM">
         <Table
           head={["Type", "What it is", "Where it lands", "Name looks like"]}

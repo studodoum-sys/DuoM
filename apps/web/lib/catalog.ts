@@ -78,6 +78,7 @@ export async function listServers(p: ListParams, page: number) {
       installs: items.installs,
       popularity: items.popularity,
       category: items.category,
+      featured: items.featured,
     })
     .from(items)
     .where(where(p))

@@ -2,6 +2,7 @@
 import type { ServerJson } from "./install-config.ts";
 import { classify } from "./categories.ts";
 import { scanMetadata, type Signal } from "./signals.ts";
+import { vendorOf } from "./vendors.ts";
 
 const GENERIC = /^(mcp|server|mcp[-_ ]?server|server[-_ ]?mcp|api|app|main|default|remote)$/i;
 
@@ -97,7 +98,9 @@ export function derive(s: ServerJson) {
     ownerAvatar: o.avatar,
     auth: auth(s),
     category: classify(`${s.name} ${s.title ?? ""} ${s.description ?? ""}`),
-    listed: listed(s),
+    // A company's own server is listed even without a public repo (most hosted servers have none).
+    listed: listed(s) || !!vendorOf(s.name),
+    featured: !!vendorOf(s.name),
     signals,
     ...signalSummary(signals),
   };

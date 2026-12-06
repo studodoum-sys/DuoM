@@ -130,6 +130,11 @@ export function ServerCard({ s, sort, badge }: { s: CardRow; sort: string; badge
             <Link href={itemHref(s.name, s.type)} className="truncate text-[15px] font-semibold tracking-[-0.01em] after:absolute after:inset-0 after:rounded-card">
               {s.title}
             </Link>
+            {s.type === "mcp" && s.featured && (
+              <span title={t.card.officialTip} className="shrink-0 rounded-[5px] border border-line px-1.5 text-[10px] font-semibold leading-[14px] text-fg">
+                {t.card.official}
+              </span>
+            )}
             {badge && <span className="shrink-0 rounded-[5px] bg-line px-1.5 text-[10px] font-semibold leading-[16px] text-muted">{t.card.types[s.type] ?? s.type}</span>}
           </div>
           <div className="mt-0.5 flex min-w-0 items-center text-[12px] text-muted">

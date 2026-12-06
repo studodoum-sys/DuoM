@@ -3,6 +3,7 @@ import type { Db } from "@/db/client";
 import { items, syncRuns } from "@/db/schema";
 import type { ServerJson } from "./install-config";
 import { derive } from "./derive";
+import { VENDOR_SERVERS } from "./vendors";
 
 const API = "https://registry.modelcontextprotocol.io/v0/servers";
 const META = "io.modelcontextprotocol.registry/official";
@@ -64,6 +65,8 @@ export async function syncRegistry(db: Db, full = false) {
               auth: sql`excluded.auth`,
               category: sql`case when ${items.categorySource} = 'manual' then ${items.category} else excluded.category end`,
               listed: sql`excluded.listed`,
+              featured: sql`excluded.featured`,
+              source: sql`excluded.source`,
               signals: sql`excluded.signals`,
               signalCount: sql`excluded.signal_count`,
               signalLevel: sql`excluded.signal_level`,
@@ -72,10 +75,42 @@ export async function syncRegistry(db: Db, full = false) {
       count += rows.length;
       cursor = page.metadata.nextCursor;
     } while (cursor);
+    await syncVendors(db);
     await db.update(syncRuns).set({ finishedAt: new Date(), count }).where(eq(syncRuns.id, run.id));
     return { incremental: !!last, count };
   } catch (e) {
     await db.update(syncRuns).set({ count, error: String(e) }).where(eq(syncRuns.id, run.id));
     throw e;
   }
+}
+
+// Official servers the registry lacks (lib/vendors.ts). Never overwrites a registry row of the same name.
+const ADDED = new Date("2026-12-06T00:00:00Z");
+async function syncVendors(db: Db) {
+  const rows = VENDOR_SERVERS.map((s) => ({
+    ...toRow({ server: s, _meta: { [META]: { status: "active", updatedAt: ADDED.toISOString(), publishedAt: ADDED.toISOString() } } }),
+    source: "vendor",
+  }));
+  await db
+    .insert(items)
+    .values(rows)
+    .onConflictDoUpdate({
+      target: items.name,
+      setWhere: sql`${items.source} = 'vendor'`,
+      set: {
+        title: sql`excluded.title`,
+        description: sql`excluded.description`,
+        version: sql`excluded.version`,
+        repoUrl: sql`excluded.repo_url`,
+        websiteUrl: sql`excluded.website_url`,
+        kinds: sql`excluded.kinds`,
+        serverJson: sql`excluded.server_json`,
+        auth: sql`excluded.auth`,
+        listed: sql`excluded.listed`,
+        featured: sql`excluded.featured`,
+        signals: sql`excluded.signals`,
+        signalCount: sql`excluded.signal_count`,
+        signalLevel: sql`excluded.signal_level`,
+      },
+    });
 }
