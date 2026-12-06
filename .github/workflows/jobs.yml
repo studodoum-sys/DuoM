@@ -19,8 +19,8 @@ jobs:
           set -u
           # One slow or failed call (timeout, 5xx) must not stop the jobs after it: Actions runs bash with -e and pipefail.
           call() { curl -sS -m 310 -X POST -H "authorization: Bearer $SECRET" "$URL/api/internal/$1" || echo '{"error":"call failed"}'; echo; }
-          # Batch jobs answer {remaining}: call until it is 0 (at most 60 rounds per job and day).
-          drain() { for i in $(seq 1 60); do r=$(call "$1"); echo "$1 #$i $r" | cut -c1-300; n=$(echo "$r" | jq -r '.remaining // 0' 2>/dev/null || echo 0); [ "$n" = "0" ] && break; done; }
+          # Batch jobs answer {remaining}: call until it is 0 (at most 60 rounds per job and day; the rest waits for tomorrow, which is not a failure).
+          drain() { for i in $(seq 1 60); do r=$(call "$1"); echo "$1 #$i $r" | cut -c1-300; n=$(echo "$r" | jq -r '.remaining // 0' 2>/dev/null || echo 0); [ "$n" = "0" ] && break; done; return 0; }
           call sync | cut -c1-300
           call content | cut -c1-300
           drain popularity
