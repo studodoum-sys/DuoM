@@ -1,0 +1,31 @@
+import { SITE } from "@/lib/site";
+
+// llms.txt (llmstxt.org): a short map of the site for LLMs and agents.
+const body = `# DuoM
+
+> Catalog of MCP servers, agent skills (SKILL.md), rule templates and ready-made stacks for coding agents such as Claude Code, Cursor and Codex. Every item shows risk signals before install (secrets it needs, remote-only code, hidden instructions or dangerous commands in skills) and installs with one command. Signals are things to read, not a safety guarantee.
+
+## Use it from an agent
+
+- [Remote MCP server](${SITE}/mcp): Streamable HTTP, read-only. Tools: search_catalog, get_item, get_install_plan.
+- Local MCP gateway: \`npx -y @duom/cli@1 mcp\`. Lets an agent search, install items, and start a catalog server and call its tools after the user approves it.
+- [CLI on npm](https://www.npmjs.com/package/@duom/cli): \`npx @duom/cli add <name> --client <claude-code|cursor|codex|gemini|vscode|lmstudio|grok>\`, \`npx @duom/cli undo\`.
+
+## REST API
+
+- ${SITE}/api/v1/items?q=<words>&type=<mcp|skill|stack|rule|all>: search, ranked by popularity
+- ${SITE}/api/v1/items/<name>: one item with its risk signals
+- ${SITE}/api/v1/install/<name>?client=<client>: install plan
+
+An API key (DUOM_API_KEY, Authorization: Bearer) is optional and only raises rate limits.
+
+## Docs
+
+- [Guide](${SITE}/docs): installing, risk signals, popularity score, API and MCP
+- [For makers](${SITE}/makers): how items get listed
+- [Source code](https://github.com/studodoum-sys/DuoM) (AGPL-3.0)
+`;
+
+export function GET() {
+  return new Response(body, { headers: { "content-type": "text/plain; charset=utf-8" } });
+}

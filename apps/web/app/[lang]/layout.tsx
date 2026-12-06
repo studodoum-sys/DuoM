@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CONTACT_EMAIL } from "@/lib/site";
+import { CONTACT_EMAIL, SITE } from "@/lib/site";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -25,7 +25,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
-  return { title: { default: t.meta.title, template: "%s · DuoM" }, description: t.meta.description };
+  return { metadataBase: new URL(SITE), title: { default: t.meta.title, template: "%s · DuoM" }, description: t.meta.description };
 }
 
 export default async function RootLayout({ children, params }: LayoutProps<"/[lang]">) {
@@ -39,6 +39,34 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         <script
           dangerouslySetInnerHTML={{
             __html: `try{var t=localStorage.getItem("theme");if(t==="light"||(t==="system"&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.dataset.theme="light"}catch(e){}`,
+          }}
+        />
+        {/* What the site is, for search engines and AI crawlers (schema.org). */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@graph": [
+                {
+                  "@type": "WebSite",
+                  name: "DuoM",
+                  url: SITE,
+                  description: t.meta.description,
+                  inLanguage: lang,
+                  potentialAction: { "@type": "SearchAction", target: `${SITE}/?q={search_term_string}`, "query-input": "required name=search_term_string" },
+                },
+                {
+                  "@type": "WebApplication",
+                  name: "DuoM",
+                  url: SITE,
+                  description: t.meta.description,
+                  applicationCategory: "DeveloperApplication",
+                  operatingSystem: "Windows, macOS, Linux",
+                  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+                },
+              ],
+            }).replace(/</g, String.fromCharCode(92) + "u003c"), // "<" escaped so third-party text can never close the script tag
           }}
         />
       </head>

@@ -100,6 +100,23 @@ export async function getItem(name: string) {
   return row;
 }
 
+// Title and description of an item page, for search engines and link previews.
+export async function itemMeta(name: string) {
+  const s = await getItem(name);
+  return s ? { title: s.title, description: s.description } : {};
+}
+
+// Every item page a search engine should know: listed, active, not hidden. Most popular first, under the 50,000-URL sitemap limit.
+export async function sitemapRows() {
+  const db = await getDb();
+  return db
+    .select({ name: items.name, type: items.type, updated: items.registryUpdatedAt })
+    .from(items)
+    .where(and(eq(items.status, "active"), isNull(items.hiddenAt), eq(items.listed, true)))
+    .orderBy(desc(items.popularity), asc(items.name))
+    .limit(49_000);
+}
+
 // An MCP server, with its registry JSON known to be there.
 export async function getServer(name: string) {
   const row = await getItem(name);
