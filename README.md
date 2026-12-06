@@ -1,4 +1,14 @@
-[![npm](https://shields.io)](https://www.npmjs.com/package/@duom/cli) [![GitHub](https://shields.io)](https://github.com/studodoum-sys/DuoM) [![License: AGPL-3.0](https://shields.io)](https://github.com)
+<p align="center">
+  <a href="https://www.npmjs.com/package/@duom/cli">
+    <img src="https://shields.io" alt="npm" />
+  </a>
+  <a href="https://github.com/studodoum-sys/DuoM">
+    <img src="https://shields.io" alt="GitHub" />
+  </a>
+  <a href="https://github.com">
+    <img src="https://shields.io" alt="License: AGPL-3.0" />
+  </a>
+</p>
 
 
 **English** · [한국어](README.ko.md) · [日本語](README.ja.md) · [中文](README.zh.md)
