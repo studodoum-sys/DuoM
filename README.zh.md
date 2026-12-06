@@ -1,4 +1,5 @@
 # DuoM
+<img width="1376" height="768" alt="Gemini_Generated_Image_4ymvgi4ymvgi4ymv (1)" src="https://github.com/user-attachments/assets/e52217ab-09b6-470f-b452-6280ae7244fc" />
 
 [English](README.md) · [한국어](README.ko.md) · [日本語](README.ja.md) · **中文**
 
