@@ -22,7 +22,8 @@ function where(p: ListParams) {
     eq(items.status, "active"),
     isNull(items.hiddenAt),
     p.type === "all" ? undefined : eq(items.type, p.type as ItemType),
-    p.all ? undefined : eq(items.listed, true),
+    // The quality bar keeps browsing clean; a search looks through everything (a remote server with no public repo is still findable).
+    p.all || p.q ? undefined : eq(items.listed, true),
     p.q ? sql`${searchText} ILIKE ${like}` : undefined,
     run ? arrayContains(items.kinds, [run.raw]) : undefined,
     p.cat ? eq(items.category, p.cat) : undefined,
