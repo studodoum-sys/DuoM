@@ -11,8 +11,8 @@ import { rich } from "@/lib/i18n/rich";
 import { createKeyAction, type CreateState } from "./actions";
 
 
-// Like an API platform's keys page: the title and a "Create new secret key" button on top, the keys in a table, and
-// how to use a key below. Creating happens in a dialog, which shows the new key once.
+// Like an API platform's keys page: the title and a "Create new secret key" button on top, the keys in a table.
+// Creating happens in a dialog, which shows the new key once, with the setup for each tool filled in with it.
 export function KeysWorkspace({ site, list, canCreate }: { site: string; list: React.ReactNode; canCreate: boolean }) {
   const [state, action, pending] = useActionState<CreateState, FormData>(createKeyAction, {});
   // The key a user said they saved: hidden again. A new key replaces it.
@@ -40,9 +40,14 @@ export function KeysWorkspace({ site, list, canCreate }: { site: string; list: R
         </button>
       </div>
       {list}
-      <dialog ref={dialog} onClose={() => shown && setDismissed(shown)} className="m-auto w-[min(520px,calc(100%-2rem))] rounded-2xl border border-line bg-bg p-0 text-fg backdrop:bg-black/60">
+      <dialog ref={dialog} onClose={() => shown && setDismissed(shown)} className="m-auto max-h-[calc(100dvh-2rem)] w-[min(640px,calc(100%-2rem))] rounded-2xl border border-line bg-bg p-0 text-fg backdrop:bg-black/60">
         {shown ? (
-          <NewKey keyText={shown} onDone={close} />
+          <div className="space-y-2 pb-6">
+            <NewKey keyText={shown} onDone={close} />
+            <div className="px-6">
+              <UsePanel site={site} keyText={shown} />
+            </div>
+          </div>
         ) : (
           <form action={action} className="space-y-5 p-6">
             <div>
@@ -82,7 +87,6 @@ export function KeysWorkspace({ site, list, canCreate }: { site: string; list: R
           </form>
         )}
       </dialog>
-      <UsePanel site={site} keyText={shown} />
     </div>
   );
 }
@@ -111,15 +115,15 @@ function NewKey({ keyText, onDone }: { keyText: string; onDone: () => void }) {
   );
 }
 
-function UsePanel({ site, keyText }: { site: string; keyText: string | null }) {
+function UsePanel({ site, keyText }: { site: string; keyText: string }) {
   const { t } = useI18n();
-  const snippets = keySnippets(site, keyText ?? t.keys.keyPlaceholder);
+  const snippets = keySnippets(site, keyText);
   const [tab, setTab] = useState(snippets[0].id);
   const s = snippets.find((x) => x.id === tab)!;
   return (
     <aside className="min-w-0 space-y-3 rounded-card border border-line bg-surface p-5">
       <h2 className="text-[16px] font-semibold">{t.keys.useIt}</h2>
-      <p className="text-[13px] text-muted">{keyText ? t.keys.filledIn : t.keys.placeholderNote}</p>
+      <p className="text-[13px] text-muted">{t.keys.filledIn}</p>
       <div role="tablist" aria-label={t.keys.whereAria} className="flex flex-wrap gap-1.5">
         {snippets.map((x) => (
           <button
