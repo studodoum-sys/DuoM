@@ -107,7 +107,7 @@ function create() {
                   email,
                   `${otp} · ${reset ? t.resetSubject : t.verifySubject}`,
                   fmt(reset ? t.resetBody : t.verifyBody, { code: otp }),
-                  codeMailHtml({ lead: reset ? t.resetLead : t.verifyLead, code: otp, expires: t.expires, ignore: reset ? t.ignoreReset : t.ignore, contact: d.footer.contact }),
+                  codeMailHtml({ title: reset ? t.resetTitle : t.verifyTitle, lead: reset ? t.resetLead : t.verifyLead, code: otp, expires: t.expires, ignore: reset ? t.ignoreReset : t.ignore, contact: d.footer.contact }),
                 );
               },
             }),

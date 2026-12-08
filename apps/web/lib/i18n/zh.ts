@@ -522,6 +522,8 @@ export const zh: Dict = {
     fallbackEn: "中文译本正在准备中,以下显示英文文本。",
   },
   mail: {
+    verifyTitle: "确认你的邮箱",
+    resetTitle: "重置密码",
     resetLead: "这是重置 DuoM 密码的验证码。",
     verifyLead: "这是在 DuoM 验证邮箱地址的验证码。",
     expires: "请在 10 分钟内在 DuoM 页面输入。",

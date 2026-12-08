@@ -522,6 +522,8 @@ export const ja: Dict = {
     fallbackEn: "日本語訳は準備中のため、英語の文書を表示しています。",
   },
   mail: {
+    verifyTitle: "メールアドレスの確認",
+    resetTitle: "パスワードの再設定",
     resetLead: "DuoM のパスワードを再設定するコードです。",
     verifyLead: "DuoM でメールアドレスを確認するコードです。",
     expires: "10 分以内に DuoM の画面に入力してください。",

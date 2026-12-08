@@ -508,6 +508,8 @@ export const en = {
     fallbackEn: "",
   },
   mail: {
+    verifyTitle: "Confirm your email",
+    resetTitle: "Reset your password",
     resetLead: "Here is your code to reset your DuoM password.",
     verifyLead: "Here is your code to confirm your email on DuoM.",
     expires: "Enter it on DuoM within 10 minutes.",
