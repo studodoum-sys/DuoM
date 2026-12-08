@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { isBot } from "@/lib/bot";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { getItem, getItems, httpsOnly } from "@/lib/catalog";
@@ -20,14 +21,14 @@ const ext = { target: "_blank", rel: "noopener noreferrer ugc nofollow" };
 export async function ItemDetail({ name: pending }: { name: Promise<string> }) {
   await connection(); // DB rows build Date objects: render at request time
   const name = await pending;
-  const [found, t, lang] = await Promise.all([getItem(name), getT(), getLang()]);
-  const s = found && (await inLang([found], lang))[0];
+  const [found, t, lang, bot] = await Promise.all([getItem(name), getT(), getLang(), isBot()]);
+  const s = found && (await inLang([found], lang, !bot))[0];
   const NOTE: Record<string, string> = { skill: t.signals.noteSkill, stack: t.signals.noteStack, rule: t.signals.noteRule };
   if (!s || s.status !== "active" || s.type === "mcp") notFound();
   const c = s.content;
   const type = s.type as "skill" | "rule" | "stack";
   const members = c?.kind === "stack" ? await getItems(c.members) : new Map();
-  const doc = s.readmeMd ? await docInLang(s.name, s.readmeMd, lang) : null;
+  const doc = s.readmeMd ? await docInLang(s.name, s.readmeMd, lang, !bot) : null;
   const highSignals = s.signals.filter((x) => x.severity === "high").map((x) => x.message);
   const repo = httpsOnly(s.repoUrl);
   const source = httpsOnly(s.websiteUrl);

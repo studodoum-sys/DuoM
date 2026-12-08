@@ -31,8 +31,8 @@ async function fetchReadme(raw: string) {
 
 // README for the detail page: cached in the DB for a day. A stale copy is shown at once and refreshed after the response;
 // only an item seen for the first time waits for GitHub.
-export async function getReadme(s: { name: string; repoUrl: string | null; readmeMd: string | null; readmeFetchedAt: Date | null; subfolder?: string }) {
-  if (s.readmeFetchedAt && Date.now() - s.readmeFetchedAt.getTime() < DAY) return s.readmeMd;
+export async function getReadme(s: { name: string; repoUrl: string | null; readmeMd: string | null; readmeFetchedAt: Date | null; subfolder?: string }, refreshIt = true) {
+  if (!refreshIt || (s.readmeFetchedAt && Date.now() - s.readmeFetchedAt.getTime() < DAY)) return s.readmeMd;
   const base = readmeBase(s.repoUrl, s.subfolder);
   if (!base) return null;
   const refresh = async () => {

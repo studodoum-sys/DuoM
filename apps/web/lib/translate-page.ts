@@ -8,17 +8,17 @@ import { DOC_MAX, localize, translatable, translateDoc, translateInBackground, t
 type WithText = { name: string; description: string };
 
 // For pages: stored translations now, and the missing ones made after the response is sent.
-export async function inLang<T extends WithText>(rows: T[], lang: string) {
+export async function inLang<T extends WithText>(rows: T[], lang: string, background = true) {
   if (!translatable(lang) || rows.length === 0) return rows as (T & { original?: string })[];
   const db = await getDb();
-  after(() => translateInBackground(db, rows, lang));
+  if (background) after(() => translateInBackground(db, rows, lang));
   return localize(db, rows, lang);
 }
 
 // A document (README, SKILL.md) in the reader's language: the stored translation if there is one (kept even when the
 // original changes later), otherwise the original now and a translation in the background. Stored under "doc:<item name>".
 const docRunning = new Set<string>();
-export async function docInLang(name: string, md: string, lang: string): Promise<{ md: string; translated: boolean; pending: boolean }> {
+export async function docInLang(name: string, md: string, lang: string, background = true): Promise<{ md: string; translated: boolean; pending: boolean }> {
   if (!translatable(lang) || !translationConfigured() || !md.trim() || md.length > DOC_MAX) return { md, translated: false, pending: false };
   const db = await getDb();
   const key = `doc:${name}`;
@@ -29,7 +29,7 @@ export async function docInLang(name: string, md: string, lang: string): Promise
     .where(and(eq(translations.name, key), eq(translations.lang, lang)));
   if (row) return { md: row.text, translated: true, pending: false };
   const job = `${key}:${lang}`;
-  if (!docRunning.has(job) && docRunning.size < 3) {
+  if (background && !docRunning.has(job) && docRunning.size < 3) {
     docRunning.add(job);
     after(async () => {
       try {

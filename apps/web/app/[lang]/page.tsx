@@ -1,4 +1,5 @@
 import { connection } from "next/server";
+import { isBot } from "@/lib/bot";
 import { Suspense } from "react";
 import { countServers, listServers } from "@/lib/catalog";
 import { parseParams } from "@/lib/catalog-params";
@@ -28,8 +29,8 @@ async function Results({ searchParams }: Pick<PageProps<"/[lang]">, "searchParam
   const t = await getT();
   await connection(); // DB rows build Date objects: render at request time
   const params = parseParams(await searchParams);
-  const [{ rows: raw, hasMore }, total, lang] = await Promise.all([listServers(params, 0), countServers(params), getLang()]);
-  const rows = await inLang(raw, lang);
+  const [{ rows: raw, hasMore }, total, lang, bot] = await Promise.all([listServers(params, 0), countServers(params), getLang(), isBot()]);
+  const rows = await inLang(raw, lang, !bot);
 
   return (
     <div className="space-y-6">

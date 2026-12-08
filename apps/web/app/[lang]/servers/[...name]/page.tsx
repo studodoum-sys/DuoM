@@ -14,6 +14,7 @@ import { Description } from "@/app/description";
 import { ServerIcon } from "@/app/server-card";
 import { SignalsPanel } from "@/app/signals-panel";
 import { getSession } from "@/lib/auth";
+import { isBot } from "@/lib/bot";
 import { canEditServer } from "@/lib/permissions";
 import { getReadme, readmeBase } from "@/lib/readme";
 import { IconEditor } from "./icon-editor";
@@ -39,8 +40,8 @@ const SOURCE: Record<string, string> = { npm: "npm", pypi: "PyPI", mcpb: "MCPB",
 async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "params">) {
   await connection(); // DB rows build Date objects: render at request time
   const name = (await params).name.map(decodeURIComponent).join("/");
-  const [found, t, lang] = await Promise.all([getServer(name), getT(), getLang()]);
-  const s = found && (await inLang([found], lang))[0];
+  const [found, t, lang, bot] = await Promise.all([getServer(name), getT(), getLang(), isBot()]);
+  const s = found && (await inLang([found], lang, !bot))[0];
   if (!s) notFound();
   const source = (r: string) => (r === "oci" ? t.item.dockerImage : (SOURCE[r] ?? r));
 
@@ -51,8 +52,8 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
   const repo = httpsOnly(s.repoUrl);
   const subfolder = (json.repository as { subfolder?: string } | undefined)?.subfolder;
   const base = readmeBase(s.repoUrl, subfolder);
-  const [readme, session] = await Promise.all([getReadme({ ...s, subfolder }), getSession()]);
-  const doc = readme ? await docInLang(s.name, readme, lang) : null;
+  const [readme, session] = await Promise.all([getReadme({ ...s, subfolder }, !bot), getSession()]);
+  const doc = readme ? await docInLang(s.name, readme, lang, !bot) : null;
   const canEdit = canEditServer(session?.user as { role?: string; githubLogin?: string } | undefined, s.name);
 
   const owner = website ?? repo;
