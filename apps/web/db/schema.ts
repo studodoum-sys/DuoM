@@ -218,3 +218,18 @@ export const suspensions = pgTable(
   },
   (t) => [index().on(t.userId)],
 );
+
+// Replies under a review, from any member. Same checks as reviews; an admin can hide one.
+export const reviewReplies = pgTable(
+  "review_replies",
+  {
+    id: serial().primaryKey(),
+    reviewId: integer().notNull().references(() => reviews.id, { onDelete: "cascade" }),
+    userId: text().notNull().references(() => user.id, { onDelete: "cascade" }),
+    body: text().notNull(),
+    hiddenAt: timestamp({ withTimezone: true }),
+    hiddenReason: text(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index().on(t.reviewId), index().on(t.userId)],
+);

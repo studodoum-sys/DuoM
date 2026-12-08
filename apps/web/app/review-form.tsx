@@ -2,7 +2,7 @@
 
 import { useActionState, useState, useTransition } from "react";
 import { useI18n } from "@/app/i18n";
-import { deleteReview, reportReview, saveReview, type ReviewState } from "./review-actions";
+import { deleteReview, reportReply, reportReview, saveReply, saveReview, type ReplyState, type ReviewState } from "./review-actions";
 
 export function Stars({ value }: { value: number }) {
   return (
@@ -70,7 +70,7 @@ export function ReviewForm({ item, mine }: { item: string; mine: { id: number; r
   );
 }
 
-export function ReportReview({ id }: { id: number }) {
+export function ReportReview({ id, reply }: { id: number; reply?: boolean }) {
   const { t } = useI18n();
   const [done, setDone] = useState(false);
   const [pending, start] = useTransition();
@@ -82,7 +82,7 @@ export function ReportReview({ id }: { id: number }) {
         start(async () => {
           const f = new FormData();
           f.set("id", String(id));
-          await reportReview(f);
+          await (reply ? reportReply : reportReview)(f);
           setDone(true);
         })
       }
@@ -90,5 +90,62 @@ export function ReportReview({ id }: { id: number }) {
     >
       {t.reviews.report}
     </button>
+  );
+}
+
+// Profile picture from Google or GitHub, else the first letter of the name.
+export function Avatar({ name, image, size = 32 }: { name: string; image: string | null; size?: number }) {
+  const style = { width: size, height: size };
+  // eslint-disable-next-line @next/next/no-img-element
+  if (image?.startsWith("https://")) return <img src={image} alt="" style={style} referrerPolicy="no-referrer" className="shrink-0 rounded-full border border-line object-cover" />;
+  return (
+    <span aria-hidden style={{ ...style, fontSize: size * 0.45 }} className="grid shrink-0 place-items-center rounded-full border border-line bg-bg font-semibold text-muted">
+      {(name.trim()[0] ?? "?").toUpperCase()}
+    </span>
+  );
+}
+
+// "Reply" opens a one-line box under the review. Same rules as reviews; the error shows in red, the text stays.
+export function ReplyBox({ reviewId, signedIn }: { reviewId: number; signedIn: boolean }) {
+  const { t } = useI18n();
+  const [open, setOpen] = useState(false);
+  const [state, action, pending] = useActionState<ReplyState, FormData>(async (prev, f) => {
+    const r = await saveReply(prev, f);
+    if (r.ok) setOpen(false);
+    return r;
+  }, {});
+  if (!signedIn) return null;
+  if (!open)
+    return (
+      <button onClick={() => setOpen(true)} className="text-[12px] text-muted hover:text-fg">
+        {t.reviews.reply}
+      </button>
+    );
+  return (
+    <form action={action} className="mt-2 w-full space-y-1.5">
+      <input type="hidden" name="reviewId" value={reviewId} />
+      <div className="flex gap-2">
+        <input
+          name="body"
+          autoFocus
+          maxLength={500}
+          defaultValue={state.body ?? ""}
+          placeholder={t.reviews.replyPlaceholder}
+          aria-invalid={!!state.error}
+          className={`h-9 min-w-0 flex-1 rounded-lg border bg-bg px-3 text-[14px] outline-none focus:border-fg ${state.error ? "border-sev-high" : "border-line"}`}
+        />
+        <button disabled={pending} className="press h-9 rounded-lg bg-accent px-3 text-[13px] font-medium text-on-accent hover:opacity-90 disabled:opacity-40">
+          {t.reviews.post}
+        </button>
+        <button type="button" onClick={() => setOpen(false)} className="press h-9 rounded-lg border border-line px-3 text-[13px] text-muted hover:text-fg">
+          {t.common.cancel}
+        </button>
+      </div>
+      {state.error && (
+        <p role="alert" className="text-[13px] text-sev-high">
+          {state.error}
+        </p>
+      )}
+    </form>
   );
 }

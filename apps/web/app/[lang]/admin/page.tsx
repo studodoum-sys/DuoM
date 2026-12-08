@@ -2,7 +2,7 @@ import { desc, eq, inArray } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getAccountsDb, getDb } from "@/db/client";
-import { items, requests, reviews, user } from "@/db/schema";
+import { items, requests, reviewReplies, reviews, user } from "@/db/schema";
 import Link from "next/link";
 import { getSession } from "@/lib/auth";
 import { ago } from "@/lib/format";
@@ -41,6 +41,14 @@ async function Inbox() {
         .from(reviews)
         .innerJoin(user, eq(user.id, reviews.userId))
         .where(inArray(reviews.id, [...new Set(flags.map((r) => Number(r.item)))]))
+    : [];
+  const replyFlags = rows.filter((r) => r.kind === "reply");
+  const flaggedReplies = replyFlags.length
+    ? await db
+        .select({ id: reviewReplies.id, body: reviewReplies.body, hiddenAt: reviewReplies.hiddenAt, userId: reviewReplies.userId, email: user.email })
+        .from(reviewReplies)
+        .innerJoin(user, eq(user.id, reviewReplies.userId))
+        .where(inArray(reviewReplies.id, [...new Set(replyFlags.map((r) => Number(r.item)))]))
     : [];
   const names = [...new Set(reports.map((r) => r.item).filter((x): x is string => !!x))];
   // shortcut: newest 300 accounts, no search; add search when there are more.
@@ -86,8 +94,8 @@ async function Inbox() {
         </ul>
       </section>
       <section className="space-y-3">
-        <h2 className="text-[17px] font-semibold">{fmt(t.admin.reviewReports, { n: flagged.length })}</h2>
-        {flagged.length === 0 && <p className="text-muted">{t.admin.noReports}</p>}
+        <h2 className="text-[17px] font-semibold">{fmt(t.admin.reviewReports, { n: flagged.length + flaggedReplies.length })}</h2>
+        {flagged.length + flaggedReplies.length === 0 && <p className="text-muted">{t.admin.noReports}</p>}
         <ul className="divide-y divide-line rounded-card border border-line">
           {flagged.map((r) => (
             <li key={r.id} className="space-y-1 px-4 py-3 text-[14px]">
@@ -101,6 +109,19 @@ async function Inbox() {
               </div>
               <p className="whitespace-pre-wrap">{r.body || "—"}</p>
               <ReviewHideForm id={r.id} hidden={!!r.hiddenAt} t={t} />
+            </li>
+          ))}
+          {flaggedReplies.map((r) => (
+            <li key={`r${r.id}`} className="space-y-1 px-4 py-3 text-[14px]">
+              <div className="flex flex-wrap items-center gap-x-3 text-muted">
+                <span className="rounded-full border border-line px-2 text-[12px]">{t.admin.replyTag}</span>
+                <Link href={`/admin/user/${r.userId}`} className="underline">
+                  {r.email}
+                </Link>
+                <span>{fmt(t.admin.flaggedTimes, { n: replyFlags.filter((x) => Number(x.item) === r.id).length })}</span>
+              </div>
+              <p className="whitespace-pre-wrap">{r.body}</p>
+              <ReviewHideForm id={r.id} hidden={!!r.hiddenAt} t={t} reply />
             </li>
           ))}
         </ul>

@@ -4,7 +4,7 @@ import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { getAccountsDb } from "@/db/client";
-import { requests, reviews } from "@/db/schema";
+import { requests, reviewReplies, reviews } from "@/db/schema";
 import { hit } from "@/lib/api-guard";
 import { getSession } from "@/lib/auth";
 import { getItem } from "@/lib/catalog";
@@ -20,6 +20,19 @@ export type ReviewState = { ok?: boolean; error?: string; values?: { rating: str
 // Item pages exist once per language and type.
 const refresh = () => revalidatePath("/[lang]", "layout");
 
+// Signed in, email confirmed, not suspended, clean text, not too fast: what both reviews and replies need.
+async function gate(t: Awaited<ReturnType<typeof actionT>>, body: string, key: string) {
+  const session = await getSession();
+  if (!session) return { error: t.reviews.signIn };
+  if (!session.user.emailVerified) return { error: t.reviews.verifyFirst };
+  const ban = await activeSuspension(session.user.id);
+  if (ban) return { error: fmt(ban.until ? t.reviews.suspendedUntil : t.reviews.suspendedForever, { date: ban.until?.toISOString().slice(0, 10) ?? "", reason: ban.reason }) };
+  const problem = moderate(body);
+  if (problem) return { error: problem === "link" ? t.reviews.noLinks : t.reviews.badWords };
+  if (!hit(`${key}:${session.user.id}`, key === "reply" ? 20 : 5, 60 * 60_000)) return { error: t.reviews.tooMany };
+  return { session };
+}
+
 // Every check runs here, on the server: the form's own checks are only for speed.
 export async function saveReview(_: ReviewState, f: FormData): Promise<ReviewState> {
   const t = await actionT();
@@ -27,15 +40,10 @@ export async function saveReview(_: ReviewState, f: FormData): Promise<ReviewSta
   const rating = Number(f.get("rating"));
   const body = String(f.get("body") ?? "").trim().slice(0, 500);
   const values = { rating: String(f.get("rating") ?? ""), body };
-  const session = await getSession();
-  if (!session) return { error: t.reviews.signIn, values };
-  if (!session.user.emailVerified) return { error: t.reviews.verifyFirst, values };
-  const ban = await activeSuspension(session.user.id);
-  if (ban) return { error: fmt(ban.until ? t.reviews.suspendedUntil : t.reviews.suspendedForever, { date: ban.until?.toISOString().slice(0, 10) ?? "", reason: ban.reason }), values };
   if (!Number.isInteger(rating) || rating < 1 || rating > 5) return { error: t.reviews.pickRating, values };
-  const problem = moderate(body);
-  if (problem) return { error: problem === "link" ? t.reviews.noLinks : t.reviews.badWords, values };
-  if (!hit(`review:${session.user.id}`, 5, 60 * 60_000)) return { error: t.reviews.tooMany, values };
+  const g = await gate(t, body, "review");
+  if (!g.session) return { error: g.error, values };
+  const session = g.session;
   if (!(await getItem(item))) return { error: t.reviews.noItem, values };
   const db = await getAccountsDb();
   await db
@@ -65,4 +73,38 @@ export async function reportReview(f: FormData) {
   if (!r) return;
   await db.insert(requests).values({ kind: "review", reason: "abuse", email: session.user.email, item: String(r.id), message: r.body || "(별점만)" });
   if (mailConfigured()) after(() => sendMail(CONTACT_EMAIL, `[DuoM] 후기 신고 #${r.id}`, [`항목: ${r.item}`, `후기: ${r.body}`, "", `${SITE}/admin`].join("\n")).catch(() => {}));
+}
+
+export type ReplyState = { ok?: boolean; error?: string; body?: string };
+
+export async function saveReply(_: ReplyState, f: FormData): Promise<ReplyState> {
+  const t = await actionT();
+  const body = String(f.get("body") ?? "").trim().slice(0, 500);
+  if (!body) return { error: t.reviews.emptyReply, body };
+  const g = await gate(t, body, "reply");
+  if (!g.session) return { error: g.error, body };
+  const db = await getAccountsDb();
+  const [r] = await db.select({ id: reviews.id }).from(reviews).where(eq(reviews.id, Number(f.get("reviewId"))));
+  if (!r) return { error: t.reviews.noItem, body };
+  await db.insert(reviewReplies).values({ reviewId: r.id, userId: g.session.user.id, body });
+  refresh();
+  return { ok: true };
+}
+
+export async function deleteReply(f: FormData) {
+  const session = await getSession();
+  if (!session) return;
+  const db = await getAccountsDb();
+  await db.delete(reviewReplies).where(and(eq(reviewReplies.id, Number(f.get("id"))), eq(reviewReplies.userId, session.user.id)));
+  refresh();
+}
+
+export async function reportReply(f: FormData) {
+  const session = await getSession();
+  if (!session || !hit(`flag:${session.user.id}`, 10, 60 * 60_000)) return;
+  const db = await getAccountsDb();
+  const [r] = await db.select({ id: reviewReplies.id, body: reviewReplies.body }).from(reviewReplies).where(eq(reviewReplies.id, Number(f.get("id"))));
+  if (!r) return;
+  await db.insert(requests).values({ kind: "reply", reason: "abuse", email: session.user.email, item: String(r.id), message: r.body });
+  if (mailConfigured()) after(() => sendMail(CONTACT_EMAIL, `[DuoM] 답글 신고 #${r.id}`, [`답글: ${r.body}`, "", `${SITE}/admin`].join("\n")).catch(() => {}));
 }

@@ -495,6 +495,8 @@ export const en = {
     reauth: "If it says to sign in again, sign out and back in first, then delete.",
   },
   admin: {
+    replyTag: "Reply",
+    userReplies: "Replies ({n})",
     reviewReports: "Reported reviews ({n})",
     flaggedTimes: "reported {n}×",
     hideReview: "Hide review",
@@ -528,6 +530,12 @@ export const en = {
     unhide: "Hidden · show again",
   },
   reviews: {
+    count: "{n} reviews",
+    you: "You",
+    author: "Reviewer",
+    reply: "Reply",
+    replyPlaceholder: "Write a reply",
+    emptyReply: "Write something first.",
     title: "Reviews",
     summary: "{avg} · {n} reviews",
     signInLink: "Sign in",

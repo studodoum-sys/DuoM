@@ -4,7 +4,7 @@ import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { getAccountsDb, getDb } from "@/db/client";
 import { and, inArray } from "drizzle-orm";
-import { items, reviews, suspensions, user } from "@/db/schema";
+import { items, reviewReplies, reviews, suspensions, user } from "@/db/schema";
 import { getSession } from "@/lib/auth";
 import { revalidateCatalog } from "@/lib/catalog";
 import { isAdmin } from "@/lib/permissions";
@@ -73,4 +73,16 @@ export async function liftSuspension(f: FormData) {
   const db = await getAccountsDb();
   await db.update(suspensions).set({ liftedAt: new Date() }).where(eq(suspensions.id, Number(f.get("id"))));
   refreshAdmin();
+}
+
+export async function setReplyHidden(f: FormData) {
+  await adminOnly();
+  const hide = f.get("hide") === "1";
+  const db = await getAccountsDb();
+  await db
+    .update(reviewReplies)
+    .set({ hiddenAt: hide ? new Date() : null, hiddenReason: hide ? String(f.get("reason") ?? "").slice(0, 300) || null : null })
+    .where(eq(reviewReplies.id, Number(f.get("id"))));
+  refreshAdmin();
+  revalidatePath("/[lang]", "layout");
 }

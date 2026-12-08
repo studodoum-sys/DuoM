@@ -514,6 +514,8 @@ export const zh: Dict = {
     reauth: "如果提示需要重新登录,请先退出再登录,然后再删除。",
   },
   admin: {
+    replyTag: "回复",
+    userReplies: "回复 ({n})",
     reviewReports: "被举报的评价 ({n})",
     flaggedTimes: "被举报 {n} 次",
     hideReview: "隐藏评价",
@@ -547,6 +549,12 @@ export const zh: Dict = {
     unhide: "已隐藏 · 恢复显示",
   },
   reviews: {
+    count: "{n} 条评价",
+    you: "我",
+    author: "作者",
+    reply: "回复",
+    replyPlaceholder: "写回复",
+    emptyReply: "请先写内容。",
     title: "评价",
     summary: "{avg} · {n} 条评价",
     signInLink: "登录",

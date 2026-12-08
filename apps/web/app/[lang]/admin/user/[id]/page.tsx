@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getAccountsDb } from "@/db/client";
-import { apiKeys, reviews, suspensions, user } from "@/db/schema";
+import { apiKeys, reviewReplies, reviews, suspensions, user } from "@/db/schema";
 import { getSession } from "@/lib/auth";
 import { ago } from "@/lib/format";
 import { fmt } from "@/lib/i18n/config";
@@ -33,10 +33,11 @@ async function UserDetail({ id: pending }: { id: Promise<string> }) {
   const db = await getAccountsDb();
   const [u] = await db.select().from(user).where(eq(user.id, id));
   if (!u) notFound();
-  const [list, bans, keys] = await Promise.all([
+  const [list, bans, keys, replies] = await Promise.all([
     db.select().from(reviews).where(eq(reviews.userId, id)).orderBy(desc(reviews.updatedAt)),
     db.select().from(suspensions).where(eq(suspensions.userId, id)).orderBy(desc(suspensions.createdAt)),
     db.$count(apiKeys, and(eq(apiKeys.userId, id), isNull(apiKeys.revokedAt))),
+    db.select().from(reviewReplies).where(eq(reviewReplies.userId, id)).orderBy(desc(reviewReplies.createdAt)),
   ]);
   const now = new Date();
   const active = (b: (typeof bans)[number]) => !b.liftedAt && (!b.until || b.until > now);
@@ -108,6 +109,26 @@ async function UserDetail({ id: pending }: { id: Promise<string> }) {
                 </div>
                 <p className="whitespace-pre-wrap">{r.body || "—"}</p>
                 <ReviewHideForm id={r.id} hidden={!!r.hiddenAt} t={t} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-[17px] font-semibold">{fmt(t.admin.userReplies, { n: replies.length })}</h2>
+        {replies.length === 0 ? (
+          <p className="text-muted">{t.admin.nobody}</p>
+        ) : (
+          <ul className="divide-y divide-line rounded-card border border-line">
+            {replies.map((r) => (
+              <li key={r.id} className="space-y-1 px-4 py-3 text-[14px]">
+                <div className="flex flex-wrap items-center gap-x-3 text-muted">
+                  <span suppressHydrationWarning>{ago(r.createdAt, lang)}</span>
+                  {r.hiddenAt && <span className="text-sev-high">{fmt(t.admin.hiddenBecause, { reason: r.hiddenReason ?? "" })}</span>}
+                </div>
+                <p className="whitespace-pre-wrap">{r.body}</p>
+                <ReviewHideForm id={r.id} hidden={!!r.hiddenAt} t={t} reply />
               </li>
             ))}
           </ul>

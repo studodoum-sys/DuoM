@@ -514,6 +514,8 @@ export const ko: Dict = {
     reauth: "다시 로그인하라는 메시지가 나오면, 로그아웃 후 다시 로그인한 뒤 삭제하세요.",
   },
   admin: {
+    replyTag: "답글",
+    userReplies: "남긴 답글 ({n})",
     reviewReports: "신고된 후기 ({n})",
     flaggedTimes: "{n}회 신고됨",
     hideReview: "후기 숨기기",
@@ -547,6 +549,12 @@ export const ko: Dict = {
     unhide: "숨김 중 · 다시 보이기",
   },
   reviews: {
+    count: "후기 {n}개",
+    you: "나",
+    author: "작성자",
+    reply: "답글",
+    replyPlaceholder: "답글 쓰기",
+    emptyReply: "내용을 먼저 써 주세요.",
     title: "후기",
     summary: "{avg} · 후기 {n}개",
     signInLink: "로그인",

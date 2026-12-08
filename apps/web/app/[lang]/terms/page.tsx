@@ -155,6 +155,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
         <ul>
           <li>이메일을 확인한 회원은 항목마다 별점(1~5)과 후기(500자까지)를 하나씩 남기고, 언제든 고치거나 지울 수 있어요. 후기에는 내 이름이 함께 보여요.</li>
           <li>욕설, 혐오 표현, 링크, 광고, 써 보지 않은 거짓 후기, 같은 내용 도배는 안 돼요. 올릴 때 자동으로 검사해서 걸리면 올라가지 않아요. 1시간에 5개까지 쓸 수 있어요.</li>
+          <li>후기에는 회원 누구나 답글(500자까지)을 달 수 있고, 답글에도 같은 규칙과 검사가 적용돼요. 1시간에 20개까지 쓸 수 있어요.</li>
           <li>다른 회원의 후기는 <strong>신고</strong>할 수 있어요. 운영자가 신고를 검토해서 후기를 숨길 수 있고, 숨길 때는 사유를 남겨요.</li>
           <li>운영자는 규칙 위반을 확인하기 위해 한 회원이 남긴 후기 전체(숨긴 것 포함)와 정지 기록을 볼 수 있어요.</li>
         </ul>
@@ -380,6 +381,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
         <ul>
           <li>Members with a confirmed email can leave one rating (1 to 5) and review (up to 500 characters) per item, and edit or delete it at any time. Your name is shown with it.</li>
           <li>No swearing, hate, links, ads, fake reviews of things you haven&apos;t used, or the same text over and over. Reviews are checked automatically when posted and blocked if they break this. Up to 5 reviews an hour.</li>
+          <li>Any member can reply to a review (up to 500 characters); replies follow the same rules and checks. Up to 20 replies an hour.</li>
           <li>You can <strong>report</strong> another member&apos;s review. We review reports and may hide a review, noting the reason.</li>
           <li>To check for abuse, admins can see all reviews a member wrote (hidden ones too) and their suspension record.</li>
         </ul>

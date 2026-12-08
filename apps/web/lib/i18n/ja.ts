@@ -514,6 +514,8 @@ export const ja: Dict = {
     reauth: "再ログインを求められた場合は、一度ログアウトして再度ログインしてから削除してください。",
   },
   admin: {
+    replyTag: "返信",
+    userReplies: "返信 ({n})",
     reviewReports: "通報されたレビュー ({n})",
     flaggedTimes: "{n} 回通報",
     hideReview: "レビューを非表示",
@@ -547,6 +549,12 @@ export const ja: Dict = {
     unhide: "非表示中 · 再表示",
   },
   reviews: {
+    count: "レビュー {n} 件",
+    you: "あなた",
+    author: "投稿者",
+    reply: "返信",
+    replyPlaceholder: "返信を書く",
+    emptyReply: "先に内容を書いてください。",
     title: "レビュー",
     summary: "{avg} · レビュー {n} 件",
     signInLink: "ログイン",
