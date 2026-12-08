@@ -19,7 +19,10 @@ export default async function SignInPage({ searchParams }: PageProps<"/[lang]/si
     <div className="mx-auto grid max-w-[960px] overflow-hidden rounded-[24px] border border-line md:mt-10 md:grid-cols-[1fr_1.1fr]">
       {/* What an account adds: shown beside the form on wide screens, above it on phones. */}
       <aside className="space-y-6 bg-surface p-7 md:p-10">
-        <img src="/duom-mark.png" alt="" width={44} height={44} className="rounded-xl" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/duom-wordmark-dark.png" alt="DuoM" width={480} height={115} className="logo-dark h-8 w-auto" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/duom-wordmark-light.png" alt="DuoM" width={480} height={115} className="logo-light hidden h-8 w-auto" />
         <div className="space-y-2">
           <h1 className="text-[24px] font-semibold leading-tight">{s.h1}</h1>
           <p className="text-[14px] text-muted">{s.sub}</p>

@@ -1,4 +1,5 @@
 import { betterAuth } from "better-auth";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 import { emailOTP } from "better-auth/plugins";
@@ -6,6 +7,7 @@ import { eq } from "drizzle-orm";
 import { headers } from "next/headers";
 import { accountsDbNow, getAccountsDb } from "@/db/client";
 import * as schema from "@/db/schema";
+import { emailProblem } from "./email-check.ts";
 import { fmt } from "./i18n/config";
 import { codeMailHtml, mailConfigured, mailT, sendMail } from "./mail";
 
@@ -44,7 +46,17 @@ function create() {
       additionalFields: {
         role: { type: "string", defaultValue: "user", input: false },
         githubLogin: { type: "string", required: false, input: false },
+        marketingOptIn: { type: "boolean", required: false, defaultValue: false, input: true },
       },
+    },
+    // No account, and no code mailed, for an address that can't receive mail (a made-up Gmail ID, a domain with no
+    // mail server): each code sent to nowhere costs sending quota and the sender's reputation.
+    hooks: {
+      before: createAuthMiddleware(async (ctx) => {
+        if (ctx.path !== "/sign-up/email" && ctx.path !== "/email-otp/send-verification-otp") return;
+        const problem = await emailProblem(String(ctx.body?.email ?? ""));
+        if (problem) throw new APIError("BAD_REQUEST", { code: `EMAIL_${problem.toUpperCase()}`, message: "This email address can't receive mail." });
+      }),
     },
     databaseHooks: {
       user: {
