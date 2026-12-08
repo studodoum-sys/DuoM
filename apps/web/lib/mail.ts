@@ -46,10 +46,10 @@ export function codeMailHtml(p: { lead: string; code: string; expires: string; i
   return `<!doctype html><html><body style="margin:0;padding:0;background:#f3f4f6">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f4f6;padding:32px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border-radius:16px;font-family:${font};color:#18181b">
-<tr><td style="padding:32px 32px 8px"><img src="${SITE}/duom-wordmark-light.png" width="120" height="36" alt="DuoM" style="display:block;border:0"></td></tr>
+<tr><td style="padding:32px 32px 8px"><img src="${SITE}/duom-wordmark-light.png" width="120" height="29" alt="DuoM" style="display:block;border:0"></td></tr>
 <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.6">${p.lead}</td></tr>
-<tr><td style="padding:20px 32px"><div style="background:#eef4fe;border:1px solid #d6e4fb;border-radius:12px;padding:20px 0 20px 10px;text-align:center;font-family:'SFMono-Regular',Consolas,'Courier New',monospace;font-size:40px;font-weight:700;letter-spacing:10px;color:#1d6fd1">${p.code}</div></td></tr>
+<tr><td style="padding:20px 32px"><div style="background:#f4f4f4;border:1px solid #e4e4e4;border-radius:12px;padding:20px 0 20px 10px;text-align:center;font-family:'SFMono-Regular',Consolas,'Courier New',monospace;font-size:40px;font-weight:700;letter-spacing:10px;color:#0d0c0c">${p.code}</div></td></tr>
 <tr><td style="padding:0 32px;font-size:14px;line-height:1.6;color:#52525b">${p.expires}<br>${p.ignore}</td></tr>
-<tr><td style="padding:24px 32px 32px;font-size:12px;line-height:1.6;color:#a1a1aa;border-top:1px solid #f0f0f2">${p.contact} <a href="mailto:${CONTACT_EMAIL}" style="color:#1d6fd1;text-decoration:none">${CONTACT_EMAIL}</a> · <a href="${SITE}" style="color:#1d6fd1;text-decoration:none">${SITE.replace(/^https?:\/\//, "")}</a></td></tr>
+<tr><td style="padding:24px 32px 32px;font-size:12px;line-height:1.6;color:#a1a1aa;border-top:1px solid #f0f0f2">${p.contact} <a href="mailto:${CONTACT_EMAIL}" style="color:#0d0c0c;text-decoration:none">${CONTACT_EMAIL}</a> · <a href="${SITE}" style="color:#0d0c0c;text-decoration:none">${SITE.replace(/^https?:\/\//, "")}</a></td></tr>
 </table></td></tr></table></body></html>`;
 }

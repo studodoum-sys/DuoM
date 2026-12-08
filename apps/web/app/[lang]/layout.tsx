@@ -85,9 +85,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
             <nav className="mx-auto flex max-w-[1280px] flex-wrap items-center gap-x-7 px-6 sm:h-16 sm:flex-nowrap">
               <Link href="/" aria-label={t.nav.home} className="mr-auto flex h-14 items-center sm:h-auto">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/duom-wordmark-dark.png" alt="DuoM" width={94} height={28} className="logo-dark h-7 w-auto" />
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/duom-wordmark-light.png" alt="DuoM" width={94} height={28} className="logo-light hidden h-7 w-auto" />
+                <img src="/duom-mark.png" alt="DuoM" width={32} height={32} className="size-8 rounded-[8px]" />
               </Link>
               <div className="order-last -mx-6 flex h-11 w-[calc(100%+3rem)] gap-6 overflow-x-auto whitespace-nowrap px-6 sm:order-none sm:mx-0 sm:h-full sm:w-auto sm:gap-7 sm:overflow-visible sm:px-0">
                 <Suspense fallback={null}>
