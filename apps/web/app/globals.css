@@ -36,6 +36,10 @@ html[data-theme="light"] {
   --color-sev-info: #6b6b73;
 }
 
+/* Wordmark: white file on the dark theme, black file on the light one. */
+html[data-theme="light"] .logo-dark { display: none; }
+html[data-theme="light"] .logo-light { display: block; }
+
 /* Native controls (scrollbars, selects, date pickers) follow the theme: no white bars on a dark page. */
 html { color-scheme: dark; scrollbar-color: var(--color-line) transparent; }
 * { scrollbar-width: thin; }

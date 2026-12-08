@@ -17,7 +17,15 @@ export default async function Home({ searchParams }: PageProps<"/[lang]">) {
   const t = await getT();
   return (
     <div className="space-y-6 pt-4">
-      <h1 className="sr-only">{t.catalog.heading}</h1>
+      {/* Banner: the wordmark (white on the dark theme, black on the light one) and what DuoM is. */}
+      <section className="fade-in flex flex-col items-center gap-4 rounded-[20px] border border-line bg-surface px-6 py-10 text-center sm:py-14">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/duom-wordmark-dark.png" alt="DuoM" width={480} height={115} className="logo-dark h-auto w-[200px] sm:w-[260px]" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/duom-wordmark-light.png" alt="DuoM" width={480} height={115} className="logo-light hidden h-auto w-[200px] sm:w-[260px]" />
+        <h1 className="text-[15px] font-medium sm:text-[17px]">{t.catalog.heading}</h1>
+        <p className="max-w-[560px] text-[13px] text-muted sm:text-[14px]">{t.meta.description}</p>
+      </section>
       <Suspense fallback={<p className="text-muted">{t.common.loading}</p>}>
         <Results searchParams={searchParams} />
       </Suspense>
