@@ -130,6 +130,10 @@ Without an API key the agent sees MCP servers only; add a free [API key](https:/
 Skills and rules go only where each tool officially reads them; see [the docs](https://duom.cloud/docs) for every path.
 </details>
 
+**Also on Glama:** browse DuoM's tools, check its quality score and try it online in the MCP Inspector before installing.
+
+<a href="https://glama.ai/mcp/servers/studodoum-sys/DuoM"><img width="380" height="200" src="https://glama.ai/mcp/servers/studodoum-sys/DuoM/badge" alt="DuoM MCP server on Glama" /></a>
+
 ## Security
 
 Installing third-party tools carries risk. DuoM makes it visible before you install, but:
