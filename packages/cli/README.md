@@ -18,4 +18,4 @@ Clients: Claude Code, Cursor, VS Code (Copilot), Codex, Gemini CLI, LM Studio, G
 
 `duom mcp` runs a local MCP server. Your agent can search the catalog, and start a server only after you approve it. Keys stay in `~/.duom/keys.env` and never pass through the agent.
 
-Docs: https://duom.cloud/docs · Contact: studo.doum@gmail.com
+Docs: https://duom.cloud/docs · Contact: studio.mcp.duom@gmail.com

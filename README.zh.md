@@ -41,6 +41,6 @@ claude mcp add duom-local -- npx -y --prefer-online @duom/cli@1 mcp
 
 ## 联系
 
-studo.doum@gmail.com · 条目有问题时,请点击该页面上的"举报"。
+studio.mcp.duom@gmail.com · 条目有问题时,请点击该页面上的"举报"。
 
 开发和自托管说明见 [English README](README.md#development)。

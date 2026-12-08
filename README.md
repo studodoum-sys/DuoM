@@ -212,7 +212,7 @@ Deployed on Vercel: the catalog in Neon Postgres, accounts and API keys in Supab
 
 ## Contributing
 
-Bug reports and suggestions are welcome: open an issue, or email [studo.doum@gmail.com](mailto:studo.doum@gmail.com).
+Bug reports and suggestions are welcome: open an issue, or email [studio.mcp.duom@gmail.com](mailto:studio.mcp.duom@gmail.com).
 
 ## License
 

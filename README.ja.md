@@ -41,6 +41,6 @@ claude mcp add duom-local -- npx -y --prefer-online @duom/cli@1 mcp
 
 ## お問い合わせ
 
-studo.doum@gmail.com · アイテムの問題は、そのページの「報告」からお知らせください。
+studio.mcp.duom@gmail.com · アイテムの問題は、そのページの「報告」からお知らせください。
 
 開発とセルフホストの説明は [English README](README.md#development) にあります。

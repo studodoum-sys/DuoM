@@ -41,6 +41,6 @@ claude mcp add duom-local -- npx -y --prefer-online @duom/cli@1 mcp
 
 ## 문의
 
-studo.doum@gmail.com · 항목에 문제가 있으면 그 페이지의 "신고"를 눌러 주세요.
+studio.mcp.duom@gmail.com · 항목에 문제가 있으면 그 페이지의 "신고"를 눌러 주세요.
 
 개발과 직접 호스팅 안내는 [English README](README.md#development)에 있어요.
