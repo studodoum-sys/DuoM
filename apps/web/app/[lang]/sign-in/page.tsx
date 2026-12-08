@@ -14,36 +14,54 @@ export async function generateMetadata() {
 
 export default async function SignInPage({ searchParams }: PageProps<"/[lang]/sign-in">) {
   const t = await getT();
+  const s = t.signIn;
   return (
-    <div className="mx-auto max-w-[400px] space-y-6 pt-12">
-      <div className="space-y-2 text-center">
-        <h1 className="text-2xl font-semibold">{t.signIn.h1}</h1>
-        <p className="text-[14px] text-muted">{t.signIn.sub}</p>
-      </div>
-      <Suspense fallback={<div className="h-64" />}>
-        <Form searchParams={searchParams} />
-      </Suspense>
-      <p className="text-center text-[12px] text-muted">
-        {rich(t.signIn.agree, {
-          terms: (
-            <Link href="/terms" className="underline">
-              {t.signIn.terms}
-            </Link>
-          ),
-          privacy: (
-            <Link href="/privacy" className="underline">
-              {t.signIn.privacy}
-            </Link>
-          ),
-        })}
-      </p>
+    <div className="mx-auto grid max-w-[960px] overflow-hidden rounded-[24px] border border-line md:mt-10 md:grid-cols-[1fr_1.1fr]">
+      {/* What an account adds: shown beside the form on wide screens, above it on phones. */}
+      <aside className="space-y-6 bg-surface p-7 md:p-10">
+        <img src="/duom-mark.png" alt="" width={44} height={44} className="rounded-xl" />
+        <div className="space-y-2">
+          <h1 className="text-[24px] font-semibold leading-tight">{s.h1}</h1>
+          <p className="text-[14px] text-muted">{s.sub}</p>
+        </div>
+        <ul className="hidden space-y-4 md:block">
+          {s.perks.map(([title, body]) => (
+            <li key={title} className="flex gap-3">
+              <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-fg text-[12px] text-bg">✓</span>
+              <span>
+                <span className="block text-[14px] font-medium">{title}</span>
+                <span className="block text-[13px] text-muted">{body}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </aside>
+      <section className="space-y-6 p-7 md:p-10">
+        <Suspense fallback={<div className="h-96" />}>
+          <Form searchParams={searchParams} />
+        </Suspense>
+        <p className="text-center text-[12px] text-muted">
+          {rich(s.agree, {
+            terms: (
+              <Link href="/terms" className="underline">
+                {s.terms}
+              </Link>
+            ),
+            privacy: (
+              <Link href="/privacy" className="underline">
+                {s.privacy}
+              </Link>
+            ),
+          })}
+        </p>
+      </section>
     </div>
   );
 }
 
 async function Form({ searchParams }: { searchParams: PageProps<"/[lang]/sign-in">["searchParams"] }) {
-  const { next } = await searchParams;
+  const { next, mode } = await searchParams;
   const to = safeNext(typeof next === "string" ? next : null);
   if (await getSession()) redirect(to);
-  return <SignInForm github={githubConfigured()} google={googleConfigured()} mail={mailConfigured()} next={to} />;
+  return <SignInForm github={githubConfigured()} google={googleConfigured()} mail={mailConfigured()} next={to} initial={mode === "up" ? "up" : "in"} />;
 }
