@@ -1,3 +1,4 @@
+import { domainVerified, popularityScore } from "./popularity-score.ts";
 import { desc, eq, isNotNull, sql } from "drizzle-orm";
 import type { Db } from "@/db/client";
 import { items, syncRuns } from "@/db/schema";
@@ -21,6 +22,8 @@ const toRow = ({ server: s, _meta }: Entry) => ({
   registryUpdatedAt: new Date(_meta[META].updatedAt),
   // Only used on first insert; the upsert below never overwrites it.
   firstSeenAt: new Date(_meta[META].publishedAt),
+  // Until the popularity job adds stars and downloads: freshness and a verified domain, so no server shows 0.
+  popularity: popularityScore({ stars: null, downloads: null, updatedAt: new Date(_meta[META].updatedAt), domainVerified: domainVerified(s.name) }),
   ...derive(s),
 });
 
@@ -60,6 +63,7 @@ export async function syncRegistry(db: Db, full = false) {
               status: sql`excluded.status`,
               serverJson: sql`excluded.server_json`,
               registryUpdatedAt: sql`excluded.registry_updated_at`,
+              popularity: sql`case when ${items.popularityCheckedAt} is null then excluded.popularity else ${items.popularity} end`,
               ownerName: sql`excluded.owner_name`,
               ownerAvatar: sql`excluded.owner_avatar`,
               auth: sql`excluded.auth`,
@@ -105,6 +109,7 @@ async function syncVendors(db: Db) {
         websiteUrl: sql`excluded.website_url`,
         kinds: sql`excluded.kinds`,
         serverJson: sql`excluded.server_json`,
+        popularity: sql`case when ${items.popularityCheckedAt} is null then excluded.popularity else ${items.popularity} end`,
         auth: sql`excluded.auth`,
         listed: sql`excluded.listed`,
         featured: sql`excluded.featured`,

@@ -13,7 +13,7 @@ export const SKILL_SOURCES: SkillSource[] = [
   { repo: "getsentry/skills" },
   { repo: "expo/skills" },
   { repo: "remotion-dev/skills" },
-  { repo: "K-Dense-AI/claude-scientific-skills" },
+  { repo: "K-Dense-AI/claude-scientific-skills", community: true },
   { repo: "supabase/agent-skills" },
   { repo: "cloudflare/skills" },
   { repo: "microsoft/skills" },
@@ -24,6 +24,6 @@ export const SKILL_SOURCES: SkillSource[] = [
   { repo: "mongodb/agent-skills" },
   { repo: "firebase/agent-skills" },
   { repo: "stripe/ai" },
-  { repo: "github/awesome-copilot" },
-  { repo: "ComposioHQ/awesome-claude-skills" },
+  { repo: "github/awesome-copilot", community: true },
+  { repo: "ComposioHQ/awesome-claude-skills", community: true },
 ];

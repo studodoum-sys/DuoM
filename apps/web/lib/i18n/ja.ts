@@ -104,7 +104,7 @@ export const ja: Dict = {
     codeUnknown: "コード確認不可",
     codeUnknownTip: "リモートサーバーは作者のマシンで動くため、コードを確認できません。",
     official: "公式",
-    officialTip: "製品を作った会社が提供するサーバーです。",
+    officialTip: "製品を作った会社が自ら提供しています。",
     domainTip: "ドメイン確認済み: レジストリがこの名前空間のドメイン所有を確認しました。",
     githubTip: "レジストリが確認した GitHub アカウント",
     starsShort: "★ {n}",

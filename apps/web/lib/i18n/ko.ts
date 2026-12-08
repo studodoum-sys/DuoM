@@ -104,7 +104,7 @@ export const ko: Dict = {
     codeUnknown: "코드 확인 불가",
     codeUnknownTip: "원격 서버는 제작자의 서버에서 돌아가서 코드를 확인할 수 없어요.",
     official: "공식",
-    officialTip: "제품을 만든 회사가 직접 제공하는 서버예요.",
+    officialTip: "제품을 만든 회사가 직접 제공해요.",
     domainTip: "도메인 확인됨: 레지스트리가 이 네임스페이스의 도메인 소유를 확인했어요.",
     githubTip: "레지스트리가 확인한 GitHub 계정",
     starsShort: "★ {n}",

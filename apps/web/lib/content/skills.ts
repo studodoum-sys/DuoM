@@ -13,7 +13,8 @@ import { allowed, licenseFromField, licenseFromText } from "./license";
 import { frontmatter, scanSkill } from "./skill-scan";
 import { untar, type TarFile } from "./tar";
 
-export type SkillSource = { repo: string; person?: boolean };
+// community: a collection gathered from many authors, so not marked as the company's own.
+export type SkillSource = { repo: string; person?: boolean; community?: boolean };
 
 const MAX_FILES = 150;
 const MAX_SKILL_BYTES = 5 * 1024 * 1024;
@@ -120,6 +121,7 @@ export async function importSkillRepo(db: Db, src: SkillSource, oidc?: string) {
       readmeFetchedAt: new Date(),
       category: classify(`${slug} ${fm.description}`),
       listed: true,
+      featured: !src.person && !src.community,
       signals,
       ...signalSummary(signals),
       stars: count,
@@ -141,6 +143,7 @@ export async function importSkillRepo(db: Db, src: SkillSource, oidc?: string) {
           description: sql`excluded.description`,
           version: sql`excluded.version`,
           websiteUrl: sql`excluded.website_url`,
+          featured: sql`excluded.featured`,
           status: sql`excluded.status`,
           content: sql`excluded.content`,
           license: sql`excluded.license`,

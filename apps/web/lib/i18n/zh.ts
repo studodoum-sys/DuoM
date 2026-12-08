@@ -104,7 +104,7 @@ export const zh: Dict = {
     codeUnknown: "无法查看代码",
     codeUnknownTip: "远程服务器运行在作者的机器上,无法检查其代码。",
     official: "官方",
-    officialTip: "由产品背后的公司提供的服务器。",
+    officialTip: "由产品背后的公司直接提供。",
     domainTip: "域名已验证:注册表已确认该命名空间拥有此域名。",
     githubTip: "经注册表验证的 GitHub 账户",
     starsShort: "★ {n}",

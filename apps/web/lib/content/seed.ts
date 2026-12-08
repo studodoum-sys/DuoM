@@ -3,16 +3,35 @@ import { inArray, sql } from "drizzle-orm";
 import type { Db } from "@/db/client";
 import { items } from "@/db/schema";
 import { signalSummary } from "../derive";
+import { storeIconFrom } from "../icons";
 import type { Signal } from "../signals";
 import { RULES } from "./rules";
 import { STACKS } from "./stacks";
+
+// Each rule and stack shows the logo of the project it is about: the GitHub avatar of that project's organization.
+// Unlisted ids (general rules) show DuoM's own icon.
+const LOGOS: Record<string, string> = {
+  nextjs: "vercel", react: "facebook", typescript: "microsoft", python: "python", fastapi: "fastapi", supabase: "supabase", go: "golang",
+  "nextjs-supabase": "supabase", "nextjs-vercel": "vercel", "nextjs-neon": "neondatabase", "expo-react-native": "expo",
+  "python-fastapi": "fastapi", "web-testing": "microsoft", "github-workflow": "github", "superpowers-workflow": "obra",
+  "stripe-payments": "stripe", "cloudflare-workers": "cloudflare", "sentry-debugging": "getsentry", mongodb: "mongodb",
+  "firebase-app": "firebase", "design-to-code": "figma", "office-documents": "anthropics", "mcp-builder": "modelcontextprotocol",
+  "hugging-face-ml": "huggingface", "gemini-api": "google-gemini", "notion-workspace": "makenotion",
+};
+
+async function logos(ids: string[]) {
+  const got = await Promise.all(ids.map((id) => (LOGOS[id] ? storeIconFrom(`https://github.com/${LOGOS[id]}.png?size=128`).catch(() => null) : null)));
+  return new Map(ids.map((id, i) => [id, got[i] ? { icon: got[i]!.path, iconHash: got[i]!.hash, iconSource: "github" } : { icon: "/duom-mark.png", iconHash: null, iconSource: "duom" }]));
+}
 
 const DUOM = { ownerName: "DUOM", source: "duom", status: "active", kinds: [] as string[], listed: true, featured: false };
 
 export async function seedContent(db: Db) {
   const now = new Date();
+  const logo = await logos([...RULES.map((r) => r.id), ...STACKS.map((s) => s.id)]);
   const rules = RULES.map((r) => ({
     ...DUOM,
+    ...logo.get(r.id)!,
     name: `rule/${r.id}`,
     type: "rule" as const,
     title: r.title,
@@ -39,6 +58,7 @@ export async function seedContent(db: Db) {
     const signals = s.members.flatMap((n) => (known.get(n)?.signals ?? []).map((x) => ({ ...x, evidence: `${known.get(n)!.title}: ${x.evidence}` })));
     return {
       ...DUOM,
+      ...logo.get(s.id)!,
       name: `stack/${s.id}`,
       type: "stack" as const,
       title: s.title,
@@ -73,6 +93,9 @@ export async function seedContent(db: Db) {
         signals: sql`excluded.signals`,
         signalCount: sql`excluded.signal_count`,
         signalLevel: sql`excluded.signal_level`,
+        icon: sql`case when ${items.iconSource} = 'upload' then ${items.icon} else excluded.icon end`,
+        iconHash: sql`case when ${items.iconSource} = 'upload' then ${items.iconHash} else excluded.icon_hash end`,
+        iconSource: sql`case when ${items.iconSource} = 'upload' then ${items.iconSource} else excluded.icon_source end`,
         registryUpdatedAt: sql`case when ${items.content} is distinct from excluded.content then excluded.registry_updated_at else ${items.registryUpdatedAt} end`,
       },
     });
