@@ -74,8 +74,8 @@ export function SignInForm({ github, google, mail, next, kind, turnstile }: { gi
   const level = strength(password);
   const addr = email.trim();
 
-  // Signed up: on to the page they came for, else API keys. Signed in: back where they were.
-  const finish = () => (router.push(up && to === "/" ? "/account/keys" : to), router.refresh());
+  // Back to the page they came for; a new account lands on the home page, where the first-visit tour starts.
+  const finish = () => (router.push(to), router.refresh());
   // Next keeps a visited page's state for back and forward: start over whenever this form is shown again.
   useEffect(
     () => () => {

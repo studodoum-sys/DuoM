@@ -18,7 +18,7 @@ const to = (href: string, text: string) => (
 // Each <h2> becomes an entry in the section list on the left (app/legal.tsx).
 const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
   ko: {
-    updated: "2026년 12월 5일",
+    updated: "2026년 12월 9일",
     body: (
       <>
         <h2>1. 목적과 적용 범위</h2>
@@ -151,6 +151,14 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           <li>보안 취약점을 찾았다면 공개하기 전에 {to("/report", "신고 페이지")}로 먼저 알려 주세요.</li>
         </ul>
 
+        <h2>11-1. 후기 규칙</h2>
+        <ul>
+          <li>이메일을 확인한 회원은 항목마다 별점(1~5)과 후기(500자까지)를 하나씩 남기고, 언제든 고치거나 지울 수 있어요. 후기에는 내 이름이 함께 보여요.</li>
+          <li>욕설, 혐오 표현, 링크, 광고, 써 보지 않은 거짓 후기, 같은 내용 도배는 안 돼요. 올릴 때 자동으로 검사해서 걸리면 올라가지 않아요. 1시간에 5개까지 쓸 수 있어요.</li>
+          <li>다른 회원의 후기는 <strong>신고</strong>할 수 있어요. 운영자가 신고를 검토해서 후기를 숨길 수 있고, 숨길 때는 사유를 남겨요.</li>
+          <li>운영자는 규칙 위반을 확인하기 위해 한 회원이 남긴 후기 전체(숨긴 것 포함)와 정지 기록을 볼 수 있어요.</li>
+        </ul>
+
         <h2>12. 제작자와 아이콘 올리기</h2>
         <ul>
           <li>
@@ -175,6 +183,11 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
         <ul>
           <li>이 약관을 어기면 위반 정도에 따라 경고, 기능 제한, 일시 정지, 계정 해지를 할 수 있어요.</li>
           <li>서비스나 다른 이용자를 지키기 위해 급한 경우가 아니면, 제한하기 전에 사유를 알려요.</li>
+          <li>
+            정지는 7일, 30일, 영구 중 하나예요. 정지된 동안에는 후기를 쓰거나 새 API 키를 만들 수 없고, 그 화면에 정지 사유와 끝나는 날이 보여요. 목록을 보거나
+            검색하는 것은 계속할 수 있어요.
+          </li>
+          <li>모든 정지는 사유, 기간, 처리한 운영자와 함께 기록으로 남고, 해제해도 기록은 지워지지 않아요.</li>
           <li>
             결정에 동의하지 않으면 {to("/report", "신고 페이지")}로 이의를 제기할 수 있고,
             다시 검토해서 답해요.
@@ -225,7 +238,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
     ),
   },
   en: {
-    updated: "December 5, 2026",
+    updated: "December 9, 2026",
     body: (
       <>
         <h2>1. Purpose and scope</h2>
@@ -363,6 +376,14 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           <li>If you find a security hole, please {to("/report", "tell us")} before making it public.</li>
         </ul>
 
+        <h2>11.1 Review rules</h2>
+        <ul>
+          <li>Members with a confirmed email can leave one rating (1 to 5) and review (up to 500 characters) per item, and edit or delete it at any time. Your name is shown with it.</li>
+          <li>No swearing, hate, links, ads, fake reviews of things you haven&apos;t used, or the same text over and over. Reviews are checked automatically when posted and blocked if they break this. Up to 5 reviews an hour.</li>
+          <li>You can <strong>report</strong> another member&apos;s review. We review reports and may hide a review, noting the reason.</li>
+          <li>To check for abuse, admins can see all reviews a member wrote (hidden ones too) and their suspension record.</li>
+        </ul>
+
         <h2>12. Makers and icon uploads</h2>
         <ul>
           <li>
@@ -390,6 +411,11 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
         <ul>
           <li>If you break these terms we may warn you, limit features, suspend you or close your account, depending on how serious it is.</li>
           <li>Unless it&apos;s urgent to protect the service or other users, we tell you why before we act.</li>
+          <li>
+            A suspension lasts 7 days, 30 days or for good. While suspended you can&apos;t post reviews or create API keys, and those screens show the reason and the end
+            date. You can still browse and search.
+          </li>
+          <li>Every suspension is recorded with its reason, period and the admin who acted, and the record stays after it is lifted.</li>
           <li>
             If you disagree, you can appeal through the {to("/report", "report page")}, and we
             review it again and reply.

@@ -8,6 +8,8 @@ import { langAlternates } from "@/lib/i18n/config";
 import { inLang } from "@/lib/translate-page";
 import { CatalogControls } from "@/app/catalog-controls";
 import { ServerList } from "@/app/server-list";
+import { Tour } from "@/app/tour";
+import { getSession } from "@/lib/auth";
 
 export async function generateMetadata() {
   return { alternates: langAlternates("/", await getLang()) };
@@ -20,6 +22,9 @@ export default async function Home({ searchParams }: PageProps<"/[lang]">) {
       <h1 className="sr-only">{t.catalog.heading}</h1>
       <Suspense fallback={<p className="text-muted">{t.common.loading}</p>}>
         <Results searchParams={searchParams} />
+      </Suspense>
+      <Suspense fallback={null}>
+        <FirstVisit />
       </Suspense>
     </div>
   );
@@ -45,4 +50,10 @@ async function Results({ searchParams }: Pick<PageProps<"/[lang]">, "searchParam
       )}
     </div>
   );
+}
+
+// The tour, once per account: right after signing up or the first sign-in with Google or GitHub.
+async function FirstVisit() {
+  const session = await getSession();
+  return session && !(session.user as { onboardedAt?: Date | null }).onboardedAt ? <Tour /> : null;
 }

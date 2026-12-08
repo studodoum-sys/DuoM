@@ -72,6 +72,7 @@ export function ProfileMenu({ name, email, image, admin, maker = false }: { name
   return (
     <div ref={box} className="relative">
       <button
+        data-tour="account"
         aria-label={t.menu.account}
         aria-haspopup="menu"
         aria-expanded={open}

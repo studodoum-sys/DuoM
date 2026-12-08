@@ -42,7 +42,7 @@ function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
 // PIPC guideline's section order. Review it whenever a field, cookie or service is added.
 const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
   ko: {
-    updated: "2026년 12월 5일",
+    updated: "2026년 12월 9일",
     body: (
       <>
         <p>
@@ -75,11 +75,13 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
             ["신고 양식", "이메일, 사유, 항목, 내용", "이메일·사유·내용 필수, 항목 선택"],
             ["제작자 대기 명단", "이메일, 하는 일 소개", "이메일 필수, 소개 선택"],
             ["아이콘 업로드", "올린 이미지", "선택"],
+            ["후기 쓰기", "별점, 후기 내용, 쓴 날짜 (이름이 함께 보여요)", "별점 필수, 내용 선택"],
+            ["이용 제한", "정지 사유, 기간, 처리한 관리자", "운영자가 기록"],
           ]}
         />
         <p>
           Google·GitHub가 발급한 로그인 토큰은 그 계정으로 로그인하는 데 쓰고, 다른 곳에 쓰거나 다른 곳으로 보내지 않아요. 탈퇴하면 함께 지워져요.
-          계정 없이 쓸 때 저장하는 개인정보는 없어요. IP 주소는 요청 한도와 스팸 방지를 위해 서버 메모리에서만 최대 10분 동안 쓰고 저장하지 않아요.
+          계정 없이 쓸 때 저장하는 개인정보는 없어요. IP 주소는 요청 한도와 스팸 방지를 위해 서버 메모리에서만 최대 1시간 동안 쓰고 저장하지 않아요.
         </p>
 
         <h2>3. 보유 기간과 파기</h2>
@@ -163,7 +165,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
         <h2>11. CLI</h2>
         <p>
           {code("npx @duom/cli")}은 설치할 내용을 DuoM API에 묻고, 스킬 파일은 GitHub에서 받아요. 설치 기록과 백업은 내 컴퓨터의 {code("~/.duom")}에만 남고, 내 파일에
-          대한 정보는 DuoM으로 보내지 않아요.
+          대한 정보는 DuoM으로 보내지 않아요. 다만 무엇을 설치했는지는 "DuoM 설치 수" 숫자에만 더해지고, 누가 설치했는지는 남기지 않아요.
         </p>
 
         <h2>12. 시행일과 변경 이력</h2>
@@ -175,7 +177,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
     ),
   },
   en: {
-    updated: "December 5, 2026",
+    updated: "December 9, 2026",
     body: (
       <>
         <p>
@@ -206,14 +208,16 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
             ["Every sign-in", "Session token, IP address, browser (User-Agent), expiry", "Required"],
             ["Creating an API key", "Hash and first few characters of the key, key name, created, last used, expiry", "Required (an empty name becomes the date)"],
             ["Report form", "Email, reason, item, message", "Email, reason and message required, item optional"],
+            ["Writing a review", "Rating, review text, date (shown with your name)", "Rating required, text optional"],
+            ["Suspensions", "Reason, period, the admin who acted", "Recorded by the operator"],
             ["Maker waitlist", "Email, what you make", "Email required, note optional"],
             ["Icon upload", "The image", "Optional"],
           ]}
         />
         <p>
           Sign-in tokens issued by Google or GitHub are used only to sign you in with that account, and are not used for or sent anywhere else. They are
-          deleted with your account. Without an account we store no personal data. Your IP address is used in server memory only, for at most 10 minutes, for rate limits and spam
-          prevention, and is not stored.
+          deleted with your account. Without an account we store no personal data. Your IP address is used in server memory only, for at most an hour, for rate limits, spam
+          prevention and counting each install once, and is not stored.
         </p>
 
         <h2>3. How long we keep it, and deletion</h2>
@@ -297,7 +301,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
         <h2>11. The CLI</h2>
         <p>
           {code("npx @duom/cli")} asks the DuoM API what to install and downloads skill files from GitHub. Its install history and backups stay on your computer in{" "}
-          {code("~/.duom")}; nothing about your files is sent to us.
+          {code("~/.duom")}; nothing about your files is sent to us. Each install adds one to the item's public "DuoM installs" count; who installed it is not kept.
         </p>
 
         <h2>12. Effective date and history</h2>

@@ -1,5 +1,8 @@
-import { connection } from "next/server";
-import { badRequest, guard, keyRequired, notFound, ok } from "@/lib/api-guard";
+import { eq, sql } from "drizzle-orm";
+import { after, connection } from "next/server";
+import { getDb } from "@/db/client";
+import { items } from "@/db/schema";
+import { badRequest, guard, hit, keyRequired, notFound, ok } from "@/lib/api-guard";
 import { getItem, installPlan } from "@/lib/catalog";
 import { CLIENTS, isClient } from "@/lib/install-config";
 
@@ -14,5 +17,9 @@ export async function GET(req: Request, { params }: RouteContext<"/api/v1/instal
   if (!s || s.status !== "active") return notFound();
   if (s.type !== "mcp" && !g.userId) return keyRequired();
   if ((s.type === "mcp" || client) && !isClient(client)) return badRequest(`client must be one of: ${CLIENTS.map((c) => c.id).join(", ")}`);
+  // Counted without who: the address only keeps one machine from counting the same item twice an hour, in memory.
+  const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local";
+  if (hit(`inst:${ip}:${s.name}`, 1, 3_600_000))
+    after(async () => (await getDb()).update(items).set({ duomInstalls: sql`${items.duomInstalls} + 1` }).where(eq(items.name, s.name)).catch(() => {}));
   return ok(await installPlan(s, client));
 }

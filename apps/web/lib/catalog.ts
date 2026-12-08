@@ -76,6 +76,7 @@ export async function listServers(p: ListParams, page: number) {
       weeklyDownloads: items.weeklyDownloads,
       scoredDownloads: items.scoredDownloads,
       installs: items.installs,
+      duomInstalls: items.duomInstalls,
       popularity: items.popularity,
       category: items.category,
       featured: items.featured,

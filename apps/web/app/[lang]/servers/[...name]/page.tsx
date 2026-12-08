@@ -1,3 +1,4 @@
+import { Reviews } from "@/app/reviews";
 import Link from "next/link";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
@@ -60,6 +61,7 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
   const meta: [string, React.ReactNode][] = [
     [t.item.metaCategory, t.categories[s.category]],
     [t.item.metaRuns, s.kinds.map(runLabel).join(", ")],
+    [t.item.metaInstalls, fmt(t.item.installsValue, { n: num(s.duomInstalls, lang) })],
     ...(json.packages?.length
       ? [[t.item.metaPackage, <span key="p" className="font-mono text-[12px]">{json.packages.map((p) => `${source(p.registryType)} ${p.identifier}`).join(", ")}</span>] as [string, React.ReactNode]]
       : []),
@@ -167,6 +169,9 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
           </div>
         </aside>
       </div>
+      <Suspense fallback={null}>
+        <Reviews item={s.name} />
+      </Suspense>
     </article>
   );
 }

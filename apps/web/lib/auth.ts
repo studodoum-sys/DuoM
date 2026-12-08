@@ -47,6 +47,7 @@ function create() {
         role: { type: "string", defaultValue: "user", input: false },
         githubLogin: { type: "string", required: false, input: false },
         marketingOptIn: { type: "boolean", required: false, defaultValue: false, input: true },
+        onboardedAt: { type: "date", required: false, input: false },
       },
     },
     // No account, and no code mailed, for an address that can't receive mail (a made-up Gmail ID, a domain with no

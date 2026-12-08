@@ -112,7 +112,11 @@ export function ServerCard({ s, sort, badge }: { s: CardRow; sort: string; badge
   const run = s.type === "mcp" ? s.kinds?.map(runLabel)[0] : null;
   const tag = run ? (run === "Remote" ? t.catalog.remote : run) : s.category && s.category !== "other" ? t.categories[s.category] : null;
   const meta = [
-    s.signalCount > 0 && <SignalBadge key="r" count={s.signalCount} level={s.signalLevel} />,
+    s.signalCount > 0 && (
+      <span key="r" data-tour="risk">
+        <SignalBadge count={s.signalCount} level={s.signalLevel} />
+      </span>
+    ),
     tag && <span key="t">{tag}</span>,
     s.stars != null && s.type !== "skill" && <span key="s">{fmt(t.card.starsShort, { n: compact(s.stars, lang) })}</span>,
     !!s.weeklyDownloads && (
@@ -120,9 +124,10 @@ export function ServerCard({ s, sort, badge }: { s: CardRow; sort: string; badge
         {fmt(t.card.downloadsShort, { n: compact(s.weeklyDownloads, lang) })}
       </span>
     ),
+    s.duomInstalls > 0 && <span key="i">{fmt(t.card.duomInstallsShort, { n: compact(s.duomInstalls, lang) })}</span>,
   ].filter(Boolean);
   return (
-    <div className="fade-in group relative flex flex-col rounded-card border border-line bg-surface p-4 transition-colors duration-150 hover:border-muted/50">
+    <div data-tour="card" className="fade-in group relative flex flex-col rounded-card border border-line bg-surface p-4 transition-colors duration-150 hover:border-muted/50">
       <div className="flex min-w-0 items-center gap-3">
         <ServerIcon icon={s.icon} name={s.name} title={s.title} size={40} />
         <div className="min-w-0 flex-1 leading-tight">

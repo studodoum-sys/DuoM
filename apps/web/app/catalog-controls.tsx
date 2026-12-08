@@ -95,6 +95,7 @@ export function CatalogControls({ params, total }: { params: ListParams; total: 
             <path d="m20 20-3.5-3.5" />
           </svg>
           <input
+            data-tour="search"
             type="search"
             value={q}
             onChange={(e) => setQ(e.target.value)}

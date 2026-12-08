@@ -1,8 +1,9 @@
-import { desc, inArray } from "drizzle-orm";
+import { desc, eq, inArray } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getAccountsDb, getDb } from "@/db/client";
-import { items, requests, user } from "@/db/schema";
+import { items, requests, reviews, user } from "@/db/schema";
+import Link from "next/link";
 import { getSession } from "@/lib/auth";
 import { ago } from "@/lib/format";
 import { fmt } from "@/lib/i18n/config";
@@ -10,6 +11,7 @@ import { getLang, getT } from "@/lib/i18n/server";
 import { isAdmin } from "@/lib/permissions";
 import { ticket, type ReportReason } from "@/lib/requests";
 import { setHidden, setMaker } from "./actions";
+import { ReviewHideForm } from "./review-hide-form";
 
 export async function generateMetadata() {
   return { title: (await getT()).meta.admin };
@@ -32,6 +34,14 @@ async function Inbox() {
   const rows = await db.select().from(requests).orderBy(desc(requests.createdAt)).limit(300);
   const reports = rows.filter((r) => r.kind === "report");
   const waitlist = rows.filter((r) => r.kind === "waitlist");
+  const flags = rows.filter((r) => r.kind === "review");
+  const flagged = flags.length
+    ? await db
+        .select({ id: reviews.id, item: reviews.item, body: reviews.body, rating: reviews.rating, hiddenAt: reviews.hiddenAt, userId: reviews.userId, email: user.email })
+        .from(reviews)
+        .innerJoin(user, eq(user.id, reviews.userId))
+        .where(inArray(reviews.id, [...new Set(flags.map((r) => Number(r.item)))]))
+    : [];
   const names = [...new Set(reports.map((r) => r.item).filter((x): x is string => !!x))];
   // shortcut: newest 300 accounts, no search; add search when there are more.
   const accounts = await db
@@ -76,6 +86,26 @@ async function Inbox() {
         </ul>
       </section>
       <section className="space-y-3">
+        <h2 className="text-[17px] font-semibold">{fmt(t.admin.reviewReports, { n: flagged.length })}</h2>
+        {flagged.length === 0 && <p className="text-muted">{t.admin.noReports}</p>}
+        <ul className="divide-y divide-line rounded-card border border-line">
+          {flagged.map((r) => (
+            <li key={r.id} className="space-y-1 px-4 py-3 text-[14px]">
+              <div className="flex flex-wrap items-center gap-x-3 text-muted">
+                <span>{"★".repeat(r.rating)}</span>
+                <span className="font-mono text-fg">{r.item}</span>
+                <Link href={`/admin/user/${r.userId}`} className="underline">
+                  {r.email}
+                </Link>
+                <span>{fmt(t.admin.flaggedTimes, { n: flags.filter((x) => Number(x.item) === r.id).length })}</span>
+              </div>
+              <p className="whitespace-pre-wrap">{r.body || "—"}</p>
+              <ReviewHideForm id={r.id} hidden={!!r.hiddenAt} t={t} />
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section className="space-y-3">
         <h2 className="text-[17px] font-semibold">{fmt(t.admin.waitlist, { n: waitlist.length })}</h2>
         {waitlist.length === 0 && <p className="text-muted">{t.admin.nobody}</p>}
         <ul className="divide-y divide-line rounded-card border border-line">
@@ -100,7 +130,9 @@ async function Inbox() {
         <ul className="divide-y divide-line rounded-card border border-line">
           {accounts.map((a) => (
             <li key={a.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 text-[14px]">
-              <span>{a.email}</span>
+              <Link href={`/admin/user/${a.id}`} className="underline">
+                {a.email}
+              </Link>
               {a.name && <span className="text-muted">{a.name}</span>}
               <span className="rounded-full border border-line px-2 text-[12px] text-muted">{t.admin.roles[a.role as keyof typeof t.admin.roles] ?? a.role}</span>
               <span className="ml-auto text-muted" suppressHydrationWarning>
@@ -129,3 +161,4 @@ function MakerButton({ a, t }: { a: { id: string; role: string }; t: Awaited<Ret
     </form>
   );
 }
+

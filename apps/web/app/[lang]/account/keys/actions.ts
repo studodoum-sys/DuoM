@@ -9,6 +9,7 @@ import { getSession } from "@/lib/auth";
 import { mailConfigured } from "@/lib/mail";
 import { fmt } from "@/lib/i18n/config";
 import { actionT } from "@/lib/i18n/server";
+import { activeSuspension } from "@/lib/suspension";
 
 // The keys page exists once per language.
 const refresh = () => revalidatePath("/[lang]/account/keys", "page");
@@ -21,6 +22,8 @@ export async function createKeyAction(_: CreateState, form: FormData): Promise<C
   const session = await getSession();
   if (!session) return { error: t.keys.signInFirst };
   if (!session.user.emailVerified) return { error: mailConfigured() ? t.keys.verifyFirst : t.keys.verifyUnavailable };
+  const ban = await activeSuspension(session.user.id);
+  if (ban) return { error: fmt(ban.until ? t.reviews.suspendedUntil : t.reviews.suspendedForever, { date: ban.until?.toISOString().slice(0, 10) ?? "", reason: ban.reason }) };
   // No name given: one is made from the date, so the button never has to be disabled.
   const name = String(form.get("name") ?? "").trim().slice(0, 60) || fmt(t.keys.autoName, { date: new Date().toISOString().slice(0, 10) });
   const days = { "30": 30, "90": 90, never: null }[String(form.get("expires"))];

@@ -4,7 +4,7 @@ import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { getAccountsDb, getDb } from "@/db/client";
 import { and, inArray } from "drizzle-orm";
-import { items, user } from "@/db/schema";
+import { items, reviews, suspensions, user } from "@/db/schema";
 import { getSession } from "@/lib/auth";
 import { revalidateCatalog } from "@/lib/catalog";
 import { isAdmin } from "@/lib/permissions";
@@ -32,4 +32,45 @@ export async function setMaker(f: FormData) {
     .set({ role: f.get("maker") === "1" ? "maker" : "user", updatedAt: new Date() })
     .where(and(eq(user.id, id), inArray(user.role, ["user", "maker"])));
   revalidatePath("/admin");
+}
+
+const adminOnly = async () => {
+  const session = await getSession();
+  if (!isAdmin(session?.user)) throw new Error("forbidden");
+  return session!.user;
+};
+const refreshAdmin = () => revalidatePath("/[lang]/admin", "layout");
+
+// Hide a review (with the reason the writer is told), or show it again.
+export async function setReviewHidden(f: FormData) {
+  await adminOnly();
+  const hide = f.get("hide") === "1";
+  const db = await getAccountsDb();
+  await db
+    .update(reviews)
+    .set({ hiddenAt: hide ? new Date() : null, hiddenReason: hide ? String(f.get("reason") ?? "").slice(0, 300) || null : null })
+    .where(eq(reviews.id, Number(f.get("id"))));
+  refreshAdmin();
+  revalidatePath("/[lang]", "layout");
+}
+
+// Suspend an account for 7 or 30 days or for good, with a reason the user sees. Admin accounts can't be suspended here.
+export async function suspendUser(f: FormData) {
+  const me = await adminOnly();
+  const id = String(f.get("id") ?? "");
+  const reason = String(f.get("reason") ?? "").trim().slice(0, 500);
+  const days = { "7": 7, "30": 30, forever: null }[String(f.get("days"))];
+  if (!reason || days === undefined || id === me.id) return;
+  const db = await getAccountsDb();
+  const [target] = await db.select({ role: user.role }).from(user).where(eq(user.id, id));
+  if (!target || isAdmin(target)) return;
+  await db.insert(suspensions).values({ userId: id, reason, until: days ? new Date(Date.now() + days * 86_400_000) : null, byUserId: me.id });
+  refreshAdmin();
+}
+
+export async function liftSuspension(f: FormData) {
+  await adminOnly();
+  const db = await getAccountsDb();
+  await db.update(suspensions).set({ liftedAt: new Date() }).where(eq(suspensions.id, Number(f.get("id"))));
+  refreshAdmin();
 }

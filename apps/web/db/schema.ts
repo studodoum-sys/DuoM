@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { boolean, customType, index, integer, jsonb, pgTable, primaryKey, real, serial, text, timestamp } from "drizzle-orm/pg-core";
+import { boolean, customType, index, integer, jsonb, pgTable, primaryKey, real, serial, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 import type { ServerJson } from "../lib/install-config";
 import type { Signal } from "../lib/signals";
 
@@ -64,6 +64,7 @@ export const items = pgTable(
     installs: integer(), // skills: all-time installs counted by skills.sh, per skill (repo stars are shared by every skill of a repo)
     popularity: real().notNull().default(0),
     popularityCheckedAt: timestamp({ withTimezone: true }),
+    duomInstalls: integer().notNull().default(0), // installs and starts through the DuoM CLI, counted without who (app/api/v1/install)
   },
   (t) => [
     index("servers_popularity_index").on(t.popularity),
@@ -95,6 +96,7 @@ export const user = pgTable("user", {
   image: text(),
   githubLogin: text(), // from the GitHub profile; used to match io.github.<login>/ server namespaces
   marketingOptIn: boolean().notNull().default(false), // optional box at sign-up: product news by email
+  onboardedAt: timestamp({ withTimezone: true }), // finished or closed the first-visit tour (app/tour.tsx)
   role: text().notNull().default("user"), // user | maker | moderator | admin | super_admin (plan §6); maker is set by an admin
   createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
@@ -184,3 +186,35 @@ export const files = pgTable("files", {
   type: text().notNull(),
   body: bytea().notNull(),
 });
+
+// Star ratings and short reviews, one per account and item. Checked before saving (lib/moderation.ts); an admin can hide one.
+export const reviews = pgTable(
+  "reviews",
+  {
+    id: serial().primaryKey(),
+    item: text().notNull(),
+    userId: text().notNull().references(() => user.id, { onDelete: "cascade" }),
+    rating: integer().notNull(), // 1..5
+    body: text().notNull().default(""),
+    hiddenAt: timestamp({ withTimezone: true }),
+    hiddenReason: text(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex().on(t.item, t.userId), index().on(t.userId)],
+);
+
+// Every suspension stays on record (who, why, until when, lifted or not): the user sees theirs, admins see all.
+export const suspensions = pgTable(
+  "suspensions",
+  {
+    id: serial().primaryKey(),
+    userId: text().notNull().references(() => user.id, { onDelete: "cascade" }),
+    reason: text().notNull(),
+    until: timestamp({ withTimezone: true }), // null = permanent
+    byUserId: text().notNull(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    liftedAt: timestamp({ withTimezone: true }),
+  },
+  (t) => [index().on(t.userId)],
+);

@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { Reviews } from "@/app/reviews";
 import Link from "next/link";
 import { isBot } from "@/lib/bot";
 import { notFound } from "next/navigation";
@@ -53,6 +55,7 @@ export async function ItemDetail({ name: pending }: { name: Promise<string> }) {
             </div>
             <div className="flex flex-wrap items-center gap-x-3 text-muted">
               <span>{fmt(t.card.by, { owner: s.ownerName })}</span>
+              <span>{fmt(t.item.installsValue, { n: num(s.duomInstalls, lang) })}</span>
               {repo && (
                 <a href={repo} {...ext} className="hover:text-fg">
                   {t.item.repository}
@@ -165,6 +168,9 @@ export async function ItemDetail({ name: pending }: { name: Promise<string> }) {
           <SignalsPanel signals={s.signals} count={s.signalCount} level={s.signalLevel} type={type} note={NOTE[type]} />
         </aside>
       </div>
+      <Suspense fallback={null}>
+        <Reviews item={s.name} />
+      </Suspense>
     </article>
   );
 }
