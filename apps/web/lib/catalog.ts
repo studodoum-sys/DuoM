@@ -56,7 +56,7 @@ export const CATALOG_TAG = "catalog";
 export async function listServers(p: ListParams, page: number) {
   "use cache";
   cacheTag(CATALOG_TAG);
-  cacheLife("hours");
+  cacheLife("days"); // jobs call revalidateCatalog() when the data changes, so a long life only saves database wake-ups
   const db = await getDb();
   const rows = await db
     .select({
@@ -92,7 +92,7 @@ export type CardRow = Awaited<ReturnType<typeof listServers>>["rows"][number];
 export async function countServers(p: ListParams) {
   "use cache";
   cacheTag(CATALOG_TAG);
-  cacheLife("hours");
+  cacheLife("days"); // jobs call revalidateCatalog() when the data changes, so a long life only saves database wake-ups
   const db = await getDb();
   const [{ n }] = await db.select({ n: count() }).from(items).where(where(p));
   return n;

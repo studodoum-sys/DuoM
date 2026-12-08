@@ -23,7 +23,10 @@ jobs:
           drain() { for i in $(seq 1 "${2:-60}"); do r=$(call "$1"); echo "$1 #$i $r" | cut -c1-300; n=$(echo "$r" | jq -r '.remaining // 0' 2>/dev/null || echo 0); [ "$n" = "0" ] && break; done; return 0; }
           call sync | cut -c1-300
           call content | cut -c1-300
-          drain popularity
-          drain icons
-          # About 4 minutes and ~2,800 descriptions per round; 6 rounds per language keeps the Gemini daily quota in reach.
-          for l in ko ja zh; do drain "translate?lang=$l" 6; done
+          # Neon free plan: 100 compute-hours a month. Heavy jobs run on Mondays and Thursdays only, in short drains.
+          if [ "$(date +%u)" = "1" ] || [ "$(date +%u)" = "4" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            drain popularity 15
+            drain icons 5
+          fi
+          # About 4 minutes and ~2,800 descriptions per round.
+          for l in ko ja zh; do drain "translate?lang=$l" 1; done
