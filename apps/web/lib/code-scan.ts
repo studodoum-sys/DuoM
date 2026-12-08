@@ -20,6 +20,10 @@ const OBF_NAMES = /\b_0x[0-9a-f]{4,}\b/gi;
 // In code, not in a string: the command must be handed to a process runner, the secret file actually read.
 const RUNS = /\b(exec|execSync|spawn|spawnSync|execFile|execFileSync)\s*\(/;
 const READS = /\b(readFile|readFileSync|createReadStream)\s*\(/;
+// Security tools quote these patterns in comments, tests and example strings: only code that runs counts.
+const NOT_RUN = /(^|\/)(tests?|__tests__|spec|fixtures?|examples?|demo)(\/|$)|\.(test|spec)\.[cm]?[jt]s$|(^|\/)demo\.[cm]?js$/i;
+const COMMENT_LINE = /^\s*(\/\/|\*|\/\*)/;
+const STRINGS = /(["'`])(?:\\.|(?!\1)[^\\])*\1/g;
 const cut = (s: string) => (s.length > 120 ? `${s.slice(0, 117)}...` : s).trim();
 
 // Pure: what the package's files and package.json scripts show.
@@ -33,15 +37,17 @@ export function scanPackage(files: CodeFile[], scripts: Record<string, string> =
     if (PIPE_RUN.test(cmd)) add({ ruleId: "code.pipe-run", severity: "high", message: "Downloads a script from the internet and runs it", evidence: `package.json ${hook}: ${cut(cmd)}` });
     add({ ruleId: "code.install-script", severity: "low", message: "Runs its own script while being installed", evidence: `package.json ${hook}: ${cut(cmd)}` });
   }
-  for (const f of files.filter((f) => CODE.test(f.path))) {
+  for (const f of files.filter((f) => CODE.test(f.path) && !NOT_RUN.test(f.path))) {
     // javascript-obfuscator output names everything _0x1a2b; bundlers (esbuild, terser) do not.
     if ((f.text.match(OBF_NAMES)?.length ?? 0) > 100)
       add({ ruleId: "code.obfuscated", severity: "medium", message: "Has obfuscated code that is hard to review", evidence: f.path });
     f.text.split("\n").forEach((line, i) => {
       if (line.length > 2000) return; // minified bundles: one line holds everything, so same-line rules would mean nothing
+      if (COMMENT_LINE.test(line)) return;
       const at = `${f.path}:${i + 1}: ${cut(line)}`;
-      if (DECODE_RUN.test(line)) add({ ruleId: "code.decode-exec", severity: "high", message: "Decodes hidden text and runs it as code", evidence: at });
-      if (PIPE_RUN.test(line) && RUNS.test(line)) add({ ruleId: "code.pipe-run", severity: "high", message: "Downloads a script from the internet and runs it", evidence: at });
+      const code = line.replace(STRINGS, '""');
+      if (DECODE_RUN.test(code)) add({ ruleId: "code.decode-exec", severity: "high", message: "Decodes hidden text and runs it as code", evidence: at });
+      if (PIPE_RUN.test(line) && RUNS.test(code)) add({ ruleId: "code.pipe-run", severity: "high", message: "Downloads a script from the internet and runs it", evidence: at });
       if (SENDER.test(line) && SECRET.test(line) && READS.test(line)) add({ ruleId: "code.exfil", severity: "high", message: "Sends secret files (.env, SSH or cloud keys) to a network address", evidence: at });
     });
   }
