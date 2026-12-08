@@ -22,10 +22,10 @@ const input = "h-11 w-full rounded-xl border border-line bg-bg px-4 text-[15px] 
 const primary = "press h-11 w-full rounded-full bg-fg text-[15px] font-medium text-bg hover:bg-fg/90 disabled:opacity-50";
 const secondary = "press h-11 w-full rounded-full border border-line text-[15px] hover:bg-surface disabled:opacity-50";
 
-// Sign in and sign up on one card, kept short: email and password only (name and the rest come later in Settings).
-// Sign-up is three steps: details and consents → the 6-digit code mailed to the address (with mail set up, an
-// unconfirmed email account can't sign in) → done. What was typed stays when anything fails or the user goes back.
-type Step = "form" | "code" | "done";
+// Sign-in (/sign-in) and sign-up (/sign-up), one column: the email first, then the next step. Sign-in asks for the
+// password; sign-up asks for a password and the consents, then the 6-digit code mailed to the address (with mail set
+// up, an unconfirmed email account can't sign in). What was typed stays when anything fails or the user goes back.
+type Step = "email" | "password" | "code" | "done";
 
 function strength(p: string) {
   if (p.length < 10) return 0;
@@ -43,12 +43,16 @@ function Eye({ open }: { open: boolean }) {
   );
 }
 
-export function SignInForm({ github, google, mail, next, initial = "in" }: { github: boolean; google: boolean; mail: boolean; next: string; initial?: "in" | "up" }) {
+const field = "h-11 w-full rounded-lg border border-line bg-bg px-3.5 text-[15px] text-fg placeholder:text-muted/70 focus:border-accent focus:outline-none aria-[invalid=true]:border-sev-high";
+const go = "press h-11 w-full rounded-lg bg-accent text-[15px] font-medium text-on-accent hover:opacity-90 disabled:opacity-50";
+const tile = "press flex h-[88px] flex-col items-center justify-center gap-2 rounded-lg border border-line text-[15px] hover:bg-surface disabled:opacity-50";
+
+export function SignInForm({ github, google, mail, next, kind }: { github: boolean; google: boolean; mail: boolean; next: string; kind: "in" | "up" }) {
   const router = useRouter();
   const { t } = useI18n();
   const s = t.signIn;
-  const [mode, setMode] = useState<"in" | "up">(initial);
-  const [step, setStep] = useState<Step>("form");
+  const up = kind === "up";
+  const [step, setStep] = useState<Step>("email");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [emailError, setEmailError] = useState<React.ReactNode>("");
@@ -60,126 +64,116 @@ export function SignInForm({ github, google, mail, next, initial = "in" }: { git
   const [agree, setAgree] = useState({ terms: false, privacy: false, age: false, marketing: false });
   const [code, setCode] = useState("");
   const to = safeNext(next);
+  const q = next !== "/" ? `?next=${encodeURIComponent(next)}` : "";
   const required = agree.terms && agree.privacy && agree.age;
   const all = required && agree.marketing;
   const level = strength(password);
+  const addr = email.trim();
 
   const finish = () => (router.push(to), router.refresh());
-  const sendCode = (addr: string) => authClient.emailOtp.sendVerificationOtp({ email: addr, type: "email-verification" });
+  const sendCode = () => authClient.emailOtp.sendVerificationOtp({ email: addr, type: "email-verification" });
   const emailMsg = (p: string | null | undefined) => (p === "format" ? s.emailFormat : p === "mailbox" ? s.emailMailbox : p === "domain" ? s.emailDomain : "");
-  const switchTo = (m: "in" | "up") => (setMode(m), setError(""), setEmailError(""), setPasswordError(""));
 
-  async function submit(e: React.FormEvent<HTMLFormElement>) {
+  function toPassword(e: React.FormEvent) {
     e.preventDefault();
-    const addr = email.trim();
+    const p = shapeProblem(addr);
+    const msg = up ? emailMsg(p) : p === "format" ? s.emailFormat : "";
+    setEmailError(msg);
+    if (!msg) setStep("password");
+  }
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
     setError("");
-    const shape = shapeProblem(addr);
-    const pw = password.length < 10 ? s.passwordShort : "";
-    setEmailError(mode === "up" ? emailMsg(shape) : shape === "format" ? s.emailFormat : "");
-    setPasswordError(mode === "up" ? pw : "");
-    if ((mode === "up" && (shape || pw)) || shape === "format") return;
-    if (mode === "up" && !required) return setError(s.needAgree);
+    if (up && password.length < 10) return setPasswordError(s.passwordShort);
+    if (up && !required) return setError(s.needAgree);
     setBusy(true);
-    const res =
-      mode === "in"
-        ? await authClient.signIn.email({ email: addr, password })
-        : await authClient.signUp.email({ email: addr, password, name: addr.split("@")[0], marketingOptIn: agree.marketing } as Parameters<typeof authClient.signUp.email>[0]);
+    const res = up
+      ? await authClient.signUp.email({ email: addr, password, name: addr.split("@")[0], marketingOptIn: agree.marketing } as Parameters<typeof authClient.signUp.email>[0])
+      : await authClient.signIn.email({ email: addr, password });
     if (res.error) {
       setBusy(false);
       const c = res.error.code ?? "";
-      if (c.startsWith("EMAIL_")) return setEmailError(emailMsg(c.slice(6).toLowerCase()));
-      if (c === "USER_ALREADY_EXISTS" || c === "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL")
-        return setEmailError(
-          <>
-            {s.emailExists}{" "}
-            <button type="button" className="underline" onClick={() => switchTo("in")}>
-              {s.signIn}
-            </button>
-          </>,
+      if (c.startsWith("EMAIL_")) return setStep("email"), setEmailError(emailMsg(c.slice(6).toLowerCase()));
+      if (c.startsWith("USER_ALREADY_EXISTS"))
+        return (
+          setStep("email"),
+          setEmailError(
+            <>
+              {s.emailExists}{" "}
+              <Link href={`/sign-in${q}`} className="underline">
+                {s.signIn}
+              </Link>
+            </>,
+          )
         );
       // An email account that never confirmed its address: send a new code and ask for it.
-      if (mode === "in" && res.error.status === 403 && mail) {
-        await sendCode(addr);
+      if (!up && res.error.status === 403 && mail) {
+        await sendCode();
         setNote(fmt(s.notVerified, { email: addr }));
         return setStep("code");
       }
-      return setError(res.error.status === 429 ? s.tryLater : mode === "in" ? s.failed : s.signUpFailed);
+      return setError(res.error.status === 429 ? s.tryLater : up ? s.signUpFailed : s.failed);
     }
-    if (mode === "up" && mail) {
-      const sent = await sendCode(addr);
+    if (up && mail) {
+      const sent = await sendCode();
       setBusy(false);
       if (sent.error) return setError(s.tryLater);
       setNote(fmt(s.codeSent, { email: addr }));
       return setStep("code");
     }
     setBusy(false);
-    if (mode === "up") return setStep("done");
+    if (up) return setStep("done");
     finish();
   }
 
   async function check(otp: string) {
     setBusy(true);
     setError("");
-    const res = await authClient.emailOtp.verifyEmail({ email: email.trim(), otp });
+    const res = await authClient.emailOtp.verifyEmail({ email: addr, otp });
     if (res.error) {
       setBusy(false);
       setCode("");
       return setError(res.error.status === 429 ? s.tryLater : s.badCode);
     }
     // Usually signed in by the confirmation itself; signing in again covers servers set up without it.
-    if (!(await authClient.getSession()).data) await authClient.signIn.email({ email: email.trim(), password });
+    if (!(await authClient.getSession()).data) await authClient.signIn.email({ email: addr, password });
     setBusy(false);
-    if (mode === "up") return setStep("done");
+    if (up) return setStep("done");
     finish();
   }
 
-  const steps = mode === "up" && (
-    <ol className="flex items-center gap-2 text-[12px]" aria-label={s.stepsLabel}>
-      {s.steps.map((label, i) => {
-        const at = ["form", "code", "done"].indexOf(step);
-        const state = i < at ? "done" : i === at ? "now" : "todo";
-        return (
-          <li key={label} className="flex flex-1 items-center gap-2" aria-current={state === "now" ? "step" : undefined}>
-            <span className={`grid size-6 shrink-0 place-items-center rounded-full text-[11px] font-semibold ${state === "todo" ? "border border-line text-muted" : "bg-fg text-bg"}`}>
-              {state === "done" ? "✓" : i + 1}
-            </span>
-            <span className={state === "todo" ? "text-muted" : "font-medium"}>{label}</span>
-            {i < 2 && <span className="h-px flex-1 bg-line" />}
-          </li>
-        );
-      })}
-    </ol>
-  );
-
   const alert = error && (
-    <p role="alert" className="rounded-lg border border-sev-high/30 bg-sev-high/5 px-3 py-2 text-[13px] text-sev-high">
+    <p role="alert" className="text-[13px] text-sev-high">
       {error}
     </p>
   );
-  const fieldError = (id: string, msg: React.ReactNode) =>
-    msg ? (
-      <p id={id} role="alert" className="text-[13px] text-sev-high">
-        {msg}
-      </p>
-    ) : null;
-  const tag = (req: boolean) => (
-    <span className={`mr-1.5 rounded px-1.5 py-px text-[11px] font-medium ${req ? "bg-fg text-bg" : "border border-line text-muted"}`}>{req ? s.tagRequired : s.tagOptional}</span>
+  const head = (title: string, sub: string) => (
+    <div className="space-y-1 text-center">
+      <h1 className="text-[24px] font-semibold leading-tight">{title}</h1>
+      <p className="text-[22px] font-semibold leading-tight text-muted">{sub}</p>
+    </div>
+  );
+  // The address in use, with a way back to change it.
+  const chosen = (
+    <p className="flex items-center justify-between rounded-lg bg-surface px-3.5 py-2.5 text-[14px]">
+      <span className="truncate">{addr}</span>
+      <button type="button" className="ml-3 shrink-0 text-muted underline hover:text-fg" onClick={() => (setStep("email"), setError(""))}>
+        {s.change}
+      </button>
+    </p>
   );
 
   if (step === "done")
     return (
-      <div className="space-y-6">
-        {steps}
-        <div className="space-y-2 text-center">
-          <div className="mx-auto grid size-14 place-items-center rounded-full bg-fg text-[26px] text-bg">✓</div>
-          <h2 className="text-[20px] font-semibold">{s.doneH}</h2>
-          <p className="text-[14px] text-muted">{s.doneBody}</p>
-        </div>
+      <div className="space-y-8">
+        {head(s.doneH, s.doneSub)}
+        <p className="text-center text-[14px] text-muted">{s.doneBody}</p>
         <div className="space-y-2.5">
-          <Link href="/account/keys" className={`${primary} grid place-items-center`}>
+          <Link href="/account/keys" className={`${go} grid place-items-center`}>
             {s.doneKeys}
           </Link>
-          <button className={secondary} onClick={finish}>
+          <button className={`${tile} h-11 w-full flex-row`} onClick={finish}>
             {s.doneHome}
           </button>
         </div>
@@ -188,43 +182,31 @@ export function SignInForm({ github, google, mail, next, initial = "in" }: { git
 
   if (step === "code")
     return (
-      <div className="space-y-5">
-        {steps}
-        <div className="space-y-1.5">
-          <h2 className="text-[20px] font-semibold">{s.verifyH}</h2>
-          <p className="text-[14px] text-muted">{note}</p>
-        </div>
-        <label className="block space-y-1.5">
-          <span className="text-[13px] font-medium">{s.codeLabel}</span>
-          <input
-            value={code}
-            onChange={(e) => {
-              const v = e.target.value.replace(/\D/g, "").slice(0, 6);
-              setCode(v);
-              setError("");
-              if (v.length === 6) check(v);
-            }}
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            autoFocus
-            disabled={busy}
-            aria-invalid={!!error}
-            className={`${input} h-14 text-center font-mono text-[26px] tracking-[0.6em] aria-[invalid=true]:border-sev-high`}
-          />
-        </label>
+      <div className="space-y-6">
+        {head(s.verifyH, s.verifySub)}
+        <p className="text-center text-[14px] text-muted">{note}</p>
+        <input
+          value={code}
+          onChange={(e) => {
+            const v = e.target.value.replace(/\D/g, "").slice(0, 6);
+            setCode(v);
+            setError("");
+            if (v.length === 6) check(v);
+          }}
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          autoFocus
+          disabled={busy}
+          aria-label={s.codeLabel}
+          aria-invalid={!!error}
+          className={`${field} h-14 text-center font-mono text-[26px] tracking-[0.6em]`}
+        />
         {alert}
         <p className="flex justify-between text-[13px] text-muted" aria-live="polite">
-          <button
-            className="underline hover:text-fg"
-            disabled={busy}
-            onClick={async () => {
-              setError("");
-              setNote((await sendCode(email.trim())).error ? s.tryLater : `${s.resent} ${fmt(s.codeSent, { email: email.trim() })}`);
-            }}
-          >
+          <button className="underline hover:text-fg" disabled={busy} onClick={async () => (setError(""), setNote((await sendCode()).error ? s.tryLater : `${s.resent} ${fmt(s.codeSent, { email: addr })}`))}>
             {busy ? s.oneMoment : s.resend}
           </button>
-          <button className="underline hover:text-fg" onClick={() => (setStep("form"), setCode(""), setError(""))}>
+          <button className="underline hover:text-fg" onClick={() => (setStep("email"), setCode(""), setError(""))}>
             {s.otherEmail}
           </button>
         </p>
@@ -232,137 +214,139 @@ export function SignInForm({ github, google, mail, next, initial = "in" }: { git
     );
 
   return (
-    <div className="space-y-5">
-      <div role="tablist" className="grid grid-cols-2 rounded-full border border-line p-1 text-[14px]">
-        {(["in", "up"] as const).map((m) => (
-          <button key={m} role="tab" aria-selected={mode === m} className={`press h-9 rounded-full ${mode === m ? "bg-fg font-medium text-bg" : "text-muted hover:text-fg"}`} onClick={() => switchTo(m)}>
-            {m === "in" ? s.signIn : s.create}
+    <div className="space-y-8">
+      {head(s.tagline, up ? s.upSub : s.inSub)}
+      {step === "email" ? (
+        <form onSubmit={toPassword} className="space-y-4" noValidate>
+          <div className="space-y-1.5">
+            <label htmlFor="auth-email" className="block text-[13px] text-muted">
+              {s.email}
+            </label>
+            <input
+              id="auth-email"
+              type="email"
+              autoComplete="email"
+              autoFocus
+              placeholder={s.emailPlaceholder}
+              value={email}
+              onChange={(e) => (setEmail(e.target.value), setEmailError(""))}
+              aria-invalid={!!emailError}
+              aria-describedby="auth-email-msg"
+              className={field}
+            />
+            <p id="auth-email-msg" className={`text-[13px] ${emailError ? "text-sev-high" : "text-muted"}`} role={emailError ? "alert" : undefined}>
+              {emailError || (up ? s.emailHintUp : "")}
+            </p>
+          </div>
+          <button className={go} disabled={!addr}>
+            {s.continue}
           </button>
-        ))}
-      </div>
-      {mode === "up" && <p className="rounded-xl bg-surface px-4 py-3 text-center text-[13px]">🎁 {s.benefit}</p>}
-      {steps}
+        </form>
+      ) : (
+        <form onSubmit={submit} className="space-y-4" noValidate>
+          {chosen}
+          <div className="space-y-1.5">
+            <label htmlFor="auth-pw" className="block text-[13px] text-muted">
+              {s.password}
+            </label>
+            <div className="relative">
+              <input
+                id="auth-pw"
+                type={show ? "text" : "password"}
+                autoFocus
+                value={password}
+                onChange={(e) => (setPassword(e.target.value), setPasswordError(""))}
+                autoComplete={up ? "new-password" : "current-password"}
+                aria-invalid={!!passwordError}
+                aria-describedby="auth-pw-msg"
+                className={`${field} pr-12`}
+              />
+              <button type="button" className="absolute inset-y-0 right-0 grid w-12 place-items-center text-muted hover:text-fg" onClick={() => setShow(!show)} aria-pressed={show} aria-label={show ? s.hide : s.show}>
+                <Eye open={show} />
+              </button>
+            </div>
+            <div id="auth-pw-msg" className="space-y-1.5">
+              {passwordError && (
+                <p role="alert" className="text-[13px] text-sev-high">
+                  {passwordError}
+                </p>
+              )}
+              {up && (
+                <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[12px]">
+                  {[
+                    [password.length >= 10, s.rule10],
+                    [/[A-Za-z]/.test(password) && /[\d\W_]/.test(password), s.ruleMix],
+                  ].map(([ok, label]) => (
+                    <li key={String(label)} className={ok ? "text-fg" : "text-muted"}>
+                      {ok ? "✓" : "○"} {label}
+                    </li>
+                  ))}
+                  {password && <li className="ml-auto text-muted">{s.strength[level]}</li>}
+                </ul>
+              )}
+            </div>
+          </div>
+          {!up && mail && (
+            <p className="-mt-2 text-right text-[13px]">
+              <Link href="/forgot-password" className="text-muted underline hover:text-fg">
+                {s.forgot}
+              </Link>
+            </p>
+          )}
+          {up && (
+            <fieldset className="space-y-2 rounded-lg border border-line p-3.5 text-[13px]">
+              <label className="flex items-center gap-2.5 border-b border-line pb-2.5 font-medium">
+                <input type="checkbox" className="size-4 accent-[var(--color-accent)]" checked={all} onChange={(e) => setAgree({ terms: e.target.checked, privacy: e.target.checked, age: e.target.checked, marketing: e.target.checked })} />
+                {s.agreeAll}
+              </label>
+              {(["terms", "privacy", "age", "marketing"] as const).map((k) => (
+                <label key={k} className="flex items-start gap-2.5">
+                  <input type="checkbox" className="mt-0.5 size-4 accent-[var(--color-accent)]" checked={agree[k]} onChange={(e) => setAgree({ ...agree, [k]: e.target.checked })} />
+                  <span className="flex-1">
+                    <span className={k === "marketing" ? "text-muted" : "font-medium"}>[{k === "marketing" ? s.tagOptional : s.tagRequired}]</span> {{ terms: s.agreeTerms, privacy: s.agreePrivacy, age: s.agreeAge, marketing: s.agreeMarketing }[k]}
+                  </span>
+                  {(k === "terms" || k === "privacy") && (
+                    <Link href={k === "terms" ? "/terms" : "/privacy"} target="_blank" className="shrink-0 text-muted underline hover:text-fg">
+                      {s.view}
+                    </Link>
+                  )}
+                </label>
+              ))}
+            </fieldset>
+          )}
+          {alert}
+          <button className={go} disabled={busy || (up && !required)}>
+            {busy ? s.oneMoment : up ? s.create : s.signIn}
+          </button>
+        </form>
+      )}
       {(google || github) && (
-        <>
-          <div className="grid gap-2.5">
+        <div className="space-y-6">
+          <div className="flex items-center gap-4 text-[14px] text-muted">
+            <span className="h-px flex-1 bg-line" /> {s.orWith} <span className="h-px flex-1 bg-line" />
+          </div>
+          <div className={`grid gap-3 ${google && github ? "grid-cols-2" : "grid-cols-1"}`}>
             {google && (
-              <button className={`${secondary} flex items-center justify-center gap-2.5`} disabled={busy} onClick={() => (setBusy(true), authClient.signIn.social({ provider: "google", callbackURL: to }))}>
+              <button className={tile} disabled={busy} onClick={() => (setBusy(true), authClient.signIn.social({ provider: "google", callbackURL: to }))}>
                 <GoogleMark />
-                {s.google}
+                Google
               </button>
             )}
             {github && (
-              <button className={`${secondary} flex items-center justify-center gap-2.5`} disabled={busy} onClick={() => (setBusy(true), authClient.signIn.social({ provider: "github", callbackURL: to }))}>
+              <button className={tile} disabled={busy} onClick={() => (setBusy(true), authClient.signIn.social({ provider: "github", callbackURL: to }))}>
                 <GitHubMark />
-                {s.github}
+                GitHub
               </button>
             )}
           </div>
-          <div className="flex items-center gap-3 text-[13px] text-muted">
-            <span className="h-px flex-1 bg-line" /> {s.orEmail} <span className="h-px flex-1 bg-line" />
-          </div>
-        </>
+        </div>
       )}
-      <form onSubmit={submit} className="space-y-4" noValidate>
-        <div className="space-y-1.5">
-          <label htmlFor="su-email" className="block text-[13px] font-medium">
-            {s.email}
-          </label>
-          <input
-            id="su-email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            placeholder="you@example.com"
-            value={email}
-            onChange={(e) => (setEmail(e.target.value), setEmailError(""))}
-            onBlur={() => email.trim() && setEmailError(mode === "up" ? emailMsg(shapeProblem(email)) : "")}
-            aria-invalid={!!emailError}
-            aria-describedby="su-email-err"
-            className={`${input} aria-[invalid=true]:border-sev-high`}
-          />
-          {fieldError("su-email-err", emailError)}
-        </div>
-        <div className="space-y-1.5">
-          <label htmlFor="su-pw" className="block text-[13px] font-medium">
-            {s.password}
-          </label>
-          <div className="relative">
-            <input
-              id="su-pw"
-              name="password"
-              type={show ? "text" : "password"}
-              value={password}
-              onChange={(e) => (setPassword(e.target.value), setPasswordError(""))}
-              autoComplete={mode === "up" ? "new-password" : "current-password"}
-              aria-invalid={!!passwordError}
-              aria-describedby="su-pw-rules"
-              className={`${input} pr-12 aria-[invalid=true]:border-sev-high`}
-            />
-            <button type="button" className="absolute inset-y-0 right-0 grid w-12 place-items-center text-muted hover:text-fg" onClick={() => setShow(!show)} aria-pressed={show} aria-label={show ? s.hide : s.show}>
-              <Eye open={show} />
-            </button>
-          </div>
-          {fieldError("su-pw-err", passwordError)}
-          {mode === "up" && (
-            <div id="su-pw-rules" className="space-y-1.5 pt-0.5">
-              <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[12px]">
-                {[
-                  [password.length >= 10, s.rule10],
-                  [/[A-Za-z]/.test(password) && /[\d\W_]/.test(password), s.ruleMix],
-                ].map(([ok, label]) => (
-                  <li key={String(label)} className={ok ? "text-fg" : "text-muted"}>
-                    {ok ? "✓" : "○"} {label}
-                  </li>
-                ))}
-              </ul>
-              {password && (
-                <div className="flex items-center gap-2" aria-live="polite">
-                  <div className="flex flex-1 gap-1">
-                    {[1, 2, 3].map((n) => (
-                      <span key={n} className={`h-1 flex-1 rounded-full ${level >= n ? (level === 1 ? "bg-sev-high" : level === 2 ? "bg-sev-medium" : "bg-fg") : "bg-line"}`} />
-                    ))}
-                  </div>
-                  <span className="w-16 text-right text-[12px] text-muted">{s.strength[level]}</span>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-        {mode === "up" && (
-          <fieldset className="space-y-2.5 rounded-xl border border-line p-4 text-[13px]">
-            <label className="flex items-center gap-2.5 border-b border-line pb-3 text-[14px] font-semibold">
-              <input type="checkbox" className="size-4 accent-current" checked={all} onChange={(e) => setAgree({ terms: e.target.checked, privacy: e.target.checked, age: e.target.checked, marketing: e.target.checked })} />
-              {s.agreeAll}
-            </label>
-            {(["terms", "privacy", "age", "marketing"] as const).map((k) => (
-              <label key={k} className="flex items-start gap-2.5">
-                <input type="checkbox" className="mt-0.5 size-4 accent-current" checked={agree[k]} onChange={(e) => setAgree({ ...agree, [k]: e.target.checked })} />
-                <span className="flex-1">
-                  {tag(k !== "marketing")}
-                  {{ terms: s.agreeTerms, privacy: s.agreePrivacy, age: s.agreeAge, marketing: s.agreeMarketing }[k]}
-                </span>
-                {(k === "terms" || k === "privacy") && (
-                  <Link href={k === "terms" ? "/terms" : "/privacy"} target="_blank" className="shrink-0 text-muted underline hover:text-fg">
-                    {s.view}
-                  </Link>
-                )}
-              </label>
-            ))}
-          </fieldset>
-        )}
-        {mode === "in" && mail && (
-          <p className="-mt-2 text-right text-[13px]">
-            <Link href="/forgot-password" className="text-muted underline hover:text-fg">
-              {s.forgot}
-            </Link>
-          </p>
-        )}
-        {alert}
-        <button className={primary} disabled={busy || (mode === "up" && !required)}>
-          {busy ? s.oneMoment : mode === "in" ? s.signIn : mail ? s.next : s.create}
-        </button>
-      </form>
+      <p className="text-center text-[15px] text-muted">
+        {up ? s.haveAccount : s.newHere}{" "}
+        <Link href={`${up ? "/sign-in" : "/sign-up"}${q}`} className="text-fg underline">
+          {up ? s.signIn : s.signUpLink}
+        </Link>
+      </p>
     </div>
   );
 }
@@ -370,7 +354,7 @@ export function SignInForm({ github, google, mail, next, initial = "in" }: { git
 // Google's "G" mark, as Google's sign-in branding guidelines ask for on its button.
 export function GoogleMark() {
   return (
-    <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden>
+    <svg width="22" height="22" viewBox="0 0 48 48" aria-hidden>
       <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
       <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
       <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
@@ -382,7 +366,7 @@ export function GoogleMark() {
 // GitHub's mark, drawn in the text colour so it works in both themes.
 function GitHubMark() {
   return (
-    <svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden>
+    <svg width="22" height="22" viewBox="0 0 16 16" fill="currentColor" aria-hidden>
       <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" />
     </svg>
   );

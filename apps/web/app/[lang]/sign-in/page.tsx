@@ -12,59 +12,47 @@ export async function generateMetadata() {
   return { title: (await getT()).meta.signIn };
 }
 
-export default async function SignInPage({ searchParams }: PageProps<"/[lang]/sign-in">) {
+export default function SignInPage({ searchParams }: PageProps<"/[lang]/sign-in">) {
+  return <AuthPage kind="in" searchParams={searchParams} />;
+}
+
+// The sign-in and sign-up pages: one narrow column, the wordmark on top, the form, then the terms line.
+export async function AuthPage({ kind, searchParams }: { kind: "in" | "up"; searchParams: PageProps<"/[lang]/sign-in">["searchParams"] }) {
   const t = await getT();
-  const s = t.signIn;
   return (
-    <div className="mx-auto grid max-w-[960px] overflow-hidden rounded-[24px] border border-line md:mt-10 md:grid-cols-[1fr_1.1fr]">
-      {/* What an account adds: shown beside the form on wide screens, above it on phones. */}
-      <aside className="space-y-6 bg-surface p-7 md:p-10">
+    <div className="mx-auto max-w-[380px] space-y-8 pb-16 pt-6 sm:pt-12">
+      <div className="flex justify-center">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/duom-wordmark-dark.png" alt="DuoM" width={480} height={115} className="logo-dark h-8 w-auto" />
+        <img src="/duom-wordmark-dark.png" alt="DuoM" width={480} height={115} className="logo-dark h-9 w-auto" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/duom-wordmark-light.png" alt="DuoM" width={480} height={115} className="logo-light hidden h-8 w-auto" />
-        <div className="space-y-2">
-          <h1 className="text-[24px] font-semibold leading-tight">{s.h1}</h1>
-          <p className="text-[14px] text-muted">{s.sub}</p>
-        </div>
-        <ul className="hidden space-y-4 md:block">
-          {s.perks.map(([title, body]) => (
-            <li key={title} className="flex gap-3">
-              <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-fg text-[12px] text-bg">✓</span>
-              <span>
-                <span className="block text-[14px] font-medium">{title}</span>
-                <span className="block text-[13px] text-muted">{body}</span>
-              </span>
-            </li>
-          ))}
-        </ul>
-      </aside>
-      <section className="space-y-6 p-7 md:p-10">
-        <Suspense fallback={<div className="h-96" />}>
-          <Form searchParams={searchParams} />
-        </Suspense>
-        <p className="text-center text-[12px] text-muted">
-          {rich(s.agree, {
-            terms: (
-              <Link href="/terms" className="underline">
-                {s.terms}
-              </Link>
-            ),
-            privacy: (
-              <Link href="/privacy" className="underline">
-                {s.privacy}
-              </Link>
-            ),
-          })}
-        </p>
-      </section>
+        <img src="/duom-wordmark-light.png" alt="DuoM" width={480} height={115} className="logo-light hidden h-9 w-auto" />
+      </div>
+      <Suspense fallback={<div className="h-96" />}>
+        <Form kind={kind} searchParams={searchParams} />
+      </Suspense>
+      <p className="text-center text-[12px] leading-relaxed text-muted">
+        {rich(t.signIn.agree, {
+          terms: (
+            <Link href="/terms" className="underline">
+              {t.signIn.terms}
+            </Link>
+          ),
+          privacy: (
+            <Link href="/privacy" className="underline">
+              {t.signIn.privacy}
+            </Link>
+          ),
+        })}
+      </p>
     </div>
   );
 }
 
-async function Form({ searchParams }: { searchParams: PageProps<"/[lang]/sign-in">["searchParams"] }) {
+async function Form({ kind, searchParams }: { kind: "in" | "up"; searchParams: PageProps<"/[lang]/sign-in">["searchParams"] }) {
   const { next, mode } = await searchParams;
   const to = safeNext(typeof next === "string" ? next : null);
   if (await getSession()) redirect(to);
-  return <SignInForm github={githubConfigured()} google={googleConfigured()} mail={mailConfigured()} next={to} initial={mode === "up" ? "up" : "in"} />;
+  // Old links (/sign-in?mode=up) go to the sign-up page.
+  if (kind === "in" && mode === "up") redirect(`/sign-up${to !== "/" ? `?next=${encodeURIComponent(to)}` : ""}`);
+  return <SignInForm github={githubConfigured()} google={googleConfigured()} mail={mailConfigured()} next={to} kind={kind} />;
 }

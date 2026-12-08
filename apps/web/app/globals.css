@@ -28,7 +28,7 @@ html[data-theme="light"] {
   --color-line: #e4e4e7;
   --color-fg: #0d0c0c;
   --color-muted: #6b6969;
-  --color-accent: #0d0c0c;
+  --color-accent: #2383e2; /* white pages pair with blue; the dark theme pairs black with white */
   --color-on-accent: #ffffff;
   --color-sev-high: #dc2626;
   --color-sev-medium: #b45309;

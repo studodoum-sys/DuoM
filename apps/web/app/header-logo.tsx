@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 // The wordmark in the site header. Hidden on the sign-in pages, which show it large beside the form.
 export function HeaderLogo({ label }: { label: string }) {
   const path = usePathname();
-  if (/^(\/(ko|ja|zh))?\/(sign-in|forgot-password)(\/|$)/.test(path)) return <span className="mr-auto h-14 sm:h-auto" />;
+  if (/^(\/(ko|ja|zh))?\/(sign-in|sign-up|forgot-password)(\/|$)/.test(path)) return <span className="mr-auto h-14 sm:h-auto" />;
   return <LogoLink label={label} />;
 }
 
