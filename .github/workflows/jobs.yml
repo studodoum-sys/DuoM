@@ -30,3 +30,17 @@ jobs:
           fi
           # About 4 minutes and ~2,800 descriptions per round.
           for l in ko ja zh; do drain "translate?lang=$l" 1; done
+      # Code checks (known vulnerabilities, npm package code) run here, not on Vercel: they download and unpack packages.
+      # Needs the DATABASE_URL repository secret (the catalog database); skipped without it.
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - name: Code checks
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          [ -n "$DATABASE_URL" ] || { echo "no DATABASE_URL secret: skipped"; exit 0; }
+          case "$(date +%u)" in 1|4) ;; *) [ "${{ github.event_name }}" = "workflow_dispatch" ] || exit 0;; esac
+          pnpm install --frozen-lockfile --filter @duom/web...
+          cd apps/web && node_modules/.bin/tsx scripts/job.ts code 30

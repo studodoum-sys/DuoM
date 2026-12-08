@@ -88,7 +88,7 @@ export const zh: Dict = {
   card: {
     by: "{owner}",
     noSignals: "无信号",
-    noSignalsTip: "只检查了注册表信息,尚未扫描服务器代码。",
+    noSignalsTip: "已检查注册表信息、已知漏洞，npm 包还检查了代码。不代表安全保证。",
     high: "高",
     caution: "注意",
     info: "提示",
@@ -99,7 +99,7 @@ export const zh: Dict = {
     types: { mcp: "MCP", skill: "技能", stack: "组合", rule: "规则" },
     signalOne: "{n} 个信号",
     signalMany: "{n} 个信号",
-    badgeTip: "基于注册表元数据;尚未扫描代码。",
+    badgeTip: "基于注册表信息、已知漏洞和 npm 包代码。",
     noSignalsSkillTip: "技能文件中未发现风险信号。这并不代表绝对安全。",
     codeUnknown: "无法查看代码",
     codeUnknownTip: "远程服务器运行在作者的机器上,无法检查其代码。",
@@ -148,6 +148,11 @@ export const zh: Dict = {
     title: "风险信号",
     severity: { high: "高", medium: "中", low: "低", info: "提示" },
     messages: {
+      "This version has known security vulnerabilities": "此版本存在已知安全漏洞",
+      "Runs its own script while being installed": "安装时会运行自带的脚本",
+      "Downloads a script from the internet and runs it": "从网上下载脚本并直接运行",
+      "Has obfuscated code that is hard to review": "含有难以审查的混淆代码",
+      "Decodes hidden text and runs it as code": "解码隐藏文本并作为代码运行",
       "Likely reads text written by others and can also take actions, so injected text could trigger them": "似乎会读取他人撰写的文本，并且还能执行发送、删除等操作，注入的指令可能触发这些操作",
       "Likely passes text written by others to the agent, which can carry hidden instructions": "似乎会把他人撰写的文本交给代理，其中可能藏有隐藏指令",
       "Connects over unencrypted HTTP, so keys and data can be exposed": "通过未加密的 HTTP 连接,密钥和数据可能泄露",
@@ -163,7 +168,7 @@ export const zh: Dict = {
       "Tells the agent to send secrets to a web address": "指示智能体把机密信息发送到网址",
       "Includes scripts the agent may run on your machine": "包含智能体可能在你的机器上运行的脚本",
     },
-    noteMcp: "仅检查了注册表元数据,尚未扫描代码。没有信号不代表安全。",
+    noteMcp: "检查注册表信息；npm 和 PyPI 包还会查询已知漏洞（OSV.dev），npm 包还会检查代码中的风险模式。远程服务器的代码无法检查。没有信号不代表安全。",
     noteSkill:
       "DuoM 检查了这个技能的每个文件:隐藏文字、把机密发送出去的指令,以及下载后执行的代码。没有信号不代表安全,请阅读技能要求智能体做什么。",
     noteStack: "这个组合中所有成员的信号。每个成员都在各自页面单独检查。",

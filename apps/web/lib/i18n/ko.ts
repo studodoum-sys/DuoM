@@ -88,7 +88,7 @@ export const ko: Dict = {
   card: {
     by: "{owner}",
     noSignals: "신호 없음",
-    noSignalsTip: "레지스트리 정보만 확인했어요. 서버 코드는 아직 검사하지 않아요.",
+    noSignalsTip: "레지스트리 정보와 알려진 취약점, npm은 패키지 코드까지 확인했어요. 안전을 보장하지는 않아요.",
     high: "높음",
     caution: "주의",
     info: "정보",
@@ -99,7 +99,7 @@ export const ko: Dict = {
     types: { mcp: "MCP", skill: "스킬", stack: "스택", rule: "규칙" },
     signalOne: "신호 {n}개",
     signalMany: "신호 {n}개",
-    badgeTip: "레지스트리 메타데이터 기준이에요. 코드는 아직 검사하지 않았어요.",
+    badgeTip: "레지스트리 정보, 알려진 취약점, npm 패키지 코드 기준이에요.",
     noSignalsSkillTip: "스킬 파일에서 위험 신호를 찾지 못했어요. 안전을 보장하는 것은 아니에요.",
     codeUnknown: "코드 확인 불가",
     codeUnknownTip: "원격 서버는 제작자의 서버에서 돌아가서 코드를 확인할 수 없어요.",
@@ -148,6 +148,11 @@ export const ko: Dict = {
     title: "위험 신호",
     severity: { high: "높음", medium: "중간", low: "낮음", info: "정보" },
     messages: {
+      "This version has known security vulnerabilities": "이 버전에 알려진 보안 취약점이 있어요",
+      "Runs its own script while being installed": "설치되는 동안 자체 스크립트를 실행해요",
+      "Downloads a script from the internet and runs it": "인터넷에서 스크립트를 내려받아 바로 실행해요",
+      "Has obfuscated code that is hard to review": "읽기 어렵게 난독화된 코드가 있어요",
+      "Decodes hidden text and runs it as code": "숨겨진 문자열을 풀어서 코드로 실행해요",
       "Likely reads text written by others and can also take actions, so injected text could trigger them": "남이 쓴 글을 읽고 전송·삭제 같은 동작도 할 수 있는 것 같아요. 글에 숨은 지시가 그 동작을 실행시킬 수 있어요",
       "Likely passes text written by others to the agent, which can carry hidden instructions": "남이 쓴 글을 에이전트에게 넘기는 것 같아요. 그 글에 숨은 지시가 들어 있을 수 있어요",
       "Connects over unencrypted HTTP, so keys and data can be exposed": "암호화되지 않은 HTTP로 연결해서 키와 데이터가 노출될 수 있어요",
@@ -163,7 +168,7 @@ export const ko: Dict = {
       "Tells the agent to send secrets to a web address": "에이전트에게 비밀 정보를 웹 주소로 보내라고 지시해요",
       "Includes scripts the agent may run on your machine": "에이전트가 내 컴퓨터에서 실행할 수 있는 스크립트가 들어 있어요",
     },
-    noteMcp: "레지스트리 메타데이터만 검사했고, 코드는 아직 검사하지 않았어요. 신호가 없다고 안전한 것은 아니에요.",
+    noteMcp: "레지스트리 정보를 확인하고, npm·PyPI 패키지는 알려진 취약점(OSV.dev)도 조회해요. npm은 코드에서 위험한 패턴도 찾아요. 원격 서버는 코드를 볼 수 없어요. 신호가 없다고 안전한 것은 아니에요.",
     noteSkill:
       "DuoM이 이 스킬의 모든 파일에서 숨겨진 글, 비밀 정보를 밖으로 보내라는 지시, 내려받아 실행하는 코드를 찾아봤어요. 신호가 없다고 안전한 것은 아니에요. 스킬이 에이전트에게 무엇을 시키는지 읽어 보세요.",
     noteStack: "이 스택에 든 모든 항목의 신호예요. 각 항목은 자기 페이지에서 따로 검사해요.",

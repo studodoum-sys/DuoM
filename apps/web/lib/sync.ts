@@ -1,3 +1,4 @@
+import { mergeCodeSignals } from "./code-scan.ts";
 import { domainVerified, popularityScore } from "./popularity-score.ts";
 import { desc, eq, isNotNull, sql } from "drizzle-orm";
 import type { Db } from "@/db/client";
@@ -80,6 +81,7 @@ export async function syncRegistry(db: Db, full = false) {
       cursor = page.metadata.nextCursor;
     } while (cursor);
     await syncVendors(db);
+    await mergeCodeSignals(db); // the upsert rewrote signals from metadata alone
     await db.update(syncRuns).set({ finishedAt: new Date(), count }).where(eq(syncRuns.id, run.id));
     return { incremental: !!last, count };
   } catch (e) {

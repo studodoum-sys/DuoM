@@ -53,6 +53,10 @@ export const items = pgTable(
     signals: jsonb().$type<Signal[]>().notNull(),
     signalCount: integer().notNull(),
     signalLevel: text(),
+    // Code checks (lib/code-scan.ts): the package's own code and known vulnerabilities, for the version below.
+    codeSignals: jsonb().$type<Signal[]>(),
+    codeCheckedVersion: text(),
+    codeCheckedAt: timestamp({ withTimezone: true }),
     // Popularity (lib/popularity.ts)
     stars: integer(),
     weeklyDownloads: integer(),

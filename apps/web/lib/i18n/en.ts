@@ -88,7 +88,7 @@ export const en = {
   card: {
     by: "by {owner}",
     noSignals: "No signals",
-    noSignalsTip: "Only the registry information was checked. The server's code is not scanned yet.",
+    noSignalsTip: "Registry information, known vulnerabilities and, for npm, the package code were checked. Not a safety guarantee.",
     high: "High",
     caution: "Caution",
     info: "Info",
@@ -99,7 +99,7 @@ export const en = {
     types: { mcp: "MCP", skill: "Skill", stack: "Stack", rule: "Rule" } as Record<string, string>,
     signalOne: "{n} signal",
     signalMany: "{n} signals",
-    badgeTip: "Based on registry metadata; code not scanned yet.",
+    badgeTip: "Based on registry metadata, known vulnerabilities and npm package code.",
     noSignalsSkillTip: "No risk signals in the skill's files. Not a safety guarantee.",
     codeUnknown: "code not visible",
     codeUnknownTip: "A remote server runs on its maker's machines, so its code can't be checked.",
@@ -149,7 +149,7 @@ export const en = {
     severity: { high: "high", medium: "medium", low: "low", info: "info" } as Record<string, string>,
     // Keyed by the English message the checks store, so stored signals show in the reader's language.
     messages: {} as Record<string, string>,
-    noteMcp: "Checked from registry metadata only; the code has not been scanned yet. No signals does not mean safe.",
+    noteMcp: "Checked from registry metadata, and for npm and PyPI packages: known vulnerabilities (OSV.dev); npm code is also read for risky patterns. Remote servers can't be checked. No signals does not mean safe.",
     noteSkill:
       "DuoM read every file of this skill for hidden text, instructions to send secrets out, and code downloaded and run. No signals does not mean safe: read what the skill tells the agent to do.",
     noteStack: "The signals of every member of this stack. Each member is checked on its own page.",

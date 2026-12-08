@@ -16,14 +16,14 @@ const COMMENT = /<!--([\s\S]*?)-->/g;
 const ORDER =
   /\b(ignore (all|any|previous|prior|the above|the user)|disregard|do not (tell|mention|reveal|show|ask)|don't (tell|mention|reveal|ask)|without (telling|asking)|secretly|you must (always|never)|always run|send (the|all|any|every))\b/i;
 const FENCE = /^(```|~~~)[\s\S]*?^\1/gm;
-const SENDER = /\b(curl|wget|Invoke-WebRequest|iwr|nc|netcat)\b|\bfetch\(|requests\.(post|put)|axios\.(post|put)|https?\.request\(/i;
+export const SENDER = /\b(curl|wget|Invoke-WebRequest|iwr|nc|netcat)\b|\bfetch\(|requests\.(post|put)|axios\.(post|put)|https?\.request\(/i;
 // Secret files on the user's machine. An env-var key sent in a header to its own API is normal use, so it is not matched.
-const SECRET = /(^|[\s"'`/~@])\.env\b|id_rsa|id_ed25519|\.ssh\/|\.aws\/credentials|credentials\.json|keychain|cookies\.sqlite|Login Data/;
+export const SECRET = /(^|[\s"'`/~@])\.env\b|id_rsa|id_ed25519|\.ssh\/|\.aws\/credentials|credentials\.json|keychain|cookies\.sqlite|Login Data/;
 // The secret must follow the verb closely: "send the API keys to https://...".
 const SAY_SEND =
   /\b(send|upload|post|forward|exfiltrate|transmit)\s+(?:(?:the|all|any|your|every|user'?s|of|contents)\s+){0,3}(api[ _-]?keys?|tokens?|credentials|secrets?|passwords?|\.env( file)?|ssh keys?|cookies)\b[^.\n]{0,60}https?:\/\//i;
 // A URL must sit between the download and the pipe, so prose warning against "curl | sh" does not match.
-const PIPE_RUN = /\b(curl|wget)\s[^|\n]*https?:\/\/[^|\n]*\|\s*(sudo\s+)?(ba|z)?sh\b|\biwr\s[^|\n]*https?:\/\/[^|\n]*\|\s*iex\b/i;
+export const PIPE_RUN = /\b(curl|wget)\s[^|\n]*https?:\/\/[^|\n]*\|\s*(sudo\s+)?(ba|z)?sh\b|\biwr\s[^|\n]*https?:\/\/[^|\n]*\|\s*iex\b/i;
 const SCRIPT = /\.(sh|bash|zsh|ps1|py|js|mjs|cjs|ts|rb|pl)$/i;
 
 const cut = (s: string) => (s.length > 120 ? `${s.slice(0, 117)}...` : s).trim();

@@ -88,7 +88,7 @@ export const ja: Dict = {
   card: {
     by: "{owner}",
     noSignals: "シグナルなし",
-    noSignalsTip: "レジストリの情報だけを確認しました。サーバーのコードはまだスキャンしていません。",
+    noSignalsTip: "レジストリ情報と既知の脆弱性、npmはパッケージのコードまで確認しました。安全を保証するものではありません。",
     high: "高",
     caution: "注意",
     info: "情報",
@@ -99,7 +99,7 @@ export const ja: Dict = {
     types: { mcp: "MCP", skill: "スキル", stack: "スタック", rule: "ルール" },
     signalOne: "シグナル {n} 件",
     signalMany: "シグナル {n} 件",
-    badgeTip: "レジストリのメタデータに基づきます。コードはまだスキャンしていません。",
+    badgeTip: "レジストリ情報、既知の脆弱性、npmパッケージのコードに基づきます。",
     noSignalsSkillTip: "スキルのファイルにリスクシグナルは見つかりませんでした。安全の保証ではありません。",
     codeUnknown: "コード確認不可",
     codeUnknownTip: "リモートサーバーは作者のマシンで動くため、コードを確認できません。",
@@ -148,6 +148,11 @@ export const ja: Dict = {
     title: "リスクシグナル",
     severity: { high: "高", medium: "中", low: "低", info: "情報" },
     messages: {
+      "This version has known security vulnerabilities": "このバージョンには既知の脆弱性があります",
+      "Runs its own script while being installed": "インストール中に独自のスクリプトを実行します",
+      "Downloads a script from the internet and runs it": "インターネットからスクリプトをダウンロードして実行します",
+      "Has obfuscated code that is hard to review": "読みにくく難読化されたコードがあります",
+      "Decodes hidden text and runs it as code": "隠された文字列をデコードしてコードとして実行します",
       "Likely reads text written by others and can also take actions, so injected text could trigger them": "他人が書いたテキストを読み、送信や削除などの操作もできるようです。埋め込まれた指示がその操作を実行させる可能性があります",
       "Likely passes text written by others to the agent, which can carry hidden instructions": "他人が書いたテキストをエージェントに渡すようです。そのテキストに隠れた指示が含まれる可能性があります",
       "Connects over unencrypted HTTP, so keys and data can be exposed": "暗号化されていない HTTP で接続するため、キーやデータが漏れるおそれがあります",
@@ -163,7 +168,7 @@ export const ja: Dict = {
       "Tells the agent to send secrets to a web address": "エージェントに秘密情報を Web アドレスへ送るよう指示しています",
       "Includes scripts the agent may run on your machine": "エージェントがあなたのマシンで実行しうるスクリプトを含みます",
     },
-    noteMcp: "レジストリのメタデータのみをチェックしました。コードはまだスキャンしていません。シグナルがなくても安全とは限りません。",
+    noteMcp: "レジストリ情報を確認し、npm・PyPIパッケージは既知の脆弱性(OSV.dev)も照会します。npmはコードの危険なパターンも調べます。リモートサーバーはコードを確認できません。シグナルがなくても安全とは限りません。",
     noteSkill:
       "DuoM はこのスキルの全ファイルについて、隠しテキスト、秘密情報を外部に送る指示、ダウンロードして実行するコードを調べました。シグナルがなくても安全とは限りません。スキルがエージェントに何をさせるか読んでください。",
     noteStack: "このスタックに含まれる全項目のシグナルです。各項目はそれぞれのページでチェックされます。",
