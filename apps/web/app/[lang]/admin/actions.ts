@@ -2,7 +2,7 @@
 
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
-import { getDb } from "@/db/client";
+import { getAccountsDb, getDb } from "@/db/client";
 import { and, inArray } from "drizzle-orm";
 import { items, user } from "@/db/schema";
 import { getSession } from "@/lib/auth";
@@ -26,7 +26,7 @@ export async function setMaker(f: FormData) {
   const session = await getSession();
   if (!isAdmin(session?.user)) throw new Error("forbidden");
   const id = String(f.get("id") ?? "");
-  const db = await getDb();
+  const db = await getAccountsDb();
   await db
     .update(user)
     .set({ role: f.get("maker") === "1" ? "maker" : "user", updatedAt: new Date() })

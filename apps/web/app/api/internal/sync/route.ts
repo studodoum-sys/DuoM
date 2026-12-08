@@ -1,4 +1,5 @@
-import { getDb, flush } from "@/db/client";
+import { sql } from "drizzle-orm";
+import { flush, getAccountsDb, getDb } from "@/db/client";
 import { revalidateCatalog } from "@/lib/catalog";
 import { authorized } from "@/lib/internal-auth";
 import { syncRegistry } from "@/lib/sync";
@@ -12,6 +13,8 @@ export async function POST(req: Request) {
     const result = await syncRegistry(await getDb(), new URL(req.url).searchParams.has("full"));
     revalidateCatalog();
     await flush();
+    // The daily job also touches the accounts database: Supabase's free plan pauses a project after a week without use.
+    await (await getAccountsDb()).execute(sql`select 1`).catch(() => {});
     return Response.json(result);
   } catch (e) {
     return Response.json({ error: String(e) }, { status: 502 });

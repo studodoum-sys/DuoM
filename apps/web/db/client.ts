@@ -13,9 +13,9 @@ import * as schema from "./schema";
 // migrated on first use; one process only.
 const pg = () => process.env.DATABASE_URL;
 
-function open() {
-  if (pg()) {
-    const pool = new Pool({ connectionString: pg(), max: 5 });
+function open(url = pg()) {
+  if (url) {
+    const pool = new Pool({ connectionString: url, max: 5 });
     // Same query builder as PGlite; only the driver differs, so one type serves both.
     const db = drizzlePg({ client: pool, schema, casing: "snake_case" }) as unknown as ReturnType<typeof openLite>;
     return { db, ready: Promise.resolve() };
@@ -33,7 +33,7 @@ export type Db = ReturnType<typeof openLite>;
 
 // Opened on first use, not at import (builds import this file). One instance across dev hot reloads:
 // two PGlite instances on one folder corrupt it.
-const g = globalThis as unknown as { duomDb?: ReturnType<typeof open> };
+const g = globalThis as unknown as { duomDb?: ReturnType<typeof open>; duomAccounts?: ReturnType<typeof open> };
 const instance = () => (g.duomDb ??= open());
 
 export async function getDb() {
@@ -49,6 +49,18 @@ export async function getDb() {
 
 // For libraries that need the instance synchronously (Better Auth); callers await getDb() first.
 export const dbNow = () => instance().db;
+
+// Accounts, sessions, API keys and reports live in their own Postgres (Supabase) when ACCOUNTS_DATABASE_URL is set, so
+// the catalog database (Neon) running out of its free quota doesn't stop sign-in and keys, and the other way round.
+// Unset: the same database as the catalog.
+const accounts = () => (process.env.ACCOUNTS_DATABASE_URL ? (g.duomAccounts ??= open(process.env.ACCOUNTS_DATABASE_URL)) : instance());
+
+export async function getAccountsDb() {
+  if (!process.env.ACCOUNTS_DATABASE_URL) return getDb();
+  return accounts().db;
+}
+
+export const accountsDbNow = () => accounts().db;
 
 // PGlite only (Postgres has autovacuum and its own durability). Writes everything to disk now; called at the end of the
 // bulk jobs: a server stopped hard (Windows Stop-Process) after a large job without it left duplicate rows and broken

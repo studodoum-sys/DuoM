@@ -1,7 +1,7 @@
 import { SITE } from "@/lib/site";
 import { and, desc, eq, getTableColumns, isNull, sql } from "drizzle-orm";
 import { Suspense } from "react";
-import { getDb } from "@/db/client";
+import { getAccountsDb } from "@/db/client";
 import { apiKeys } from "@/db/schema";
 import { getSession } from "@/lib/auth";
 import { ago } from "@/lib/format";
@@ -40,7 +40,7 @@ async function Keys() {
         <SignInLink next="/account/keys" label={t.nav.signIn} className="press inline-flex h-10 items-center rounded-full bg-accent px-5 font-semibold text-on-accent hover:opacity-90" />
       </div>
     );
-  const db = await getDb();
+  const db = await getAccountsDb();
   const keys = await db
     .select({ ...getTableColumns(apiKeys), expired: sql<boolean>`coalesce(${apiKeys.expiresAt} < now(), false)` })
     .from(apiKeys)

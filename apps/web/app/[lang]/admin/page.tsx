@@ -1,7 +1,7 @@
 import { desc, inArray } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { getDb } from "@/db/client";
+import { getAccountsDb, getDb } from "@/db/client";
 import { items, requests, user } from "@/db/schema";
 import { getSession } from "@/lib/auth";
 import { ago } from "@/lib/format";
@@ -27,7 +27,7 @@ export default function AdminPage() {
 async function Inbox() {
   const [session, t, lang] = await Promise.all([getSession(), getT(), getLang()]);
   if (!isAdmin(session?.user)) notFound();
-  const db = await getDb();
+  const [db, catalog] = await Promise.all([getAccountsDb(), getDb()]);
   // shortcut: newest 300, no paging or "handled" state; add both once there are more than a few hundred.
   const rows = await db.select().from(requests).orderBy(desc(requests.createdAt)).limit(300);
   const reports = rows.filter((r) => r.kind === "report");
@@ -41,7 +41,7 @@ async function Inbox() {
     .limit(300);
   const byEmail = new Map(accounts.map((a) => [a.email.toLowerCase(), a]));
   const state = new Map(
-    names.length ? (await db.select({ name: items.name, hiddenAt: items.hiddenAt }).from(items).where(inArray(items.name, names))).map((x) => [x.name, x.hiddenAt]) : [],
+    names.length ? (await catalog.select({ name: items.name, hiddenAt: items.hiddenAt }).from(items).where(inArray(items.name, names))).map((x) => [x.name, x.hiddenAt]) : [],
   );
   return (
     <div className="max-w-4xl space-y-10 pt-6">

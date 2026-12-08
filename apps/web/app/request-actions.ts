@@ -3,7 +3,7 @@
 import { and, eq } from "drizzle-orm";
 import { headers } from "next/headers";
 import { after } from "next/server";
-import { getDb } from "@/db/client";
+import { getAccountsDb } from "@/db/client";
 import { requests } from "@/db/schema";
 import { hit } from "@/lib/api-guard";
 import { getItem } from "@/lib/catalog";
@@ -46,7 +46,7 @@ export async function sendRequest(_: RequestState, f: FormData): Promise<Request
   const ip = (await headers()).get("x-forwarded-for")?.split(",")[0].trim() || "local";
   if (!hit(`req:${ip}`, 3, 10 * 60_000)) return { error: t.request.tooMany, values };
 
-  const db = await getDb();
+  const db = await getAccountsDb();
   if (kind === "waitlist") {
     // One entry per email: signing up again updates the note instead of adding a second row.
     const [had] = await db.select({ id: requests.id }).from(requests).where(and(eq(requests.kind, "waitlist"), eq(requests.email, email)));

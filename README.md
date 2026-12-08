@@ -180,7 +180,9 @@ Without `DATABASE_URL`, DuoM uses PGlite (embedded Postgres) in `apps/web/.data/
 | --- | --- |
 | `NEXT_PUBLIC_SITE_URL` | The public URL of the site |
 | `SYNC_SECRET` | The internal job endpoints (sync, content, popularity, icons, translate) |
-| `DATABASE_URL` | Postgres; PGlite when unset |
+| `DATABASE_URL` | Postgres for the catalog (Neon); PGlite when unset |
+| `ACCOUNTS_DATABASE_URL` | Separate Postgres for accounts, API keys and reports (Supabase); optional |
+| `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` | Icons in Cloudflare R2 instead of the database; optional |
 | `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` | Sign-in |
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | GitHub and Google sign-in (optional) |
 | `GITHUB_TOKEN` | GitHub stars for the popularity score (optional) |
@@ -206,7 +208,7 @@ packages/cli/        @duom/cli: installer and local MCP server
 ```
 </details>
 
-Deployed on Vercel with Neon Postgres; a daily GitHub Actions workflow runs sync, popularity, icons and translations.
+Deployed on Vercel: the catalog in Neon Postgres, accounts and API keys in Supabase Postgres, icons in Cloudflare R2; a daily GitHub Actions workflow runs sync, popularity, icons and translations.
 
 ## Contributing
 

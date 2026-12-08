@@ -2,7 +2,7 @@ import { and, eq, isNull } from "drizzle-orm";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { Suspense, type ReactNode } from "react";
-import { getDb } from "@/db/client";
+import { getAccountsDb } from "@/db/client";
 import { apiKeys } from "@/db/schema";
 import { getAuth, getSession } from "@/lib/auth";
 import { fmt } from "@/lib/i18n/config";
@@ -112,7 +112,7 @@ async function Body({ t }: { t: T }) {
   const u = session.user;
   const auth = await getAuth();
   const h = await headers();
-  const db = await getDb();
+  const db = await getAccountsDb();
   const [accounts, sessions, keyCount] = await Promise.all([
     auth.api.listUserAccounts({ headers: h }),
     auth.api.listSessions({ headers: h }),

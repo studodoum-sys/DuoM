@@ -2,7 +2,7 @@
 
 import { and, eq, isNull } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
-import { getDb } from "@/db/client";
+import { getAccountsDb } from "@/db/client";
 import { apiKeys } from "@/db/schema";
 import { createKey } from "@/lib/api-keys";
 import { getSession } from "@/lib/auth";
@@ -25,7 +25,7 @@ export async function createKeyAction(_: CreateState, form: FormData): Promise<C
   const name = String(form.get("name") ?? "").trim().slice(0, 60) || fmt(t.keys.autoName, { date: new Date().toISOString().slice(0, 10) });
   const days = { "30": 30, "90": 90, never: null }[String(form.get("expires"))];
   if (days === undefined) return { error: t.keys.pickExpiry };
-  const db = await getDb();
+  const db = await getAccountsDb();
   const active = await db.$count(apiKeys, and(eq(apiKeys.userId, session.user.id), isNull(apiKeys.revokedAt)));
   if (active >= 20) return { error: t.keys.tooMany };
   const key = await createKey(session.user.id, name, days);
@@ -37,7 +37,7 @@ export async function revokeKeyAction(form: FormData) {
   const session = await getSession();
   if (!session) return;
   const id = Number(form.get("id"));
-  const db = await getDb();
+  const db = await getAccountsDb();
   // The user id in the where clause stops anyone revoking someone else's key.
   await db.update(apiKeys).set({ revokedAt: new Date() }).where(and(eq(apiKeys.id, id), eq(apiKeys.userId, session.user.id)));
   refresh();

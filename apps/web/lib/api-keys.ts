@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import { and, eq, gt, isNull, or } from "drizzle-orm";
-import { getDb } from "@/db/client";
+import { getAccountsDb } from "@/db/client";
 import { apiKeys } from "@/db/schema";
 
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
@@ -17,7 +17,7 @@ export function newKey() {
 
 export async function createKey(userId: string, name: string, days: number | null) {
   const key = newKey();
-  const db = await getDb();
+  const db = await getAccountsDb();
   await db.insert(apiKeys).values({
     userId,
     name,
@@ -32,7 +32,7 @@ export async function createKey(userId: string, name: string, days: number | nul
 // Returns the key row for a valid, unrevoked, unexpired key, else null.
 export async function verifyKey(key: string) {
   if (!key.startsWith(KEY_PREFIX)) return null;
-  const db = await getDb();
+  const db = await getAccountsDb();
   const now = new Date();
   const [row] = await db
     .select()

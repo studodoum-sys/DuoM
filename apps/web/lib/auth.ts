@@ -4,7 +4,7 @@ import { nextCookies } from "better-auth/next-js";
 import { emailOTP } from "better-auth/plugins";
 import { eq } from "drizzle-orm";
 import { headers } from "next/headers";
-import { dbNow, getDb } from "@/db/client";
+import { accountsDbNow, getAccountsDb } from "@/db/client";
 import * as schema from "@/db/schema";
 import { fmt } from "./i18n/config";
 import { codeMailHtml, mailConfigured, mailT, sendMail } from "./mail";
@@ -18,7 +18,7 @@ function create() {
   // Or by Google account email (see the account hook for why only Google-verified addresses count).
   const adminEmails = (process.env.SUPER_ADMIN_EMAILS ?? "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
   return betterAuth({
-    database: drizzleAdapter(dbNow(), { provider: "pg", schema }),
+    database: drizzleAdapter(accountsDbNow(), { provider: "pg", schema }),
     // Email and password works with no setup, so sign-in is never blocked on an OAuth app.
     // Sign-up signs in at once. With mail set up (see lib/mail.ts) the address is checked by a 6-digit code only where it
     // matters: before the first API key (keys page + createKeyAction), and "Forgot password?" resets by code.
@@ -62,10 +62,10 @@ function create() {
       account: {
         create: {
           after: async (acc) => {
-            const promote = () => dbNow().update(schema.user).set({ role: "super_admin" }).where(eq(schema.user.id, acc.userId));
+            const promote = () => accountsDbNow().update(schema.user).set({ role: "super_admin" }).where(eq(schema.user.id, acc.userId));
             if (acc.providerId === "github" && superAdmins.includes(acc.accountId)) await promote();
             if (acc.providerId === "google" && adminEmails.length) {
-              const db = dbNow();
+              const db = accountsDbNow();
               const [u] = await db.select().from(schema.user).where(eq(schema.user.id, acc.userId));
               const accounts = await db.select({ p: schema.account.providerId }).from(schema.account).where(eq(schema.account.userId, acc.userId));
               // Only an address Google itself verified, on a user nobody made with a password first: email sign-up is
@@ -108,7 +108,7 @@ function create() {
 let auth: ReturnType<typeof create> | undefined;
 // Created on first use: building the app must not open the database.
 export async function getAuth() {
-  await getDb(); // migrations first
+  await getAccountsDb(); // migrations first (local)
   return (auth ??= create());
 }
 

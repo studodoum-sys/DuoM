@@ -1,17 +1,36 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { AwsClient } from "aws4fetch";
 import { eq } from "drizzle-orm";
 import sharp from "sharp";
 import { getDb } from "@/db/client";
 import { files } from "@/db/schema";
 
-// Stored files (icons and the generic-icon list). Production (DATABASE_URL set) runs serverless with no lasting disk,
-// so they go to the `files` table; locally, to .data/icons as before.
+// Stored files (icons and the generic-icon list). With R2_* set they go to Cloudflare R2, so showing an icon never wakes
+// the database; production without R2 (DATABASE_URL set) uses the `files` table; locally, .data/icons.
 export const LOCAL_DIR = join(/* turbopackIgnore: true */ process.cwd(), ".data", "icons");
 const inDb = () => !!process.env.DATABASE_URL;
 
+const { R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET } = process.env;
+const r2 = R2_ACCOUNT_ID && R2_ACCESS_KEY_ID && R2_SECRET_ACCESS_KEY && R2_BUCKET
+  ? new AwsClient({ accessKeyId: R2_ACCESS_KEY_ID, secretAccessKey: R2_SECRET_ACCESS_KEY, service: "s3", region: "auto" })
+  : null;
+const r2Url = (name: string) => `https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com/${R2_BUCKET}/${encodeURIComponent(name)}`;
+
+async function r2Put(name: string, body: Uint8Array, contentType: string) {
+  const res = await r2!.fetch(r2Url(name), { method: "PUT", body: body as BodyInit, headers: { "content-type": contentType } });
+  if (!res.ok) throw new Error(`R2 put ${name}: ${res.status}`);
+}
+
+async function dbGet(name: string) {
+  const db = await getDb();
+  const [row] = await db.select({ body: files.body, type: files.type }).from(files).where(eq(files.name, name));
+  return row;
+}
+
 // Names are ours (content hashes, fixed names), never user input.
 export async function putFile(name: string, body: Uint8Array, contentType: string) {
+  if (r2) return r2Put(name, body, contentType);
   if (!inDb()) {
     await mkdir(LOCAL_DIR, { recursive: true });
     return writeFile(join(LOCAL_DIR, name), body);
@@ -21,9 +40,19 @@ export async function putFile(name: string, body: Uint8Array, contentType: strin
 }
 
 export async function getFile(name: string): Promise<Uint8Array<ArrayBuffer> | null> {
+  if (r2) {
+    const res = await r2.fetch(r2Url(name));
+    if (res.ok) return new Uint8Array(await res.arrayBuffer());
+    if (res.status !== 404) throw new Error(`R2 get ${name}: ${res.status}`);
+    // Not in R2 yet: a file stored in the database before R2 was set up. Copy it over, so it is read from R2 next time.
+    const row = inDb() ? await dbGet(name) : undefined;
+    if (!row) return null;
+    const body = new Uint8Array(row.body);
+    await r2Put(name, body, row.type).catch(() => {});
+    return body;
+  }
   if (!inDb()) return readFile(join(LOCAL_DIR, name)).then((b) => new Uint8Array(b), () => null);
-  const db = await getDb();
-  const [row] = await db.select({ body: files.body }).from(files).where(eq(files.name, name));
+  const row = await dbGet(name);
   return row ? new Uint8Array(row.body) : null;
 }
 
