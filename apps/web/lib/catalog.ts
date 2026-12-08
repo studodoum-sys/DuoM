@@ -34,7 +34,7 @@ function where(p: ListParams) {
 // Name last: rows that tie (many skills share a date or a popularity of 0) keep one order, so
 // infinite scroll pages neither repeat nor skip rows.
 const ORDER: Record<string, SQL[]> = {
-  popular: [desc(items.featured), desc(items.popularity), desc(items.registryUpdatedAt), asc(items.name)],
+  popular: [desc(items.popularity), desc(items.featured), desc(items.registryUpdatedAt), asc(items.name)],
   updated: [desc(items.registryUpdatedAt), asc(items.name)],
   new: [desc(items.firstSeenAt), asc(items.name)],
 };

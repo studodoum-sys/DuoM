@@ -10,8 +10,8 @@ const [job, rounds = "1"] = process.argv.slice(2);
 async function main() {
 const db = await getDb();
 for (let i = 1; i <= Number(rounds); i++) {
-  const r: { remaining?: number } =
-    job === "icons" ? await refreshIcons(db, 500) : job === "popularity" ? await refreshPopularity(db, 3000) : job === "content" ? await seedContent(db) : (() => { throw new Error(`unknown job ${job}`); })();
+  const r: { remaining?: number } = (
+    job === "icons" ? await refreshIcons(db, 500) : job === "popularity" ? await refreshPopularity(db, 3000) : job === "content" ? await seedContent(db) : (() => { throw new Error(`unknown job ${job}`); })()) as { remaining?: number };
   console.log(job, i, JSON.stringify(r).slice(0, 200));
   if (!r.remaining) break;
 }

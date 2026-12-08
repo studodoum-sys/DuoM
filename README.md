@@ -61,7 +61,7 @@ Or connect DuoM to your agent over MCP, and it can search the catalog and use th
 - About 50,000 MCP servers from the official MCP Registry, synced daily.
 - 500+ agent skills from public GitHub repositories, imported only when their license allows it and pinned to the commit DuoM checked.
 - Ready-made stacks and rule templates written by DuoM.
-- **Official** mark for servers made by the company behind the product (GitHub, Stripe, Notion, Figma…), shown first. Official servers the registry lacks, such as Slack, Asana, HubSpot, Shopify, Higgsfield and Roblox Studio, are added from each company's own docs.
+- **Official** mark for servers made by the company behind the product (GitHub, Stripe, Notion, Figma…). Official servers the registry lacks, such as Slack, Asana, HubSpot, Shopify, Higgsfield and Roblox Studio, are added from each company's own docs.
 
 ### 🛡️ Risk signals before you install
 DuoM checks, among others:
