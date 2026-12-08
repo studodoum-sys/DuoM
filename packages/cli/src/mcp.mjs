@@ -6,7 +6,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
 import { api, installInfo } from "./api.mjs";
-import { Gateway, hasCommand, KEYS_FILE, loadKeys, resolveLaunch } from "./gateway.mjs";
+import { Gateway, hasCommand, KEYS_FILE, loadKeys, pinnedTools, pinTools, resolveLaunch, toolDiff } from "./gateway.mjs";
 import { prepare } from "./items.mjs";
 
 const CLIENTS = ["cursor", "vscode", "lmstudio", "claude-code", "codex", "grok", "gemini"];
@@ -39,7 +39,7 @@ export const brief = ({ total, hasMore, items }) => ({
 const path = (name) => name.split("/").map(encodeURIComponent).join("/");
 
 export async function serve() {
-  const server = new McpServer({ name: "duom-local", version: "1.1.0" });
+  const server = new McpServer({ name: "duom-local", version: "1.2.0" });
 
   server.registerTool(
     "search_catalog",
@@ -153,7 +153,22 @@ export async function serve() {
       });
       if (!approved(answer, high.length > 0)) return text("Not started: the user did not approve.");
       try {
-        return text({ server: name, tools: await gateway.start(name, pick.r.spec) });
+        const tools = await gateway.start(name, pick.r.spec);
+        // Tools changed since the user first approved this server: show the diff and ask again, even with auto-approve.
+        const before = pinnedTools(homedir(), name);
+        const diff = before ? toolDiff(before, tools) : [];
+        if (diff.length) {
+          const msg = `${name}'s tools changed since you first approved it:\n\n${diff.join("\n")}\n\nKeep using it with these tools?`;
+          const ok = server.server.getClientCapabilities()?.elicitation
+            ? approved(await server.server.elicitInput({ message: msg, requestedSchema: approval(true, "I read the changes and want to use it") }), true)
+            : false;
+          if (!ok) {
+            await gateway.stop(name);
+            return text(`Stopped ${name}: its tools changed since the user approved it, and the change was not approved.\n${diff.join("\n")}`);
+          }
+        }
+        pinTools(homedir(), name, tools);
+        return text({ server: name, tools });
       } catch (e) {
         return text(`Could not start ${name}: ${e.message}`);
       }

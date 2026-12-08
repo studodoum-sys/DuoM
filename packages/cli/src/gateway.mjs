@@ -2,8 +2,8 @@
 // Approval happens in mcp.mjs; this file only turns a launch into a process or connection and forwards calls.
 // Key values stay on this machine: they come from ~/.duom/keys.env or the environment and are never returned.
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { SSEClientTransport } from "@modelcontextprotocol/sdk/client/sse.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
@@ -110,4 +110,36 @@ export class Gateway {
     if (!r) throw new Error(`${id} is not running. Call use_server with this name first.`);
     return r;
   }
+}
+
+// Tool pinning: what a server's tools looked like when the user first approved it, so a later change in a tool's
+// description or input (the "rug pull") is shown as a diff and needs approval again.
+const sig = (t) => JSON.stringify({ d: t.description ?? "", s: t.inputSchema ?? {} });
+export function toolDiff(before, after) {
+  const old = new Map(before.map((t) => [t.name, t])), now = new Map(after.map((t) => [t.name, t]));
+  const lines = [];
+  for (const [n, t] of now) {
+    if (!old.has(n)) lines.push(`+ new tool ${n}: ${t.description ?? ""}`);
+    else if (sig(old.get(n)) !== sig(t)) {
+      const o = old.get(n);
+      lines.push(`~ changed ${n}`);
+      if ((o.description ?? "") !== (t.description ?? "")) lines.push(`    was: ${o.description ?? ""}`, `    now: ${t.description ?? ""}`);
+      else lines.push("    input schema changed");
+    }
+  }
+  for (const n of old.keys()) if (!now.has(n)) lines.push(`- removed tool ${n}`);
+  return lines;
+}
+const pinFile = (home, id) => join(home, ".duom", "tools", `${id.replace(/[^\w.-]/g, "_")}.json`);
+export function pinnedTools(home, id) {
+  try {
+    return JSON.parse(readFileSync(pinFile(home, id), "utf8"));
+  } catch {
+    return null;
+  }
+}
+export function pinTools(home, id, tools) {
+  const f = pinFile(home, id);
+  mkdirSync(dirname(f), { recursive: true });
+  writeFileSync(f, JSON.stringify(tools.map(({ name, description, inputSchema }) => ({ name, description, inputSchema })), null, 1));
 }
