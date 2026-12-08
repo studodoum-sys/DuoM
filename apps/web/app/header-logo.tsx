@@ -7,6 +7,11 @@ import { usePathname } from "next/navigation";
 export function HeaderLogo({ label }: { label: string }) {
   const path = usePathname();
   if (/^(\/(ko|ja|zh))?\/(sign-in|forgot-password)(\/|$)/.test(path)) return <span className="mr-auto h-14 sm:h-auto" />;
+  return <LogoLink label={label} />;
+}
+
+// Without the path check: the fallback while the path is not known yet (prerendered pages).
+export function LogoLink({ label }: { label: string }) {
   return (
     <Link href="/" aria-label={label} className="mr-auto flex h-14 items-center sm:h-auto">
       {/* eslint-disable-next-line @next/next/no-img-element */}

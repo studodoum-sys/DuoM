@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { HeaderLogo } from "@/app/header-logo";
+import { HeaderLogo, LogoLink } from "@/app/header-logo";
 import { CONTACT_EMAIL, OG_IMAGE, SITE } from "@/lib/site";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -84,7 +84,9 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
           <header className="mb-6 border-b border-line">
             {/* Phones: logo and account on top, the tabs in a scrolling row underneath. From sm up: one 64px row. */}
             <nav className="mx-auto flex max-w-[1280px] flex-wrap items-center gap-x-7 px-6 sm:h-16 sm:flex-nowrap">
-              <HeaderLogo label={t.nav.home} />
+              <Suspense fallback={<LogoLink label={t.nav.home} />}>
+                <HeaderLogo label={t.nav.home} />
+              </Suspense>
               <div className="order-last -mx-6 flex h-11 w-[calc(100%+3rem)] gap-6 overflow-x-auto whitespace-nowrap px-6 sm:order-none sm:mx-0 sm:h-full sm:w-auto sm:gap-7 sm:overflow-visible sm:px-0">
                 <Suspense fallback={null}>
                   <NavTabs />
