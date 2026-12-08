@@ -24,9 +24,10 @@ const primary = "press h-11 w-full rounded-full bg-fg text-[15px] font-medium te
 const secondary = "press h-11 w-full rounded-full border border-line text-[15px] hover:bg-surface disabled:opacity-50";
 
 // Sign-in (/sign-in) and sign-up (/sign-up), one column: the email first, then the next step. Sign-in asks for the
-// password; sign-up asks for a password, the consents and Cloudflare's human check, and signs in at once (the email
-// code is asked only before the first API key). What was typed stays when anything fails or the user goes back.
-type Step = "email" | "password" | "code" | "done";
+// password; sign-up asks for a password, the consents and Cloudflare's human check, then the 6-digit code mailed to the
+// address (with mail set up, an unconfirmed email account can't sign in), then goes on to the API keys page. What was
+// typed stays when anything fails or the user goes back; leaving the page starts it over.
+type Step = "email" | "password" | "code";
 
 function strength(p: string) {
   if (p.length < 10) return 0;
@@ -73,7 +74,18 @@ export function SignInForm({ github, google, mail, next, kind, turnstile }: { gi
   const level = strength(password);
   const addr = email.trim();
 
-  const finish = () => (router.push(to), router.refresh());
+  // Signed up: on to the page they came for, else API keys. Signed in: back where they were.
+  const finish = () => (router.push(up && to === "/" ? "/account/keys" : to), router.refresh());
+  // Next keeps a visited page's state for back and forward: start over whenever this form is shown again.
+  useEffect(
+    () => () => {
+      setStep("email");
+      setCode("");
+      setError("");
+      setPassword("");
+    },
+    [],
+  );
   const sendCode = () => authClient.emailOtp.sendVerificationOtp({ email: addr, type: "email-verification" });
   const emailMsg = (p: string | null | undefined) => (p === "format" ? s.emailFormat : p === "mailbox" ? s.emailMailbox : p === "domain" ? s.emailDomain : "");
 
@@ -120,8 +132,14 @@ export function SignInForm({ github, google, mail, next, kind, turnstile }: { gi
       }
       return setError(res.error.status === 429 ? s.tryLater : up ? s.signUpFailed : s.failed);
     }
+    if (up && mail) {
+      const sent = await sendCode();
+      setBusy(false);
+      if (sent.error) return setError(s.tryLater);
+      setNote(fmt(s.codeSent, { email: addr }));
+      return setStep("code");
+    }
     setBusy(false);
-    if (up) return setStep("done");
     finish();
   }
 
@@ -137,7 +155,6 @@ export function SignInForm({ github, google, mail, next, kind, turnstile }: { gi
     // Usually signed in by the confirmation itself; signing in again covers servers set up without it.
     if (!(await authClient.getSession()).data) await authClient.signIn.email({ email: addr, password });
     setBusy(false);
-    if (up) return setStep("done");
     finish();
   }
 
@@ -161,22 +178,6 @@ export function SignInForm({ github, google, mail, next, kind, turnstile }: { gi
       </button>
     </p>
   );
-
-  if (step === "done")
-    return (
-      <div className="space-y-8">
-        {head(s.doneH, s.doneSub)}
-        <p className="text-center text-[14px] text-muted">{s.doneBody}</p>
-        <div className="space-y-2.5">
-          <Link href="/account/keys" className={`${go} grid place-items-center`}>
-            {s.doneKeys}
-          </Link>
-          <button className={`${tile} h-11 w-full flex-row`} onClick={finish}>
-            {s.doneHome}
-          </button>
-        </div>
-      </div>
-    );
 
   if (step === "code")
     return (

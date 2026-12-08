@@ -46,58 +46,65 @@ async function Keys() {
     .from(apiKeys)
     .where(and(eq(apiKeys.userId, session.user.id), isNull(apiKeys.revokedAt)))
     .orderBy(desc(apiKeys.createdAt));
+  const day = (d: Date) => d.toISOString().slice(0, 10);
   const list = (
-      <section className="space-y-3">
-        <h2 className="text-[16px] font-semibold">
-          {t.keys.yourKeys} <span className="font-normal text-muted">{fmt(t.keys.ofMax, { n: keys.length })}</span>
-        </h2>
-        {keys.length === 0 ? (
-          <p className="rounded-card border border-dashed border-line p-6 text-center text-muted">{t.keys.none}</p>
-        ) : (
-          <ul className="divide-y divide-line rounded-card border border-line">
-            {keys.map((k) => {
-              return (
-                <li key={k.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3">
-                  <div className="min-w-0 flex-1">
-                    <p className="flex items-center gap-2 font-medium">
-                      {k.name}
-                      {k.expired && <span className="rounded-full border border-sev-medium/40 px-2 text-[11px] font-normal text-sev-medium">{t.keys.expired}</span>}
-                    </p>
-                    <p className="font-mono text-[12px] text-muted">{k.prefix}…</p>
-                  </div>
-                  <dl className="flex gap-5 text-[12px] text-muted" suppressHydrationWarning>
-                    <div>
-                      <dt>{t.keys.created}</dt>
-                      <dd className="text-fg">{ago(k.createdAt, lang)}</dd>
-                    </div>
-                    <div>
-                      <dt>{t.keys.lastUsed}</dt>
-                      <dd className="text-fg">{k.lastUsedAt ? ago(k.lastUsedAt, lang) : t.common.never}</dd>
-                    </div>
-                    <div>
-                      <dt>{t.keys.expires}</dt>
-                      <dd className="text-fg">{k.expiresAt ? k.expiresAt.toISOString().slice(0, 10) : t.keys.noExpiry}</dd>
-                    </div>
-                  </dl>
-                  <form action={revokeKeyAction}>
-                    <input type="hidden" name="id" value={k.id} />
-                    <RevokeButton name={k.name} />
-                  </form>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-        <p className="text-[12px] text-muted">{t.keys.leaked}</p>
-      </section>
+    <section className="space-y-3">
+      {keys.length === 0 ? (
+        <p className="rounded-card border border-dashed border-line p-8 text-center text-muted">{t.keys.none}</p>
+      ) : (
+        <div className="overflow-x-auto rounded-card border border-line">
+          <table className="w-full min-w-[760px] text-left text-[14px]" suppressHydrationWarning>
+            <thead className="border-b border-line text-[13px] text-muted">
+              <tr>
+                {[t.keys.name, t.keys.status, t.keys.secretKey, t.keys.created, t.keys.expires, t.keys.lastUsed].map((h) => (
+                  <th key={h} scope="col" className="px-4 py-3 font-normal">
+                    {h}
+                  </th>
+                ))}
+                <th scope="col" className="w-12 px-2 py-3">
+                  <span className="sr-only">{t.keys.revoke}</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-line">
+              {keys.map((k) => (
+                <tr key={k.id} className="hover:bg-surface/60">
+                  <td className="px-4 py-3 font-medium">{k.name}</td>
+                  <td className="px-4 py-3">
+                    {k.expired ? (
+                      <span className="rounded-md bg-sev-medium/15 px-2 py-0.5 text-[12px] font-medium text-sev-medium">{t.keys.expired}</span>
+                    ) : (
+                      <span className="rounded-md bg-emerald-500/15 px-2 py-0.5 text-[12px] font-medium text-emerald-500">{t.keys.active}</span>
+                    )}
+                  </td>
+                  <td className="px-4 py-3 font-mono text-[13px] text-muted">{k.prefix}…</td>
+                  <td className="px-4 py-3">{day(k.createdAt)}</td>
+                  <td className="px-4 py-3">{k.expiresAt ? day(k.expiresAt) : t.keys.noExpiry}</td>
+                  <td className="px-4 py-3">{k.lastUsedAt ? ago(k.lastUsedAt, lang) : t.common.never}</td>
+                  <td className="px-2 py-3">
+                    <form action={revokeKeyAction}>
+                      <input type="hidden" name="id" value={k.id} />
+                      <RevokeButton name={k.name} />
+                    </form>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <p className="text-[12px] text-muted">
+        {fmt(t.keys.ofMax, { n: keys.length })} · {t.keys.leaked}
+      </p>
+    </section>
   );
   // An unchecked email address never gets a key. Checking needs mail: without it, say so instead of skipping the check.
   if (!session.user.emailVerified)
     return (
       <div className="space-y-6">
         {mailConfigured() ? <VerifyEmail email={session.user.email} /> : <p className="text-[14px] text-muted">{t.keys.verifyUnavailable}</p>}
-        {list}
+        <KeysWorkspace site={SITE} list={list} canCreate={false} />
       </div>
     );
-  return <KeysWorkspace site={SITE} list={list} />;
+  return <KeysWorkspace site={SITE} list={list} canCreate />;
 }

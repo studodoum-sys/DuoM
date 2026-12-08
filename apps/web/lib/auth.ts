@@ -22,9 +22,9 @@ function create() {
   return betterAuth({
     database: drizzleAdapter(accountsDbNow(), { provider: "pg", schema }),
     // Email and password works with no setup, so sign-in is never blocked on an OAuth app.
-    // Sign-up signs in at once; Cloudflare Turnstile (below) checks it's a person. The 6-digit email code is asked only
-    // before the first API key (keys page + createKeyAction), and by "Forgot password?".
-    emailAndPassword: { enabled: true, minPasswordLength: 10, maxPasswordLength: 128, revokeSessionsOnPasswordReset: true },
+    // With mail set up, an email account must confirm its address with the 6-digit code before it can sign in (sign-up,
+    // step 3), so nobody signs up with someone else's address. Cloudflare Turnstile (below) checks it's a person first.
+    emailAndPassword: { enabled: true, minPasswordLength: 10, maxPasswordLength: 128, revokeSessionsOnPasswordReset: true, requireEmailVerification: mailConfigured() },
     emailVerification: { autoSignInAfterVerification: true },
     socialProviders: {
       // Google: callback <BETTER_AUTH_URL>/api/auth/callback/google (Google Cloud Console → OAuth client, type Web application).
