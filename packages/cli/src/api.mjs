@@ -10,7 +10,7 @@ export async function api(path) {
   const headers = process.env.DUOM_API_KEY ? { authorization: `Bearer ${process.env.DUOM_API_KEY}` } : {};
   const res = await fetch(API + path, { headers });
   const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(body.error === "not_found" ? "Not found in DuoM. Check the name on the item's page." : `DuoM API error ${res.status}: ${body.error ?? "unknown"}`);
+  if (!res.ok) throw new Error(body.error === "not_found" ? "Not found in DuoM. Check the name on the item's page." : (body.message ?? `DuoM API error ${res.status}: ${body.error ?? "unknown"}`));
   return body;
 }
 

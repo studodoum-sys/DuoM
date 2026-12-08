@@ -108,9 +108,9 @@ npx @duom/cli@1 add stack/nextjs-supabase --client claude-code
 
 **Connect DuoM to your agent (local MCP)**, so it can find, install and use tools itself:
 ```bash
-claude mcp add duom-local -- npx -y @duom/cli@1 mcp
+claude mcp add duom-local -- npx -y --prefer-online @duom/cli@1 mcp
 ```
-Every install and every server start asks for your approval. To skip the prompt for items without high risk signals, add `-e DUOM_AUTO_APPROVE=1`.
+Without an API key the agent sees MCP servers only; add a free [API key](https://duom.cloud/account/keys) with `-e DUOM_API_KEY=duom_live_...` to let it find and use skills, stacks and rules too. Every install and every server start asks for your approval. To skip the prompt for items without high risk signals, add `-e DUOM_AUTO_APPROVE=1`.
 
 **Remote MCP (read-only):** `https://duom.cloud/mcp` with the tools `search_catalog`, `get_item` and `get_install_plan`. An [API key](https://duom.cloud/account/keys) is optional and raises the rate limit from 30 to 300 requests a minute.
 

@@ -28,7 +28,7 @@ npx @duom/cli add io.github.owner/repo --client claude-code
 npx @duom/cli undo
 
 # AI が DuoM で探して使えるようにつなぐ(Claude Code)
-claude mcp add duom-local -- npx -y @duom/cli@1 mcp
+claude mcp add duom-local -- npx -y --prefer-online @duom/cli@1 mcp
 ```
 
 - リモート MCP(検索とインストール手順のみ、読み取り専用): `https://duom.cloud/mcp`

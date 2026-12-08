@@ -144,8 +144,8 @@ url = "${SITE}/mcp"
 bearer_token_env_var = "DUOM_API_KEY"
 
 # codex mcp add duom --url ${SITE}/mcp --bearer-token-env-var DUOM_API_KEY`,
-  localClaude: `claude mcp add duom-local -- npx -y @duom/cli@1 mcp`,
-  localJson: `{ "mcpServers": { "duom-local": { "command": "npx", "args": ["-y", "duom@1", "mcp"] } } }`,
+  localClaude: `claude mcp add duom-local -e DUOM_API_KEY=duom_live_... -- npx -y --prefer-online @duom/cli@1 mcp`,
+  localJson: `{ "mcpServers": { "duom-local": { "command": "npx", "args": ["-y", "--prefer-online", "@duom/cli@1", "mcp"], "env": { "DUOM_API_KEY": "duom_live_..." } } } }`,
   rest: `curl "${SITE}/api/v1/items?type=skill&q=testing&sort=popular"
 curl "${SITE}/api/v1/install/rule/nextjs?client=claude-code"`,
 };

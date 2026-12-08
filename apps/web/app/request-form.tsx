@@ -6,6 +6,7 @@ import { REPORT_REASONS } from "@/lib/requests";
 import { fmt } from "@/lib/i18n/config";
 import { Field, inputCls } from "./field";
 import { useI18n } from "./i18n";
+import { loadServers } from "./actions";
 import { sendRequest } from "./request-actions";
 
 export function RequestForm({ kind, item, email, placeholder, done }: { kind: "waitlist" | "report"; item?: string; email?: string; placeholder: string; done: string }) {
@@ -96,7 +97,7 @@ function rich(s: string, bold: string) {
   );
 }
 
-// Suggests real items as you type (the public list API); the server still checks the name exists.
+// Suggests real items as you type (same search as the catalog); the server still checks the name exists.
 function ItemInput({ defaultValue, placeholder, ...p }: { id: string; defaultValue?: string; placeholder: string }) {
   const [q, setQ] = useState(defaultValue ?? "");
   const [opts, setOpts] = useState<{ name: string; title: string }[]>([]);
@@ -104,9 +105,8 @@ function ItemInput({ defaultValue, placeholder, ...p }: { id: string; defaultVal
     if (q.trim().length < 2) return;
     const ctl = new AbortController();
     const timer = setTimeout(() => {
-      fetch(`/api/v1/items?type=all&all=1&q=${encodeURIComponent(q.trim())}`, { signal: ctl.signal })
-        .then((r) => (r.ok ? r.json() : { items: [] }))
-        .then((d: { items: { name: string; title: string }[] }) => setOpts(d.items.slice(0, 8)))
+      loadServers({ type: "all", all: true, q: q.trim() }, 0)
+        .then((d) => !ctl.signal.aborted && setOpts(d.rows.slice(0, 8)))
         .catch(() => {});
     }, 250);
     return () => {

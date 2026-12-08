@@ -33,5 +33,11 @@ export async function guard(req: Request): Promise<Response | { userId: string |
 }
 
 export const ok = (body: unknown) => json(body, 200);
+// Without a key, agents and scripts get MCP servers only; skills, stacks and rules need a free key (the website stays open to all).
+export const KEY_REQUIRED = {
+  error: "api_key_required",
+  message: "Skills, stacks and rules need a free DuoM API key: sign in at https://duom.cloud/account/keys and send it as Authorization: Bearer <key> (CLI and local MCP: set DUOM_API_KEY).",
+};
+export const keyRequired = () => json(KEY_REQUIRED, 401);
 export const notFound = () => json({ error: "not_found" }, 404);
 export const badRequest = (error: string) => json({ error }, 400);

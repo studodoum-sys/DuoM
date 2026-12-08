@@ -1,5 +1,5 @@
 import { connection } from "next/server";
-import { badRequest, guard, notFound, ok } from "@/lib/api-guard";
+import { badRequest, guard, keyRequired, notFound, ok } from "@/lib/api-guard";
 import { getItem, installPlan } from "@/lib/catalog";
 import { CLIENTS, isClient } from "@/lib/install-config";
 
@@ -12,6 +12,7 @@ export async function GET(req: Request, { params }: RouteContext<"/api/v1/instal
   const client = new URL(req.url).searchParams.get("client") ?? "";
   const s = await getItem((await params).name.map(decodeURIComponent).join("/"));
   if (!s || s.status !== "active") return notFound();
+  if (s.type !== "mcp" && !g.userId) return keyRequired();
   if ((s.type === "mcp" || client) && !isClient(client)) return badRequest(`client must be one of: ${CLIENTS.map((c) => c.id).join(", ")}`);
   return ok(await installPlan(s, client));
 }

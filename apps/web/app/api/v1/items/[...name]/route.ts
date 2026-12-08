@@ -1,5 +1,5 @@
 import { connection } from "next/server";
-import { guard, notFound, ok } from "@/lib/api-guard";
+import { guard, keyRequired, notFound, ok } from "@/lib/api-guard";
 import { getItem, publicItem } from "@/lib/catalog";
 import { installOptions } from "@/lib/install-config";
 
@@ -10,5 +10,6 @@ export async function GET(req: Request, { params }: RouteContext<"/api/v1/items/
   if (g instanceof Response) return g;
   const s = await getItem((await params).name.map(decodeURIComponent).join("/"));
   if (!s || s.status !== "active") return notFound();
+  if (s.type !== "mcp" && !g.userId) return keyRequired();
   return ok({ ...publicItem(s), ...(s.serverJson && { installOptions: installOptions(s.serverJson) }) });
 }

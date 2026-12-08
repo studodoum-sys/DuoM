@@ -28,7 +28,7 @@ npx @duom/cli add io.github.owner/repo --client claude-code
 npx @duom/cli undo
 
 # 让 AI 在 DuoM 中自己查找并使用(Claude Code)
-claude mcp add duom-local -- npx -y @duom/cli@1 mcp
+claude mcp add duom-local -- npx -y --prefer-online @duom/cli@1 mcp
 ```
 
 - 远程 MCP(仅搜索和安装说明,只读): `https://duom.cloud/mcp`

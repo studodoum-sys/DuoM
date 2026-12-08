@@ -2,7 +2,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { connection } from "next/server";
 import { z } from "zod";
-import { guard } from "@/lib/api-guard";
+import { guard, KEY_REQUIRED } from "@/lib/api-guard";
 import { countServers, getItem, installPlan, listServers, publicItem } from "@/lib/catalog";
 import { parseParams, RUNS, SORTS, TYPES } from "@/lib/catalog-params";
 import { CATEGORIES } from "@/lib/categories";
@@ -13,7 +13,7 @@ import { CLIENTS, isClient } from "@/lib/install-config";
 const text = (v: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(v) }] });
 const fail = (error: string) => ({ ...text({ error }), isError: true });
 
-function build() {
+function build(keyed: boolean) {
   const server = new McpServer({ name: "duom", version: "0.3.0" });
 
   server.registerTool(
@@ -21,6 +21,7 @@ function build() {
     {
       description:
         "Search the DuoM catalog: MCP servers, skills (SKILL.md), stacks (ready-made sets) and rule templates (AGENTS.md), ranked by popularity. " +
+        "Without an API key only MCP servers are returned. " +
         "Returns names to pass to get_item and get_install_plan.",
       inputSchema: {
         query: z.string().max(100).optional().describe("Words to match in name or description"),
@@ -34,6 +35,10 @@ function build() {
     },
     async ({ query, type, run, category, sort, page }) => {
       const params = parseParams({ q: query ?? "", type: type ?? "", run: run ?? "", cat: category ?? "", sort: sort ?? "" });
+      if (!keyed) {
+        if (params.type !== "mcp" && params.type !== "all") return fail(KEY_REQUIRED.message);
+        params.type = "mcp";
+      }
       const [{ rows, hasMore }, total] = await Promise.all([listServers(params, page ?? 0), countServers(params)]);
       return text({
         total,
@@ -64,7 +69,8 @@ function build() {
     },
     async ({ name }) => {
       const s = await getItem(name);
-      return s && s.status === "active" ? text(publicItem(s)) : fail("not_found");
+      if (!s || s.status !== "active") return fail("not_found");
+      return s.type !== "mcp" && !keyed ? fail(KEY_REQUIRED.message) : text(publicItem(s));
     },
   );
 
@@ -84,6 +90,7 @@ function build() {
     async ({ name, client = "" }) => {
       const s = await getItem(name);
       if (!s || s.status !== "active") return fail("not_found");
+      if (s.type !== "mcp" && !keyed) return fail(KEY_REQUIRED.message);
       if ((s.type === "mcp" || client) && !isClient(client)) return fail(`client must be one of: ${CLIENTS.map((c) => c.id).join(", ")}`);
       return text(await installPlan(s, client));
     },
@@ -96,7 +103,7 @@ async function handle(req: Request) {
   const g = await guard(req);
   if (g instanceof Response) return g;
   const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
-  await build().connect(transport);
+  await build(!!g.userId).connect(transport);
   return transport.handleRequest(req);
 }
 
