@@ -26,8 +26,7 @@ jobs:
           # Neon free plan: 100 compute-hours a month. Heavy jobs run on Mondays and Thursdays only, in short drains.
           if [ "$(date +%u)" = "1" ] || [ "$(date +%u)" = "4" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             drain popularity 15
+            drain icons 5
           fi
-          # Icons are stored in Cloudflare R2, so this barely touches the database: daily until every server has one.
-          drain icons 20
           # About 4 minutes and ~2,800 descriptions per round.
           for l in ko ja zh; do drain "translate?lang=$l" 1; done
