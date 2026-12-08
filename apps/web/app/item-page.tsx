@@ -13,7 +13,8 @@ import { docInLang, inLang } from "@/lib/translate-page";
 import { TranslatedDoc } from "./translated-doc";
 import { Description } from "@/app/description";
 import { ItemInstall } from "./item-install";
-import { byline, ServerIcon } from "./server-card";
+import { ServerIcon } from "./server-card";
+import { byline } from "@/lib/byline";
 import { Readme } from "@/app/[lang]/servers/[...name]/readme";
 import { SignalsPanel } from "./signals-panel";
 
