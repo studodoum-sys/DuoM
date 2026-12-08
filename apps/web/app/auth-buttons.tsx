@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { shapeProblem } from "@/lib/email-shape";
+import { TurnstileBox } from "./turnstile";
 import { safeNext } from "@/lib/format";
 import { fmt } from "@/lib/i18n/config";
 import { Field } from "./field";
@@ -23,8 +24,8 @@ const primary = "press h-11 w-full rounded-full bg-fg text-[15px] font-medium te
 const secondary = "press h-11 w-full rounded-full border border-line text-[15px] hover:bg-surface disabled:opacity-50";
 
 // Sign-in (/sign-in) and sign-up (/sign-up), one column: the email first, then the next step. Sign-in asks for the
-// password; sign-up asks for a password and the consents, then the 6-digit code mailed to the address (with mail set
-// up, an unconfirmed email account can't sign in). What was typed stays when anything fails or the user goes back.
+// password; sign-up asks for a password, the consents and Cloudflare's human check, and signs in at once (the email
+// code is asked only before the first API key). What was typed stays when anything fails or the user goes back.
 type Step = "email" | "password" | "code" | "done";
 
 function strength(p: string) {
@@ -47,11 +48,13 @@ const field = "h-11 w-full rounded-lg border border-line bg-bg px-3.5 text-[15px
 const go = "press h-11 w-full rounded-lg bg-accent text-[15px] font-medium text-on-accent hover:opacity-90 disabled:opacity-50";
 const tile = "press flex h-[88px] flex-col items-center justify-center gap-2 rounded-lg border border-line text-[15px] hover:bg-surface disabled:opacity-50";
 
-export function SignInForm({ github, google, mail, next, kind }: { github: boolean; google: boolean; mail: boolean; next: string; kind: "in" | "up" }) {
+export function SignInForm({ github, google, mail, next, kind, turnstile }: { github: boolean; google: boolean; mail: boolean; next: string; kind: "in" | "up"; turnstile?: string }) {
   const router = useRouter();
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const s = t.signIn;
   const up = kind === "up";
+  const [human, setHuman] = useState("");
+  const [again, setAgain] = useState(0);
   const [step, setStep] = useState<Step>("email");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -87,12 +90,14 @@ export function SignInForm({ github, google, mail, next, kind }: { github: boole
     setError("");
     if (up && password.length < 10) return setPasswordError(s.passwordShort);
     if (up && !required) return setError(s.needAgree);
+    if (up && turnstile && !human) return setError(s.humanWait);
     setBusy(true);
     const res = up
-      ? await authClient.signUp.email({ email: addr, password, name: addr.split("@")[0], marketingOptIn: agree.marketing } as Parameters<typeof authClient.signUp.email>[0])
+      ? await authClient.signUp.email({ email: addr, password, name: addr.split("@")[0], marketingOptIn: agree.marketing, fetchOptions: { headers: { "x-captcha-response": human } } } as Parameters<typeof authClient.signUp.email>[0])
       : await authClient.signIn.email({ email: addr, password });
     if (res.error) {
       setBusy(false);
+      if (up) setAgain((n) => n + 1); // a Turnstile token works once
       const c = res.error.code ?? "";
       if (c.startsWith("EMAIL_")) return setStep("email"), setEmailError(emailMsg(c.slice(6).toLowerCase()));
       if (c.startsWith("USER_ALREADY_EXISTS"))
@@ -114,13 +119,6 @@ export function SignInForm({ github, google, mail, next, kind }: { github: boole
         return setStep("code");
       }
       return setError(res.error.status === 429 ? s.tryLater : up ? s.signUpFailed : s.failed);
-    }
-    if (up && mail) {
-      const sent = await sendCode();
-      setBusy(false);
-      if (sent.error) return setError(s.tryLater);
-      setNote(fmt(s.codeSent, { email: addr }));
-      return setStep("code");
     }
     setBusy(false);
     if (up) return setStep("done");
@@ -235,7 +233,7 @@ export function SignInForm({ github, google, mail, next, kind }: { github: boole
               className={field}
             />
             <p id="auth-email-msg" className={`text-[13px] ${emailError ? "text-sev-high" : "text-muted"}`} role={emailError ? "alert" : undefined}>
-              {emailError || (up ? s.emailHintUp : "")}
+              {emailError}
             </p>
           </div>
           <button className={go} disabled={!addr}>
@@ -314,8 +312,9 @@ export function SignInForm({ github, google, mail, next, kind }: { github: boole
               ))}
             </fieldset>
           )}
+          {up && turnstile && <TurnstileBox siteKey={turnstile} lang={lang} onToken={setHuman} reset={again} />}
           {alert}
-          <button className={go} disabled={busy || (up && !required)}>
+          <button className={go} disabled={busy || (up && (!required || (!!turnstile && !human)))}>
             {busy ? s.oneMoment : up ? s.create : s.signIn}
           </button>
         </form>

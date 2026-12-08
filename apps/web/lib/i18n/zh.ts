@@ -368,7 +368,7 @@ export const zh: Dict = {
     continue: "继续",
     orWith: "或使用以下方式继续",
     emailPlaceholder: "输入你的邮箱地址…",
-    emailHintUp: "我们会发送 6 位验证码进行确认。",
+    humanWait: "请等待上方的人机验证完成。",
     change: "更改",
     signUpLink: "注册",
     doneSub: "账户已就绪",

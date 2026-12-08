@@ -54,5 +54,5 @@ async function Form({ kind, searchParams }: { kind: "in" | "up"; searchParams: P
   if (await getSession()) redirect(to);
   // Old links (/sign-in?mode=up) go to the sign-up page.
   if (kind === "in" && mode === "up") redirect(`/sign-up${to !== "/" ? `?next=${encodeURIComponent(to)}` : ""}`);
-  return <SignInForm github={githubConfigured()} google={googleConfigured()} mail={mailConfigured()} next={to} kind={kind} />;
+  return <SignInForm github={githubConfigured()} google={googleConfigured()} mail={mailConfigured()} next={to} kind={kind} turnstile={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY} />;
 }

@@ -368,7 +368,7 @@ export const ko: Dict = {
     continue: "계속",
     orWith: "또는 다음으로 계속",
     emailPlaceholder: "이메일 주소를 입력하세요…",
-    emailHintUp: "확인용 6자리 코드를 보내 드려요.",
+    humanWait: "위의 사람 확인이 끝날 때까지 잠시 기다려 주세요.",
     change: "변경",
     signUpLink: "가입하기",
     doneSub: "계정이 준비됐어요",

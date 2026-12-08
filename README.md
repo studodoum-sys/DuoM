@@ -188,6 +188,7 @@ Without `DATABASE_URL`, DuoM uses PGlite (embedded Postgres) in `apps/web/.data/
 | `GITHUB_TOKEN` | GitHub stars for the popularity score (optional) |
 | `GEMINI_API_KEY`, `GEMINI_MODEL` | Translated descriptions (optional; default model `gemini-flash-lite-latest`) |
 | `RESEND_API_KEY` + `EMAIL_FROM`, or `SMTP_USER` + `SMTP_PASS` | Email codes (optional) |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile human check on sign-up (optional) |
 | `SUPER_ADMIN_GITHUB_IDS`, `SUPER_ADMIN_EMAILS` | Who gets the admin page |
 </details>
 

@@ -354,7 +354,7 @@ export const en = {
     continue: "Continue",
     orWith: "or continue with",
     emailPlaceholder: "Enter your email address…",
-    emailHintUp: "We'll send a 6-digit code to confirm it.",
+    humanWait: "Wait for the human check above to finish.",
     change: "Change",
     signUpLink: "Sign up",
     doneSub: "Your account is ready",

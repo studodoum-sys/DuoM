@@ -368,7 +368,7 @@ export const ja: Dict = {
     continue: "続ける",
     orWith: "または次の方法で続ける",
     emailPlaceholder: "メールアドレスを入力…",
-    emailHintUp: "確認用の6桁のコードを送ります。",
+    humanWait: "上の人間確認が終わるまでお待ちください。",
     change: "変更",
     signUpLink: "登録する",
     doneSub: "アカウントの準備ができました",

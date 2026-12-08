@@ -2,7 +2,7 @@ import { betterAuth } from "better-auth";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
-import { emailOTP } from "better-auth/plugins";
+import { captcha, emailOTP } from "better-auth/plugins";
 import { eq } from "drizzle-orm";
 import { headers } from "next/headers";
 import { accountsDbNow, getAccountsDb } from "@/db/client";
@@ -22,9 +22,9 @@ function create() {
   return betterAuth({
     database: drizzleAdapter(accountsDbNow(), { provider: "pg", schema }),
     // Email and password works with no setup, so sign-in is never blocked on an OAuth app.
-    // With mail set up, an email account must confirm its address with the 6-digit code before it can sign in
-    // (sign-up form, step 2). Without mail there is no way to send the code, so sign-up signs in at once.
-    emailAndPassword: { enabled: true, minPasswordLength: 10, maxPasswordLength: 128, revokeSessionsOnPasswordReset: true, requireEmailVerification: mailConfigured() },
+    // Sign-up signs in at once; Cloudflare Turnstile (below) checks it's a person. The 6-digit email code is asked only
+    // before the first API key (keys page + createKeyAction), and by "Forgot password?".
+    emailAndPassword: { enabled: true, minPasswordLength: 10, maxPasswordLength: 128, revokeSessionsOnPasswordReset: true },
     emailVerification: { autoSignInAfterVerification: true },
     socialProviders: {
       // Google: callback <BETTER_AUTH_URL>/api/auth/callback/google (Google Cloud Console → OAuth client, type Web application).
@@ -88,6 +88,8 @@ function create() {
       },
     },
     plugins: [
+      // "Verifying you are human" on the sign-up form, when TURNSTILE_SECRET_KEY (and NEXT_PUBLIC_TURNSTILE_SITE_KEY) are set.
+      ...(process.env.TURNSTILE_SECRET_KEY ? [captcha({ provider: "cloudflare-turnstile", secretKey: process.env.TURNSTILE_SECRET_KEY, endpoints: ["/sign-up/email"] })] : []),
       ...(mailConfigured()
         ? [
             emailOTP({
