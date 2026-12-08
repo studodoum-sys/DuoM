@@ -88,6 +88,8 @@ export const ko: Dict = {
   card: {
     duomInstallsShort: "DuoM 설치 {n}",
     by: "{owner}",
+    writtenBy: "{owner} 작성",
+    curatedBy: "{owner}이 고른 조합",
     noSignals: "신호 없음",
     noSignalsTip: "레지스트리 정보와 알려진 취약점, npm은 패키지 코드까지 확인했어요. 안전을 보장하지는 않아요.",
     high: "높음",

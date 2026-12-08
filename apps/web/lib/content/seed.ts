@@ -24,7 +24,7 @@ async function logos(ids: string[]) {
   return new Map(ids.map((id, i) => [id, got[i] ? { icon: got[i]!.path, iconHash: got[i]!.hash, iconSource: "github" } : { icon: "/duom-mark.png", iconHash: null, iconSource: "duom" }]));
 }
 
-const DUOM = { ownerName: "DUOM", source: "duom", status: "active", kinds: [] as string[], listed: true, featured: false };
+const DUOM = { ownerName: "DuoM", source: "duom", status: "active", kinds: [] as string[], listed: true, featured: false };
 
 export async function seedContent(db: Db) {
   const now = new Date();

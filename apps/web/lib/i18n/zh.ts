@@ -88,6 +88,8 @@ export const zh: Dict = {
   card: {
     duomInstallsShort: "DuoM 安装 {n}",
     by: "{owner}",
+    writtenBy: "{owner} 撰写",
+    curatedBy: "{owner} 精选组合",
     noSignals: "无信号",
     noSignalsTip: "已检查注册表信息、已知漏洞，npm 包还检查了代码。不代表安全保证。",
     high: "高",

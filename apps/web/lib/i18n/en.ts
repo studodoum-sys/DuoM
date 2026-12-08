@@ -88,6 +88,8 @@ export const en = {
   card: {
     duomInstallsShort: "{n} DuoM installs",
     by: "by {owner}",
+    writtenBy: "written by {owner}",
+    curatedBy: "a set picked by {owner}",
     noSignals: "No signals",
     noSignalsTip: "Registry information, known vulnerabilities and, for npm, the package code were checked. Not a safety guarantee.",
     high: "High",

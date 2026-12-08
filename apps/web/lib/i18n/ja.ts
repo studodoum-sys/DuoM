@@ -88,6 +88,8 @@ export const ja: Dict = {
   card: {
     duomInstallsShort: "DuoM インストール {n}",
     by: "{owner}",
+    writtenBy: "{owner} 作成",
+    curatedBy: "{owner} が選んだ組み合わせ",
     noSignals: "シグナルなし",
     noSignalsTip: "レジストリ情報と既知の脆弱性、npmはパッケージのコードまで確認しました。安全を保証するものではありません。",
     high: "高",

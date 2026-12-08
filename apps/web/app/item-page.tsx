@@ -13,7 +13,7 @@ import { docInLang, inLang } from "@/lib/translate-page";
 import { TranslatedDoc } from "./translated-doc";
 import { Description } from "@/app/description";
 import { ItemInstall } from "./item-install";
-import { ServerIcon } from "./server-card";
+import { byline, ServerIcon } from "./server-card";
 import { Readme } from "@/app/[lang]/servers/[...name]/readme";
 import { SignalsPanel } from "./signals-panel";
 
@@ -54,7 +54,7 @@ export async function ItemDetail({ name: pending }: { name: Promise<string> }) {
               {c?.kind === "skill" && <span className="font-mono text-muted">@{s.version}</span>}
             </div>
             <div className="flex flex-wrap items-center gap-x-3 text-muted">
-              <span>{fmt(t.card.by, { owner: s.ownerName })}</span>
+              <span>{byline(t, s)}</span>
               <span>{fmt(t.item.installsValue, { n: num(s.duomInstalls, lang) })}</span>
               {repo && (
                 <a href={repo} {...ext} className="hover:text-fg">
