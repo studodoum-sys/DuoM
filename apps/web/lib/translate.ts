@@ -63,7 +63,12 @@ export async function translateTexts(texts: string[], lang: string): Promise<str
       try {
         out = JSON.parse(body.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("") ?? "");
       } catch {
-        return null;
+        out = null;
+      }
+      // A malformed answer goes to Groq too, when there is one.
+      if (!shaped(out, texts)) {
+        if (!groq) return rejected("gemini", out, texts);
+        failed = new Error("gemini answered in the wrong shape");
       }
     } catch (e) {
       if (!groq) throw e;
@@ -87,12 +92,22 @@ export async function translateTexts(texts: string[], lang: string): Promise<str
     try {
       out = (JSON.parse(body.choices?.[0]?.message?.content ?? "") as { t?: unknown })?.t;
     } catch {
-      return null;
+      out = null;
     }
+    if (!shaped(out, texts)) return rejected("groq", out, texts);
   }
-  if (!Array.isArray(out) || out.length !== texts.length) return null;
-  if (!out.every((x, i) => typeof x === "string" && x.trim() && x.length <= texts[i].length * 3 + 200)) return null;
   return out as string[];
+}
+
+// The answer is used only as an array of non-empty strings, one per text, of sensible length.
+const shaped = (out: unknown, texts: string[]): out is string[] =>
+  Array.isArray(out) && out.length === texts.length && out.every((x, i) => typeof x === "string" && !!x.trim() && x.length <= texts[i].length * 3 + 200);
+
+// Logged, so a day of bad answers shows up in the job output instead of as "nothing translated".
+function rejected(provider: string, out: unknown, texts: string[]) {
+  const why = out === null ? "not JSON" : !Array.isArray(out) ? "not an array" : out.length !== texts.length ? `${out.length} of ${texts.length} strings` : "an empty or overlong string";
+  console.warn(`translate: ${provider} answer rejected (${why})`);
+  return null;
 }
 
 // Translates the given rows that have no translation yet and stores the results.
@@ -146,6 +161,7 @@ export async function translateTop(db: Db, lang: string, budgetMs = 230_000) {
   // A batch Gemini answers badly (wrong length) is stepped over (offset), so one odd text can't block the rest;
   // three bad batches in a row means stop for now.
   let misses = 0;
+  let badBatches = 0;
   let skip = 0;
   while (Date.now() < end && misses < 3) {
     const todo = await db.select({ name: items.name, description: items.description }).from(items).where(untranslated).orderBy(sql`${items.type} = 'mcp'`, desc(items.popularity)).limit(BATCH).offset(skip);
@@ -154,6 +170,7 @@ export async function translateTop(db: Db, lang: string, budgetMs = 230_000) {
       const n = await translateMissing(db, todo, lang, BATCH);
       translated += n;
       misses = n ? 0 : misses + 1;
+      if (!n) badBatches++;
       if (!n) skip += BATCH;
     } catch (e) {
       // Quota or outage: report it without `remaining`, so the nightly loop moves on.
@@ -161,7 +178,8 @@ export async function translateTop(db: Db, lang: string, budgetMs = 230_000) {
     }
   }
   const [{ n }] = await db.select({ n: sql<number>`count(*)::int` }).from(items).where(untranslated);
-  return { translated, remaining: n };
+  // stopped: three bad batches in a row ended the run early (the job reports it as a warning).
+  return { translated, badBatches, remaining: n, ...(misses >= 3 ? { stopped: "3 rejected batches in a row" } : {}) };
 }
 
 // Long Markdown (READMEs, SKILL.md). Plain-text answer, accepted only if it keeps every code fence and a sane length.

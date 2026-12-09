@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { BOT } from "@/lib/bot";
 import { DEFAULT_LOCALE, hasLocale, LANG_COOKIE, LANG_HEADER, localePath, pickLocale } from "@/lib/i18n/config";
 
 // Every page lives under app/[lang]. English is at the plain address (/docs); Korean, Japanese and Chinese at their own
@@ -6,7 +7,11 @@ import { DEFAULT_LOCALE, hasLocale, LANG_COOKIE, LANG_HEADER, localePath, pickLo
 // Accept-Language) to that language's address; English is rewritten to /en/... inside the server.
 export function proxy(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
-  const first = pathname.split("/")[1];
+  const [, first, second] = pathname.split("/");
+  // robots.txt keeps crawlers off the Japanese and Chinese server pages (~100,000 renders); this turns away the ones
+  // that ignore it before any page work is done.
+  if ((first === "ja" || first === "zh") && second === "servers" && BOT.test(req.headers.get("user-agent") ?? ""))
+    return new NextResponse(null, { status: 403, headers: { "X-Robots-Tag": "noindex" } });
   if (hasLocale(first)) {
     // /ko/..., /ja/..., /zh/...: that language at its own address (the one search engines index). /en/... has no page of
     // its own: English is the plain address. Either way the choice is remembered for plain addresses.

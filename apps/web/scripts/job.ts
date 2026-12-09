@@ -10,13 +10,16 @@ import { syncRegistry } from "@/lib/sync";
 import { translateTop } from "@/lib/translate";
 
 const [job, rounds = "1"] = process.argv.slice(2);
+// Exit 0: done. Exit 2: stopped early on its own terms (quota, bad answers), shown as a warning. A throw exits 1.
 async function main() {
 const db = await getDb();
+let r: { remaining?: number; error?: string; stopped?: string } = {};
 for (let i = 1; i <= Number(rounds); i++) {
-  const r: { remaining?: number } = (
+  r = (
     job === "sync" ? await syncRegistry(db) : job.startsWith("translate-") ? await translateTop(db, job.slice(10), 5 * 60_000) : job === "icons" ? await refreshIcons(db, 500) : job === "popularity" ? await refreshPopularity(db, 3000) : job === "content" ? await seedContent(db) : job === "code" ? await refreshCodeSignals(db) : (() => { throw new Error(`unknown job ${job}`); })()) as { remaining?: number };
   console.log(job, i, JSON.stringify(r).slice(0, 200));
-  if (!r.remaining) break;
+  if (!r.remaining || r.error || r.stopped) break;
 }
+return r.error || r.stopped ? 2 : 0;
 }
-main().then(() => process.exit(0), (e) => (console.error(e), process.exit(1)));
+main().then((code) => process.exit(code), (e) => (console.error(e), process.exit(1)));

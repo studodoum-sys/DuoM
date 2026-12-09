@@ -28,6 +28,13 @@ test("translateTexts falls back to Groq when Gemini refuses", async () => {
   assert.deepEqual(await translateTexts(["hello"], "ko"), ["안녕"]);
   delete process.env.GEMINI_API_KEY;
   assert.deepEqual(await translateTexts(["hello"], "ko"), ["안녕"]);
+  process.env.GEMINI_API_KEY = "test";
+  globalThis.fetch = async (url) =>
+    String(url).includes("groq")
+      ? new Response(JSON.stringify({ choices: [{ message: { content: '{"t": ["안녕"]}' } }] }))
+      : new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: '["a", "b"]' }] } }] }));
+  assert.deepEqual(await translateTexts(["hello"], "ko"), ["안녕"], "a wrong-length Gemini answer goes to Groq");
+  delete process.env.GEMINI_API_KEY;
   globalThis.fetch = async () => new Response("down", { status: 503 });
   await assert.rejects(translateTexts(["hello"], "ko"), /groq responded 503/);
   delete process.env.GROQ_API_KEY;
