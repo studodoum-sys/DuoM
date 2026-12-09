@@ -2,7 +2,7 @@ import { and, arrayContains, asc, count, desc, eq, inArray, isNull, sql, type SQ
 import { cacheLife, cacheTag, revalidateTag } from "next/cache";
 import { getDb } from "@/db/client";
 import { OG_IMAGE } from "./site";
-import { DEFAULT_LOCALE, hasLocale, langAlternates } from "./i18n/config";
+import { DEFAULT_LOCALE, hasLocale, localePath } from "./i18n/config";
 import { items, type ItemType } from "@/db/schema";
 import { itemHref, RUNS, type ListParams } from "./catalog-params";
 import { installOptions } from "./install-config";
@@ -115,7 +115,9 @@ export async function itemMeta(name: string, lang: string) {
     title: s.title,
     description: s.description,
     openGraph: { title: s.title, description: s.description, images: [OG_IMAGE] },
-    alternates: langAlternates(path, hasLocale(lang) ? lang : DEFAULT_LOCALE),
+    // Item pages are offered to search engines in English and Korean only: crawling ~50,000 pages in four languages
+    // used up the free hosting quota (robots.txt keeps crawlers off the Japanese and Chinese copies).
+    alternates: { canonical: localePath(path, hasLocale(lang) ? lang : DEFAULT_LOCALE), languages: { en: path, ko: localePath(path, "ko"), "x-default": path } },
   };
 }
 

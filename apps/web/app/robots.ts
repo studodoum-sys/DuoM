@@ -7,6 +7,8 @@ const AI_BOTS = [
   "Google-Extended", "Applebot-Extended", "PerplexityBot", "Perplexity-User", "Bytespider", "Amazonbot", "meta-externalagent",
   "FacebookBot", "cohere-ai", "Diffbot", "Omgilibot", "ImagesiftBot", "Timpibot", "YouBot", "DuckAssistBot", "MistralAI-User",
 ];
+// SEO tools: crawl every page for their own reports and send no visitors.
+const SEO_BOTS = ["AhrefsBot", "SemrushBot", "MJ12bot", "DotBot", "PetalBot", "BLEXBot", "DataForSeoBot", "serpstatbot", "SeekportBot", "barkrowler"];
 
 // Only the public address is indexed: the *.vercel.app copy (used by the jobs and the CLI) stays out of search results.
 export default async function robots(): Promise<MetadataRoute.Robots> {
@@ -14,9 +16,9 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
   if (host !== new URL(SITE).host) return { rules: { userAgent: "*", disallow: "/" } };
   return {
     rules: [
-      { userAgent: "*", allow: "/", disallow: ["/api/", "/mcp", "/account", "/admin", "/sign-in", "/sign-up", "/forgot-password"] },
-      // AI training and AI search crawlers bring no visitors yet and cost CPU on every page: kept out. Search engines stay.
-      { userAgent: AI_BOTS, disallow: "/" },
+      { userAgent: "*", allow: "/", disallow: ["/api/", "/mcp", "/account", "/admin", "/sign-in", "/sign-up", "/forgot-password", "/ja/servers/", "/zh/servers/"] },
+      // Kept out: AI crawlers (no visitors yet) and SEO tools; both cost CPU on every page.
+      { userAgent: [...AI_BOTS, ...SEO_BOTS], disallow: "/" },
     ],
     sitemap: `${SITE}/sitemap.xml`,
   };
