@@ -17,6 +17,21 @@ test("translateTexts accepts only a same-length array of strings", async () => {
   assert.equal(await translateTexts(["hello"], "en"), null);
 });
 
+test("translateTexts falls back to Groq when Gemini refuses", async () => {
+  process.env.GEMINI_API_KEY = "test";
+  process.env.GROQ_API_KEY = "test";
+  globalThis.fetch = async (url) =>
+    String(url).includes("groq")
+      ? new Response(JSON.stringify({ choices: [{ message: { content: '{"t": ["안녕"]}' } }] }))
+      : new Response("quota", { status: 429 });
+  assert.deepEqual(await translateTexts(["hello"], "ko"), ["안녕"]);
+  delete process.env.GEMINI_API_KEY;
+  assert.deepEqual(await translateTexts(["hello"], "ko"), ["안녕"]);
+  globalThis.fetch = async () => new Response("down", { status: 503 });
+  await assert.rejects(translateTexts(["hello"], "ko"), /groq responded 503/);
+  delete process.env.GROQ_API_KEY;
+});
+
 test("translateDoc rejects answers that lose a code fence", async () => {
   process.env.GEMINI_API_KEY = "test";
   const md = "# Title\n\nUse it.\n\n```sh\nnpx tool\n```\n";

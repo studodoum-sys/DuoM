@@ -14,7 +14,7 @@ async function main() {
 const db = await getDb();
 for (let i = 1; i <= Number(rounds); i++) {
   const r: { remaining?: number } = (
-    job === "sync" ? await syncRegistry(db) : job.startsWith("translate-") ? await translateTop(db, job.slice(10), 10 * 60_000) : job === "icons" ? await refreshIcons(db, 500) : job === "popularity" ? await refreshPopularity(db, 3000) : job === "content" ? await seedContent(db) : job === "code" ? await refreshCodeSignals(db) : (() => { throw new Error(`unknown job ${job}`); })()) as { remaining?: number };
+    job === "sync" ? await syncRegistry(db) : job.startsWith("translate-") ? await translateTop(db, job.slice(10), 5 * 60_000) : job === "icons" ? await refreshIcons(db, 500) : job === "popularity" ? await refreshPopularity(db, 3000) : job === "content" ? await seedContent(db) : job === "code" ? await refreshCodeSignals(db) : (() => { throw new Error(`unknown job ${job}`); })()) as { remaining?: number };
   console.log(job, i, JSON.stringify(r).slice(0, 200));
   if (!r.remaining) break;
 }

@@ -4,7 +4,7 @@
 #   DUOM_URL, SYNC_SECRET: the site (e.g. https://duom.vercel.app) and the same SYNC_SECRET as on Vercel. Required.
 #   DATABASE_URL: the catalog database. Without it every job runs on Vercel as before.
 #   R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET: icon storage (icons job here).
-#   GEMINI_API_KEY (and optionally GEMINI_MODEL): descriptions translation (translate job here).
+#   GEMINI_API_KEY and/or GROQ_API_KEY (Gemini first, Groq when its quota runs out): descriptions translation.
 name: catalog jobs
 on:
   schedule:
@@ -25,6 +25,7 @@ jobs:
       R2_BUCKET: ${{ secrets.R2_BUCKET }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       GEMINI_MODEL: ${{ secrets.GEMINI_MODEL }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
       # Stars for the popularity score: the workflow's own token reads public repositories.
       GITHUB_TOKEN: ${{ github.token }}
       HEAVY: ${{ github.event_name == 'workflow_dispatch' }}
@@ -48,7 +49,7 @@ jobs:
           here() { timeout 50m node_modules/.bin/tsx scripts/job.ts "$1" "${2:-1}" 2>&1 | cut -c1-300 || echo "$1 failed here"; }
           db=$([ -n "$DATABASE_URL" ] && echo 1 || echo "")
           r2=$([ -n "$db" ] && [ -n "$R2_ACCOUNT_ID" ] && [ -n "$R2_ACCESS_KEY_ID" ] && [ -n "$R2_SECRET_ACCESS_KEY" ] && [ -n "$R2_BUCKET" ] && echo 1 || echo "")
-          ai=$([ -n "$db" ] && [ -n "$GEMINI_API_KEY" ] && echo 1 || echo "")
+          ai=$([ -n "$db" ] && [ -n "$GEMINI_API_KEY$GROQ_API_KEY" ] && echo 1 || echo "")
           heavy=$( { [ "$(date +%u)" = "1" ] || [ "$(date +%u)" = "4" ] || [ "$HEAVY" = "true" ]; } && echo 1 || echo "")
 
           if [ -n "$db" ]; then here sync; else call sync | cut -c1-300; fi
@@ -59,7 +60,8 @@ jobs:
             if [ -n "$db" ]; then here popularity 15; else drain popularity 15; fi
             if [ -n "$r2" ]; then here icons 2; else drain icons 5; fi
           fi
-          for l in ko ja zh; do if [ -n "$ai" ]; then here "translate-$l"; else drain "translate?lang=$l" 1; fi; done
+          # Korean first (about 20 minutes: the site is indexed in English and Korean), then 5 minutes each for ja and zh.
+          for l in ko ja zh; do if [ -n "$ai" ]; then here "translate-$l" "$([ $l = ko ] && echo 4 || echo 1)"; else drain "translate?lang=$l" 1; fi; done
           # Jobs run here changed the database behind the site's cache: clear it (and keep the accounts database awake).
           call revalidate | cut -c1-300
       # Code checks (known vulnerabilities, npm package code): they download and unpack packages.
