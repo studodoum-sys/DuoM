@@ -7,6 +7,10 @@
 
 **MCP 서버와 에이전트 스킬을 찾고, 위험 신호를 확인하고, 명령 한 줄로 설치하세요. AI 에이전트가 직접 찾아서 쓰게 할 수도 있어요.**
 
+<p align="center">
+  <img src="docs/images/duom-demo-ko.gif" alt="DuoM 데모: 검색, 위험 신호 확인, 명령 한 줄 설치" width="720" />
+</p>
+
 🌐 https://duom.cloud · 📦 [`@duom/cli`](https://www.npmjs.com/package/@duom/cli)
 
 ## 할 수 있는 것
