@@ -7,6 +7,10 @@ import { items, translations } from "../db/schema.ts";
 const LANG_NAMES: Record<string, string> = { ko: "Korean", ja: "Japanese", zh: "Simplified Chinese" };
 export const translatable = (lang: string) => lang in LANG_NAMES;
 export const translationConfigured = () => !!(process.env.GEMINI_API_KEY || process.env.GROQ_API_KEY);
+// New machine translations (descriptions, READMEs) are made for Korean only: the free quota goes to the language the
+// site is indexed in (owner's call, 2026-12-09). Japanese and Chinese readers still get stored ones, else the original;
+// the interface itself stays in all four languages.
+export const makesTranslations = (lang: string) => lang === "ko";
 
 type WithText = { name: string; description: string };
 
@@ -112,7 +116,7 @@ function rejected(provider: string, out: unknown, texts: string[]) {
 
 // Translates the given rows that have no translation yet and stores the results.
 export async function translateMissing(db: Db, rows: WithText[], lang: string, max = 40) {
-  if (!translatable(lang) || !translationConfigured() || rows.length === 0) return 0;
+  if (!makesTranslations(lang) || !translationConfigured() || rows.length === 0) return 0;
   const have = await db
     .select({ name: translations.name })
     .from(translations)

@@ -65,8 +65,8 @@ jobs:
             if [ -n "$db" ]; then here popularity 15; else drain popularity 15; fi
             if [ -n "$r2" ]; then here icons 2; else drain icons 5; fi
           fi
-          # Korean first (about 20 minutes: the site is indexed in English and Korean), then 5 minutes each for ja and zh.
-          for l in ko ja zh; do if [ -n "$ai" ]; then here "translate-$l" "$([ $l = ko ] && echo 4 || echo 1)"; else drain "translate?lang=$l" 1; fi; done
+          # Descriptions are translated into Korean only (about 30 minutes a day); the site's interface stays in four languages.
+          if [ -n "$ai" ]; then here translate-ko 6; else drain "translate?lang=ko" 1; fi
           # Jobs run here changed the database behind the site's cache: clear it (and keep the accounts database awake).
           site revalidate
           [ -z "$fail" ] || { echo "failed:$fail"; exit 1; }
