@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { translateDoc, translateTexts } from "./translate.ts";
 
+process.env.TRANSLATE_RETRY_MS = "0";
 const reply = (text: string) => async () => new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text }] } }] }));
 
 test("translateTexts accepts only a same-length array of strings", async () => {

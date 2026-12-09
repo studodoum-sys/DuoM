@@ -25,6 +25,15 @@ export async function localize<T extends WithText>(db: Db, rows: T[], lang: stri
   });
 }
 
+// Free tiers answer 503 (busy) and 429 (per-minute limit) often and briefly: wait and ask again, up to 3 times.
+async function post(url: string, init: RequestInit) {
+  for (let i = 1; ; i++) {
+    const res = await fetch(url, { ...init, signal: AbortSignal.timeout(60_000) });
+    if (res.ok || i === 3 || (res.status !== 429 && res.status !== 503)) return res;
+    await new Promise((r) => setTimeout(r, Number(process.env.TRANSLATE_RETRY_MS ?? 20_000)));
+  }
+}
+
 // Translates up to 40 texts in one request. Third-party text: the answer is used only if it is an array of plain
 // strings of the same length and sensible sizes, and it is only ever rendered as text.
 export async function translateTexts(texts: string[], lang: string): Promise<string[] | null> {
@@ -43,11 +52,11 @@ export async function translateTexts(texts: string[], lang: string): Promise<str
   if (gemini) {
     try {
       const model = process.env.GEMINI_MODEL || "gemini-flash-lite-latest";
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+      const res = await post(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
         method: "POST",
         headers: { "content-type": "application/json", "x-goog-api-key": gemini },
-        body: JSON.stringify({ contents: [{ parts: [{ text: prompt("a JSON array") }] }], generationConfig: { responseMimeType: "application/json", temperature: 0.2 } }),
-        signal: AbortSignal.timeout(60_000),
+        // Minimal thinking: a plain translation needs none, and long thinking made big batches fail with 503.
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt("a JSON array") }] }], generationConfig: { responseMimeType: "application/json", temperature: 0.2, thinkingConfig: { thinkingLevel: "minimal" } } }),
       });
       if (!res.ok) throw new Error(`gemini responded ${res.status}`);
       const body = (await res.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
@@ -63,7 +72,7 @@ export async function translateTexts(texts: string[], lang: string): Promise<str
   }
   if (!gemini || failed) {
     // Groq's JSON mode answers an object, so the array comes wrapped: {"t": [...]}.
-    const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+    const res = await post("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
       headers: { "content-type": "application/json", authorization: `Bearer ${groq}` },
       body: JSON.stringify({
@@ -72,7 +81,6 @@ export async function translateTexts(texts: string[], lang: string): Promise<str
         response_format: { type: "json_object" },
         messages: [{ role: "user", content: prompt('a JSON object {"t": [...]} holding the array') }],
       }),
-      signal: AbortSignal.timeout(60_000),
     });
     if (!res.ok) throw new Error(`groq responded ${res.status}${failed ? ` (after ${String(failed)})` : ""}`);
     const body = (await res.json()) as { choices?: { message?: { content?: string } }[] };
@@ -124,7 +132,7 @@ export async function translateInBackground(db: Db, rows: WithText[], lang: stri
 // Job: the most popular listed items that still lack a translation, BATCH per Gemini request, for as long as `budgetMs`
 // allows. Each batch is stored as soon as it is back, so a timeout or a quota error keeps what was done. One query per
 // batch walks the popularity index and stops at BATCH (NOT EXISTS hits the translations primary key).
-const BATCH = 80;
+const BATCH = 40; // bigger batches hit the free tiers' per-minute token limits
 export async function translateTop(db: Db, lang: string, budgetMs = 230_000) {
   const untranslated = and(
     eq(items.status, "active"),
