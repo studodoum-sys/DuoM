@@ -23,9 +23,9 @@ export async function AuthPage({ kind, searchParams }: { kind: "in" | "up"; sear
     <div className="mx-auto max-w-[380px] space-y-8 pb-16 pt-6 sm:pt-12">
       <div className="flex justify-center">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/duom-wordmark-dark.png" alt="DuoM" width={480} height={145} className="logo-dark h-9 w-auto" />
+        <img src="/duom-logo-dark.png" alt="DuoM" width={480} height={145} className="logo-dark h-9 w-auto" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/duom-wordmark-light.png" alt="DuoM" width={480} height={145} className="logo-light hidden h-9 w-auto" />
+        <img src="/duom-logo-light.png" alt="DuoM" width={480} height={145} className="logo-light hidden h-9 w-auto" />
       </div>
       <Suspense fallback={<div className="h-96" />}>
         <Form kind={kind} searchParams={searchParams} />

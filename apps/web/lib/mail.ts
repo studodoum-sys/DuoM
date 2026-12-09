@@ -51,7 +51,7 @@ export function codeMailHtml(p: { title: string; lead: string; code: string; exp
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">${p.lead} ${p.expires}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f5f5f4;padding:40px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border:1px solid #e7e5e4;border-radius:20px;overflow:hidden;font-family:${font};color:#0d0c0c">
-<tr><td align="center" style="background:#0d0c0c;padding:30px 32px"><img src="${SITE}/duom-wordmark-dark.png" width="112" height="34" alt="DuoM" style="display:block;border:0"></td></tr>
+<tr><td align="center" style="background:#0d0c0c;padding:30px 32px"><img src="${SITE}/duom-logo-dark.png" width="112" height="34" alt="DuoM" style="display:block;border:0"></td></tr>
 <tr><td style="padding:40px 40px 0;font-size:24px;line-height:1.3;font-weight:700;letter-spacing:-0.3px">${p.title}</td></tr>
 <tr><td style="padding:12px 40px 0;font-size:15px;line-height:1.7;color:#44403c">${p.lead}</td></tr>
 <tr><td style="padding:28px 40px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0d0c0c;border-radius:14px"><tr><td align="center" style="padding:26px 0 26px 14px;font-family:${mono};font-size:38px;line-height:1;font-weight:700;letter-spacing:14px;color:#ffffff">${p.code}</td></tr></table></td></tr>

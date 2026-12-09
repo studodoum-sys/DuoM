@@ -15,9 +15,9 @@ export function LogoLink({ label }: { label: string }) {
   return (
     <Link href="/" aria-label={label} className="mr-auto flex h-14 items-center sm:h-auto">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/duom-wordmark-dark.png" alt="DuoM" width={480} height={145} className="logo-dark h-7 w-auto" />
+      <img src="/duom-logo-dark.png" alt="DuoM" width={480} height={145} className="logo-dark h-7 w-auto" />
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/duom-wordmark-light.png" alt="DuoM" width={480} height={145} className="logo-light hidden h-7 w-auto" />
+      <img src="/duom-logo-light.png" alt="DuoM" width={480} height={145} className="logo-light hidden h-7 w-auto" />
     </Link>
   );
 }

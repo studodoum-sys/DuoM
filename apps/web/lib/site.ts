@@ -3,7 +3,7 @@
 export const SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://<duom-site>").replace(/\/$/, "");
 
 // Picture shown when a DuoM link is shared (Slack, Discord, X ...).
-export const OG_IMAGE = { url: "/duom-og.png", width: 1200, height: 630, alt: "DuoM" };
+export const OG_IMAGE = { url: "/duom-og-2.png", width: 1200, height: 630, alt: "DuoM" };
 
 // Where people write to the operator (footer, terms, privacy).
 export const CONTACT_EMAIL = "studio.mcp.duom@gmail.com";
