@@ -1,6 +1,7 @@
 {
   "name": "@duom/cli",
   "version": "1.2.2",
+  "mcpName": "io.github.studodoum-sys/duom",
   "license": "AGPL-3.0-only",
   "description": "Install MCP servers, skills, rules and stacks into Claude Code, Cursor, VS Code, Codex, Gemini CLI and more, checked for risk first, with undo.",
   "homepage": "https://duom.cloud",

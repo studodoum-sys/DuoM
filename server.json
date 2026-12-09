@@ -1,0 +1,43 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.studodoum-sys/duom",
+  "title": "DuoM",
+  "description": "Find MCP servers, skills, stacks and rules, check risk signals, and install them with undo.",
+  "repository": {
+    "url": "https://github.com/studodoum-sys/DuoM",
+    "source": "github",
+    "subfolder": "packages/cli"
+  },
+  "websiteUrl": "https://duom.cloud",
+  "version": "1.2.2",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@duom/cli",
+      "version": "1.2.2",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp"
+        }
+      ],
+      "environmentVariables": [
+        {
+          "name": "DUOM_API_KEY",
+          "description": "Optional free key from duom.cloud/account/keys: adds skills, stacks and rules",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://duom.cloud/mcp"
+    }
+  ]
+}
