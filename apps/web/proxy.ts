@@ -31,7 +31,12 @@ export function proxy(req: NextRequest) {
   const lang = pickLocale(req.cookies.get(LANG_COOKIE)?.value, req.headers.get("accept-language"));
   // Someone who reads Korean, Japanese or Chinese goes to that language's own address. Only page loads (GET/HEAD):
   // a form post must reach its page. Crawlers send no cookie or language, so they stay on English.
-  if (lang !== DEFAULT_LOCALE && (req.method === "GET" || req.method === "HEAD")) {
+  // A click inside the site (links, tabs, filters, prefetches: the browser's fetch, not a page load) is served in place
+  // instead: a redirect there cost every Korean, Japanese and Chinese reader an extra round trip per click and broke
+  // link prefetching. Next hides its own RSC header from the proxy, so the browser's Sec-Fetch-Dest tells them apart.
+  const dest = req.headers.get("sec-fetch-dest");
+  const inApp = dest !== null && dest !== "document";
+  if (lang !== DEFAULT_LOCALE && (req.method === "GET" || req.method === "HEAD") && !inApp) {
     const url = new URL(localePath(pathname, lang), req.url);
     url.search = search;
     const res = NextResponse.redirect(url);

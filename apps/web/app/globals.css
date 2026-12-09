@@ -56,6 +56,36 @@ html { color-scheme: dark; scrollbar-color: var(--color-line) transparent; }
 :focus-visible { outline: 2px solid color-mix(in srgb, var(--color-accent) 70%, transparent); outline-offset: 2px; border-radius: 6px; }
 /* Fields and dropdowns: a click focuses them too, so no ring; their own border brightens instead (still visible from the keyboard). */
 select:focus, select:focus-visible, input:focus-visible, textarea:focus-visible { outline: none; border-color: var(--color-muted); }
+/* Dropdown lists drawn by the page, not the OS, where the browser allows it (Chrome 135+; others keep the native list):
+   the open list matches the field above it. */
+@supports (appearance: base-select) {
+  select, select::picker(select) { appearance: base-select; }
+  select { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  /* Near the right edge of the header: the list opens leftward, flush with the button's right side. */
+  header select::picker(select) { position-area: block-end span-inline-start; }
+  select::picker-icon { color: var(--color-muted); font-size: 10px; transition: rotate var(--dur-fast) var(--ease-out); }
+  select:open::picker-icon { rotate: 180deg; }
+  select::picker(select) {
+    margin-block: 6px;
+    padding: 4px;
+    min-width: anchor-size(width);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+    color: var(--color-fg);
+    box-shadow: 0 12px 32px rgb(0 0 0 / 0.35);
+    opacity: 0;
+    translate: 0 -4px;
+    transition: opacity var(--dur-fast) var(--ease-out), translate var(--dur-fast) var(--ease-out), display var(--dur-fast) allow-discrete, overlay var(--dur-fast) allow-discrete;
+  }
+  select:open::picker(select) { opacity: 1; translate: 0 0; }
+  @starting-style { select:open::picker(select) { opacity: 0; translate: 0 -4px; } }
+  select option { padding: 7px 10px; border-radius: var(--radius-sm); font-size: 13px; color: var(--color-muted); background: transparent; }
+  select option:hover, select option:focus-visible { background: var(--color-line); color: var(--color-fg); outline: none; }
+  select option:checked { color: var(--color-fg); font-weight: 500; }
+  select option::checkmark { color: var(--color-fg); font-size: 11px; }
+  html[data-theme="light"] select::picker(select) { box-shadow: 0 12px 32px rgb(0 0 0 / 0.12); }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
 }
@@ -93,3 +123,9 @@ body {
 .markdown img:not([height]) { height: auto; }
 .markdown hr { border-color: var(--color-line); }
 .markdown p:has(> a > img), .markdown p:has(> img) { line-height: 1; }
+
+/* "My tool": the open list hangs from the whole pill, not just the short name inside it. */
+.tool-pick { anchor-name: --tool-pick; }
+@supports (appearance: base-select) {
+  .tool-pick select::picker(select) { position-anchor: --tool-pick; min-width: anchor-size(--tool-pick width); }
+}

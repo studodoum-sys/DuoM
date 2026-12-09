@@ -79,7 +79,7 @@ export function CatalogControls({ params, total }: { params: ListParams; total: 
             </button>
           ))}
         </div>
-        <label className="ml-auto flex h-12 items-center gap-2 rounded-full border border-line pl-4 pr-3 text-[14px] text-muted">
+        <label className="tool-pick ml-auto flex h-12 items-center gap-2 rounded-full border border-line pl-4 pr-3 text-[14px] text-muted">
           {t.catalog.myTool}
           <select value={client} onChange={(e) => pickClient(e.target.value)} className="h-full bg-transparent pr-1 font-medium text-fg outline-none">
             {CLIENTS.map((c) => (
