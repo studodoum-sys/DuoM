@@ -72,7 +72,8 @@ async function add(args) {
     try {
       const where = await s.apply({ item: s.info.name, version: s.info.version, client: values.client ?? null, group });
       console.log(`Added ${s.info.title} -> ${where}`);
-      if (s.blanks?.length) console.log(`  Fill in ${s.blanks.join(", ")} in that file.`);
+      // The registry rarely says whether a key is required (Context7 runs without one), so don't claim either way.
+      if (s.blanks?.length) console.log(`  Left empty in that file: ${s.blanks.join(", ")}. Fill it in if the server asks for it.`);
     } catch (e) {
       failed++;
       console.log(`Skipped ${s.info.title}: ${e.message}`);

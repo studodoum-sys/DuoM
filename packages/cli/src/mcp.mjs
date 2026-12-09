@@ -39,7 +39,7 @@ export const brief = ({ total, hasMore, items }) => ({
 const path = (name) => name.split("/").map(encodeURIComponent).join("/");
 
 export async function serve() {
-  const server = new McpServer({ name: "duom-local", version: "1.2.0" });
+  const server = new McpServer({ name: "duom-local", version: "1.2.1" });
 
   server.registerTool(
     "search_catalog",

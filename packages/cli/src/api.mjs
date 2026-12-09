@@ -1,7 +1,7 @@
 // The production site. The vercel.app address, not duom.cloud: if the domain ever lapsed, whoever bought it would be
 // answering every installed CLI (supply-chain risk), while the vercel.app name stays ours.
 // Never localhost: a published CLI pointing there would talk to whatever happens to run on the user's port 3000.
-export const DEFAULT_API = "https://duom-brown.vercel.app";
+export const DEFAULT_API = "https://duo-m.vercel.app"; // the Vercel project moved accounts on 2026-12-09; the old duom-brown address is gone
 const base = process.env.DUOM_API_URL || DEFAULT_API;
 export const API = base.replace(/\/$/, "");
 
