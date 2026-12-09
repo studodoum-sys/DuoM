@@ -36,6 +36,7 @@ export function describe(info, p) {
     info.signals.length ? "Risk signals:" : "Risk signals: none found in registry metadata (code not scanned; not a safety guarantee)",
     ...info.signals.map((s) => `  [${s.severity}] ${s.message} (${s.evidence})`),
   ];
-  if (p.blanks.length) lines.push(`You will need to fill in: ${p.blanks.join(", ")}`);
+  // The registry rarely says whether a key is required (Context7 runs without one), so do not claim it is.
+  if (p.blanks.length) lines.push(`Key slots left empty: ${p.blanks.join(", ")} (fill in if the server asks)`);
   return lines.join("\n");
 }

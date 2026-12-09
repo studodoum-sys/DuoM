@@ -39,7 +39,7 @@ export const brief = ({ total, hasMore, items }) => ({
 const path = (name) => name.split("/").map(encodeURIComponent).join("/");
 
 export async function serve() {
-  const server = new McpServer({ name: "duom-local", version: "1.2.1" });
+  const server = new McpServer({ name: "duom-local", version: "1.2.2" });
 
   server.registerTool(
     "search_catalog",
@@ -89,7 +89,7 @@ export async function serve() {
       for (const s of steps) {
         try {
           lines.push(`Added ${s.info.title} -> ${await s.apply({ item: s.info.name, version: s.info.version, client: client ?? null, group })}`);
-          if (s.blanks?.length) lines.push(`  The user must fill in: ${s.blanks.join(", ")}`);
+          if (s.blanks?.length) lines.push(`  Key slots left empty (the user fills them in if the server asks): ${s.blanks.join(", ")}`);
         } catch (e) {
           lines.push(`Skipped ${s.info.title}: ${e.message}`);
         }
