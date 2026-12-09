@@ -66,7 +66,7 @@ export async function seedContent(db: Db) {
       version: "1",
       category: s.category,
       featured: true,
-      content: { kind: "stack" as const, members: s.members },
+      content: { kind: "stack" as const, members: s.members, ...(s.notes ? { notes: s.notes } : {}) },
       license: null,
       readmeMd: null,
       readmeFetchedAt: now,

@@ -1,8 +1,10 @@
 import { connection } from "next/server";
 import { isBot } from "@/lib/bot";
 import { Suspense } from "react";
-import { countServers, listServers } from "@/lib/catalog";
-import { parseParams } from "@/lib/catalog-params";
+import { countServers, getItems, listServers } from "@/lib/catalog";
+import { listHref, parseParams } from "@/lib/catalog-params";
+import { STACKS } from "@/lib/content/stacks";
+import { StarterCard } from "@/app/starter-card";
 import { getLang, getT } from "@/lib/i18n/server";
 import { langAlternates } from "@/lib/i18n/config";
 import { inLang } from "@/lib/translate-page";
@@ -36,9 +38,11 @@ async function Results({ searchParams }: Pick<PageProps<"/[lang]">, "searchParam
   const params = parseParams(await searchParams);
   const [{ rows: raw, hasMore }, total, lang, bot] = await Promise.all([listServers(params, 0), countServers(params), getLang(), isBot()]);
   const rows = await inLang(raw, lang, !bot);
+  const starter = listHref(params) === "/?" ? await starterItems() : null; // the plain home page only, not after a search or filter
 
   return (
     <div className="space-y-6">
+      {starter && <StarterCard {...starter} />}
       <CatalogControls params={params} total={total} />
       {rows.length === 0 ? (
         <p className="rounded-card border border-line p-6 text-muted">
@@ -50,6 +54,14 @@ async function Results({ searchParams }: Pick<PageProps<"/[lang]">, "searchParam
       )}
     </div>
   );
+}
+
+const STARTER = STACKS.find((s) => s.id === "starter")!;
+async function starterItems() {
+  const found = await getItems(["stack/starter", ...STARTER.members]);
+  if (!found.has("stack/starter")) return null; // content not seeded yet
+  const pick = (names: string[]) => names.flatMap((n) => (found.get(n) ? [found.get(n)!] : [])).map((r) => ({ name: r.name, title: r.title, icon: r.icon, type: r.type }));
+  return { name: "stack/starter", members: pick(STARTER.members) };
 }
 
 // The tour, once per account: right after signing up or the first sign-in with Google or GitHub.

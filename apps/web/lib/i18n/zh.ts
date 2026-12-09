@@ -85,6 +85,13 @@ export const zh: Dict = {
     myTool: "我的工具",
     showAllTip: "同时显示没有源码仓库、缺少有效描述或名称像测试的服务器。",
   },
+  starter: {
+    title: "第一次用 MCP？从这里开始",
+    lead: "无需账号或密钥、装好即用的 5 个 MCP",
+    more: "详情 →",
+    services: "在用这些服务？也连上它们",
+    hide: "关闭",
+  },
   card: {
     duomInstallsShort: "DuoM 安装 {n}",
     by: "{owner}",

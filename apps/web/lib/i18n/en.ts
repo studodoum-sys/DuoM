@@ -85,6 +85,13 @@ export const en = {
     myTool: "My tool",
     showAllTip: "Also list servers without a source repository, a real description, or with test-like names.",
   },
+  starter: {
+    title: "New to MCP? Start here",
+    lead: "Five that work with no account or key",
+    more: "Details →",
+    services: "Use one of these services? Connect it too",
+    hide: "Hide",
+  },
   card: {
     duomInstallsShort: "{n} DuoM installs",
     by: "by {owner}",

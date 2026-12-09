@@ -1,10 +1,35 @@
 // Stacks: ready-made sets of MCP servers, skills and rules for one situation, installed with one command.
 // Members are item names. Members with a high risk signal are left out on purpose; seedContent reports missing ones.
-export type Stack = { id: string; title: string; description: string; category: string; members: string[] };
+export type Stack = { id: string; title: string; description: string; category: string; members: string[]; notes?: Record<string, { en: string; ko: string }> };
 
 const CONTEXT7 = "io.github.upstash/context7"; // current library docs for the agent; useful in most dev stacks
 
+// The home page's "start here" card. The starter stack holds only servers that work right after install (no account,
+// no key), so a first install never ends in a connection error; servers for services people may already use are shown
+// beside it and installed one by one. Chosen 2026-12-09: no risk signal, made by the company or the MCP team, popular.
+export const STARTER_SERVICES = ["io.github.github/github-mcp-server", "com.supabase/mcp", "io.github.getsentry/sentry-mcp", "com.figma.mcp/mcp", "ai.exa/exa"];
+
 export const STACKS: Stack[] = [
+  {
+    id: "starter",
+    title: "Start here",
+    description: "Five MCP servers that work right after install, no account or key: current library docs, a real browser, Chrome DevTools, memory between chats and step-by-step thinking. Each is made by its company or the MCP team and has no risk signal.",
+    category: "dev",
+    members: [CONTEXT7, "io.github.microsoft/playwright-mcp", "io.github.ChromeDevTools/chrome-devtools-mcp", "io.github.modelcontextprotocol/server-memory", "io.github.modelcontextprotocol/server-sequential-thinking"],
+    notes: {
+      [CONTEXT7]: { en: "Reads current library docs, so the agent writes less outdated code", ko: "최신 라이브러리 문서를 읽어서 AI가 옛날 코드를 덜 써요" },
+      "io.github.microsoft/playwright-mcp": { en: "Opens a real browser to check pages and run tests", ko: "실제 브라우저를 열어 화면을 확인하고 테스트해요" },
+      "io.github.ChromeDevTools/chrome-devtools-mcp": { en: "Reads console errors, network and speed in Chrome", ko: "크롬에서 콘솔 오류, 네트워크, 속도를 확인해요" },
+      "io.github.modelcontextprotocol/server-memory": { en: "Keeps notes between chats", ko: "대화가 바뀌어도 기억을 남겨요" },
+      "io.github.modelcontextprotocol/server-sequential-thinking": { en: "Works through hard problems step by step", ko: "어려운 문제를 단계별로 풀어요" },
+      // Not members: the "connect a service you use" list under them (STARTER_SERVICES). Each needs a sign-in or key.
+      "io.github.github/github-mcp-server": { en: "Repos, issues and pull requests; needs a GitHub sign-in", ko: "저장소, 이슈, PR을 다뤄요. GitHub 로그인이 필요해요" },
+      "com.supabase/mcp": { en: "Tables, queries and migrations; needs a Supabase account", ko: "테이블, 쿼리, 마이그레이션을 다뤄요. Supabase 계정이 필요해요" },
+      "io.github.getsentry/sentry-mcp": { en: "Reads real errors from your app; needs a Sentry account", ko: "서비스에서 난 실제 오류를 읽어요. Sentry 계정이 필요해요" },
+      "com.figma.mcp/mcp": { en: "Turns Figma designs into code; needs a Figma account", ko: "Figma 디자인을 보고 코드로 옮겨요. Figma 계정이 필요해요" },
+      "ai.exa/exa": { en: "Web search for current information; needs an Exa key", ko: "최신 정보를 웹에서 찾아요. Exa 키가 필요해요" },
+    },
+  },
   {
     id: "nextjs-supabase",
     title: "Next.js + Supabase",

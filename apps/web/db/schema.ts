@@ -12,7 +12,7 @@ export type ItemType = (typeof ITEM_TYPES)[number];
 export type ItemContent =
   | { kind: "skill"; repo: string; commit: string; dir: string; files: { path: string; size: number }[]; licenseFile?: string } // licenseFile: repo-root LICENSE, installed too when the folder has none
   | { kind: "rule"; body: string }
-  | { kind: "stack"; members: string[] };
+  | { kind: "stack"; members: string[]; notes?: Record<string, { en: string; ko: string }> }; // notes: why each member is in
 
 // Latest version of each item. Version history (item_versions) comes with GitHub registration in v0.3.
 export const items = pgTable(

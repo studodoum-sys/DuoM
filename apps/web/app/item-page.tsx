@@ -13,7 +13,8 @@ import { docInLang, inLang } from "@/lib/translate-page";
 import { TranslatedDoc } from "./translated-doc";
 import { Description } from "@/app/description";
 import { ItemInstall } from "./item-install";
-import { ServerIcon } from "./server-card";
+import { ServerIcon, SignalBadge } from "./server-card";
+import { STARTER_SERVICES } from "@/lib/content/stacks";
 import { byline } from "@/lib/byline";
 import { Readme } from "@/app/[lang]/servers/[...name]/readme";
 import { SignalsPanel } from "./signals-panel";
@@ -30,7 +31,8 @@ export async function ItemDetail({ name: pending }: { name: Promise<string> }) {
   if (!s || s.status !== "active" || s.type === "mcp") notFound();
   const c = s.content;
   const type = s.type as "skill" | "rule" | "stack";
-  const members = c?.kind === "stack" ? await getItems(c.members) : new Map();
+  const services = s.name === "stack/starter" ? STARTER_SERVICES : []; // the starter's "connect a service you use" list
+  const members = c?.kind === "stack" ? await getItems([...c.members, ...services]) : new Map();
   const doc = s.readmeMd ? await docInLang(s.name, s.readmeMd, lang, !bot) : null;
   const highSignals = s.signals.filter((x) => x.severity === "high").map((x) => x.message);
   const repo = httpsOnly(s.repoUrl);
@@ -112,30 +114,44 @@ export async function ItemDetail({ name: pending }: { name: Promise<string> }) {
 
           {c?.kind === "stack" && (
             <>
-              <h2 className="pt-6 text-[15px] font-semibold">{t.item.whatsIn}</h2>
-              <ul className="divide-y divide-line rounded-card border border-line">
-                {c.members.map((m) => {
-                  const r = members.get(m);
-                  return (
-                    <li key={m} className="flex items-center gap-3 px-3 py-2.5">
-                      {r ? (
-                        <>
-                          <ServerIcon icon={r.icon} name={r.name} title={r.title} size={32} />
-                          <div className="min-w-0 flex-1">
-                            <Link href={itemHref(r.name, r.type)} className="font-medium hover:underline">
-                              {r.title}
-                            </Link>
-                            <p className="truncate text-[13px] text-muted">{r.description}</p>
-                          </div>
-                          <span className="rounded border border-line px-1.5 text-[11px] leading-[18px] text-muted">{t.card.types[r.type]}</span>
-                        </>
-                      ) : (
-                        <span className="text-muted">{fmt(t.item.notInCatalog, { name: m })}</span>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
+              {[
+                { heading: t.item.whatsIn, list: c.members },
+                { heading: t.starter.services, list: services },
+              ].map(({ heading, list }) =>
+                list.length ? (
+                  <div key={heading} className="space-y-3">
+                    <h2 className="pt-6 text-[15px] font-semibold">{heading}</h2>
+                    <ul className="divide-y divide-line rounded-card border border-line">
+                      {list.map((m) => {
+                        const r = members.get(m);
+                        return (
+                          <li key={m} className="flex items-center gap-3 px-3 py-2.5">
+                            {r ? (
+                              <>
+                                <ServerIcon icon={r.icon} name={r.name} title={r.title} size={32} />
+                                <div className="min-w-0 flex-1">
+                                  <Link href={itemHref(r.name, r.type)} className="font-medium hover:underline">
+                                    {r.title}
+                                  </Link>
+                                  <p className="truncate text-[13px] text-muted">{c.notes?.[m]?.[lang === "ko" ? "ko" : "en"] ?? r.description}</p>
+                                </div>
+                                {c.notes && (
+                                  <span className="hidden shrink-0 text-[12px] sm:inline">
+                                    <SignalBadge count={r.signalCount} level={r.signalLevel} type={r.type} kinds={r.kinds} />
+                                  </span>
+                                )}
+                                <span className="rounded border border-line px-1.5 text-[11px] leading-[18px] text-muted">{t.card.types[r.type]}</span>
+                              </>
+                            ) : (
+                              <span className="text-muted">{fmt(t.item.notInCatalog, { name: m })}</span>
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                ) : null,
+              )}
             </>
           )}
 

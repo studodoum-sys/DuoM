@@ -85,6 +85,13 @@ export const ja: Dict = {
     myTool: "使うツール",
     showAllTip: "ソースリポジトリや十分な説明がないサーバー、テストのような名前のサーバーも表示します。",
   },
+  starter: {
+    title: "MCP が初めてならここから",
+    lead: "アカウントもキーも不要ですぐ動く MCP 5 つ",
+    more: "詳しく →",
+    services: "使っているサービスがあれば一緒に接続",
+    hide: "閉じる",
+  },
   card: {
     duomInstallsShort: "DuoM インストール {n}",
     by: "{owner}",

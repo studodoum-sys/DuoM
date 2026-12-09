@@ -85,6 +85,13 @@ export const ko: Dict = {
     myTool: "내 도구",
     showAllTip: "저장소나 제대로 된 설명이 없는 서버, 테스트처럼 보이는 서버도 함께 보여 줘요.",
   },
+  starter: {
+    title: "MCP가 처음이라면 여기서 시작하세요",
+    lead: "계정·키 없이 바로 작동하는 MCP 5개",
+    more: "자세히 →",
+    services: "쓰는 서비스가 있다면 함께 연결하세요",
+    hide: "닫기",
+  },
   card: {
     duomInstallsShort: "DuoM 설치 {n}",
     by: "{owner}",
