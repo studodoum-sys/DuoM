@@ -40,7 +40,7 @@ export const items = pgTable(
     ownerName: text().notNull(),
     ownerAvatar: text(),
     icon: text(), // our own copy: /icons/<sha256>.<ext> (lib/icons.ts), never a third-party URL
-    iconSource: text(), // upload | registry | favicon | github | null = none found (letter tile)
+    iconSource: text(), // upload | registry | account (verified GitHub owner) | favicon | github (repo owner) | null = none found (letter tile)
     iconHash: text(),
     iconCheckedAt: timestamp({ withTimezone: true }),
     readmeMd: text(),

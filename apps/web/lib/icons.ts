@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { and, desc, eq, inArray, isNotNull, isNull, like, lt, ne, or, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull, isNull, like, lt, ne, notInArray, or, sql } from "drizzle-orm";
 import sharp from "sharp";
 import type { Db } from "@/db/client";
 import { items } from "@/db/schema";
@@ -10,6 +10,10 @@ import type { ServerJson } from "./install-config";
 import { safeFetch } from "./safe-fetch";
 
 const MONTH = 30 * 86_400_000;
+// Items left on the letter tile are looked up again sooner: a failed fetch (rate limit, timeout) should not last a month.
+const WEEK = 7 * 86_400_000;
+// Never treated as generic or cleared: an upload, or the avatar of the GitHub account the registry verified for the item.
+const OWN = ["upload", "account"];
 // One image used by this many different makers is a template default (e.g. a framework's stock favicon), not an identity.
 const GENERIC_OWNERS = 5;
 
@@ -76,9 +80,10 @@ export async function resolveIcon(s: ServerJson, websiteUrl: string | null, gene
   if (reg) return { ...(await storeIcon(reg.body, reg.type)), source: "registry" };
   // Order: registry icon → GitHub avatar of a verified io.github account → the site's favicon → the declared
   // repo owner's GitHub avatar → initials tile.
-  const avatar = (login: string) => firstImage([`https://github.com/${encodeURIComponent(login)}.png?size=128`], generic);
-  const gh = src.githubLogin && (await avatar(src.githubLogin));
-  if (gh) return { ...(await storeIcon(gh.body, gh.type)), source: "github" };
+  const avatar = (login: string, skip = generic) => firstImage([`https://github.com/${encodeURIComponent(login)}.png?size=128`], skip);
+  // The verified account is the maker itself, so its avatar counts even when forks elsewhere reuse it.
+  const gh = src.githubLogin && (await avatar(src.githubLogin, new Set()));
+  if (gh) return { ...(await storeIcon(gh.body, gh.type)), source: "account" };
   for (const site of src.sites) {
     const page = await safeFetch(site, { accept: "text/html", maxBytes: 1024 * 1024 });
     const html = page && /html/i.test(page.type) ? new TextDecoder().decode(page.body) : "";
@@ -94,7 +99,7 @@ async function genericHashes(db: Db) {
   const rows = await db
     .select({ hash: items.iconHash })
     .from(items)
-    .where(and(isNotNull(items.iconHash), ne(items.iconSource, "upload")))
+    .where(and(isNotNull(items.iconHash), or(isNull(items.iconSource), notInArray(items.iconSource, OWN))))
     .groupBy(items.iconHash)
     .having(sql`count(distinct ${items.ownerName}) >= ${GENERIC_OWNERS}`);
   // Remembered in the file store too: once their items are cleared, the DB no longer shows those images as common, and
@@ -120,7 +125,11 @@ export async function refreshIcons(db: Db, limit = 200, retryMissing = false) {
     eq(items.status, "active"),
     eq(items.listed, true),
     or(isNull(items.iconSource), ne(items.iconSource, "upload")),
-    or(isNull(items.iconCheckedAt), lt(items.iconCheckedAt, new Date(Date.now() - MONTH))),
+    or(
+      isNull(items.iconCheckedAt),
+      lt(items.iconCheckedAt, new Date(Date.now() - MONTH)),
+      and(isNull(items.icon), lt(items.iconCheckedAt, new Date(Date.now() - WEEK))),
+    ),
   );
   const rows = await db
     .select({ name: items.name, json: items.serverJson, website: items.websiteUrl })
@@ -148,7 +157,7 @@ export async function refreshIcons(db: Db, limit = 200, retryMissing = false) {
   const nowGeneric = [...(await genericHashes(db))].filter((h) => !generic.has(h));
   if (nowGeneric.length) await rememberGeneric(nowGeneric);
   if (nowGeneric.length)
-    await db.update(items).set({ icon: null, iconHash: null, iconCheckedAt: null }).where(and(inArray(items.iconHash, nowGeneric), ne(items.iconSource, "upload")));
+    await db.update(items).set({ icon: null, iconHash: null, iconCheckedAt: null }).where(and(inArray(items.iconHash, nowGeneric), or(isNull(items.iconSource), notInArray(items.iconSource, OWN))));
 
   const remaining = await db.$count(items, due);
   return { processed: rows.length, remaining, newGenericImages: nowGeneric.length };
