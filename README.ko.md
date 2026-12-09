@@ -1,50 +1,169 @@
-# DuoM
-<img width="1376" height="768" alt="Gemini_Generated_Image_4ymvgi4ymvgi4ymv (1)" src="https://github.com/user-attachments/assets/e52217ab-09b6-470f-b452-6280ae7244fc" />
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/duom-wordmark-dark.png" />
+    <img src="docs/images/duom-wordmark-light.png" alt="DuoM" width="200" />
+  </picture>
+</p>
 
-[English](README.md) · **한국어** · [日本語](README.ja.md) · [中文](README.zh.md)
+<h3 align="center">찾고, 확인하고, 설치하세요.</h3>
 
-[![Website](https://img.shields.io/website?url=https%3A%2F%2Fduom.cloud&label=duom.cloud&style=flat-square)](https://duom.cloud) [![npm](https://img.shields.io/npm/v/%40duom%2Fcli?style=flat-square&logo=npm&label=%40duom%2Fcli)](https://www.npmjs.com/package/@duom/cli) [![npm downloads](https://img.shields.io/npm/dm/%40duom%2Fcli?style=flat-square&label=downloads)](https://www.npmjs.com/package/@duom/cli) [![License: AGPL-3.0](https://img.shields.io/github/license/studodoum-sys/DuoM?style=flat-square)](LICENSE) [![GitHub stars](https://img.shields.io/github/stars/studodoum-sys/DuoM?style=flat-square&logo=github)](https://github.com/studodoum-sys/DuoM/stargazers) [![MCP](https://img.shields.io/badge/MCP-remote%20%2B%20local-8A2BE2?style=flat-square)](https://duom.cloud/docs#agents) [![X](https://img.shields.io/badge/follow-%40official__duom-000000?style=flat-square&logo=x)](https://x.com/official_duom)
+<p align="center">
+  MCP 서버, 에이전트 스킬, 스택, 규칙을 한곳에서 찾아요.<br />
+  설치하기 전에 위험 신호를 확인하고, AI 에이전트가 직접 찾아 쓰게 할 수도 있어요.
+</p>
 
-**MCP 서버와 에이전트 스킬을 찾고, 위험 신호를 확인하고, 명령 한 줄로 설치하세요. AI 에이전트가 직접 찾아서 쓰게 할 수도 있어요.**
+<p align="center">
+  <a href="https://duom.cloud/ko"><img src="https://img.shields.io/website?url=https%3A%2F%2Fduom.cloud&label=duom.cloud&style=flat-square" alt="Website" /></a>
+  <a href="https://www.npmjs.com/package/@duom/cli"><img src="https://img.shields.io/npm/v/%40duom%2Fcli?style=flat-square&logo=npm&label=%40duom%2Fcli" alt="npm version" /></a>
+  <a href="https://www.npmjs.com/package/@duom/cli"><img src="https://img.shields.io/npm/dm/%40duom%2Fcli?style=flat-square&label=downloads" alt="npm downloads" /></a>
+  <a href="https://github.com/studodoum-sys/DuoM/stargazers"><img src="https://img.shields.io/github/stars/studodoum-sys/DuoM?style=flat-square&logo=github" alt="GitHub stars" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/studodoum-sys/DuoM?style=flat-square" alt="License: AGPL-3.0" /></a>
+  <a href="https://duom.cloud/ko/docs#agents"><img src="https://img.shields.io/badge/MCP-remote%20%2B%20local-8A2BE2?style=flat-square" alt="MCP: remote + local" /></a>
+  <a href="https://x.com/official_duom"><img src="https://img.shields.io/badge/follow-%40official__duom-000000?style=flat-square&logo=x" alt="Follow on X" /></a>
+</p>
+
+<p align="center">
+  <a href="README.md">English</a> · <strong>한국어</strong> · <a href="README.ja.md">日本語</a> · <a href="README.zh.md">中文</a>
+</p>
 
 <p align="center">
   <img src="docs/images/duom-demo-ko.gif" alt="DuoM 데모: 검색, 위험 신호 확인, 명령 한 줄 설치" width="720" />
 </p>
 
-🌐 https://duom.cloud · 📦 [`@duom/cli`](https://www.npmjs.com/package/@duom/cli)
+---
 
-## 할 수 있는 것
+## DuoM은 무엇인가요?
 
-- 공식 MCP 레지스트리의 MCP 서버 약 5만 개와 에이전트 스킬(SKILL.md) 500여 개, 스택과 규칙 템플릿을 **검색**해요. 매일 업데이트돼요.
-- **설치 전 위험 신호**: 키가 필요한지, 원격 서버라 코드를 확인할 수 없는지, 스킬 안에 숨은 지시나 위험한 명령이 있는지 보여 줘요. 안전 보증이 아니라 읽어 볼 곳을 알려 주는 신호예요.
-- **인기 점수**(0~100): GitHub 별, npm·PyPI 다운로드, 최근 업데이트, 도메인 인증을 합쳐서 계산하고 항목별 점수도 보여 줘요.
-- **명령 한 줄 설치**: Claude Code, Cursor, Codex, Gemini CLI, VS Code(Copilot), LM Studio, Grok을 지원해요. 설치 전에 다시 검사하고, 기존 설정을 백업하고, 되돌릴 수 있어요.
-- **AI가 직접 찾아서 써요**: DuoM을 한 번 연결하면 AI가 작업 중에 필요한 서버를 찾고, 사용자의 승인을 받은 뒤 바로 실행해서 써요. 각 서버의 API 키는 내 컴퓨터의 파일에만 있고 AI에게 넘어가지 않아요.
-- 한국어, 영어, 일본어, 중국어를 지원해요.
+**DuoM은 AI 에이전트 도구를 찾고 설치하는 오픈소스 카탈로그예요.**
+
+MCP 서버, 에이전트 스킬, 스택, 코딩 규칙을 한곳에서 검색하고, 설치하기 전에 각 항목의 위험 신호를 보여 주고, 명령 한 줄로 내 도구에 설치해요. Claude Code, Cursor, Codex, Gemini CLI, VS Code, LM Studio, Grok을 지원해요.
+
+DuoM을 MCP로 에이전트에 연결하면, 에이전트가 작업 중에 카탈로그를 검색해서 필요한 도구를 직접 쓸 수도 있어요.
+
+🌐 **웹사이트:** https://duom.cloud/ko · 📦 **CLI:** [`@duom/cli`](https://www.npmjs.com/package/@duom/cli) · 📖 **문서:** https://duom.cloud/ko/docs
+
+## 화면
+
+| MCP 서버 | 스킬 |
+| --- | --- |
+| ![MCP 서버](docs/images/ko/mcp.png) | ![스킬](docs/images/ko/skills.png) |
+| **스택** | **규칙** |
+| ![스택](docs/images/ko/stacks.png) | ![규칙](docs/images/ko/rules.png) |
+
+## 카탈로그에 있는 것
+
+| 종류 | 무엇인가요 | 어디에 설치되나요 |
+| --- | --- | --- |
+| **MCP 서버** | 에이전트에게 새 도구를 주는 프로그램이에요. GitHub, 데이터베이스, 브라우저, Slack 같은 것들이요. | 도구의 MCP 설정 파일 |
+| **스킬** | SKILL.md가 들어 있는 폴더예요. 작업에 필요할 때 에이전트가 불러오는 지시(때로는 스크립트)예요. | 도구의 스킬 폴더 |
+| **규칙** | 프레임워크 하나에 대한 코딩 규칙이에요. 에이전트가 매 작업마다 읽어요. | AGENTS.md, CLAUDE.md, GEMINI.md |
+| **스택** | 한 상황에 맞춰 MCP 서버, 스킬, 규칙을 미리 묶은 세트예요. 예: Next.js + Supabase | 구성 항목마다 각자의 자리 |
+
+## 기능
+
+### 🔎 카탈로그 하나로
+- 공식 MCP 레지스트리의 MCP 서버 약 5만 개를 매일 동기화해요.
+- 공개 GitHub 저장소의 에이전트 스킬 500개 이상. 라이선스가 허락하는 것만 가져오고, DuoM이 검사한 커밋에 고정해요.
+- DuoM이 직접 만든 스택과 규칙 템플릿.
+- 제품을 만든 회사가 직접 낸 서버에는 **공식** 표시를 달아요(GitHub, Stripe, Notion, Figma 등). 레지스트리에 없는 공식 서버(Slack, Asana, HubSpot, Shopify, Higgsfield, Roblox Studio 등)는 각 회사의 문서를 보고 추가해요.
+
+### 🛡️ 설치 전 위험 신호
+DuoM이 확인하는 것들이에요(일부):
+- 버전이 고정되지 않아 실행할 때마다 다른 코드가 설치될 수 있는지.
+- 설정에 비밀 키가 그대로 적혀 있는지, 암호화되지 않은 HTTP 연결인지, Docker가 컴퓨터 전체에 접근하는지.
+- 남이 쓴 글(이메일, 채팅, 웹페이지)을 에이전트에게 넘길 수 있는 서버인지. 보내기, 삭제, 결제까지 할 수 있으면 더 높게 표시해요.
+- 스킬 안에 숨은 문자나 주석, 비밀 정보를 밖으로 보내라는 지시, 코드를 내려받아 실행하는 부분이 있는지.
+
+**위험 신호는 참고 지표이지 안전 보증이 아니에요.** 서버 코드는 아직 검사하지 않고, 원격 서버는 검사할 수 없어요.
+
+### 📊 인기 점수 (0~100)
+GitHub 별, npm·PyPI 다운로드, 최근 업데이트, 도메인 인증을 합쳐서 계산하고, 항목마다 세부 점수를 보여 줘요.
+
+### ⚡ 명령 한 줄 설치
+```bash
+npx @duom/cli@1 add io.github.owner/repo --client cursor
+npx @duom/cli@1 undo
+```
+CLI는 설치 전에 위험 신호를 다시 확인하고, 바꾸는 파일을 모두 백업하고, `remove`는 자기가 추가한 것만 정확히 지워요.
+
+### 🤖 AI 에이전트용
+DuoM을 MCP로 연결하면 에이전트가 카탈로그를 검색하고, 항목의 위험 신호를 읽고, 사용자의 승인을 받아 설치하고, 승인된 MCP 서버를 실행해서 그 도구를 쓸 수 있어요. 서버 API 키는 내 컴퓨터의 키 파일에만 있고 에이전트를 거치지 않아요.
+
+### 🌐 4개 언어
+한국어, English, 日本語, 中文(`/ko`, `/ja`, `/zh`). 설명은 기계 번역이에요.
+
+## 작동 방식
+
+```mermaid
+flowchart LR
+    A[검색] --> B[위험 신호 확인]
+    B --> C[내 도구 선택]
+    C --> D[승인]
+    D --> E[설치 및 백업]
+    E --> F[에이전트에서 사용]
+```
 
 ## 빠른 시작
 
+**항목 설치하기** (MCP 서버, 스킬, 규칙, 스택). 프로젝트 폴더에서 실행하세요.
 ```bash
-# 항목 설치 (이름은 DuoM 페이지에 나와 있어요)
-npx @duom/cli add io.github.owner/repo --client claude-code
-
-# 마지막 설치 되돌리기
-npx @duom/cli undo
-
-# AI가 DuoM에서 직접 찾아 쓰게 연결하기 (Claude Code)
-claude mcp add duom-local -- npx -y --prefer-online @duom/cli@1 mcp
+npx @duom/cli@1 add stack/nextjs-supabase --client claude-code
 ```
 
-- 원격 MCP(검색과 설치 안내만, 읽기 전용): `https://duom.cloud/mcp`
-- API 키는 선택이에요. 계정 페이지에서 만들고 `DUOM_API_KEY`에 넣으면 사용 한도가 늘어나요.
-- 전체 안내: https://duom.cloud/docs
+**DuoM을 에이전트에 연결하기 (로컬 MCP).** 에이전트가 도구를 직접 찾고, 설치하고, 쓸 수 있어요.
+```bash
+claude mcp add duom-local -- npx -y --prefer-online @duom/cli@1 mcp
+```
+API 키가 없으면 에이전트는 MCP 서버만 볼 수 있어요. 무료 [API 키](https://duom.cloud/ko/account/keys)를 `-e DUOM_API_KEY=duom_live_...`로 넣으면 스킬, 스택, 규칙도 찾아서 쓸 수 있어요. 설치와 서버 실행은 매번 승인을 물어요. 높은 위험 신호가 없는 항목은 묻지 않게 하려면 `-e DUOM_AUTO_APPROVE=1`을 추가하세요.
+
+**원격 MCP (읽기 전용):** `https://duom.cloud/mcp`. 도구는 `search_catalog`, `get_item`, `get_install_plan`이에요. [API 키](https://duom.cloud/ko/account/keys)는 선택이고, 넣으면 한도가 분당 30회에서 300회로 늘어나요.
+
+<details>
+<summary>지원하는 도구</summary>
+
+| 도구 | `--client` |
+| --- | --- |
+| Claude Code | `claude-code` |
+| Cursor | `cursor` |
+| Codex | `codex` |
+| Gemini CLI | `gemini` |
+| VS Code (Copilot) | `vscode` |
+| LM Studio | `lmstudio` |
+| Grok | `grok` |
+
+스킬과 규칙은 각 도구가 공식적으로 읽는 위치에만 설치해요. 모든 경로는 [문서](https://duom.cloud/ko/docs)에 있어요.
+</details>
+
+**Glama에도 있어요:** 설치하기 전에 DuoM의 도구 목록과 품질 점수를 보고, MCP Inspector에서 온라인으로 써 볼 수 있어요.
+
+<a href="https://glama.ai/mcp/servers/studodoum-sys/DuoM"><img width="380" height="200" src="https://glama.ai/mcp/servers/studodoum-sys/DuoM/badge" alt="DuoM MCP server on Glama" /></a>
+
+## 보안
+
+다른 사람이 만든 도구를 설치하는 데는 위험이 따라요. DuoM은 설치 전에 그 위험을 보여 주지만:
+- 신호가 없다고 안전하다는 뜻은 아니에요. 검사한 뒤에 코드가 바뀔 수도 있어요.
+- 원격 서버는 제작자의 컴퓨터에서 돌아가서 코드를 확인할 수 없어요.
+- 승인하기 전에 항목이 요구하는 권한, 명령, 키를 읽어 보세요.
+
+항목에 문제가 있나요? 그 페이지의 **신고**를 눌러 주세요.
+
+---
+
+## 개발
+
+로컬 실행, 환경 변수, 프로젝트 구조는 [English README](README.md#development)에 있어요.
+
+## 기여
+
+버그 제보와 제안을 환영해요. 이슈를 열거나 [studio.mcp.duom@gmail.com](mailto:studio.mcp.duom@gmail.com)으로 메일을 보내 주세요.
 
 ## 라이선스
 
-[AGPL-3.0](LICENSE). 상업적 용도를 포함해 누구나 사용하고, 고치고, 공유할 수 있어요. 단, 고친 버전으로 다른 사람에게 서비스를 운영하면 고친 소스 코드도 같은 라이선스로 공개해야 해요.
+[AGPL-3.0](LICENSE). 상업적 용도를 포함해 DuoM을 쓰고, 고치고, 공유할 수 있어요. 고친 버전을 다른 사람에게 서비스로 운영하면, 그 소스도 같은 라이선스로 공개해야 해요.
 
-## 문의
+---
 
-studio.mcp.duom@gmail.com · 항목에 문제가 있으면 그 페이지의 "신고"를 눌러 주세요.
-
-개발과 직접 호스팅 안내는 [English README](README.md#development)에 있어요.
+<p align="center">
+  <strong>DuoM — 찾고, 확인하고, 설치하세요.</strong><br />
+  <a href="https://duom.cloud/ko">웹사이트</a> · <a href="https://duom.cloud/ko/docs">문서</a> · <a href="https://www.npmjs.com/package/@duom/cli">npm</a> · <a href="https://x.com/official_duom">X</a>
+</p>

@@ -1,46 +1,169 @@
-# DuoM
-<img width="1376" height="768" alt="Gemini_Generated_Image_4ymvgi4ymvgi4ymv (1)" src="https://github.com/user-attachments/assets/e52217ab-09b6-470f-b452-6280ae7244fc" />
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/duom-wordmark-dark.png" />
+    <img src="docs/images/duom-wordmark-light.png" alt="DuoM" width="200" />
+  </picture>
+</p>
 
-[English](README.md) · [한국어](README.ko.md) · [日本語](README.ja.md) · **中文**
+<h3 align="center">发现、评估、安装。</h3>
 
-[![Website](https://img.shields.io/website?url=https%3A%2F%2Fduom.cloud&label=duom.cloud&style=flat-square)](https://duom.cloud) [![npm](https://img.shields.io/npm/v/%40duom%2Fcli?style=flat-square&logo=npm&label=%40duom%2Fcli)](https://www.npmjs.com/package/@duom/cli) [![npm downloads](https://img.shields.io/npm/dm/%40duom%2Fcli?style=flat-square&label=downloads)](https://www.npmjs.com/package/@duom/cli) [![License: AGPL-3.0](https://img.shields.io/github/license/studodoum-sys/DuoM?style=flat-square)](LICENSE) [![GitHub stars](https://img.shields.io/github/stars/studodoum-sys/DuoM?style=flat-square&logo=github)](https://github.com/studodoum-sys/DuoM/stargazers) [![MCP](https://img.shields.io/badge/MCP-remote%20%2B%20local-8A2BE2?style=flat-square)](https://duom.cloud/docs#agents) [![X](https://img.shields.io/badge/follow-%40official__duom-000000?style=flat-square&logo=x)](https://x.com/official_duom)
+<p align="center">
+  在一个地方找到 MCP 服务器、智能体技能、组合和规则。<br />
+  安装前查看风险信号,也可以让 AI 智能体自己查找并使用。
+</p>
 
-**查找 MCP 服务器和智能体技能,查看风险信号,一条命令完成安装。也可以让 AI 智能体自己查找并使用。**
+<p align="center">
+  <a href="https://duom.cloud/zh"><img src="https://img.shields.io/website?url=https%3A%2F%2Fduom.cloud&label=duom.cloud&style=flat-square" alt="Website" /></a>
+  <a href="https://www.npmjs.com/package/@duom/cli"><img src="https://img.shields.io/npm/v/%40duom%2Fcli?style=flat-square&logo=npm&label=%40duom%2Fcli" alt="npm version" /></a>
+  <a href="https://www.npmjs.com/package/@duom/cli"><img src="https://img.shields.io/npm/dm/%40duom%2Fcli?style=flat-square&label=downloads" alt="npm downloads" /></a>
+  <a href="https://github.com/studodoum-sys/DuoM/stargazers"><img src="https://img.shields.io/github/stars/studodoum-sys/DuoM?style=flat-square&logo=github" alt="GitHub stars" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/studodoum-sys/DuoM?style=flat-square" alt="License: AGPL-3.0" /></a>
+  <a href="https://duom.cloud/zh/docs#agents"><img src="https://img.shields.io/badge/MCP-remote%20%2B%20local-8A2BE2?style=flat-square" alt="MCP: remote + local" /></a>
+  <a href="https://x.com/official_duom"><img src="https://img.shields.io/badge/follow-%40official__duom-000000?style=flat-square&logo=x" alt="Follow on X" /></a>
+</p>
 
-🌐 https://duom.cloud · 📦 [`@duom/cli`](https://www.npmjs.com/package/@duom/cli)
+<p align="center">
+  <a href="README.md">English</a> · <a href="README.ko.md">한국어</a> · <a href="README.ja.md">日本語</a> · <strong>中文</strong>
+</p>
+
+<p align="center">
+  <img src="docs/images/duom-demo-en.gif" alt="DuoM 演示:搜索、查看风险信号、一条命令安装" width="720" />
+</p>
+
+---
+
+## DuoM 是什么?
+
+**DuoM 是一个开源的 AI 智能体工具目录和安装器。**
+
+它把 MCP 服务器、智能体技能、组合和编码规则放在一个可搜索的地方,在安装前显示每一项的风险信号,并用一条命令把它装进你的工具:Claude Code、Cursor、Codex、Gemini CLI、VS Code、LM Studio 或 Grok。
+
+你也可以通过 MCP 把 DuoM 连接到智能体,让它在任务中搜索目录并使用需要的工具。
+
+🌐 **网站:** https://duom.cloud/zh · 📦 **CLI:** [`@duom/cli`](https://www.npmjs.com/package/@duom/cli) · 📖 **文档:** https://duom.cloud/zh/docs
+
+## 截图
+
+| MCP 服务器 | 技能 |
+| --- | --- |
+| ![MCP 服务器](docs/images/zh/mcp.png) | ![技能](docs/images/zh/skills.png) |
+| **组合** | **规则** |
+| ![组合](docs/images/zh/stacks.png) | ![规则](docs/images/zh/rules.png) |
+
+## 目录里有什么
+
+| 类型 | 是什么 | 装到哪里 |
+| --- | --- | --- |
+| **MCP 服务器** | 给智能体提供新工具的程序:GitHub、数据库、浏览器、Slack 等。 | 工具的 MCP 配置文件 |
+| **技能** | 含有 SKILL.md 的文件夹:任务需要时智能体加载的指令(有时含脚本)。 | 工具的技能文件夹 |
+| **规则** | 针对某个框架的编码规则,智能体每次任务都会读取。 | AGENTS.md、CLAUDE.md 或 GEMINI.md |
+| **组合** | 为某个场景准备好的 MCP 服务器、技能和规则,例如 Next.js + Supabase。 | 每个成员各自的位置 |
 
 ## 功能
 
-- **搜索**官方 MCP 注册表中约 5 万个 MCP 服务器、500 多个智能体技能(SKILL.md),以及现成的组合和规则模板。每天同步。
-- **安装前的风险信号**:是否需要密钥,是否只能远程运行而无法检查代码,技能里是否藏有指令或危险命令。这些是提醒你去看的信号,不是安全保证。
-- **人气分**(0–100):综合 GitHub 星标、npm/PyPI 下载量、更新时间和域名验证,并显示各项得分。
-- **一条命令安装**:支持 Claude Code、Cursor、Codex、Gemini CLI、VS Code(Copilot)、LM Studio 和 Grok。写入前再次检查,备份原有配置,并且可以撤销。
-- **AI 自己找工具来用**:连接一次 DuoM 后,AI 可以在工作中查找需要的服务器,经你批准后立即启动并使用。各服务器的 API 密钥只保存在本机文件中,不会经过 AI。
-- 支持中文、英语、韩语和日语。
+### 🔎 一个目录
+- 来自官方 MCP 注册表的约 5 万个 MCP 服务器,每天同步。
+- 来自公开 GitHub 仓库的 500 多个智能体技能,只在许可证允许时导入,并固定在 DuoM 检查过的提交上。
+- DuoM 编写的现成组合和规则模板。
+- 由产品背后的公司自己发布的服务器带有 **官方** 标记(GitHub、Stripe、Notion、Figma 等)。注册表中没有的官方服务器(如 Slack、Asana、HubSpot、Shopify、Higgsfield、Roblox Studio)根据各公司自己的文档添加。
+
+### 🛡️ 安装前的风险信号
+DuoM 检查的内容包括:
+- 版本未固定,每次运行可能安装不同的代码。
+- 写在配置里的密钥、未加密的 HTTP 连接、能访问整台机器的 Docker。
+- 可能把他人写的文字(邮件、聊天、网页)交给智能体的服务器;如果还能发送、删除或付款,标记会更高。
+- 技能中的隐藏字符和注释、把机密发送出去的指令、下载并运行的代码。
+
+**风险信号是提示,不是安全保证。** 目前还没有扫描服务器代码;远程服务器无法扫描。
+
+### 📊 人气分 (0–100)
+综合 GitHub 星标、npm 和 PyPI 下载量、更新时间和域名验证计算,每一项都显示明细。
+
+### ⚡ 一条命令安装
+```bash
+npx @duom/cli@1 add io.github.owner/repo --client cursor
+npx @duom/cli@1 undo
+```
+CLI 会再次检查风险信号,备份它修改的每个文件,`remove` 只会删除它自己添加的内容。
+
+### 🤖 面向 AI 智能体
+通过 MCP 连接 DuoM 后,智能体可以搜索目录、读取条目的风险信号、经你批准后安装,并启动已批准的 MCP 服务器来调用其工具。服务器的 API 密钥只保存在本机的密钥文件中,不会经过智能体。
+
+### 🌐 四种语言
+中文、English、한국어 和 日本語(`/zh`、`/ko`、`/ja`),描述为机器翻译。
+
+## 工作方式
+
+```mermaid
+flowchart LR
+    A[搜索] --> B[查看风险信号]
+    B --> C[选择你的工具]
+    C --> D[批准]
+    D --> E[安装并备份]
+    E --> F[在智能体中使用]
+```
 
 ## 快速开始
 
+**安装一个条目**(MCP 服务器、技能、规则或组合),在项目文件夹中运行:
 ```bash
-# 安装一个条目(名称显示在 DuoM 页面上)
-npx @duom/cli add io.github.owner/repo --client claude-code
-
-# 撤销上一次安装
-npx @duom/cli undo
-
-# 让 AI 在 DuoM 中自己查找并使用(Claude Code)
-claude mcp add duom-local -- npx -y --prefer-online @duom/cli@1 mcp
+npx @duom/cli@1 add stack/nextjs-supabase --client claude-code
 ```
 
-- 远程 MCP(仅搜索和安装说明,只读): `https://duom.cloud/mcp`
-- API 密钥是可选的。在账户页面创建并设置为 `DUOM_API_KEY`,可以提高使用上限。
-- 完整指南: https://duom.cloud/docs
+**把 DuoM 连接到智能体(本地 MCP)**,让它自己查找、安装和使用工具:
+```bash
+claude mcp add duom-local -- npx -y --prefer-online @duom/cli@1 mcp
+```
+没有 API 密钥时,智能体只能看到 MCP 服务器;用 `-e DUOM_API_KEY=duom_live_...` 添加免费的 [API 密钥](https://duom.cloud/zh/account/keys)后,它也能查找并使用技能、组合和规则。每次安装和每次启动服务器都会请求你的批准。若想对没有高风险信号的条目跳过确认,添加 `-e DUOM_AUTO_APPROVE=1`。
+
+**远程 MCP(只读):** `https://duom.cloud/mcp`,工具为 `search_catalog`、`get_item` 和 `get_install_plan`。[API 密钥](https://duom.cloud/zh/account/keys)可选,使用后速率上限从每分钟 30 次提高到 300 次。
+
+<details>
+<summary>支持的工具</summary>
+
+| 工具 | `--client` |
+| --- | --- |
+| Claude Code | `claude-code` |
+| Cursor | `cursor` |
+| Codex | `codex` |
+| Gemini CLI | `gemini` |
+| VS Code (Copilot) | `vscode` |
+| LM Studio | `lmstudio` |
+| Grok | `grok` |
+
+技能和规则只装到各工具官方读取的位置;所有路径见[文档](https://duom.cloud/zh/docs)。
+</details>
+
+**Glama 上也有:** 安装前可以浏览 DuoM 的工具、查看质量分,并在 MCP Inspector 中在线试用。
+
+<a href="https://glama.ai/mcp/servers/studodoum-sys/DuoM"><img width="380" height="200" src="https://glama.ai/mcp/servers/studodoum-sys/DuoM/badge" alt="DuoM MCP server on Glama" /></a>
+
+## 安全
+
+安装第三方工具有风险。DuoM 会在安装前把风险展示出来,但是:
+- 没有信号不代表安全,第三方代码在检查后也可能改变。
+- 远程服务器运行在作者的机器上,无法检查其代码。
+- 批准前,请阅读条目需要的权限、命令和密钥。
+
+发现某个条目有问题?请在它的页面上使用 **举报**。
+
+---
+
+## 开发
+
+本地运行、环境变量和项目结构见 [English README](README.md#development)。
+
+## 参与贡献
+
+欢迎报告问题和提出建议:提交 issue,或发邮件到 [studio.mcp.duom@gmail.com](mailto:studio.mcp.duom@gmail.com)。
 
 ## 许可证
 
-[AGPL-3.0](LICENSE)。任何人都可以使用、修改和分享本代码,包括商业用途。但如果用修改后的版本为他人提供服务,必须以同一许可证公开修改后的源代码。
+[AGPL-3.0](LICENSE)。你可以使用、修改和分享 DuoM,包括商业用途。如果你把修改后的版本作为服务提供给他人,必须以同样的许可证公开其源代码。
 
-## 联系
+---
 
-studio.mcp.duom@gmail.com · 条目有问题时,请点击该页面上的"举报"。
-
-开发和自托管说明见 [English README](README.md#development)。
+<p align="center">
+  <strong>DuoM — 发现、评估、安装。</strong><br />
+  <a href="https://duom.cloud/zh">网站</a> · <a href="https://duom.cloud/zh/docs">文档</a> · <a href="https://www.npmjs.com/package/@duom/cli">npm</a> · <a href="https://x.com/official_duom">X</a>
+</p>
