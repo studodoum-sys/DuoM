@@ -81,19 +81,22 @@ export async function translateTexts(texts: string[], lang: string): Promise<str
   }
   if (!gemini || failed) {
     // Groq's JSON mode answers an object, so the array comes wrapped: {"t": [...]}.
+    const groqModel = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
     const res = await post("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
       headers: { "content-type": "application/json", authorization: `Bearer ${groq}` },
       body: JSON.stringify({
         // llama-3.3-70b-versatile became Enterprise-only (404 on the free plan); gpt-oss needs little reasoning for this.
-        model: process.env.GROQ_MODEL || "openai/gpt-oss-120b",
-        reasoning_effort: "low",
+        model: groqModel,
+        // Only reasoning models take reasoning_effort; any other GROQ_MODEL answers 400 to it.
+        ...(groqModel.startsWith("openai/gpt-oss") ? { reasoning_effort: "low" } : {}),
         temperature: 0.2,
         response_format: { type: "json_object" },
         messages: [{ role: "user", content: prompt('a JSON object {"t": [...]} holding the array') }],
       }),
     });
-    if (!res.ok) throw new Error(`groq responded ${res.status}${failed ? ` (after ${String(failed)})` : ""}`);
+    // Groq explains a 400 (unknown model, bad parameter, JSON it could not validate) in the body: keep it in the log.
+    if (!res.ok) throw new Error(`${failed ? `${String(failed)}, then ` : ""}groq responded ${res.status} ${(await res.text().catch(() => "")).slice(0, 160)}`);
     const body = (await res.json()) as { choices?: { message?: { content?: string } }[] };
     try {
       out = (JSON.parse(body.choices?.[0]?.message?.content ?? "") as { t?: unknown })?.t;
