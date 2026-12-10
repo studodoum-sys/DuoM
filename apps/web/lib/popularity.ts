@@ -113,13 +113,11 @@ export async function refreshPopularity(db: Db, limit = 3000) {
     npmDownloads([...new Set(rows.flatMap((r) => pkgs(r, "npm")))]),
     pypiDownloads([...new Set(rows.flatMap((r) => pkgs(r, "pypi")))]),
     token
-      ? // GitHub refusing (rate limit, 403/429) stops the run before anything is written, instead of failing it.
-        githubStars([...new Set(rows.map((r) => claimedRepo(r.name, r.repoUrl)).filter((r): r is string => !!r))], token).catch((e) =>
-          /responded (403|429)/.test(String(e)) ? null : Promise.reject(e),
-        )
+      ? // GitHub refusing or failing (rate limit, 5xx, network) stops the run before anything is written: the next run continues.
+        githubStars([...new Set(rows.map((r) => claimedRepo(r.name, r.repoUrl)).filter((r): r is string => !!r))], token).catch((e) => String(e))
       : new Map<string, { stars: number; site: string | null }>(),
   ]);
-  if (!stars) return { processed: 0, remaining: rows.length, stopped: "GitHub refused the stars query (rate limit); the next run continues" };
+  if (typeof stars === "string") return { processed: 0, remaining: rows.length, stopped: `GitHub stars query: ${stars}; the next run continues` };
   // A package with 1K+ weekly downloads must declare the same GitHub repo as the server, or its downloads don't count.
   const meta = await npmMeta([...npm].filter(([, d]) => d >= 1000).map(([id]) => id));
   const mismatched: string[] = [];

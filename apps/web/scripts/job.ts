@@ -22,4 +22,5 @@ for (let i = 1; i <= Number(rounds); i++) {
 }
 return r.error || r.stopped ? 2 : 0;
 }
-main().then((code) => process.exit(code), (e) => (console.error(e), process.exit(1)));
+// The error also goes to stdout as one line, so the workflow log always shows why a job failed.
+main().then((code) => process.exit(code), (e) => (console.log(job, "error", String(e).slice(0, 250)), console.error(e), process.exit(1)));

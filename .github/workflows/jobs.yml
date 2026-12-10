@@ -55,7 +55,8 @@ jobs:
           bad() { echo "::error::$1 failed"; fail="$fail $1"; }
           # Asks the deployed site to run a job. An HTTP error or an {"error"} answer counts as a failure.
           call() { curl -sS --fail-with-body -m 310 -X POST -H "authorization: Bearer $SECRET" "$URL/api/internal/$1" || echo '{"error":"call failed"}'; echo; }
-          site() { r=$(call "$1"); echo "$1 $r" | cut -c1-300; case "$r" in *'"error"'*) bad "$1";; esac; }
+          # Only a top-level "error" fails the job; one skill repo failing to import (inside skills[]) is a warning naming it.
+          site() { r=$(call "$1"); echo "$1 $r" | cut -c1-300; echo "$r" | jq -r '.skills[]? | select(.error) | "::warning::\(.repo): \(.error)"' 2>/dev/null | cut -c1-300; echo "$r" | jq -e 'type == "object" and has("error") | not' >/dev/null 2>&1 || bad "$1"; }
           # Batch jobs answer {remaining}: call until it is 0 (at most $2 rounds, default 60, per job and day; the rest waits for tomorrow, which is not a failure).
           drain() { for i in $(seq 1 "${2:-60}"); do r=$(call "$1"); echo "$1 #$i $r" | cut -c1-300; case "$r" in *'"error"'*) bad "$1"; return 0;; esac; n=$(echo "$r" | jq -r '.remaining // 0' 2>/dev/null || echo 0); [ "$n" = "0" ] && break; done; return 0; }
           # The same job run here: scripts/job.ts exits 0 done, 2 stopped early (quota, bad answers), anything else failed.
