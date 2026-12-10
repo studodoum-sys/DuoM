@@ -16,7 +16,8 @@ import { DocsToc } from "../docs/toc";
 import { DefaultTool, DeleteAccount, NameForm, OtherSessions, PasswordForm } from "./settings-forms";
 
 export async function generateMetadata() {
-  return { title: (await getT()).meta.settings };
+  // A form, not content: item pages link here with ?next= / ?item=, so each would show up as a duplicate.
+  return { title: (await getT()).meta.settings, robots: { index: false } };
 }
 
 type T = Awaited<ReturnType<typeof getT>>;

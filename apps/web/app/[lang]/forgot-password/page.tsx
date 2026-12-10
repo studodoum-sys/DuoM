@@ -7,7 +7,8 @@ import { mailConfigured } from "@/lib/mail";
 import { ForgotForm } from "@/app/auth-buttons";
 
 export async function generateMetadata() {
-  return { title: (await getT()).meta.forgot };
+  // A form, not content: item pages link here with ?next= / ?item=, so each would show up as a duplicate.
+  return { title: (await getT()).meta.forgot, robots: { index: false } };
 }
 
 export default async function ForgotPasswordPage() {

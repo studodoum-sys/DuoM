@@ -5,7 +5,8 @@ import { getT } from "@/lib/i18n/server";
 import { RequestForm } from "@/app/request-form";
 
 export async function generateMetadata() {
-  return { title: (await getT()).meta.report };
+  // A form, not content: item pages link here with ?next= / ?item=, so each would show up as a duplicate.
+  return { title: (await getT()).meta.report, robots: { index: false } };
 }
 
 export default async function ReportPage({ searchParams }: PageProps<"/[lang]/report">) {

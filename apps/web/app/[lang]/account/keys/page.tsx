@@ -13,7 +13,8 @@ import { revokeKeyAction } from "./actions";
 import { KeysWorkspace, RevokeButton } from "./create-form";
 
 export async function generateMetadata() {
-  return { title: (await getT()).meta.apiKeys };
+  // A form, not content: item pages link here with ?next= / ?item=, so each would show up as a duplicate.
+  return { title: (await getT()).meta.apiKeys, robots: { index: false } };
 }
 
 export default async function KeysPage() {

@@ -9,7 +9,8 @@ import { getT } from "@/lib/i18n/server";
 import { SignInForm } from "@/app/auth-buttons";
 
 export async function generateMetadata() {
-  return { title: (await getT()).meta.signIn };
+  // A form, not content: item pages link here with ?next= / ?item=, so each would show up as a duplicate.
+  return { title: (await getT()).meta.signIn, robots: { index: false } };
 }
 
 export default function SignInPage({ searchParams }: PageProps<"/[lang]/sign-in">) {
