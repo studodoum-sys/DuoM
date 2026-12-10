@@ -10,6 +10,11 @@ on:
   schedule:
     - cron: "0 18 * * *" # 03:00 in Korea
   workflow_dispatch:
+    inputs:
+      retry_icons:
+        description: Look again for every server left on the letter tile
+        type: boolean
+        default: false
 concurrency: catalog-jobs
 jobs:
   run:
@@ -29,6 +34,7 @@ jobs:
       # Stars for the popularity score: the workflow's own token reads public repositories.
       GITHUB_TOKEN: ${{ github.token }}
       HEAVY: ${{ github.event_name == 'workflow_dispatch' }}
+      RETRY_ICONS: ${{ inputs.retry_icons || false }}
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4

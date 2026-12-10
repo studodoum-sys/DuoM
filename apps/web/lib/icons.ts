@@ -80,7 +80,8 @@ export async function resolveIcon(s: ServerJson, websiteUrl: string | null, gene
   if (reg) return { ...(await storeIcon(reg.body, reg.type)), source: "registry" };
   // Order: registry icon → GitHub avatar of a verified io.github account → the site's favicon → the declared
   // repo owner's GitHub avatar → initials tile.
-  const avatar = (login: string, skip = generic) => firstImage([`https://github.com/${encodeURIComponent(login)}.png?size=128`], skip);
+  // The avatar CDN directly: github.com/<login>.png redirects there and rate-limits bulk runs from CI.
+  const avatar = (login: string, skip = generic) => firstImage([`https://avatars.githubusercontent.com/${encodeURIComponent(login)}?s=128`], skip);
   // The verified account is the maker itself, so its avatar counts even when forks elsewhere reuse it.
   const gh = src.githubLogin && (await avatar(src.githubLogin, new Set()));
   if (gh) return { ...(await storeIcon(gh.body, gh.type)), source: "account" };
