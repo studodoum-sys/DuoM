@@ -1,13 +1,15 @@
 import type { MetadataRoute } from "next";
-import { connection } from "next/server";
-import { itemPath, sitemapRows } from "@/lib/catalog";
+import { cacheLife, cacheTag } from "next/cache";
+import { CATALOG_TAG, itemPath, sitemapRows } from "@/lib/catalog";
 import { LOCALES, localePath } from "@/lib/i18n/config";
 import { SITE } from "@/lib/site";
 
 const PAGES = ["/", "/?type=skill", "/?type=stack", "/?type=rule", "/docs", "/makers", "/terms", "/privacy"];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  await connection(); // read the catalog when asked, not at build time
+  "use cache"; // built once and served from the CDN; jobs refresh it through the catalog tag
+  cacheTag(CATALOG_TAG);
+  cacheLife("days");
   const rows = await sitemapRows();
   return [
     // Pages in every language, each listing the others (hreflang); item pages carry the same links in their <head>.
