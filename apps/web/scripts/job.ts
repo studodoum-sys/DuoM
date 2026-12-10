@@ -14,7 +14,9 @@ const [job, rounds = "1"] = process.argv.slice(2);
 async function main() {
 const db = await getDb();
 let r: { remaining?: number; error?: string; stopped?: string } = {};
-for (let i = 1; i <= Number(rounds); i++) {
+// The workflow kills a job at 50 minutes, silently: no new round starts after 35 (a popularity round takes ~10). The rest waits for the next run.
+const until = Date.now() + 35 * 60_000;
+for (let i = 1; i <= Number(rounds) && Date.now() < until; i++) {
   r = (
     job === "sync" ? await syncRegistry(db) : job.startsWith("translate-") ? await translateTop(db, job.slice(10), 5 * 60_000) : job === "icons" ? await refreshIcons(db, 500, i === 1 && process.env.RETRY_ICONS === "true") : job === "popularity" ? await refreshPopularity(db, 3000) : job === "content" ? await seedContent(db) : job === "code" ? await refreshCodeSignals(db) : (() => { throw new Error(`unknown job ${job}`); })()) as { remaining?: number };
   console.log(job, i, JSON.stringify(r).slice(0, 200));

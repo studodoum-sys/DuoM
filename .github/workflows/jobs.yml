@@ -60,7 +60,7 @@ jobs:
           # Batch jobs answer {remaining}: call until it is 0 (at most $2 rounds, default 60, per job and day; the rest waits for tomorrow, which is not a failure).
           drain() { for i in $(seq 1 "${2:-60}"); do r=$(call "$1"); echo "$1 #$i $r" | cut -c1-300; case "$r" in *'"error"'*) bad "$1"; return 0;; esac; n=$(echo "$r" | jq -r '.remaining // 0' 2>/dev/null || echo 0); [ "$n" = "0" ] && break; done; return 0; }
           # The same job run here: scripts/job.ts exits 0 done, 2 stopped early (quota, bad answers), anything else failed.
-          here() { timeout 50m node_modules/.bin/tsx scripts/job.ts "$1" "${2:-1}" 2>&1 | cut -c1-300; s=${PIPESTATUS[0]}; if [ "$s" = 2 ]; then echo "::warning::$1 stopped early"; elif [ "$s" != 0 ]; then bad "$1"; fi; }
+          here() { timeout 50m node_modules/.bin/tsx scripts/job.ts "$1" "${2:-1}" 2>&1 | cut -c1-300; s=${PIPESTATUS[0]}; if [ "$s" = 2 ]; then echo "::warning::$1 stopped early"; elif [ "$s" = 124 ]; then bad "$1 (killed at the 50-minute limit)"; elif [ "$s" != 0 ]; then bad "$1"; fi; }
           [ -n "$URL" ] && [ -n "$SECRET" ] || { echo "::error::DUOM_URL and SYNC_SECRET secrets are required"; exit 1; }
           db=$([ -n "$DATABASE_URL" ] && echo 1 || echo "")
           r2=$([ -n "$db" ] && [ -n "$R2_ACCOUNT_ID" ] && [ -n "$R2_ACCESS_KEY_ID" ] && [ -n "$R2_SECRET_ACCESS_KEY" ] && [ -n "$R2_BUCKET" ] && echo 1 || echo "")
