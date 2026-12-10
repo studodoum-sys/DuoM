@@ -47,8 +47,8 @@ jobs:
         working-directory: apps/web
         run: |
           set -u
-          # A pasted secret often carries a space, newline, quotes or a trailing slash, which curl rejects as a malformed URL.
-          URL=$(printf %s "$URL" | tr -d "[:space:]\"'" | sed 's#/*$##')
+          # A pasted secret can carry invisible characters (zero-width space, newline, quotes) that curl rejects: keep URL characters only.
+          URL=$(printf %s "$URL" | LC_ALL=C tr -cd 'A-Za-z0-9:/._-' | sed 's#/*$##')
           # Every job runs even if one before it fails; the step fails at the end if any did (a quota stop is only a warning).
           fail=""
           bad() { echo "::error::$1 failed"; fail="$fail $1"; }
