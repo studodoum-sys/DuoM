@@ -1,3 +1,4 @@
+import { cacheLife } from "next/cache";
 import ReactMarkdown from "react-markdown";
 import rehypeRaw from "rehype-raw";
 import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
@@ -7,6 +8,14 @@ import { CodeBlock } from "./code-block";
 
 // READMEs are third-party HTML+Markdown: raw HTML is parsed, then sanitized (GitHub's allow-list), so no script or handlers survive.
 const schema = { ...defaultSchema, attributes: { ...defaultSchema.attributes, img: [...(defaultSchema.attributes?.img ?? []), "align"] } };
+
+// Parsing a README (Markdown + raw HTML + sanitizing) is the costliest part of a detail page: cached by its text and base,
+// so crawlers walking thousands of pages do not parse the same README again.
+export async function CachedReadme(props: { md: string; base: { raw: string; blob: string } }) {
+  "use cache";
+  cacheLife("days");
+  return <Readme {...props} />;
+}
 
 export function Readme({ md, base }: { md: string; base: { raw: string; blob: string } }) {
   // Relative links point into the repo: images load from raw files, other links open on GitHub.

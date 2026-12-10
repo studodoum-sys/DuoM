@@ -16,7 +16,7 @@ import { ItemInstall } from "./item-install";
 import { ServerIcon, SignalBadge } from "./server-card";
 import { STARTER_SERVICES } from "@/lib/content/stacks";
 import { byline } from "@/lib/byline";
-import { Readme } from "@/app/[lang]/servers/[...name]/readme";
+import { CachedReadme as Readme } from "@/app/[lang]/servers/[...name]/readme";
 import { SignalsPanel } from "./signals-panel";
 
 const ext = { target: "_blank", rel: "noopener noreferrer ugc nofollow" };

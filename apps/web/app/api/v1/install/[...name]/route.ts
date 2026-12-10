@@ -2,6 +2,7 @@ import { eq, sql } from "drizzle-orm";
 import { after, connection } from "next/server";
 import { getDb } from "@/db/client";
 import { items } from "@/db/schema";
+import { clientIp } from "@/lib/client-ip";
 import { badRequest, guard, hit, keyRequired, notFound, ok } from "@/lib/api-guard";
 import { getItem, installPlan } from "@/lib/catalog";
 import { CLIENTS, isClient } from "@/lib/install-config";
@@ -20,7 +21,7 @@ export async function GET(req: Request, { params }: RouteContext<"/api/v1/instal
   if (s.type !== "mcp" && s.type !== "stack" && !g.userId) return keyRequired();
   if ((s.type === "mcp" || client) && !isClient(client)) return badRequest(`client must be one of: ${CLIENTS.map((c) => c.id).join(", ")}`);
   // Counted without who: the address only keeps one machine from counting the same item twice an hour, in memory.
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local";
+  const ip = clientIp(req.headers);
   if (hit(`inst:${ip}:${s.name}`, 1, 3_600_000))
     after(async () => (await getDb()).update(items).set({ duomInstalls: sql`${items.duomInstalls} + 1` }).where(eq(items.name, s.name)).catch(() => {}));
   return ok(await installPlan(s, client));

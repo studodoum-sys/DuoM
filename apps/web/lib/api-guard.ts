@@ -1,3 +1,4 @@
+import { clientIp } from "./client-ip";
 import { verifyKey } from "./api-keys";
 
 // shortcut: in-memory fixed window per process; move to Upstash Redis (plan §4) before running more than one instance
@@ -21,13 +22,15 @@ const json = (body: unknown, status: number, extra?: HeadersInit) =>
 // Anonymous calls are allowed at a lower rate; a presented key must be valid.
 export async function guard(req: Request): Promise<Response | { userId: string | null }> {
   const auth = req.headers.get("authorization");
+  const ip = clientIp(req.headers);
   if (auth) {
+    // Counted before the key lookup: made-up keys must not buy unlimited database reads.
+    if (!hit(`kip:${ip}`, LIMITS.key)) return json({ error: "rate_limited" }, 429, { "retry-after": "60" });
     const row = await verifyKey(auth.replace(/^Bearer\s+/i, ""));
     if (!row) return json({ error: "invalid_api_key" }, 401);
     if (!hit(`k:${row.id}`, LIMITS.key)) return json({ error: "rate_limited" }, 429, { "retry-after": "60" });
     return { userId: row.userId };
   }
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local";
   if (!hit(`ip:${ip}`, LIMITS.anon)) return json({ error: "rate_limited", hint: "Send an API key for a higher limit." }, 429, { "retry-after": "60" });
   return { userId: null };
 }

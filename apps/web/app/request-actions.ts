@@ -6,6 +6,7 @@ import { after } from "next/server";
 import { getAccountsDb } from "@/db/client";
 import { requests } from "@/db/schema";
 import { hit } from "@/lib/api-guard";
+import { clientIp } from "@/lib/client-ip";
 import { getItem } from "@/lib/catalog";
 import { actionT } from "@/lib/i18n/server";
 import { mailConfigured, sendMail } from "@/lib/mail";
@@ -43,7 +44,7 @@ export async function sendRequest(_: RequestState, f: FormData): Promise<Request
   }
   if (Object.keys(errors).length) return { errors, values };
 
-  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0].trim() || "local";
+  const ip = clientIp(await headers());
   if (!hit(`req:${ip}`, 3, 10 * 60_000)) return { error: t.request.tooMany, values };
 
   const db = await getAccountsDb();

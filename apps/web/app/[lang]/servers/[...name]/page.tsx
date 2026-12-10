@@ -20,7 +20,7 @@ import { canEditServer } from "@/lib/permissions";
 import { getReadme, readmeBase } from "@/lib/readme";
 import { IconEditor } from "./icon-editor";
 import { InstallPanel } from "./install-tabs";
-import { Readme } from "./readme";
+import { CachedReadme as Readme } from "./readme";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/servers/[...name]">) {
   const p = await params;

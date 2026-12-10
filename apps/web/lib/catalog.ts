@@ -1,4 +1,5 @@
 import { and, arrayContains, asc, count, desc, eq, inArray, isNull, sql, type SQL } from "drizzle-orm";
+import { cache } from "react";
 import { cacheLife, cacheTag, revalidateTag } from "next/cache";
 import { getDb } from "@/db/client";
 import { OG_IMAGE } from "./site";
@@ -99,11 +100,13 @@ export async function countServers(p: ListParams) {
   return n;
 }
 
-export async function getItem(name: string) {
+// React cache: generateMetadata and the page ask for the same item in one request; the database is read once.
+// Not "use cache": the README refresh writes readmeFetchedAt to the row, and a stale cached row would refetch on every view.
+export const getItem = cache(async (name: string) => {
   const db = await getDb();
   const [row] = await db.select().from(items).where(and(eq(items.name, name), isNull(items.hiddenAt)));
   return row;
-}
+});
 
 // Title and description of an item page, for search engines and link previews.
 export async function itemMeta(name: string, lang: string) {
