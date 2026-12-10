@@ -126,6 +126,9 @@ export const itemPath = (name: string, type: string) => itemHref(name, type).spl
 
 // Every item page a search engine should know: listed, active, not hidden. Most popular first, under the 50,000-URL sitemap limit.
 export async function sitemapRows() {
+  "use cache";
+  cacheTag(CATALOG_TAG);
+  cacheLife("days"); // the sitemap is fetched often; read the ~49k rows once, not on every fetch
   const db = await getDb();
   return db
     .select({ name: items.name, type: items.type, updated: items.registryUpdatedAt })
