@@ -85,7 +85,9 @@ export async function translateTexts(texts: string[], lang: string): Promise<str
       method: "POST",
       headers: { "content-type": "application/json", authorization: `Bearer ${groq}` },
       body: JSON.stringify({
-        model: process.env.GROQ_MODEL || "llama-3.3-70b-versatile",
+        // llama-3.3-70b-versatile became Enterprise-only (404 on the free plan); gpt-oss needs little reasoning for this.
+        model: process.env.GROQ_MODEL || "openai/gpt-oss-120b",
+        reasoning_effort: "low",
         temperature: 0.2,
         response_format: { type: "json_object" },
         messages: [{ role: "user", content: prompt('a JSON object {"t": [...]} holding the array') }],
