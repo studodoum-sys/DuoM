@@ -14,7 +14,7 @@ import { frontmatter, scanSkill } from "./skill-scan";
 import { untar, type TarFile } from "./tar";
 
 // community: a collection gathered from many authors, so not marked as the company's own.
-export type SkillSource = { repo: string; person?: boolean; community?: boolean };
+export type SkillSource = { repo: string; person?: boolean; community?: boolean; big?: boolean };
 
 const MAX_FILES = 150;
 const MAX_SKILL_BYTES = 5 * 1024 * 1024;
@@ -54,9 +54,10 @@ async function skillInstalls(repo: string, oidc: string | undefined) {
 
 export async function importSkillRepo(db: Db, src: SkillSource, oidc?: string) {
   const [owner, repo] = src.repo.split("/");
-  const res = await safeFetch(`https://codeload.github.com/${owner}/${repo}/tar.gz/HEAD`, { maxBytes: 60 * 1024 * 1024, timeoutMs: 60_000 });
+  const MB = 1024 * 1024;
+  const res = await safeFetch(`https://codeload.github.com/${owner}/${repo}/tar.gz/HEAD`, src.big ? { maxBytes: 500 * MB, timeoutMs: 300_000 } : { maxBytes: 60 * MB, timeoutMs: 60_000 });
   if (!res) throw new Error(`${src.repo}: archive download failed`);
-  const { files: raw, commit } = untar(res.body);
+  const { files: raw, commit } = untar(res.body, src.big ? 3000 * MB : undefined);
   if (!commit) throw new Error(`${src.repo}: archive has no commit id`);
   // Drop the "repo-HEAD/" top folder.
   const files = raw.map((f) => ({ ...f, path: f.path.slice(f.path.indexOf("/") + 1) })).filter((f) => f.path && !SKIP_DIR.test(f.path));

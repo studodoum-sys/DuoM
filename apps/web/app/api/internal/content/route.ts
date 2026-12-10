@@ -13,7 +13,8 @@ export const maxDuration = 300;
 export async function POST(req: Request) {
   if (!authorized(req)) return Response.json({ error: "unauthorized" }, { status: 401 });
   const only = new URL(req.url).searchParams.get("repo");
-  const sources = only ? SKILL_SOURCES.filter((s) => s.repo === only) : SKILL_SOURCES;
+  // Archives over 60 MB (big) would exhaust a function: the GitHub Actions runner imports those (scripts/job.ts skills-big).
+  const sources = only ? SKILL_SOURCES.filter((s) => s.repo === only) : SKILL_SOURCES.filter((s) => !s.big);
   const db = await getDb();
   const oidc = req.headers.get("x-vercel-oidc-token") ?? process.env.VERCEL_OIDC_TOKEN;
   const skills = [];

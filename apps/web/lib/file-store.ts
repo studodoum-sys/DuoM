@@ -18,7 +18,12 @@ const r2 = R2_ACCOUNT_ID && R2_ACCESS_KEY_ID && R2_SECRET_ACCESS_KEY && R2_BUCKE
 const r2Url = (name: string) => `https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com/${R2_BUCKET}/${encodeURIComponent(name)}`;
 
 async function r2Put(name: string, body: Uint8Array, contentType: string) {
-  const res = await r2!.fetch(r2Url(name), { method: "PUT", body: body as BodyInit, headers: { "content-type": contentType } });
+  const res = await r2!.fetch(r2Url(name), {
+    method: "PUT",
+    body: body as BodyInit,
+    // Inside Next on Vercel the body went out without a length and R2 answered 411 Length Required.
+    headers: { "content-type": contentType, "content-length": String(body.byteLength) },
+  });
   if (!res.ok) throw new Error(`R2 put ${name}: ${res.status}`);
 }
 

@@ -70,6 +70,8 @@ jobs:
           if [ -n "$db" ]; then here sync; else site sync; fi
           # Skills stay on Vercel: their install counts come from an API that answers Vercel's own token only. Twice a week.
           if [ -n "$heavy" ]; then site content; fi
+          # Skill repos with archives over 60 MB are imported here instead (a function would run out of memory).
+          if [ -n "$heavy" ] && [ -n "$db" ]; then here skills-big; fi
           # Neon free plan: 100 compute-hours a month. Heavy jobs run on Mondays and Thursdays only, in short drains.
           if [ -n "$heavy" ]; then
             if [ -n "$db" ]; then here popularity 15; else drain popularity 15; fi
