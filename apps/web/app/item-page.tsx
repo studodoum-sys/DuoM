@@ -18,6 +18,7 @@ import { STARTER_SERVICES } from "@/lib/content/stacks";
 import { byline } from "@/lib/byline";
 import { CachedReadme as Readme } from "@/app/[lang]/servers/[...name]/readme";
 import { SignalsPanel } from "./signals-panel";
+import { BundleButton } from "./bundle-button";
 
 const ext = { target: "_blank", rel: "noopener noreferrer ugc nofollow" };
 
@@ -182,6 +183,7 @@ export async function ItemDetail({ name: pending }: { name: Promise<string> }) {
         </section>
 
         <aside className="min-w-0 space-y-4">
+          <BundleButton name={s.name} />
           <SignalsPanel signals={s.signals} count={s.signalCount} level={s.signalLevel} type={type} note={NOTE[type]} />
         </aside>
       </div>

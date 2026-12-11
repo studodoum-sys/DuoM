@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getServer, httpsOnly, itemMeta, itemPath } from "@/lib/catalog";
 import { Code } from "@/app/code";
+import { BundleButton } from "@/app/bundle-button";
 import { SITE } from "@/lib/site";
 import { installOptions } from "@/lib/install-config";
 import { runLabel } from "@/lib/catalog-params";
@@ -150,6 +151,7 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
         </section>
 
         <aside className="min-w-0 space-y-4">
+          <BundleButton name={s.name} />
           <SignalsPanel
             signals={s.signals}
             count={s.signalCount}
