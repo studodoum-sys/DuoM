@@ -193,6 +193,8 @@ export const zh: Dict = {
     saveError: "此浏览器无法保存。",
     title: "组合",
     picked: "已选项目",
+    more: "再显示 {n} 项",
+    less: "显示更少",
     installAll: "一次安装",
     show: "安装命令",
     hide: "收起",

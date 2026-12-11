@@ -174,6 +174,8 @@ export const en = {
     saveError: "This browser would not save it.",
     title: "Bundle",
     picked: "Picked",
+    more: "Show {n} more",
+    less: "Show less",
     installAll: "Install all",
     show: "Install command",
     hide: "Hide",

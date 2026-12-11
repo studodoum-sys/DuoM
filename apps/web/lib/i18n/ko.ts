@@ -193,6 +193,8 @@ export const ko: Dict = {
     saveError: "이 브라우저가 저장을 막았어요.",
     title: "묶음",
     picked: "담은 항목",
+    more: "{n}개 더 보기",
+    less: "줄여 보기",
     installAll: "한꺼번에 설치",
     show: "설치 명령",
     hide: "접기",

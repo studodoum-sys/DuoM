@@ -50,9 +50,17 @@ html { color-scheme: dark; scrollbar-color: var(--color-line) transparent; }
 @keyframes pop { from { transform: scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }
 .fade-in { animation: fade-up var(--dur) var(--ease-out) both; }
 .pop { animation: pop var(--dur-fast) var(--ease-out) both; }
-/* The bundle tray rises into place the first time something is added. */
+/* Bundle tray motion. It keeps its slide even when the system asks for less motion (the rule further down would
+   cut it to 1ms): the owner asked for this slide, and it is one short, small movement the person starts themselves. */
 @keyframes tray-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
-.tray-in { animation: tray-in 420ms cubic-bezier(0.32, 0.72, 0, 1) both; }
+.tray-in { animation: tray-in 420ms cubic-bezier(0.32, 0.72, 0, 1) both !important; }
+/* Open: grows its row from 0fr to 1fr (smooth height without measuring), quick start and soft landing. Close: even. */
+.tray-rows { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 480ms cubic-bezier(0.4, 0, 0.2, 1) !important; }
+.tray-rows[data-open="true"] { grid-template-rows: 1fr; transition: grid-template-rows 440ms cubic-bezier(0.32, 0.72, 0, 1) !important; }
+.tray-rows > * { min-height: 0; overflow: hidden; }
+.tray-content { opacity: 0; translate: 0 10px; transition: opacity 220ms ease-out, translate 260ms ease-out !important; }
+.tray-rows[data-open="true"] .tray-content { opacity: 1; translate: 0 0; transition: opacity 300ms ease-out 90ms, translate 360ms cubic-bezier(0.32, 0.72, 0, 1) 60ms !important; }
+.tray-chev { transition: transform 440ms cubic-bezier(0.32, 0.72, 0, 1) !important; }
 /* Buttons, chips and links that act: brighten on hover, give a little under the finger. */
 .press { transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out), opacity var(--dur-fast); }
 .press:active:not(:disabled) { transform: scale(0.97); }

@@ -193,6 +193,8 @@ export const ja: Dict = {
     saveError: "このブラウザでは保存できませんでした。",
     title: "バンドル",
     picked: "選んだ項目",
+    more: "さらに {n} 件表示",
+    less: "表示を減らす",
     installAll: "まとめてインストール",
     show: "インストールコマンド",
     hide: "閉じる",
