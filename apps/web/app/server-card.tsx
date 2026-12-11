@@ -10,6 +10,7 @@ import { ago, compact, num } from "@/lib/format";
 import { fmt } from "@/lib/i18n/config";
 import type { Dict } from "@/lib/i18n";
 import { domainVerified, popularityParts } from "@/lib/popularity-score";
+import { BundleButton } from "./bundle-button";
 import { useI18n } from "./i18n";
 
 // Muted tile colors for servers without an image, picked by name so each one keeps its color.
@@ -155,13 +156,16 @@ export function ServerCard({ s, sort, badge }: { s: CardRow; sort: string; badge
         )}
       </div>
       <p className="mt-3 line-clamp-2 min-h-[2lh] text-[13px] leading-[1.5] text-muted">{s.description}</p>
-      <div className="mt-3 flex min-w-0 items-center gap-1.5 overflow-hidden whitespace-nowrap text-[12px] text-muted">
-        {meta.map((x, i) => (
-          <span key={i} className="flex items-center gap-1.5">
-            {i > 0 && <span className="text-line">·</span>}
-            {x}
-          </span>
-        ))}
+      <div className="mt-3 flex min-w-0 items-center gap-3">
+        <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden whitespace-nowrap text-[12px] text-muted">
+          {meta.map((x, i) => (
+            <span key={i} className="flex items-center gap-1.5">
+              {i > 0 && <span className="text-line">·</span>}
+              {x}
+            </span>
+          ))}
+        </div>
+        <BundleButton small item={{ name: s.name, title: s.title, type: s.type, level: s.signalLevel }} />
       </div>
     </div>
   );

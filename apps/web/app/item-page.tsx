@@ -183,7 +183,7 @@ export async function ItemDetail({ name: pending }: { name: Promise<string> }) {
         </section>
 
         <aside className="min-w-0 space-y-4">
-          <BundleButton name={s.name} />
+          <BundleButton item={{ name: s.name, title: s.title, type: s.type, level: s.signalLevel }} />
           <SignalsPanel signals={s.signals} count={s.signalCount} level={s.signalLevel} type={type} note={NOTE[type]} />
         </aside>
       </div>

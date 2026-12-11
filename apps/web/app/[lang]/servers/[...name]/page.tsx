@@ -151,7 +151,7 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
         </section>
 
         <aside className="min-w-0 space-y-4">
-          <BundleButton name={s.name} />
+          <BundleButton item={{ name: s.name, title: s.title, type: s.type, level: s.signalLevel }} />
           <SignalsPanel
             signals={s.signals}
             count={s.signalCount}

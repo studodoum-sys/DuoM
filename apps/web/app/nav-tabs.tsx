@@ -4,7 +4,6 @@ import Link, { useLinkStatus } from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { TYPES } from "@/lib/catalog-params";
 import { stripLocale } from "@/lib/i18n/config";
-import { useBundle } from "./bundle-store";
 import { useI18n } from "./i18n";
 
 // Dims the tab the moment it is clicked, before the new list arrives.
@@ -19,10 +18,7 @@ export function NavTabs() {
   const sp = useSearchParams();
   const { t } = useI18n();
   const current = path === "/" ? (sp.get("type") ?? (sp.get("q") ? "all" : "mcp")) : path.split("/")[1] === "servers" ? "mcp" : path.split("/")[1];
-  const bundle = useBundle().length;
-  const tabs: (readonly [string, string, string])[] = [...TYPES.map((x) => [x.id, x.id === "mcp" ? "/" : `/?type=${x.id}`, t.nav.types[x.id]] as const), ["docs", "/docs", t.nav.docs] as const];
-  // The bundle tab shows up only once something is in it.
-  if (bundle) tabs.push(["bundle", "/bundle", `${t.nav.bundle} ${bundle}`]);
+  const tabs = [...TYPES.map((x) => [x.id, x.id === "mcp" ? "/" : `/?type=${x.id}`, t.nav.types[x.id]] as const), ["docs", "/docs", t.nav.docs] as const];
   // The active tab's underline sits on the header's bottom line: the one place, with the install buttons, that uses the accent.
   return (
     <>

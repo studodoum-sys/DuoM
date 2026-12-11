@@ -1,33 +1,47 @@
 "use client";
 
-import Link from "next/link";
+import { useState } from "react";
 import { fmt } from "@/lib/i18n/config";
 import { BUNDLE_MAX } from "@/lib/bundle";
-import { setBundle, useBundle } from "./bundle-store";
+import { type BundleItem, saveBundle, useBundle } from "./bundle-store";
 import { useI18n } from "./i18n";
 
-// "Add to bundle" on an item page; once added, a link to the bundle page.
-export function BundleButton({ name }: { name: string }) {
-  const names = useBundle();
+const Plus = () => (
+  <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
+    <path d="M8 3.5v9M3.5 8h9" />
+  </svg>
+);
+const Check = () => (
+  <svg viewBox="0 0 16 16" className="pop h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <path d="M3 8.5l3.2 3L13 4.5" />
+  </svg>
+);
+
+// Add / remove toggle for one item: small on list cards, full size on item pages.
+// On a card it sits above the card's stretched link (relative z-10), so pressing it never opens the page.
+export function BundleButton({ item, small = false }: { item: BundleItem; small?: boolean }) {
+  const items = useBundle();
   const { t } = useI18n();
-  const inIt = names.includes(name);
-  const full = !inIt && names.length >= BUNDLE_MAX;
+  const [failed, setFailed] = useState(false);
+  const inIt = items.some((x) => x.name === item.name);
+  const full = !inIt && items.length >= BUNDLE_MAX;
+  const toggle = () => setFailed(!saveBundle(inIt ? items.filter((x) => x.name !== item.name) : [...items, item]));
+  const look = inIt ? "border-fg bg-fg text-bg hover:bg-fg/90" : "border-line text-fg hover:border-muted/60 hover:bg-bg";
   return (
-    <div className="flex flex-wrap items-center gap-3">
+    <span className="relative z-10 inline-flex items-center gap-2">
       <button
         type="button"
+        onClick={toggle}
         disabled={full}
-        onClick={() => setBundle(inIt ? names.filter((n) => n !== name) : [...names, name])}
-        className="press h-10 rounded-full border border-line px-4 text-[14px] hover:bg-surface disabled:opacity-50"
+        aria-pressed={inIt}
+        aria-label={fmt(inIt ? t.bundle.removeAria : t.bundle.addAria, { title: item.title })}
+        title={full ? fmt(t.bundle.full, { n: BUNDLE_MAX }) : undefined}
+        className={`press inline-flex items-center gap-1.5 rounded-full border font-medium transition-colors disabled:opacity-40 ${look} ${small ? "h-7 px-2.5 text-[12px]" : "h-10 px-4 text-[14px]"}`}
       >
-        {inIt ? t.bundle.removeFrom : t.bundle.add}
+        {inIt ? <Check /> : <Plus />}
+        {inIt ? t.bundle.added : t.bundle.add}
       </button>
-      {names.length > 0 && (
-        <Link href="/bundle" className="text-[13px] text-muted underline hover:text-fg">
-          {fmt(t.bundle.view, { n: names.length })}
-        </Link>
-      )}
-      {full && <span className="text-[13px] text-muted">{fmt(t.bundle.full, { n: BUNDLE_MAX })}</span>}
-    </div>
+      {failed && <span className="text-[12px] text-sev-high">{t.bundle.saveError}</span>}
+    </span>
   );
 }

@@ -14,6 +14,7 @@ import { SignInLink } from "@/app/auth-buttons";
 import { I18nProvider, LanguageSelect } from "@/app/i18n";
 import { NavTabs } from "@/app/nav-tabs";
 import { ProfileMenu } from "@/app/profile-menu";
+import { BundleTray } from "@/app/bundle-tray";
 // Pretendard, self-hosted and split by Unicode range: a Korean page only downloads the glyph chunks it uses.
 import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "@/app/globals.css";
@@ -139,6 +140,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
             {/* Anyone can switch language here, signed in or not. */}
             <LanguageSelect className="sm:hidden" />
           </footer>
+          <BundleTray />
         </I18nProvider>
       </body>
     </html>

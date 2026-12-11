@@ -1,12 +1,15 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { BUNDLE_MAX } from "@/lib/bundle";
+import { BUNDLE_MAX, SAFE_NAME } from "@/lib/bundle";
 
-// "My bundle": item names picked across pages, kept in localStorage (no account needed) and installed with one CLI command.
+// The bundle: items picked from cards and item pages, kept in this browser (no account, no server call)
+// and installed with one CLI command from the tray. Title and risk level are stored with the name so the tray needs no lookup.
+export type BundleItem = { name: string; title: string; type: string; level: string | null };
+
 const KEY = "duom.bundle";
 const EVENT = "duom-bundle";
-const EMPTY: string[] = [];
+const EMPTY: BundleItem[] = [];
 
 const subscribe = (cb: () => void) => {
   addEventListener("storage", cb);
@@ -18,26 +21,34 @@ const subscribe = (cb: () => void) => {
 };
 
 // useSyncExternalStore needs the same array back while storage is unchanged.
-let last: [string | null, string[]] = [null, EMPTY];
+let last: [string | null, BundleItem[]] = [null, EMPTY];
 function read() {
-  const raw = localStorage.getItem(KEY);
+  let raw: string | null = null;
+  try {
+    raw = localStorage.getItem(KEY);
+  } catch {}
   if (raw === last[0]) return last[1];
-  let names: string[] = EMPTY;
+  let items: BundleItem[] = EMPTY;
   try {
     const v = JSON.parse(raw ?? "[]");
-    if (Array.isArray(v)) names = v.filter((x) => typeof x === "string").slice(0, BUNDLE_MAX);
+    if (Array.isArray(v))
+      items = v
+        .filter((x) => x && typeof x.name === "string" && SAFE_NAME.test(x.name) && typeof x.title === "string" && typeof x.type === "string")
+        .slice(0, BUNDLE_MAX);
   } catch {}
-  last = [raw, names];
-  return names;
+  last = [raw, items];
+  return items;
 }
 
 export const useBundle = () => useSyncExternalStore(subscribe, read, () => EMPTY);
 
-export function setBundle(names: string[]) {
-  localStorage.setItem(KEY, JSON.stringify([...new Set(names)].slice(0, BUNDLE_MAX)));
+// False when the browser refuses to store it (private mode, storage full).
+export function saveBundle(items: BundleItem[]) {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(items.slice(0, BUNDLE_MAX)));
+  } catch {
+    return false;
+  }
   dispatchEvent(new Event(EVENT));
+  return true;
 }
-
-// Slashes and commas stay readable in the link; everything else is escaped.
-export const bundleHref = (names: string[]) =>
-  names.length ? `/bundle?items=${names.map((n) => encodeURIComponent(n).replace(/%2F/gi, "/")).join(",")}` : "/bundle";
