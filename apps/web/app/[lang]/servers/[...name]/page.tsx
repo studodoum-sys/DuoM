@@ -3,7 +3,9 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { getServer, httpsOnly, itemMeta } from "@/lib/catalog";
+import { getServer, httpsOnly, itemMeta, itemPath } from "@/lib/catalog";
+import { Code } from "@/app/code";
+import { SITE } from "@/lib/site";
 import { installOptions } from "@/lib/install-config";
 import { runLabel } from "@/lib/catalog-params";
 import { ago, dateLong, num } from "@/lib/format";
@@ -166,6 +168,13 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
                 </div>
               ))}
             </dl>
+          </div>
+          <div className="rounded-card border border-line bg-surface p-4">
+            <h2 className="mb-1 text-[13px] font-semibold">{t.item.badge}</h2>
+            <p className="mb-3 text-[13px] text-muted">{t.item.badgeNote}</p>
+            {/* eslint-disable-next-line @next/next/no-img-element -- our own SVG, shown as it will look in a README */}
+            <img src={`/badge/${itemPath(s.name, "mcp").slice("/servers/".length)}`} alt="" height={20} className="mb-3" />
+            <Code wrap text={`[![DuoM](${SITE}/badge/${itemPath(s.name, "mcp").slice("/servers/".length)})](${SITE}${itemPath(s.name, "mcp")})`} />
           </div>
         </aside>
       </div>

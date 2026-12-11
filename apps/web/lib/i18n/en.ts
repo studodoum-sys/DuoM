@@ -211,6 +211,8 @@ export const en = {
     sourceVendor: "The company's own docs (added by DuoM, not in the MCP Registry)",
     sourceRegistry: "Official MCP Registry",
     details: "Details",
+    badge: "README badge",
+    badgeNote: "Show this server's DuoM risk signals in its README.",
     readMore: "Show more",
     readLess: "Show less",
     metaLicense: "License",

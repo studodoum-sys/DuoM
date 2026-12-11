@@ -230,6 +230,8 @@ export const ja: Dict = {
     sourceVendor: "会社の公式ドキュメント (MCP Registry にないため DuoM が追加)",
     sourceRegistry: "公式 MCP Registry",
     details: "情報",
+    badge: "READMEバッジ",
+    badgeNote: "READMEにこのサーバーのDuoMリスクシグナルを表示します。",
     readMore: "もっと見る",
     readLess: "閉じる",
     metaLicense: "ライセンス",
