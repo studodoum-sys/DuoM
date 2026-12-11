@@ -6,8 +6,8 @@ import { useI18n } from "./i18n";
 
 const SEEN = "duom.hint.bundle";
 
-// One-time hint for first visitors: a small bubble over the first card's + button.
-// Gone for good once dismissed or once something is added; skipped while the signed-in tour is open (it covers this).
+// One-time hint for first visitors: a small bubble over the first card's + button, shown on one page only.
+// Skipped while the signed-in tour is open (it covers this).
 export function BundleHint() {
   const items = useBundle();
   const { t } = useI18n();
@@ -30,7 +30,15 @@ export function BundleHint() {
     let el: HTMLElement | null = null;
     let io: IntersectionObserver | undefined;
     let visible = false;
-    const place = () => setBox(el && visible ? el.getBoundingClientRect() : null);
+    const place = () => {
+      if (el && visible) {
+        // Seen once is enough: it stays on this page until dismissed or the + scrolls away, and never comes back.
+        try {
+          localStorage.setItem(SEEN, "1");
+        } catch {}
+      }
+      setBox(el && visible ? el.getBoundingClientRect() : null);
+    };
     // After the list has settled; shown while the first card's + is on screen (on phones that can be after a scroll).
     const id = setTimeout(() => {
       if (document.querySelector("[data-tour-dialog]")) return;
