@@ -208,7 +208,7 @@ export const ja: Dict = {
     highShort: "高",
     highCount: "高リスク {n} 件",
     high: "高いリスクシグナル: {list}。インストール前に各ページで確認してください。",
-    how: "DuoM がすべての項目のリスクシグナルを先に表示し、1 回だけ確認します。npx @duom/cli@1 undo でバンドル全体を元に戻せます。",
+    how: "DuoM がすべての項目のリスクシグナルを先に表示し、1 回だけ確認します。npx @duom/cli@1.3 undo でバンドル全体を元に戻せます。",
     keyNote: "スキル、ルール、スタックには DUOM_API_KEY に無料の API キーが必要です: {link}。",
     keyLink: "ここで発行",
     skipNote: "{client} にはスキルやルールの公式な置き場所がないため、次の項目はスキップされます: {list}",

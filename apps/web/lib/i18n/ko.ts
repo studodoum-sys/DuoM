@@ -208,7 +208,7 @@ export const ko: Dict = {
     highShort: "높음",
     highCount: "높은 위험 {n}개",
     high: "높은 위험 신호: {list}. 설치 전에 각 페이지에서 확인하세요.",
-    how: "DuoM이 모든 항목의 위험 신호를 먼저 보여주고 한 번만 물어요. npx @duom/cli@1 undo로 묶음 전체를 되돌려요.",
+    how: "DuoM이 모든 항목의 위험 신호를 먼저 보여주고 한 번만 물어요. npx @duom/cli@1.3 undo로 묶음 전체를 되돌려요.",
     keyNote: "스킬, 규칙, 스택은 무료 API 키가 DUOM_API_KEY에 있어야 해요: {link}.",
     keyLink: "여기서 발급",
     skipNote: "{client}는 스킬이나 규칙을 넣을 공식 위치가 없어서 이 항목은 건너뛰어요: {list}",

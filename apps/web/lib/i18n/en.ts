@@ -189,7 +189,7 @@ export const en = {
     highShort: "high",
     highCount: "{n} high risk",
     high: "High risk signals: {list}. Check them on their pages before installing.",
-    how: "DuoM shows every item's risk signals first and asks once. npx @duom/cli@1 undo takes the whole bundle out.",
+    how: "DuoM shows every item's risk signals first and asks once. npx @duom/cli@1.3 undo takes the whole bundle out.",
     keyNote: "Skills, rules and stacks need a free API key in DUOM_API_KEY: {link}.",
     keyLink: "get one here",
     skipNote: "{client} has no documented place for skills or rules, so these will be skipped: {list}",
