@@ -19,6 +19,19 @@ export function SignInLink({ className, label = "Sign in", next }: { className?:
   );
 }
 
+// A request that throws (offline, blocked) or never answers must not leave a button on "One moment…" for good:
+// after 20 s, or on any throw, `fail` runs (it clears busy and shows "try again").
+async function guarded(run: () => Promise<unknown>, fail: () => void) {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    await Promise.race([run(), new Promise((_, no) => (timer = setTimeout(() => no(new Error("timeout")), 20_000)))]);
+  } catch {
+    fail();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 const input = "h-11 w-full rounded-xl border border-line bg-bg px-4 text-[15px] text-fg placeholder:text-muted focus:border-fg/60 focus:outline-none";
 const primary = "press h-11 w-full rounded-full bg-fg text-[15px] font-medium text-bg hover:bg-fg/90 disabled:opacity-50";
 const secondary = "press h-11 w-full rounded-full border border-line text-[15px] hover:bg-surface disabled:opacity-50";
@@ -97,8 +110,17 @@ export function SignInForm({ github, google, mail, next, kind, turnstile }: { gi
     if (!msg) setStep("password");
   }
 
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
+  const failed = () => (setBusy(false), setError(s.tryLater));
+  // Back from Google/GitHub's page restores this page as it was left (bfcache), with busy still set.
+  useEffect(() => {
+    const back = (e: PageTransitionEvent) => e.persisted && setBusy(false);
+    addEventListener("pageshow", back);
+    return () => removeEventListener("pageshow", back);
+  }, []);
+  const submit = (e: React.FormEvent) => (e.preventDefault(), guarded(send, failed));
+  const check = (otp: string) => guarded(() => checkCode(otp), failed);
+
+  async function send() {
     setError("");
     if (up && password.length < 10) return setPasswordError(s.passwordShort);
     if (up && !required) return setError(s.needAgree);
@@ -143,7 +165,7 @@ export function SignInForm({ github, google, mail, next, kind, turnstile }: { gi
     finish();
   }
 
-  async function check(otp: string) {
+  async function checkCode(otp: string) {
     setBusy(true);
     setError("");
     const res = await authClient.emailOtp.verifyEmail({ email: addr, otp });
@@ -327,13 +349,13 @@ export function SignInForm({ github, google, mail, next, kind, turnstile }: { gi
           </div>
           <div className={`grid gap-3 ${google && github ? "grid-cols-2" : "grid-cols-1"}`}>
             {google && (
-              <button className={tile} disabled={busy} onClick={() => (setBusy(true), authClient.signIn.social({ provider: "google", callbackURL: to }))}>
+              <button className={tile} disabled={busy} onClick={() => (setBusy(true), guarded(async () => (await authClient.signIn.social({ provider: "google", callbackURL: to })).error && failed(), failed))}>
                 <GoogleMark />
                 Google
               </button>
             )}
             {github && (
-              <button className={tile} disabled={busy} onClick={() => (setBusy(true), authClient.signIn.social({ provider: "github", callbackURL: to }))}>
+              <button className={tile} disabled={busy} onClick={() => (setBusy(true), guarded(async () => (await authClient.signIn.social({ provider: "github", callbackURL: to })).error && failed(), failed))}>
                 <GitHubMark />
                 GitHub
               </button>
@@ -415,7 +437,8 @@ export function VerifyEmail({ email }: { email: string }) {
   // eslint-disable-next-line react-hooks/exhaustive-deps, react-hooks/set-state-in-effect
   useEffect(() => void send(false), []);
 
-  async function check(otp: string) {
+  const check = (otp: string) => guarded(() => checkCode(otp), () => (setBusy(false), setError(t.signIn.tryLater)));
+  async function checkCode(otp: string) {
     setBusy(true);
     setError("");
     const res = await authClient.emailOtp.verifyEmail({ email, otp });
@@ -485,9 +508,12 @@ export function ForgotForm() {
   const [error, setError] = useState("");
   const marks = { required: t.request.required, optional: t.request.optional };
 
-  async function request(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const to = String(new FormData(e.currentTarget).get("email"));
+  const failed = () => (setBusy(false), setError(t.signIn.tryLater));
+  const request = (e: React.FormEvent<HTMLFormElement>) => (e.preventDefault(), guarded(() => requestCode(e.currentTarget), failed));
+  const reset = (e: React.FormEvent<HTMLFormElement>) => (e.preventDefault(), guarded(() => savePassword(e.currentTarget), failed));
+
+  async function requestCode(form: HTMLFormElement) {
+    const to = String(new FormData(form).get("email"));
     setBusy(true);
     setError("");
     const res = await authClient.emailOtp.requestPasswordReset({ email: to });
@@ -495,9 +521,8 @@ export function ForgotForm() {
     if (res.error) return setError(t.signIn.tryLater);
     setEmail(to);
   }
-  async function reset(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const f = new FormData(e.currentTarget);
+  async function savePassword(form: HTMLFormElement) {
+    const f = new FormData(form);
     const password = String(f.get("password"));
     if (password !== String(f.get("confirm"))) return setError(t.signIn.mismatch);
     setBusy(true);
