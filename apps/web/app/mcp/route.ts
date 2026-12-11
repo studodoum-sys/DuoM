@@ -19,6 +19,7 @@ function build(keyed: boolean) {
   server.registerTool(
     "search_catalog",
     {
+      title: "Search the DuoM catalog",
       description:
         "Search the DuoM catalog: MCP servers, skills (SKILL.md), stacks (ready-made sets) and rule templates (AGENTS.md), ranked by popularity. " +
         "Without an API key only MCP servers are returned. " +
@@ -63,6 +64,7 @@ function build(keyed: boolean) {
   server.registerTool(
     "get_item",
     {
+      title: "Get item details and risk signals",
       description: "Details of one item: owner, repository, license, files (skills), members (stacks), required keys and risk signals with evidence.",
       inputSchema: { name: z.string().max(300).describe("Item name, e.g. io.github.owner/repo, skill/owner/repo/name, stack/slug, rule/slug") },
       annotations: { readOnlyHint: true },
@@ -77,6 +79,7 @@ function build(keyed: boolean) {
   server.registerTool(
     "get_install_plan",
     {
+      title: "Get install steps",
       description:
         "How to install one item for one client. MCP: version-pinned config entry, terminal command, deeplink and the command that will run. " +
         "Skill: the folder and the pinned file URLs to copy. Rule: the file and the block to add. Stack: its members, each installed on its own. " +
