@@ -1,9 +1,9 @@
-import { clientIp } from "./client-ip";
+import { clientIp, fromAnthropic } from "./client-ip";
 import { verifyKey } from "./api-keys";
 
 // shortcut: in-memory fixed window per process; move to Upstash Redis (plan §4) before running more than one instance
 const windows = new Map<string, { start: number; n: number }>();
-const LIMITS = { anon: 30, key: 300 }; // requests per minute (plan §5 draft: anonymous 30/min)
+const LIMITS = { anon: 30, key: 300, anthropic: 600 }; // requests per minute (plan §5 draft: anonymous 30/min)
 
 export function hit(id: string, limit: number, windowMs = 60_000) {
   const now = Date.now();
@@ -31,7 +31,8 @@ export async function guard(req: Request): Promise<Response | { userId: string |
     if (!hit(`k:${row.id}`, LIMITS.key)) return json({ error: "rate_limited" }, 429, { "retry-after": "60" });
     return { userId: row.userId };
   }
-  if (!hit(`ip:${ip}`, LIMITS.anon)) return json({ error: "rate_limited", hint: "Send an API key for a higher limit." }, 429, { "retry-after": "60" });
+  // Claude connector calls share Anthropic's few addresses, so they get one larger pool.
+  if (!hit(`ip:${ip}`, fromAnthropic(ip) ? LIMITS.anthropic : LIMITS.anon)) return json({ error: "rate_limited", hint: "Send an API key for a higher limit." }, 429, { "retry-after": "60" });
   return { userId: null };
 }
 
