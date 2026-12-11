@@ -5,9 +5,9 @@ import { useEffect, useLayoutEffect, useState } from "react";
 import { useI18n } from "@/app/i18n";
 import { finishTour } from "./tour-actions";
 
-// First-visit tour, like Figma's: a bubble next to each part of the page, "1/4" and Next. Shown once per account
+// First-visit tour, like Figma's: a bubble next to each part of the page, "1/5" and Next. Shown once per account
 // (app/[lang]/page.tsx decides). A step whose target isn't on the page shows in the middle of the screen instead.
-const TARGETS = [["search"], ["risk", "card"], ["card"], ["account"]];
+const TARGETS = [["search"], ["risk", "card"], ["card"], ["bundle", "card"], ["account"]];
 
 export function Tour() {
   const { t } = useI18n();
@@ -60,7 +60,7 @@ export function Tour() {
           style={{ left: box.left - 4, top: box.top - 4, width: box.width + 8, height: box.height + 8 }}
         />
       )}
-      <div role="dialog" aria-label={steps[step].title} style={{ width: W, ...style }} className="fade-in fixed z-[61] rounded-xl border border-line bg-surface p-4 shadow-2xl">
+      <div role="dialog" data-tour-dialog aria-label={steps[step].title} style={{ width: W, ...style }} className="fade-in fixed z-[61] rounded-xl border border-line bg-surface p-4 shadow-2xl">
         <div className="flex items-start justify-between gap-3">
           <h2 className="text-[15px] font-semibold">{steps[step].title}</h2>
           <button onClick={done} aria-label={t.tour.close} className="text-[18px] leading-none text-muted hover:text-fg">

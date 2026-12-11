@@ -40,7 +40,7 @@ export function BundleButton({ item, small = false }: { item: BundleItem; small?
   // inside a 36px tap area. Added items show a solid check.
   if (small)
     return (
-      <span className="relative z-10 -m-1.5 inline-flex">
+      <span data-tour="bundle" className="relative z-10 -m-1.5 inline-flex">
         <button
           type="button"
           onClick={toggle}
