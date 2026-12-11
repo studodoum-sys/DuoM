@@ -5,8 +5,11 @@ Install MCP servers, agent skills, rules and stacks from [DuoM](https://duom.clo
 ```sh
 npx @duom/cli@1 add io.github.github/github-mcp-server --client claude-code
 npx @duom/cli@1 add skill/anthropics/skills/pdf --client cursor
+npx @duom/cli@1 add io.github.github/github-mcp-server rule/nextjs skill/anthropics/skills/pdf --client cursor
 npx @duom/cli@1 undo
 ```
+
+Several names install as one bundle: one question, and one `undo` takes them all out.
 
 Clients: Claude Code, Cursor, VS Code (Copilot), Codex, Gemini CLI, LM Studio, Grok.
 

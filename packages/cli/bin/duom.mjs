@@ -8,7 +8,7 @@ import { prepare } from "../src/items.mjs";
 const CLIENTS = ["cursor", "vscode", "lmstudio", "claude-code", "codex", "grok", "gemini"];
 const USAGE = `duom: install MCP servers, skills, rules and stacks with a risk check, backup and undo
 
-  duom add <name> [--client <${CLIENTS.join("|")}>] [--global] [--option N] [--yes] [--allow-high]
+  duom add <name> [<name> ...] [--client <${CLIENTS.join("|")}>] [--global] [--option N] [--yes] [--allow-high]
 
     <name> is what the item's DuoM page shows, for example:
       io.github.owner/repo            MCP server  (needs --client)
@@ -17,9 +17,10 @@ const USAGE = `duom: install MCP servers, skills, rules and stacks with a risk c
       rule/nextjs                     rule        -> one marked block in AGENTS.md (CLAUDE.md for claude-code,
                                                    GEMINI.md for gemini); the rest of the file is left alone
       stack/nextjs-supabase           stack       -> every member above (needs --client if it has MCP servers)
+    Several names install together as one bundle: one question, one undo.
 
     --global      skills: install into your home folder, for every project
-    --option N    MCP servers: pick another install option (npx, Docker, remote ...)
+    --option N    MCP servers: pick another install option (npx, Docker, remote ...); one name only
     --yes         skip the "Install?" question (high risk signals still ask)
     --allow-high  install despite high risk signals without asking
 
@@ -52,9 +53,21 @@ async function add(args) {
       "allow-high": { type: "boolean" },
     },
   });
-  const [name] = positionals;
-  if (!name || (values.client && !CLIENTS.includes(values.client))) throw new Error(USAGE);
-  const steps = await prepare(name, values.client ?? "", { cwd: process.cwd(), home: homedir(), global: values.global, option: Number(values.option) });
+  const names = [...new Set(positionals)];
+  if (!names.length || (values.client && !CLIENTS.includes(values.client))) throw new Error(USAGE);
+  // Option numbers differ per server, so one --option can't mean the same thing for several.
+  if (names.length > 1 && values.option !== "0") throw new Error("--option works with one name at a time.");
+  const opts = { cwd: process.cwd(), home: homedir(), global: values.global, option: Number(values.option) };
+  const steps = [];
+  const seen = new Set();
+  for (const n of names) {
+    // A stack and a name given beside it can share members: install each item once.
+    for (const s of await prepare(n, values.client ?? "", opts)) {
+      if (seen.has(s.info.name)) continue;
+      seen.add(s.info.name);
+      steps.push(s);
+    }
+  }
   console.log(steps.map((s) => s.text).join("\n\n"));
   console.log("");
 
@@ -66,7 +79,7 @@ async function add(args) {
     throw new Error(process.stdin.isTTY ? "Cancelled." : "No terminal to confirm in. Re-run with --yes after reading the details above.");
   }
 
-  const group = `${name}@${Date.now()}`;
+  const group = `${names.join("+")}@${Date.now()}`;
   let failed = 0;
   for (const s of steps) {
     try {
@@ -80,7 +93,7 @@ async function add(args) {
     }
   }
   if (failed === steps.length) throw new Error("Nothing was installed.");
-  console.log(`Undo with: npx @duom/cli@1 undo   (or later: npx @duom/cli@1 remove ${name})`);
+  console.log(`Undo with: npx @duom/cli@1 undo   (or later: npx @duom/cli@1 remove ${names.length > 1 ? "<name>" : names[0]})`);
 }
 
 const [cmd, ...rest] = process.argv.slice(2);
