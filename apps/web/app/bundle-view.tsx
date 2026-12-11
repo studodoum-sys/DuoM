@@ -42,7 +42,8 @@ export function BundleView({ names, rows, missing }: { names: string[]; rows: Bu
   const skipped = rows.filter((r) => (r.type === "skill" && !target?.skills) || (r.type === "rule" && !target?.rules));
   const high = rows.filter((r) => r.signalLevel === "high");
   const needsKey = rows.some((r) => r.type !== "mcp");
-  const command = `npx @duom/cli@1 add ${rows.map((r) => r.name).join(" ")} --client ${client}`;
+  // @1.3, not @1: npx reuses a cached older 1.x, which would install only the first name and drop the rest.
+  const command = `npx @duom/cli@1.3 add ${rows.map((r) => r.name).join(" ")} --client ${client}`;
 
   return (
     <div className="max-w-3xl space-y-8">
