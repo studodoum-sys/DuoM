@@ -3,7 +3,7 @@ import { verifyKey } from "./api-keys";
 
 // shortcut: in-memory fixed window per process; move to Upstash Redis (plan §4) before running more than one instance
 const windows = new Map<string, { start: number; n: number }>();
-const LIMITS = { anon: 30, key: 300, anthropic: 600 }; // requests per minute (plan §5 draft: anonymous 30/min)
+const LIMITS = { anon: 30, key: 300, anthropic: 120 }; // requests per minute (plan §5 draft: anonymous 30/min)
 
 export function hit(id: string, limit: number, windowMs = 60_000) {
   const now = Date.now();
