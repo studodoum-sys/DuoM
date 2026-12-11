@@ -11,7 +11,7 @@ import { Code } from "./code";
 import { useI18n } from "./i18n";
 
 const Chevron = ({ open }: { open: boolean }) => (
-  <svg viewBox="0 0 16 16" className={`h-3.5 w-3.5 transition-transform ${open ? "" : "rotate-180"}`} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+  <svg viewBox="0 0 16 16" className={`h-3.5 w-3.5 transition-transform duration-[420ms] ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none ${open ? "" : "rotate-180"}`} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
     <path d="M4 6l4 4 4-4" />
   </svg>
 );
@@ -31,80 +31,110 @@ export function BundleTray() {
   const high = items.filter((r) => r.level === "high");
   const command = `npx @duom/cli@1.3 add ${items.map((r) => r.name).join(" ")} --client ${client}`;
 
+  const types = t.card.types as Record<string, string>;
+
   return (
     <>
       {/* Room at the end of the page so the bar never covers the last row or the footer. */}
       <div className="h-20" aria-hidden />
       <div className="fixed inset-x-0 bottom-0 z-40 flex justify-center px-3 pb-[max(12px,env(safe-area-inset-bottom))]">
-        <div className="w-full max-w-2xl rounded-card border border-line bg-surface shadow-[0_8px_32px_rgba(0,0,0,0.35)]">
-          {open && (
-            <div id={panel} className="max-h-[60vh] space-y-4 overflow-y-auto border-b border-line p-4">
-              <ul className="flex flex-wrap gap-2">
-                {items.map((r) => (
-                  <li key={r.name} className="flex h-8 items-center gap-1.5 rounded-full border border-line pl-3 pr-1 text-[13px]">
-                    <span className="max-w-[14rem] truncate">{r.title}</span>
-                    {r.level === "high" && <span className="text-[11px] font-semibold text-sev-high">{t.bundle.highShort}</span>}
-                    <button
-                      type="button"
-                      onClick={() => saveBundle(items.filter((x) => x.name !== r.name))}
-                      aria-label={fmt(t.bundle.removeAria, { title: r.title })}
-                      className="flex h-6 w-6 items-center justify-center rounded-full text-muted hover:bg-bg hover:text-fg"
-                    >
-                      <svg viewBox="0 0 16 16" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
-                        <path d="M4 4l8 8M12 4l-8 8" />
-                      </svg>
+        <div className="tray-in w-full max-w-2xl overflow-hidden rounded-[18px] border border-line bg-surface shadow-[0_12px_40px_rgba(0,0,0,0.4)]">
+          {/* Opens with a quick start and soft landing, closes evenly; the row grows from 0fr to 1fr, so the height changes smoothly without measuring. Closed, it is inert. */}
+          <div className={`grid transition-[grid-template-rows] motion-reduce:transition-none ${open ? "grid-rows-[1fr] duration-[440ms] ease-[cubic-bezier(0.32,0.72,0,1)]" : "grid-rows-[0fr] duration-[480ms] ease-[cubic-bezier(0.4,0,0.2,1)]"}`}>
+            <div id={panel} inert={!open} className="min-h-0 overflow-hidden">
+              <div
+                className={`max-h-[min(62vh,560px)] space-y-5 overflow-y-auto border-b border-line px-4 pb-5 pt-4 transition-[opacity,translate] duration-300 ease-out motion-reduce:transition-none sm:px-5 ${open ? "translate-y-0 opacity-100 delay-100" : "translate-y-2 opacity-0"}`}
+              >
+                <section className="space-y-2.5">
+                  <div className="flex items-baseline justify-between">
+                    <h2 className="text-[12px] font-semibold uppercase tracking-[0.06em] text-muted">{t.bundle.picked}</h2>
+                    <button type="button" onClick={() => saveBundle([])} className="press rounded-md px-1.5 text-[12px] text-muted hover:text-fg">
+                      {t.bundle.clear}
                     </button>
-                  </li>
-                ))}
-              </ul>
-              {high.length > 0 && (
-                <p role="note" className="rounded-xl border border-sev-high/40 px-3 py-2 text-[13px] text-sev-high">
-                  {fmt(t.bundle.high, { list: high.map((r) => r.title).join(", ") })}
-                </p>
-              )}
-              <label className="flex flex-wrap items-center gap-2 text-[13px]">
-                <span className="text-muted">{t.install.installFor}</span>
-                <select value={client} onChange={(e) => setClient(e.target.value)} className="h-9 rounded-full border border-line bg-bg px-3 text-[14px] text-fg">
-                  {CLIENTS.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <Code text={command} wrap />
-              <ul className="space-y-1 text-[12px] text-muted">
-                <li>{t.bundle.how}</li>
-                {items.some((r) => r.type !== "mcp") && (
-                  <li>
-                    {rich(t.bundle.keyNote, {
-                      link: (
-                        <a href="/account/keys" className="text-fg underline">
-                          {t.bundle.keyLink}
-                        </a>
-                      ),
-                    })}
-                  </li>
-                )}
-                {skipped.length > 0 && <li>{fmt(t.bundle.skipNote, { client: CLIENTS.find((c) => c.id === client)!.label, list: skipped.map((r) => r.title).join(", ") })}</li>}
-              </ul>
-              <button type="button" onClick={() => saveBundle([])} className="text-[13px] text-muted underline hover:text-fg">
-                {t.bundle.clear}
-              </button>
+                  </div>
+                  <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-bg">
+                    {items.map((r) => (
+                      <li key={r.name} className="fade-in flex h-11 items-center gap-3 pl-3 pr-1.5">
+                        <span className="w-12 shrink-0 rounded-[5px] border border-line text-center text-[10px] font-semibold leading-[18px] text-muted">{types[r.type] ?? r.type}</span>
+                        <span className="min-w-0 flex-1 truncate text-[14px]">{r.title}</span>
+                        {r.level === "high" && <span className="shrink-0 rounded-full border border-sev-high/50 px-2 text-[11px] font-semibold leading-5 text-sev-high">{t.bundle.highShort}</span>}
+                        <button
+                          type="button"
+                          onClick={() => saveBundle(items.filter((x) => x.name !== r.name))}
+                          aria-label={fmt(t.bundle.removeAria, { title: r.title })}
+                          className="press flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted hover:bg-surface hover:text-fg"
+                        >
+                          <svg viewBox="0 0 16 16" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
+                            <path d="M4 4l8 8M12 4l-8 8" />
+                          </svg>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                  {high.length > 0 && (
+                    <p role="note" className="rounded-xl border border-sev-high/40 bg-sev-high/5 px-3 py-2.5 text-[13px] leading-5 text-sev-high">
+                      {fmt(t.bundle.high, { list: high.map((r) => r.title).join(", ") })}
+                    </p>
+                  )}
+                </section>
+
+                <section className="space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h2 className="text-[12px] font-semibold uppercase tracking-[0.06em] text-muted">{t.bundle.installAll}</h2>
+                    <label className="flex items-center gap-2 text-[13px]">
+                      <span className="text-muted">{t.install.installFor}</span>
+                      <select value={client} onChange={(e) => setClient(e.target.value)} className="h-8 rounded-full border border-line bg-bg px-3 text-[13px] text-fg">
+                        {CLIENTS.map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.label}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  </div>
+                  <Code text={command} wrap />
+                  <ul className="space-y-1.5 text-[12px] leading-5 text-muted">
+                    <li className="flex gap-2"><span aria-hidden className="mt-2 h-1 w-1 shrink-0 rounded-full bg-muted/60" />{t.bundle.how}</li>
+                    {items.some((r) => r.type !== "mcp") && (
+                      <li className="flex gap-2">
+                        <span aria-hidden className="mt-2 h-1 w-1 shrink-0 rounded-full bg-muted/60" />
+                        <span>
+                          {rich(t.bundle.keyNote, {
+                            link: (
+                              <a href="/account/keys" className="text-fg underline underline-offset-2">
+                                {t.bundle.keyLink}
+                              </a>
+                            ),
+                          })}
+                        </span>
+                      </li>
+                    )}
+                    {skipped.length > 0 && (
+                      <li className="flex gap-2">
+                        <span aria-hidden className="mt-2 h-1 w-1 shrink-0 rounded-full bg-muted/60" />
+                        {fmt(t.bundle.skipNote, { client: CLIENTS.find((c) => c.id === client)!.label, list: skipped.map((r) => r.title).join(", ") })}
+                      </li>
+                    )}
+                  </ul>
+                </section>
+              </div>
             </div>
-          )}
+          </div>
           <button
             type="button"
             aria-expanded={open}
             aria-controls={panel}
             onClick={() => setOpen(!open)}
-            className="flex h-12 w-full items-center justify-between gap-3 px-4 text-[14px]"
+            className="flex h-14 w-full items-center justify-between gap-3 px-4 text-[14px] transition-colors hover:bg-bg/40 sm:px-5"
           >
-            <span aria-live="polite" className="font-medium">
-              {fmt(t.bundle.count, { n: items.length })}
-              {high.length > 0 && <span className="ml-2 text-[12px] font-semibold text-sev-high">{fmt(t.bundle.highCount, { n: high.length })}</span>}
+            <span aria-live="polite" className="flex items-center gap-2.5 font-medium">
+              <span key={items.length} className="pop flex h-6 min-w-6 items-center justify-center rounded-full bg-fg px-1.5 text-[12px] font-semibold tabular-nums text-bg">
+                {items.length}
+              </span>
+              {t.bundle.title}
+              {high.length > 0 && <span className="text-[12px] font-semibold text-sev-high">{fmt(t.bundle.highCount, { n: high.length })}</span>}
             </span>
-            <span className="flex items-center gap-1.5 text-muted">
+            <span className="flex items-center gap-1.5 text-[13px] text-muted">
               {open ? t.bundle.hide : t.bundle.show}
               <Chevron open={open} />
             </span>
