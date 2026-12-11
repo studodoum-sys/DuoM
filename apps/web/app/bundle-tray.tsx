@@ -16,7 +16,7 @@ const Chevron = ({ open }: { open: boolean }) => (
   </svg>
 );
 
-const SHOWN = 3; // rows listed before "Show more"
+const SHOWN = 2; // rows listed before "Show more": from 3 picks on, the rest fold under it
 
 // The bundle tray: hidden while nothing is picked, then a small bar at the bottom of every page.
 // Opened, it lists the picks and gives one install command. Not a modal: the page stays usable behind it.
