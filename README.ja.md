@@ -83,8 +83,8 @@ GitHub スター、npm・PyPI ダウンロード数、更新の新しさ、ド�
 
 ### ⚡ コマンド 1 行でインストール
 ```bash
-npx @duom/cli@1 add io.github.owner/repo --client cursor
-npx @duom/cli@1 undo
+npx @duom/cli@1.3 add io.github.owner/repo --client cursor
+npx @duom/cli@1.3 undo
 ```
 CLI はリスクシグナルをもう一度確認し、変更するファイルをすべてバックアップします。`remove` は自分が追加したものだけを取り除きます。
 
@@ -109,12 +109,12 @@ flowchart LR
 
 **アイテムをインストール**(MCP サーバー、スキル、ルール、スタック)。プロジェクトフォルダで実行します:
 ```bash
-npx @duom/cli@1 add stack/nextjs-supabase --client claude-code
+npx @duom/cli@1.3 add stack/nextjs-supabase --client claude-code
 ```
 
 **DuoM をエージェントにつなぐ(ローカル MCP)**。エージェントが自分でツールを探し、インストールし、使えるようになります:
 ```bash
-claude mcp add duom-local -- npx -y --prefer-online @duom/cli@1 mcp
+claude mcp add duom-local -- npx -y --prefer-online @duom/cli@1.3 mcp
 ```
 API キーがない場合、エージェントが見られるのは MCP サーバーだけです。無料の [API キー](https://duom.cloud/ja/account/keys)を `-e DUOM_API_KEY=duom_live_...` で渡すと、スキル、スタック、ルールも探して使えます。インストールとサーバー起動のたびに承認を求めます。高いリスクシグナルのないアイテムで確認を省くには `-e DUOM_AUTO_APPROVE=1` を追加します。
 

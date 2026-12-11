@@ -83,8 +83,8 @@ DuoM 检查的内容包括:
 
 ### ⚡ 一条命令安装
 ```bash
-npx @duom/cli@1 add io.github.owner/repo --client cursor
-npx @duom/cli@1 undo
+npx @duom/cli@1.3 add io.github.owner/repo --client cursor
+npx @duom/cli@1.3 undo
 ```
 CLI 会再次检查风险信号,备份它修改的每个文件,`remove` 只会删除它自己添加的内容。
 
@@ -109,12 +109,12 @@ flowchart LR
 
 **安装一个条目**(MCP 服务器、技能、规则或组合),在项目文件夹中运行:
 ```bash
-npx @duom/cli@1 add stack/nextjs-supabase --client claude-code
+npx @duom/cli@1.3 add stack/nextjs-supabase --client claude-code
 ```
 
 **把 DuoM 连接到智能体(本地 MCP)**,让它自己查找、安装和使用工具:
 ```bash
-claude mcp add duom-local -- npx -y --prefer-online @duom/cli@1 mcp
+claude mcp add duom-local -- npx -y --prefer-online @duom/cli@1.3 mcp
 ```
 没有 API 密钥时,智能体只能看到 MCP 服务器;用 `-e DUOM_API_KEY=duom_live_...` 添加免费的 [API 密钥](https://duom.cloud/zh/account/keys)后,它也能查找并使用技能、组合和规则。每次安装和每次启动服务器都会请求你的批准。若想对没有高风险信号的条目跳过确认,添加 `-e DUOM_AUTO_APPROVE=1`。
 

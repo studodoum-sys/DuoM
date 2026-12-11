@@ -3,10 +3,10 @@
 Install MCP servers, agent skills, rules and stacks from [DuoM](https://duom.cloud) into your AI coding tool, checked for risk first, with a backup and undo.
 
 ```sh
-npx @duom/cli@1 add io.github.github/github-mcp-server --client claude-code
-npx @duom/cli@1 add skill/anthropics/skills/pdf --client cursor
-npx @duom/cli@1 add io.github.github/github-mcp-server rule/nextjs skill/anthropics/skills/pdf --client cursor
-npx @duom/cli@1 undo
+npx @duom/cli@1.3 add io.github.github/github-mcp-server --client claude-code
+npx @duom/cli@1.3 add skill/anthropics/skills/pdf --client cursor
+npx @duom/cli@1.3 add io.github.github/github-mcp-server rule/nextjs skill/anthropics/skills/pdf --client cursor
+npx @duom/cli@1.3 undo
 ```
 
 Several names install as one bundle: one question, and one `undo` takes them all out.

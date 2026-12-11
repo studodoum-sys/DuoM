@@ -183,7 +183,7 @@ export function publicItem(s: Row) {
     ...(s.content?.kind === "stack" && { members: s.content.members }),
     updatedAt: s.registryUpdatedAt,
     url: itemHref(s.name, s.type),
-    install: `npx @duom/cli@1 add ${s.name}`,
+    install: `npx @duom/cli@1.3 add ${s.name}`,
   };
 }
 

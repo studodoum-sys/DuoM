@@ -8,7 +8,7 @@ const body = `# DuoM
 ## Use it from an agent
 
 - [Remote MCP server](${SITE}/mcp): Streamable HTTP, read-only. Tools: search_catalog, get_item, get_install_plan.
-- Local MCP gateway: \`npx -y --prefer-online @duom/cli@1 mcp\`. Lets an agent search, install items, and start a catalog server and call its tools after the user approves it.
+- Local MCP gateway: \`npx -y --prefer-online @duom/cli@1.3 mcp\`. Lets an agent search, install items, and start a catalog server and call its tools after the user approves it.
 - [CLI on npm](https://www.npmjs.com/package/@duom/cli): \`npx @duom/cli add <name> --client <claude-code|cursor|codex|gemini|vscode|lmstudio|grok>\`, \`npx @duom/cli undo\`.
 
 ## REST API
