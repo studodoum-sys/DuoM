@@ -1,4 +1,4 @@
-import { and, arrayContains, asc, count, desc, eq, inArray, isNull, sql, type SQL } from "drizzle-orm";
+import { and, arrayContains, asc, count, desc, eq, gte, inArray, isNull, ne, or, sql, type SQL } from "drizzle-orm";
 import { cache } from "react";
 import { cacheLife, cacheTag, revalidateTag } from "next/cache";
 import { getDb } from "@/db/client";
@@ -136,7 +136,9 @@ export async function sitemapRows() {
   return db
     .select({ name: items.name, type: items.type, updated: items.registryUpdatedAt })
     .from(items)
-    .where(and(eq(items.status, "active"), isNull(items.hiddenAt), eq(items.listed, true)))
+    // MCP servers below popularity 20 (~43k, many mass-published by a few accounts) stay out: crawlers rendered them all
+    // on every visit and used up the free Vercel CPU. Their pages still work and are reachable from the list.
+    .where(and(eq(items.status, "active"), isNull(items.hiddenAt), eq(items.listed, true), or(ne(items.type, "mcp"), gte(items.popularity, 20))))
     .orderBy(desc(items.popularity), asc(items.name))
     .limit(49_000);
 }

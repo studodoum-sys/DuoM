@@ -25,7 +25,8 @@ export function proxy(req: NextRequest) {
       headers.set(LANG_HEADER, first);
       res = NextResponse.next({ request: { headers } });
     }
-    res.cookies.set(LANG_COOKIE, first, { path: "/", maxAge: 31536000, sameSite: "lax" });
+    // Not for crawlers: a Set-Cookie keeps Cloudflare from caching the page they asked for.
+    if (!BOT.test(req.headers.get("user-agent") ?? "")) res.cookies.set(LANG_COOKIE, first, { path: "/", maxAge: 31536000, sameSite: "lax" });
     return res;
   }
   const lang = pickLocale(req.cookies.get(LANG_COOKIE)?.value, req.headers.get("accept-language"));
