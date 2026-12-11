@@ -46,20 +46,36 @@ export function BundleHint() {
 
   if (!box) return null;
   const W = 260;
+  const GAP = 18; // space between the + and the bubble
+  // Beside the + on its right when there is room (desktop), else above it (phones). Placed with left/top/bottom and
+  // the translate property: the fade-in animation owns transform.
+  const right = box.right + GAP + W <= innerWidth - 12;
+  const midY = box.top + box.height / 2;
+  const style: React.CSSProperties = right
+    ? { width: W, left: box.right + GAP, top: midY, translate: "0 -50%" }
+    : { width: W, left: Math.min(Math.max(12, box.right - W + 6), innerWidth - W - 12), bottom: innerHeight - box.top + GAP };
   return (
-    <div
-      role="status"
-      className="fade-in fixed z-50 rounded-xl border border-line bg-surface p-3 text-[13px] leading-5 shadow-[0_12px_32px_rgba(0,0,0,0.4)]"
-      style={{ width: W, left: Math.min(Math.max(12, box.right - W + 6), innerWidth - W - 12), bottom: innerHeight - box.top + 10 }} // bottom, not a transform: the fade-in animation owns transform
-    >
-      <p>{t.bundle.hint}</p>
-      <div className="mt-2 flex justify-end">
-        <button type="button" onClick={dismiss} className="press h-7 rounded-lg bg-accent px-3 text-[12px] font-medium text-on-accent hover:opacity-90">
-          {t.bundle.hintOk}
-        </button>
+    <>
+      {/* a ring around the + the bubble talks about */}
+      <span
+        aria-hidden
+        className="pointer-events-none fixed z-50 rounded-full ring-2 ring-accent ring-offset-2 ring-offset-surface"
+        style={{ left: box.left + box.width / 2 - 14, top: midY - 14, width: 28, height: 28 }}
+      />
+      <div role="status" style={style} className="fade-in fixed z-50 rounded-xl border border-line bg-surface p-3.5 text-[13px] leading-5 shadow-[0_12px_32px_rgba(0,0,0,0.45)]">
+        <p>{t.bundle.hint}</p>
+        <div className="mt-2.5 flex justify-end">
+          <button type="button" onClick={dismiss} className="press h-7 rounded-lg bg-accent px-3 text-[12px] font-medium text-on-accent hover:opacity-90">
+            {t.bundle.hintOk}
+          </button>
+        </div>
+        {/* the arrow: points left at the + (beside it) or down at it (above it) */}
+        {right ? (
+          <span aria-hidden className="absolute -left-[7px] top-1/2 h-3 w-3 -translate-y-1/2 rotate-45 border-b border-l border-line bg-surface" />
+        ) : (
+          <span aria-hidden className="absolute -bottom-[7px] h-3 w-3 rotate-45 border-b border-r border-line bg-surface" style={{ left: box.left + box.width / 2 - (style.left as number) - 6 }} />
+        )}
       </div>
-      {/* points down at the + */}
-      <span aria-hidden className="absolute -bottom-[6px] right-4 h-3 w-3 rotate-45 border-b border-r border-line bg-surface" />
-    </div>
+    </>
   );
 }
