@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { connection } from "next/server";
 import { isBot } from "@/lib/bot";
 import { Suspense } from "react";
@@ -28,6 +29,17 @@ export default async function Home({ searchParams }: PageProps<"/[lang]">) {
       <Suspense fallback={null}>
         <FirstVisit />
       </Suspense>
+      {/* Plain text outside Suspense so it is in the first HTML: Google's OAuth brand review reads the home page for the app's purpose. */}
+      <section className="max-w-3xl space-y-2 border-t border-line pt-8 text-[14px] leading-relaxed text-muted">
+        <h2 className="text-[15px] font-semibold text-fg">{t.catalog.aboutTitle}</h2>
+        <p>{t.catalog.about}</p>
+        <p>
+          {t.catalog.aboutSignIn}{" "}
+          <Link href="/privacy" className="underline hover:text-fg">
+            {t.catalog.aboutPrivacy}
+          </Link>
+        </p>
+      </section>
     </div>
   );
 }
