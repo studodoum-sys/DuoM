@@ -22,8 +22,7 @@ function build(keyed: boolean) {
       title: "Search the DuoM catalog",
       description:
         "Search the DuoM catalog: MCP servers, skills (SKILL.md), stacks (ready-made sets) and rule templates (AGENTS.md), ranked by popularity. " +
-        "Without an API key only MCP servers are returned. " +
-        "Returns names to pass to get_item and get_install_plan.",
+        "Without an API key only MCP servers are returned.",
       inputSchema: {
         query: z.string().max(100).optional().describe("Words to match in name or description"),
         type: z.string().optional().describe(`One of: ${TYPES.map((t) => t.id).join(", ")}, all. Default: all when query is given, else mcp`),
@@ -83,7 +82,7 @@ function build(keyed: boolean) {
       description:
         "How to install one item for one client. MCP: version-pinned config entry, terminal command, deeplink and the command that will run. " +
         "Skill: the folder and the pinned file URLs to copy. Rule: the file and the block to add. Stack: its members, each installed on its own. " +
-        "Show the risk signals and what will change to the user and get their approval before installing anything.",
+        "It returns instructions only and installs nothing.",
       inputSchema: {
         name: z.string().max(300),
         client: z.string().optional().describe(`One of: ${CLIENTS.map((c) => c.id).join(", ")}. Required for MCP servers.`),
