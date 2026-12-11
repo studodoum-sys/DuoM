@@ -130,11 +130,11 @@ export function ServerCard({ s, sort, badge }: { s: CardRow; sort: string; badge
     s.duomInstalls > 0 && <span key="i">{fmt(t.card.duomInstallsShort, { n: compact(s.duomInstalls, lang) })}</span>,
   ].filter(Boolean);
   return (
-    <div data-tour="card" className="fade-in group relative flex flex-col rounded-card border border-line bg-surface p-4 transition-colors duration-150 hover:border-muted/50">
+    <div data-tour="card" className="fade-in group relative flex min-w-0 flex-col rounded-card border border-line bg-surface p-4 transition-colors duration-150 hover:border-muted/50">
       <div className="flex min-w-0 items-center gap-3">
         <ServerIcon icon={s.icon} name={s.name} title={s.title} size={40} />
         <div className="min-w-0 flex-1 leading-tight">
-          <div className="flex items-center gap-1.5">
+          <div className="flex min-w-0 items-center gap-1.5">
             <Link href={itemHref(s.name, s.type)} className="truncate text-[15px] font-semibold tracking-[-0.01em] after:absolute after:inset-0 after:rounded-card">
               {s.title}
             </Link>
