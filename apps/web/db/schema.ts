@@ -233,3 +233,8 @@ export const reviewReplies = pgTable(
   },
   (t) => [index().on(t.reviewId), index().on(t.userId)],
 );
+
+// Remote MCP tool calls per UTC day (app/mcp/route.ts). Counts only: no query, IP, key or user is stored.
+export const mcpCalls = pgTable("mcp_calls", { day: text().notNull(), tool: text().notNull(), calls: integer().notNull().default(0) }, (t) => [
+  primaryKey({ columns: [t.day, t.tool] }),
+]);
