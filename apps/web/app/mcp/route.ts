@@ -31,7 +31,7 @@ function build(keyed: boolean) {
         sort: z.string().optional().describe(`One of: ${SORTS.map((x) => x.id).join(", ")} (default popular)`),
         page: z.number().int().min(0).max(50).optional(),
       },
-      annotations: { readOnlyHint: true },
+      annotations: { title: "Search the DuoM catalog", readOnlyHint: true },
     },
     async ({ query, type, run, category, sort, page }) => {
       const params = parseParams({ q: query ?? "", type: type ?? "", run: run ?? "", cat: category ?? "", sort: sort ?? "" });
@@ -66,7 +66,7 @@ function build(keyed: boolean) {
       title: "Get item details and risk signals",
       description: "Details of one item: owner, repository, license, files (skills), members (stacks), required keys and risk signals with evidence.",
       inputSchema: { name: z.string().max(300).describe("Item name, e.g. io.github.owner/repo, skill/owner/repo/name, stack/slug, rule/slug") },
-      annotations: { readOnlyHint: true },
+      annotations: { title: "Get item details and risk signals", readOnlyHint: true },
     },
     async ({ name }) => {
       const s = await getItem(name);
@@ -87,7 +87,7 @@ function build(keyed: boolean) {
         name: z.string().max(300),
         client: z.string().optional().describe(`One of: ${CLIENTS.map((c) => c.id).join(", ")}. Required for MCP servers.`),
       },
-      annotations: { readOnlyHint: true },
+      annotations: { title: "Get install steps", readOnlyHint: true },
     },
     async ({ name, client = "" }) => {
       const s = await getItem(name);
