@@ -3,7 +3,9 @@ import { cache } from "react";
 import { cacheLife, cacheTag, revalidateTag } from "next/cache";
 import { getDb } from "@/db/client";
 import { OG_IMAGE } from "./site";
-import { DEFAULT_LOCALE, hasLocale, localePath } from "./i18n/config";
+import { DEFAULT_LOCALE, fmt, hasLocale, localePath } from "./i18n/config";
+import { getDict } from "./i18n";
+import { inLang } from "./translate-page";
 import { items, type ItemType } from "@/db/schema";
 import { itemHref, RUNS, type ListParams } from "./catalog-params";
 import { installOptions } from "./install-config";
@@ -115,11 +117,22 @@ export async function itemMeta(name: string, lang: string) {
   const s = await getItem(name);
   if (!s) return {};
   const path = itemPath(s.name, s.type);
+  const l = hasLocale(lang) ? lang : DEFAULT_LOCALE;
+  const m = getDict(l).meta;
+  // Worded for what people search ("playwright mcp 설치", "… cursor"): what it is, where it installs, what DuoM checks.
+  const [{ description: about }] = await inLang([s], l, false); // stored translation only, no new work for a crawler
+  const cut = about.length > 110 ? `${about.slice(0, 109).trimEnd()}…` : about.trim();
+  const clip = /[.!?。！？…]$/.test(cut) ? cut : `${cut}${l === "ja" || l === "zh" ? "。" : "."}`; // registry text often has no full stop
+  const kind = s.type === "mcp" ? { title: m.mcpTitle, desc: m.mcpDesc } : s.type === "skill" ? { title: m.skillTitle, desc: m.skillDesc } : null;
+  const title = kind ? fmt(kind.title, { title: s.title }) : s.title;
+  const description = kind
+    ? `${clip} ${fmt(kind.desc, { official: s.featured ? m.officialServer : "", signals: s.signalCount ? fmt(m.itemSignals, { n: s.signalCount }) : m.itemNoSignals })}`
+    : about;
   // openGraph is replaced, not merged, by a page: the share picture is repeated here.
   return {
-    title: s.title,
-    description: s.description,
-    openGraph: { title: s.title, description: s.description, images: [OG_IMAGE] },
+    title,
+    description,
+    openGraph: { title, description, images: [OG_IMAGE] },
     // Item pages are offered to search engines in English and Korean only: crawling ~50,000 pages in four languages
     // used up the free hosting quota (robots.txt keeps crawlers off the Japanese and Chinese copies).
     alternates: { canonical: localePath(path, hasLocale(lang) ? lang : DEFAULT_LOCALE), languages: { en: path, ko: localePath(path, "ko"), "x-default": path } },

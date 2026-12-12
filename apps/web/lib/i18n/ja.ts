@@ -14,6 +14,13 @@ export const ja: Dict = {
     terms: "利用規約",
     privacy: "プライバシーポリシー",
     forgot: "パスワードの再設定",
+    mcpTitle: "{title} のインストール: Claude Code, Cursor, VS Code",
+    skillTitle: "{title} スキルのインストール: Claude Code, Cursor, Codex",
+    mcpDesc: "{official}Claude Code、Cursor、VS Code のインストールコマンドをコピーし、インストール前にリスクシグナルと人気スコアを確認できます。{signals}",
+    skillDesc: "{official}Claude Code、Cursor、Codex にコマンド1行でインストール。インストール前にリスクシグナルとライセンスを確認できます。{signals}",
+    officialServer: "公式サーバー。",
+    itemSignals: "リスクシグナル {n} 件。",
+    itemNoSignals: "リスクシグナルなし。",
   },
   nav: {
     home: "DuoM ホーム",

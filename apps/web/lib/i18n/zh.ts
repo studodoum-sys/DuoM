@@ -14,6 +14,13 @@ export const zh: Dict = {
     terms: "服务条款",
     privacy: "隐私政策",
     forgot: "重置密码",
+    mcpTitle: "{title} 安装:Claude Code、Cursor、VS Code",
+    skillTitle: "{title} 技能安装:Claude Code、Cursor、Codex",
+    mcpDesc: "{official}复制 Claude Code、Cursor、VS Code 的安装命令,安装前查看风险信号和热度分。{signals}",
+    skillDesc: "{official}一条命令安装到 Claude Code、Cursor、Codex,安装前查看风险信号和许可证。{signals}",
+    officialServer: "官方服务器。",
+    itemSignals: "{n} 个风险信号。",
+    itemNoSignals: "未发现风险信号。",
   },
   nav: {
     home: "DuoM 首页",

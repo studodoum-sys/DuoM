@@ -14,6 +14,13 @@ export const en = {
     terms: "Terms",
     privacy: "Privacy Policy",
     forgot: "Reset password",
+    mcpTitle: "{title}: install in Claude Code, Cursor, VS Code",
+    skillTitle: "{title} skill: install in Claude Code, Cursor, Codex",
+    mcpDesc: "{official}Copy the install command for Claude Code, Cursor or VS Code, and check risk signals and the popularity score before you install. {signals}",
+    skillDesc: "{official}Install it into Claude Code, Cursor or Codex with one command, after checking risk signals and the license. {signals}",
+    officialServer: "Official server. ",
+    itemSignals: "Risk signals: {n}.",
+    itemNoSignals: "No risk signals found.",
   },
   nav: {
     home: "DuoM home",
