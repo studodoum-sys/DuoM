@@ -42,12 +42,12 @@ function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
 // PIPC guideline's section order. Review it whenever a field, cookie or service is added.
 const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
   ko: {
-    updated: "2026년 12월 9일",
+    updated: "2026년 12월 12일",
     body: (
       <>
         <p>
           DuoM은 개인정보 보호법에 따라 이용자의 개인정보를 보호하고 관련 고충을 처리하기 위해 이 처리방침을 둬요.
-          둘러보기, 검색, 설치에는 계정이 필요 없고, 분석 도구나 광고 추적기를 쓰지 않아요.
+          둘러보기, 검색, 설치에는 계정이 필요 없어요. 광고 추적기는 쓰지 않고, 방문 통계는 쿠키를 쓰지 않는 Cloudflare Web Analytics로만 봐요.
         </p>
 
         <h2>1. 처리 목적</h2>
@@ -77,6 +77,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
             ["아이콘 업로드", "올린 이미지", "선택"],
             ["후기 쓰기", "별점, 후기 내용, 쓴 날짜 (이름이 함께 보여요)", "별점 필수, 내용 선택"],
             ["이용 제한", "정지 사유, 기간, 처리한 관리자", "운영자가 기록"],
+            ["사이트 방문 (방문 통계)", "본 페이지 주소, 들어온 경로, 브라우저 종류, 국가, 페이지 로딩 속도. 쿠키 없이 모으고, 한 사람을 알아볼 수 있는 형태로 남기지 않아요", "자동 수집"],
           ]}
         />
         <p>
@@ -101,6 +102,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
         <Table
           head={["받는 곳", "하는 일", "국가", "항목"]}
           rows={[
+            ["Cloudflare, Inc.", "사이트 전송, 보안, 캐시, 방문 통계 (Web Analytics)", "미국", "IP 주소, 브라우저 정보, 요청한 주소, 방문 통계 항목"],
             ["Vercel Inc.", "사이트 운영 (서버는 싱가포르)", "미국 (서버: 싱가포르)", "2번 항목 전부"],
             ["Neon Inc.", "데이터베이스 운영 (서버는 싱가포르)", "미국 (서버: 싱가포르)", "2번 항목 전부"],
             ["Google LLC", "Google 로그인 (이 방식을 고를 때만)", "미국", "Google 로그인 과정에서 이용자가 Google에 직접 제공하는 정보"],
@@ -171,18 +173,19 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
         <h2>12. 시행일과 변경 이력</h2>
         <ul>
           <li>2026년 12월 5일: 시행</li>
+          <li>2026년 12월 12일: 이미 쓰고 있던 Cloudflare(사이트 전송, 보안, 쿠키 없는 방문 통계)를 처리 위탁과 처리 항목에 추가</li>
           <li>바꿀 때는 시행 7일 전까지 이 페이지에 알려요. 중요한 변경은 30일 전까지 알려요.</li>
         </ul>
       </>
     ),
   },
   en: {
-    updated: "December 9, 2026",
+    updated: "December 12, 2026",
     body: (
       <>
         <p>
           DuoM keeps this policy to protect your personal data and handle complaints about it, following Korea&apos;s
-          Personal Information Protection Act. Browsing, searching and installing need no account, and we use no analytics or ad trackers.
+          Personal Information Protection Act. Browsing, searching and installing need no account. We use no ad trackers; visit statistics come only from Cloudflare Web Analytics, which sets no cookies.
         </p>
 
         <h2>1. Why we process data</h2>
@@ -210,6 +213,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
             ["Report form", "Email, reason, item, message", "Email, reason and message required, item optional"],
             ["Writing a review", "Rating, review text, date (shown with your name)", "Rating required, text optional"],
             ["Suspensions", "Reason, period, the admin who acted", "Recorded by the operator"],
+            ["Visiting the site (visit statistics)", "Page address, where you came from, browser type, country, page load speed. Collected without cookies and not kept in a form that identifies a person", "Collected automatically"],
             ["Maker waitlist", "Email, what you make", "Email required, note optional"],
             ["Icon upload", "The image", "Optional"],
           ]}
@@ -237,6 +241,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
         <Table
           head={["Who", "What for", "Country", "Data"]}
           rows={[
+            ["Cloudflare, Inc.", "Delivering the site, security, caching, visit statistics (Web Analytics)", "USA", "IP address, browser, requested address, visit statistics"],
             ["Vercel Inc.", "Running the site (servers in Singapore)", "USA (servers: Singapore)", "Everything in section 2"],
             ["Neon Inc.", "Running the database (servers in Singapore)", "USA (servers: Singapore)", "Everything in section 2"],
             ["Google LLC", "Google sign-in (only if you choose it)", "USA", "What you give Google directly while signing in"],
@@ -307,6 +312,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
         <h2>12. Effective date and history</h2>
         <ul>
           <li>December 5, 2026: in effect</li>
+          <li>December 12, 2026: added Cloudflare (site delivery, security, cookie-free visit statistics), already in use, to processors and data processed</li>
           <li>We announce changes on this page at least 7 days before they take effect, 30 days for significant ones.</li>
         </ul>
       </>
