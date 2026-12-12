@@ -28,6 +28,8 @@
   <a href="README.md">English</a> · <strong>한국어</strong> · <a href="README.ja.md">日本語</a> · <a href="README.zh.md">中文</a>
 </p>
 
+<p align="center"><sub>DuoM이 도움이 됐다면 Star를 눌러 주세요. 다른 사람들이 DuoM을 찾는 데 도움이 돼요.</sub></p>
+
 <p align="center">
   <img src="docs/images/duom-demo-ko.gif" alt="DuoM 데모: 검색, 위험 신호 확인, 명령 한 줄 설치" width="720" />
 </p>

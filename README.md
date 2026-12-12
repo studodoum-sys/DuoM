@@ -28,6 +28,8 @@
   <strong>English</strong> · <a href="README.ko.md">한국어</a> · <a href="README.ja.md">日本語</a> · <a href="README.zh.md">中文</a>
 </p>
 
+<p align="center"><sub>If DuoM is useful to you, please star this repo. It helps other people find it.</sub></p>
+
 <p align="center">
   <img src="docs/images/duom-demo-en.gif" alt="DuoM demo: search, check risk signals, install with one command" width="720" />
 </p>
