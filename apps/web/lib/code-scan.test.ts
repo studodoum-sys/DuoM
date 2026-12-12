@@ -1,6 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { newer, scanPackage, scanPython } from "./code-scan.ts";
+import { newer, scanPackage, scanPython, vulnSignals } from "./code-scan.ts";
+
+test("code scan: known-vulnerability signals per row, with the fixed release when there is one", () => {
+  const q = (name: string, version: string) => ({ package: { name, ecosystem: "npm" as const }, version });
+  const queries = [{ i: 0, q: q("a", "1.0.0") }, { i: 1, q: q("b", "2.0.0") }, { i: 1, q: q("c", "3.0.0") }];
+  const vulns = [["GHSA-1"], [], null];
+  assert.deepEqual(vulnSignals(queries, vulns, new Map([[0, "1.2.0"]]), [0]).map((s) => [s.ruleId, s.evidence]), [["code.known-vuln", "a@1.0.0: GHSA-1"], ["code.newer-release", "a@1.2.0"]]);
+  assert.deepEqual(vulnSignals(queries, vulns, new Map(), [1, 2]), []);
+});
 
 test("code scan: newer release by major.minor.patch", () => {
   assert.equal(newer("0.15.0", "0.5.2"), true);

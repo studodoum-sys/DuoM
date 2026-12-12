@@ -93,3 +93,5 @@ jobs:
         run: |
           case "$(date +%u)" in 1|4) ;; *) [ "$HEAVY" = "true" ] || exit 0;; esac
           node_modules/.bin/tsx scripts/job.ts code 30
+          # Advisories published since a version was checked (the code check above only covers new versions). No downloads, a few minutes.
+          node_modules/.bin/tsx scripts/job.ts vulns

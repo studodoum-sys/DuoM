@@ -208,28 +208,75 @@ async function fixedReleases(queries: Query[], vulns: (string[] | null)[]) {
 }
 const ECO = { npm: "npm", pypi: "PyPI" } as const;
 
+// One OSV query per pinned npm or PyPI package; i is the row it belongs to.
+const osvQueries = (rows: { serverJson: ServerJson | null }[]) =>
+  rows.flatMap((r, i) => (r.serverJson?.packages ?? [])
+    .filter((p) => (p.registryType === "npm" || p.registryType === "pypi") && p.version && PINNED.test(p.version))
+    .map((p) => ({ i, q: { package: { name: p.identifier, ecosystem: ECO[p.registryType as "npm" | "pypi"] }, version: p.version! } as Query })));
+
+const VULN_RULES = new Set(["code.known-vuln", "code.newer-release"]);
+// The signals of row n; ks lists the query indexes of that row (a row has a few packages, the run tens of thousands).
+export function vulnSignals(queries: { i: number; q: Query }[], vulns: (string[] | null)[], fixed: Map<number, string>, ks: number[]): Signal[] {
+  const out: Signal[] = [];
+  for (const k of ks) {
+    const { q } = queries[k];
+    const ids = vulns[k];
+    if (ids?.length)
+      out.push({ ruleId: "code.known-vuln", severity: "high", message: "This version has known security vulnerabilities", evidence: `${q.package.name}@${q.version}: ${ids.slice(0, 5).join(", ")}${ids.length > 5 ? ` +${ids.length - 5}` : ""}` });
+    if (fixed.has(k))
+      out.push({ ruleId: "code.newer-release", severity: "info", message: "A newer version with no known vulnerabilities is out, but the registry still lists this one", evidence: `${q.package.name}@${fixed.get(k)}` });
+  }
+  return out;
+}
+const byRow = (queries: { i: number }[]) => {
+  const m = new Map<number, number[]>();
+  queries.forEach((x, k) => m.set(x.i, [...(m.get(x.i) ?? []), k]));
+  return m;
+};
+
+// Advisories often come out after a version was checked (a malicious release is usually reported days later), and the code
+// check only runs again when the version changes. This asks OSV again about every checked version, downloading nothing,
+// and swaps in the new known-vulnerability signals where they changed. Rows whose OSV answer failed keep what they had.
+export async function refreshVulns(db: Db) {
+  const rows = await db.select({ name: items.name, serverJson: items.serverJson, codeSignals: items.codeSignals }).from(items)
+    .where(and(eq(items.type, "mcp"), isNull(items.hiddenAt), eq(items.codeCheckedVersion, items.version)));
+  const queries = osvQueries(rows);
+  const vulns: (string[] | null)[] = [];
+  for (let k = 0; k < queries.length; k += 1000) vulns.push(...(await osvBatch(queries.slice(k, k + 1000).map((x) => x.q)))); // OSV takes 1000 a call
+  const fixed = await fixedReleases(queries.map((x) => x.q), vulns);
+  const failed = new Set(queries.flatMap((x, k) => (vulns[k] === null ? [x.i] : [])));
+  const ks = byRow(queries);
+  const changed: string[] = [];
+  for (const [n, r] of rows.entries()) {
+    if (failed.has(n)) continue;
+    const old = r.codeSignals ?? [];
+    const next = [...old.filter((s) => !VULN_RULES.has(s.ruleId)), ...vulnSignals(queries, vulns, fixed, ks.get(n) ?? [])];
+    // Compared field by field: Postgres jsonb hands objects back with their keys reordered.
+    const key = (ss: Signal[]) => ss.map((s) => [s.ruleId, s.severity, s.message, s.evidence].join("\u0000")).sort().join("\n");
+    if (key(next) === key(old)) continue;
+    await db.update(items).set({ codeSignals: next }).where(eq(items.name, r.name));
+    changed.push(r.name);
+  }
+  if (changed.length) await mergeCodeSignals(db, changed);
+  return { checked: rows.length, queries: queries.length, changed: changed.length, names: changed.slice(0, 20) };
+}
+
 // One batch: the most popular MCP servers whose current version was not checked yet. Call until `remaining` is 0.
 export async function refreshCodeSignals(db: Db, limit = 300) {
   const due = and(eq(items.type, "mcp"), isNull(items.hiddenAt), sql`not ${items.kinds} <@ array['remote']::text[]`,
     or(isNull(items.codeCheckedVersion), ne(items.codeCheckedVersion, items.version)));
   const rows = await db.select({ name: items.name, version: items.version, serverJson: items.serverJson }).from(items).where(due).orderBy(desc(items.popularity)).limit(limit);
   const pkgs = rows.map((r) => (r.serverJson?.packages ?? []).filter((p) => p.registryType === "npm" || p.registryType === "pypi"));
-  const queries = pkgs.flatMap((ps, i) => ps.filter((p) => p.version && PINNED.test(p.version)).map((p) => ({ i, q: { package: { name: p.identifier, ecosystem: ECO[p.registryType as "npm" | "pypi"] }, version: p.version! } })));
+  const queries = osvQueries(rows);
   const vulns = await osvBatch(queries.map((x) => x.q));
   const fixed = await fixedReleases(queries.map((x) => x.q), vulns);
+  const ks = byRow(queries);
   let flagged = 0;
   let i = 0;
   await Promise.all(Array.from({ length: 6 }, async () => {
     while (i < rows.length) {
       const n = i++;
-      const out: Signal[] = [];
-      queries.forEach((x, k) => {
-        const ids = vulns[k];
-        if (x.i === n && ids?.length)
-          out.push({ ruleId: "code.known-vuln", severity: "high", message: "This version has known security vulnerabilities", evidence: `${x.q.package.name}@${x.q.version}: ${ids.slice(0, 5).join(", ")}${ids.length > 5 ? ` +${ids.length - 5}` : ""}` });
-        if (x.i === n && fixed.has(k))
-          out.push({ ruleId: "code.newer-release", severity: "info", message: "A newer version with no known vulnerabilities is out, but the registry still lists this one", evidence: `${x.q.package.name}@${fixed.get(k)}` });
-      });
+      const out: Signal[] = vulnSignals(queries, vulns, fixed, ks.get(n) ?? []);
       // codeRead: some package's own code was actually read. Docker, nuget, cargo and failed downloads leave it false.
       let read = false;
       const take = (s: Signal[] | null) => void (s && ((read = true), out.push(...s)));
