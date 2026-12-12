@@ -5,10 +5,11 @@ export const DEFAULT_API = "https://duo-m.vercel.app"; // the Vercel project mov
 const base = process.env.DUOM_API_URL || DEFAULT_API;
 export const API = base.replace(/\/$/, "");
 
-export async function api(path) {
+// send: sent as JSON with POST; otherwise a GET.
+export async function api(path, send) {
   if (!API) throw new Error("No DuoM site set. For a self-hosted or local DuoM, set DUOM_API_URL (for example http://localhost:3000).");
   const headers = process.env.DUOM_API_KEY ? { authorization: `Bearer ${process.env.DUOM_API_KEY}` } : {};
-  const res = await fetch(API + path, { headers });
+  const res = await fetch(API + path, send ? { method: "POST", headers: { ...headers, "content-type": "application/json" }, body: JSON.stringify(send) } : { headers });
   const body = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(body.error === "not_found" ? "Not found in DuoM. Check the name on the item's page." : (body.message ?? `DuoM API error ${res.status}: ${body.error ?? "unknown"}`));
   return body;

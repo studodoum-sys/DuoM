@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 import { homedir } from "node:os";
+import { resolve } from "node:path";
 import { createInterface } from "node:readline/promises";
 import { parseArgs } from "node:util";
-import { removeItem, undoLast } from "../src/files.mjs";
+import { lastAdd, removeItem, undoLast, undoPlan } from "../src/files.mjs";
 import { prepare } from "../src/items.mjs";
 
 const CLIENTS = ["cursor", "vscode", "lmstudio", "claude-code", "codex", "grok", "gemini"];
@@ -26,7 +27,11 @@ const USAGE = `duom: install MCP servers, skills, rules and stacks with a risk c
 
   duom remove <name>   take out one item you added (a stack name removes its members);
                        rules and MCP entries come out of the file, the rest of it stays as it is now
-  duom undo            remove whatever the last add put in (a whole stack at once)
+  duom undo [--yes]    show what the last add put in (a whole stack at once) and where, then take it out
+                       after you confirm; the history is per computer, so check the folder it names
+  duom audit           check the MCP servers already set up in your AI tools (Claude Code, Claude Desktop,
+                       Cursor, VS Code, Windsurf, Gemini CLI, LM Studio, Codex, Grok Build; this folder's
+                       project files too) for risk signals and known vulnerabilities. Reads only.
   duom mcp      run the local MCP server (stdio) so an agent can install, or run a server and use it
                 right away, with your approval (keys for those: ~/.duom/keys.env, NAME=value)
 
@@ -83,7 +88,7 @@ async function add(args) {
   let failed = 0;
   for (const s of steps) {
     try {
-      const where = await s.apply({ item: s.info.name, version: s.info.version, client: values.client ?? null, group });
+      const where = await s.apply({ item: s.info.name, version: s.info.version, client: values.client ?? null, group, cwd: process.cwd() });
       console.log(`Added ${s.info.title} -> ${where}`);
       // The registry rarely says whether a key is required (Context7 runs without one), so don't claim either way.
       if (s.blanks?.length) console.log(`  Left empty in that file: ${s.blanks.join(", ")}. Fill it in if the server asks for it.`);
@@ -96,13 +101,35 @@ async function add(args) {
   console.log(`Undo with: npx @duom/cli@1 undo   (or later: npx @duom/cli@1 remove ${names.length > 1 ? "<name>" : names[0]})`);
 }
 
+// Windows paths come with either slash and any case.
+const sameDir = (a, b) => (process.platform === "win32" ? resolve(a).toLowerCase() === resolve(b).toLowerCase() : resolve(a) === resolve(b));
+
+// The history is per computer, not per folder: undo shows what it will take out, and where, before doing anything.
+async function undo(args) {
+  const { values } = parseArgs({ args, options: { yes: { type: "boolean" } } });
+  const last = lastAdd();
+  if (!last) return console.log("Nothing to undo.");
+  const first = last.at(-1);
+  const where = first.cwd ? ` in ${first.cwd}` : "";
+  console.log(`The last add (${first.at?.slice(0, 16).replace("T", " ") ?? "time unknown"} UTC${where}) put in:`);
+  for (const e of last) console.log(`  ${e.item ?? e.server}: ${undoPlan(e)}`);
+  if (first.cwd && !sameDir(first.cwd, process.cwd())) console.log(`\nNote: that was added from another folder, not this one (${process.cwd()}).`);
+  console.log("");
+  if (!values.yes && (await ask("Undo it? [y/N] ")) !== "y")
+    throw new Error(process.stdin.isTTY ? "Cancelled. Nothing was changed." : "No terminal to confirm in. Re-run with --yes after reading the list above.");
+  console.log(undoLast().map((e) => `Undid ${e.item ?? e.server}: ${e.result}`).join("\n"));
+}
+
 const [cmd, ...rest] = process.argv.slice(2);
 try {
   if (cmd === "add") await add(rest);
-  else if (cmd === "undo") {
-    const done = undoLast();
-    console.log(done ? done.map((e) => `Undid ${e.item ?? e.server}: ${e.result}`).join("\n") : "Nothing to undo.");
-  } else if (cmd === "remove") {
+  else if (cmd === "undo") await undo(rest);
+  else if (cmd === "audit") {
+    const { audit } = await import("../src/audit.mjs");
+    const { api } = await import("../src/api.mjs");
+    console.log((await audit(api)).text);
+  }
+  else if (cmd === "remove") {
     if (!rest[0]) throw new Error("Usage: duom remove <name>");
     const done = removeItem(rest[0]);
     console.log(done.length ? done.map((e) => `Removed ${e.item}: ${e.result}`).join("\n") : `duom has no record of adding ${rest[0]} on this computer.`);

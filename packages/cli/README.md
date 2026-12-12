@@ -3,10 +3,11 @@
 Install MCP servers, agent skills, rules and stacks from [DuoM](https://duom.cloud) into your AI coding tool, checked for risk first, with a backup and undo.
 
 ```sh
-npx @duom/cli@1.3 add io.github.github/github-mcp-server --client claude-code
-npx @duom/cli@1.3 add skill/anthropics/skills/pdf --client cursor
-npx @duom/cli@1.3 add io.github.github/github-mcp-server rule/nextjs skill/anthropics/skills/pdf --client cursor
-npx @duom/cli@1.3 undo
+npx @duom/cli@1.4 add io.github.github/github-mcp-server --client claude-code
+npx @duom/cli@1.4 add skill/anthropics/skills/pdf --client cursor
+npx @duom/cli@1.4 add io.github.github/github-mcp-server rule/nextjs skill/anthropics/skills/pdf --client cursor
+npx @duom/cli@1.4 undo
+npx @duom/cli@1.4 audit
 ```
 
 Several names install as one bundle: one question, and one `undo` takes them all out.
@@ -14,8 +15,12 @@ Several names install as one bundle: one question, and one `undo` takes them all
 Clients: Claude Code, Cursor, VS Code (Copilot), Codex, Gemini CLI, LM Studio, Grok.
 
 - Before writing anything, `duom` shows the item's risk signals and asks; high ones always ask again unless you pass `--allow-high`.
-- Your existing config is backed up to `~/.duom`; `undo` restores it.
+- Your existing config is backed up to `~/.duom`. `undo` first shows what the last add put in and where, then takes out only that after you confirm (`--yes` skips the question).
 - Skills are pinned to the commit DuoM checked and installed with their license.
+
+## Check what you already have (audit)
+
+`duom audit` reads the MCP servers already set up in Claude Code, Claude Desktop, Cursor, VS Code, Windsurf, Gemini CLI, LM Studio, Codex and Grok Build (and this folder's project files), and shows for each one DuoM's risk signals, known vulnerabilities in the exact version you run, keys written in plain text, and versions that are not pinned. It changes nothing. Only package names, pinned versions and server addresses are sent to DuoM; an address that looks like it holds a personal token is not sent at all.
 
 ## Let your agent find and use tools (duom-local)
 

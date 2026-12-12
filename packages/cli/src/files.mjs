@@ -123,18 +123,28 @@ function undoOne(e) {
   return next === text ? `nothing of it left in ${e.file}` : `took it out of ${e.file}`;
 }
 
-// Undoes the last add: restores backups, removes files and folders duom created.
-// Entries from one add share a group (a stack writes several), and are undone together. Returns them, newest first.
-export function undoLast(home = homedir()) {
+// The entries of the last add, newest first, without changing anything: what undo would take out.
+// Entries from one add share a group (a stack writes several), and are undone together.
+export function lastAdd(home = homedir()) {
   const history = readHistory(home);
   const last = history.at(-1);
   if (!last) return null;
-  const done = [];
-  while (history.length && (done.length === 0 || (last.group && history.at(-1).group === last.group))) {
-    const e = history.pop();
-    done.push({ ...e, result: undoOne(e) });
-  }
-  writeFileSync(historyFile(home), JSON.stringify(history, null, 2));
+  let i = history.length - 1;
+  while (i > 0 && last.group && history[i - 1].group === last.group) i--;
+  return history.slice(i).reverse();
+}
+
+// What undoing one entry will do, in words, before doing it.
+export const undoPlan = (e) =>
+  e.dir ? `delete the folder ${e.dir}` : !e.entry ? `put ${e.file} back as it was before` : `take it out of ${e.file}${e.created ? " (the file goes if nothing else is in it)" : ""}`;
+
+// Undoes the last add: removes only what it put in, and files and folders duom created. Returns the entries, newest first.
+export function undoLast(home = homedir()) {
+  const last = lastAdd(home);
+  if (!last) return null;
+  const history = readHistory(home);
+  const done = last.map((e) => ({ ...e, result: undoOne(e) }));
+  writeFileSync(historyFile(home), JSON.stringify(history.slice(0, history.length - last.length), null, 2));
   return done;
 }
 

@@ -1,0 +1,101 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { collect, identify, localSignals, parseTomlServers, serversIn, stripJsonc } from "./audit.mjs";
+
+test("identify: npx, uvx, docker, remote, mcp-remote, Windows cmd /c, local scripts", () => {
+  assert.deepEqual(identify({ command: "npx", args: ["-y", "@playwright/mcp@0.0.40"] }), { key: "npm:@playwright/mcp", version: "0.0.40", runs: "npx -y @playwright/mcp@0.0.40" });
+  assert.equal(identify({ command: "npx", args: ["-y", "@upstash/context7-mcp@latest"] }).version, undefined, "latest is not a pin");
+  assert.equal(identify({ command: "cmd", args: ["/c", "npx", "-y", "Foo-Bar"] }).key, "npm:foo-bar");
+  assert.equal(identify({ command: "C:\\nodejs\\npx.cmd", args: ["-p", "pkg@1.0.0", "run-it"] }).version, "1.0.0");
+  assert.deepEqual([identify({ command: "uvx", args: ["Zotero_MCP==0.18.1"] })].map((x) => [x.key, x.version]), [["pypi:zotero-mcp", "0.18.1"]]);
+  assert.equal(identify({ command: "uvx", args: ["--from", "mcp-server-git@2.1.0", "mcp-server-git"] }).version, "2.1.0");
+  assert.equal(identify({ command: "uv", args: ["tool", "run", "--python", "3.12", "scrapling[ai]", "mcp"] }).key, "pypi:scrapling");
+  assert.equal(identify({ command: "docker", args: ["run", "-i", "--rm", "-e", "TOKEN", "ghcr.io/D4Vinci/scrapling:0.3", "mcp"] }).key, "oci:ghcr.io/d4vinci/scrapling");
+  assert.equal(identify({ command: "docker", args: ["run", "--rm", "docker.io/library/postgres@sha256:abc"] }).key, "oci:postgres");
+  assert.equal(identify({ type: "http", url: "https://Mcp.Example.com/mcp/?key=SECRET" }).key, "url:mcp.example.com/mcp");
+  assert.equal(identify({ type: "http", url: "https://mcp.example.com/mcp?key=SECRET" }).runs, "https://mcp.example.com/mcp", "no query shown or sent");
+  assert.equal(identify({ command: "npx", args: ["mcp-remote", "https://x.dev/sse"] }).key, "url:x.dev/sse");
+  assert.equal(identify({ command: "node", args: ["C:/me/server.js"] }).local, true);
+  assert.equal(identify({ command: "uvx", args: ["git+https://github.com/a/b"] }).local, true);
+});
+
+test("localSignals: plain-text keys by name only, never the value; placeholders and ${VAR} are fine", () => {
+  const s = { command: "npx", args: ["x@1.0.0"], env: { GITHUB_TOKEN: "ghp_realvalue12345", OTHER_KEY: "${OTHER_KEY}", API_KEY: "<your key>", DEBUG: "true-ish-long" } };
+  const out = localSignals(s, identify(s), "project");
+  assert.equal(out.length, 1);
+  assert.equal(out[0].severity, "medium");
+  assert.equal(out[0].evidence, "GITHUB_TOKEN");
+  assert.ok(!JSON.stringify(out).includes("ghp_realvalue"));
+  assert.equal(localSignals(s, identify(s), "user")[0].severity, "info");
+  const u = { command: "npx", args: ["y"] };
+  assert.match(localSignals(u, identify(u), "user")[0].message, /No version pinned/);
+});
+
+test("config readers: JSONC, TOML with multi-line arrays, Claude Code projects", () => {
+  assert.deepEqual(JSON.parse(stripJsonc('{\n // note\n "servers": {"a": {"url": "https://x//y"},}, /* c */\n}')), { servers: { a: { url: "https://x//y" } } });
+  const toml = `model = "o3"\n[mcp_servers.git]\ncommand = "uvx"\nargs = [\n  "mcp-server-git==2.1.0",\n  '--repo', # comment\n]\n[mcp_servers.git.env]\nGIT_TOKEN = "abc12345678"\n[mcp_servers."my-web"]\nurl = 'https://w.dev/mcp'\n[profiles.x]\ncommand = "nope"\n`;
+  assert.deepEqual(parseTomlServers(toml), { git: { command: "uvx", args: ["mcp-server-git==2.1.0", "--repo"], env: { GIT_TOKEN: "abc12345678" } }, "my-web": { url: "https://w.dev/mcp" } });
+  const claude = JSON.stringify({ mcpServers: { a: { command: "npx", args: ["a"] } }, projects: { "D:/p": { mcpServers: { b: { url: "https://b" } } } } });
+  assert.deepEqual(serversIn({ format: "claude", key: "mcpServers" }, claude).map((x) => [x.name, x.where]), [["a", ""], ["b", "D:/p"]]);
+});
+
+test("collect: reads the files that exist, reports unreadable ones, reads a file once", () => {
+  const home = mkdtempSync(join(tmpdir(), "duom-audit-"));
+  mkdirSync(join(home, ".cursor"));
+  writeFileSync(join(home, ".cursor", "mcp.json"), JSON.stringify({ mcpServers: { pw: { command: "npx", args: ["@playwright/mcp"] } } }));
+  mkdirSync(join(home, ".gemini"));
+  writeFileSync(join(home, ".gemini", "settings.json"), "{ broken");
+  const { found, problems } = collect({ home, cwd: home, platform: "linux", env: {} });
+  assert.deepEqual(found.map((f) => [f.tool, f.name, f.id.key]), [["Cursor", "pw", "npm:@playwright/mcp"]]);
+  assert.equal(problems.length, 1);
+});
+
+test("report: OSV answer for the version run replaces the catalog's version signals; offline is not 'not found'", async () => {
+  const { report } = await import("./audit.mjs");
+  const f = (name, server, scope = "user") => ({ tool: "Cursor", file: "/h/.cursor/mcp.json", scope, where: "", name, server, id: identify(server) });
+  const found = [f("zot", { command: "uvx", args: ["zotero-mcp==0.18.1"] }), f("pw", { command: "npx", args: ["@playwright/mcp@1.0.0"] }), f("odd", { command: "npx", args: ["nobody-knows@1.0.0"] }), f("gone", { command: "npx", args: ["x@1.0.0"] })];
+  const known = { ruleId: "code.known-vuln", severity: "high", message: "This version has known security vulnerabilities", evidence: "zotero-mcp@0.18.0: OLD" };
+  const results = [
+    { key: "pypi:zotero-mcp", version: "0.18.1", vulns: ["MAL-1"], item: { title: "Zotero", version: "0.18.0", url: "u", signals: [known] } },
+    { key: "npm:@playwright/mcp", version: "1.0.0", vulns: [], item: { title: "Playwright", version: "1.0.0", url: "u2", signals: [] } },
+    { key: "npm:nobody-knows", version: "1.0.0", vulns: [], item: null },
+    null,
+  ];
+  const { text, high } = report(found, results);
+  assert.equal(high, 1);
+  assert.match(text, /\[high\] The version you run has known security vulnerabilities \(0\.18\.1: MAL-1\)/);
+  assert.ok(!text.includes("OLD"), "the catalog's signal is about another version");
+  assert.match(text, /DuoM checked 0\.18\.0, you run 0\.18\.1/);
+  assert.equal((text.match(/Not found in DuoM's catalog/g) ?? []).length, 1, "only the server DuoM said it does not know");
+  assert.match(text, /Summary: 1 with high risk signals, 0 with other signals, 1 not in DuoM.s catalog, 1 with nothing found, 1 not looked up/);
+});
+
+test("printed command lines hide key values", async () => {
+  const { shown } = await import("./audit.mjs");
+  assert.equal(shown(["npx", "srv", "--api-key", "sk-123", "--token=abc", "--port", "80", "https://x.dev/m?key=1"]), "npx srv --api-key *** --token=*** --port 80 https://x.dev/m?***");
+});
+
+test("a version pinned here hides the registry's 'not pinned' signal", async () => {
+  const { signalsFor } = await import("./audit.mjs");
+  const unpinned = { ruleId: "mcp.unpinned", severity: "medium", message: "Version is not pinned", evidence: "x" };
+  const f = (args) => ({ scope: "user", server: { command: "docker", args }, id: identify({ command: "docker", args }) });
+  assert.equal(identify({ command: "docker", args: ["run", "img:0.3"] }).version, "0.3");
+  assert.equal(signalsFor(f(["run", "img:0.3"]), { item: { signals: [unpinned] }, vulns: null }).length, 0);
+  assert.equal(signalsFor(f(["run", "img"]), { item: { signals: [unpinned] }, vulns: null }).length, 1);
+});
+
+test("addresses with a token in the path are neither sent nor shown", async () => {
+  const z = identify({ url: "https://actions.zapier.com/mcp/sk-ak-4f9a2b7c1d3e5f60718293a4b5c6d7e8/sse" });
+  assert.equal(z.key, undefined);
+  assert.equal(z.privateUrl, true);
+  assert.equal(z.runs, "https://actions.zapier.com/mcp/***/sse");
+  const a = identify({ command: "npx", args: ["mcp-remote", "https://api.arcade.dev/mcp/gw_3nhj1smjds7wvrnwlqwsezknil"] });
+  assert.equal(a.key, undefined);
+  assert.ok(!a.runs.includes("gw_3nhj"));
+  assert.equal(identify({ url: "https://mcp.notion.com/mcp" }).key, "url:mcp.notion.com/mcp");
+  assert.equal(identify({ url: "https://price2spy.usefulapi.io/mcp" }).key, "url:price2spy.usefulapi.io/mcp");
+  assert.equal(identify({ url: "https://agent-observatory-sensor.nolimit-observatory.workers.dev/s/docs-slug-ok/mcp" }).key?.startsWith("url:"), true, "ordinary words with hyphens stay");
+});

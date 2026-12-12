@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, writeFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { addJson, addToml, recordDir, removeItem, removeJson, removeRule, removeToml, resolvePath, undoLast, writeWithBackup } from "./files.mjs";
+import { addJson, addToml, lastAdd, recordDir, removeItem, removeJson, removeRule, removeToml, resolvePath, undoLast, undoPlan, writeWithBackup } from "./files.mjs";
 import { claudeStart, mergeRule, safeJoin } from "./items.mjs";
 import { mkdirSync } from "node:fs";
 
@@ -113,4 +113,25 @@ test("remove helpers leave unknown names alone", () => {
   assert.equal(removeRule("# a\n", "rule/x"), "# a\n");
   assert.equal(removeToml("[mcp_servers.bb]\n", "b"), "[mcp_servers.bb]\n");
   assert.equal(removeJson('{"a":1}', "mcpServers", "b"), '{"a":1}');
+});
+
+test("lastAdd only looks: it lists the last add's group, and undo then takes out just that", () => {
+  const home = mkdtempSync(join(tmpdir(), "duom-"));
+  const a = join(home, "a", "AGENTS.md");
+  const b = join(home, "b", "AGENTS.md");
+  writeWithBackup(a, "<!-- duom:rule/a -->\nA\n<!-- /duom:rule/a -->\n", { item: "rule/a", group: "g1", cwd: join(home, "a") }, home, { kind: "rule", name: "rule/a" });
+  const dir = join(home, "b", ".agents", "skills", "s");
+  mkdirSync(dir, { recursive: true });
+  recordDir(dir, { item: "skill/o/r/s", group: "g2", cwd: join(home, "b") }, home);
+  writeWithBackup(b, "<!-- duom:rule/b -->\nB\n<!-- /duom:rule/b -->\n", { item: "rule/b", group: "g2", cwd: join(home, "b") }, home, { kind: "rule", name: "rule/b" });
+  const last = lastAdd(home);
+  assert.deepEqual(last.map((e) => e.item), ["rule/b", "skill/o/r/s"]);
+  assert.equal(last.at(-1).cwd, join(home, "b"));
+  assert.match(undoPlan(last[0]), /take it out of .*AGENTS\.md \(the file goes/);
+  assert.match(undoPlan(last[1]), /delete the folder/);
+  assert.equal(existsSync(dir), true, "looking changes nothing");
+  assert.equal(lastAdd(home).length, 2, "looking twice gives the same answer");
+  assert.equal(undoLast(home).length, 2);
+  assert.equal(existsSync(a), true, "the other folder's add stays");
+  assert.deepEqual(lastAdd(home).map((e) => e.item), ["rule/a"]);
 });
