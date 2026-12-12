@@ -3,6 +3,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { CATALOG_TAG, itemPath, sitemapRows } from "@/lib/catalog";
 import { LOCALES, localePath } from "@/lib/i18n/config";
 import { SITE } from "@/lib/site";
+import { GUIDES } from "@/app/[lang]/guides/content";
 
 const PAGES = ["/", "/?type=skill", "/?type=stack", "/?type=rule", "/docs", "/makers", "/terms", "/privacy"];
 
@@ -17,6 +18,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       const languages = Object.fromEntries(LOCALES.map((l) => [l, SITE + localePath(p, l)]));
       return LOCALES.map((l) => ({ url: SITE + localePath(p, l), alternates: { languages } }));
     }),
+    // Korean-only guides: no other languages to list.
+    ...["", ...GUIDES.map((g) => `/${g.slug}`)].map((p) => ({ url: `${SITE}/ko/guides${p}` })),
     ...rows.map((r) => ({ url: SITE + itemPath(r.name, r.type), lastModified: r.updated })),
   ];
 }

@@ -113,6 +113,8 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
             {(
               [
                 ["/docs", t.footer.docs],
+                // Guides are written in Korean only.
+                ...(lang === "ko" ? ([["/ko/guides", t.footer.guides]] as const) : []),
                 ["/makers", t.footer.makers],
                 ["/report", t.footer.report],
                 ["/terms", t.footer.terms],

@@ -139,8 +139,8 @@ export function command(client: ClientId, name: string, l: Launch): string | nul
   switch (client) {
     case "claude-code":
       return stdio
-        ? ["claude mcp add", ...l.env.map((n) => `-e ${n}=`), name, "--", ...argv].join(" ")
-        : ["claude mcp add --transport", l.type, ...l.headers.map((h) => `--header ${shq(`${h}: `)}`), name, l.url].join(" ");
+        ? ["claude mcp add", name, ...l.env.map((n) => `-e ${n}=`), "--", ...argv].join(" ") // name first: -e and --header take several values, so a name after them is read as one more
+        : ["claude mcp add --transport", l.type, name, l.url, ...l.headers.map((h) => `--header ${shq(`${h}: `)}`)].join(" ");
     case "grok":
       return stdio
         ? ["grok mcp add", name, ...l.env.map((n) => `-e ${n}=`), "--", ...argv].join(" ")

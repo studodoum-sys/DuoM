@@ -24,6 +24,7 @@ export const ko: Dict = {
   },
   footer: {
     contact: "문의",
+    guides: "MCP 안내",
     tagline: "DuoM: 설치 전에 검사하는 에이전트용 MCP 서버, 스킬, 규칙",
     docs: "문서",
     makers: "제작자용",

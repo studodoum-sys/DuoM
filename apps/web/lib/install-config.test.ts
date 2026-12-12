@@ -36,8 +36,8 @@ test("skips non-stdio packages, pins versions, leaves out optional env", () => {
 test("commands per client", () => {
   const k = configKey(s);
   assert.equal(k, "mcp");
-  assert.equal(command("claude-code", k, npm), "claude mcp add -e GHCARD_API_KEY= mcp -- npx -y @ghcardhq/ghcard@0.2.0 mcp");
-  assert.equal(command("claude-code", k, remote), "claude mcp add --transport http --header 'Authorization: ' mcp https://githubcard.com/mcp");
+  assert.equal(command("claude-code", k, npm), "claude mcp add mcp -e GHCARD_API_KEY= -- npx -y @ghcardhq/ghcard@0.2.0 mcp");
+  assert.equal(command("claude-code", k, remote), "claude mcp add --transport http mcp https://githubcard.com/mcp --header 'Authorization: '");
   assert.equal(command("grok", k, npm), "grok mcp add mcp -e GHCARD_API_KEY= -- npx -y @ghcardhq/ghcard@0.2.0 mcp");
   assert.equal(command("codex", k, npm), "codex mcp add mcp --env GHCARD_API_KEY= -- npx -y @ghcardhq/ghcard@0.2.0 mcp");
   assert.equal(command("codex", k, remote), null, "codex CLI cannot set headers");

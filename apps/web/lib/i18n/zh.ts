@@ -24,6 +24,7 @@ export const zh: Dict = {
   },
   footer: {
     contact: "联系我们",
+    guides: "指南（韩语）",
     tagline: "DuoM:安装前先检查的智能体 MCP 服务器、技能和规则",
     docs: "文档",
     makers: "开发者专区",

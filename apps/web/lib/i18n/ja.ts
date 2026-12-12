@@ -24,6 +24,7 @@ export const ja: Dict = {
   },
   footer: {
     contact: "お問い合わせ",
+    guides: "ガイド（韓国語）",
     tagline: "DuoM: インストール前にチェックする、エージェント用の MCP サーバー、スキル、ルール",
     docs: "ドキュメント",
     makers: "作者の方へ",

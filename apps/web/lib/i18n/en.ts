@@ -24,6 +24,7 @@ export const en = {
   },
   footer: {
     contact: "Contact",
+    guides: "Guides (Korean)",
     tagline: "DuoM: MCP servers, skills and rules for your agent, checked before install",
     docs: "Docs",
     makers: "For makers",

@@ -109,6 +109,9 @@ export const ko: DocsContent = {
           API 키는 링크나 명령에 절대 넣지 않아요. 설정에는 빈 값(예: <C>&quot;GITHUB_TOKEN&quot;: &quot;&quot;</C>)이 들어가고, 무엇을 채워야 하는지는
           페이지의 <b>필요한 것</b>에 나와요. DuoM은 내 키를 볼 수 없어요.
         </Muted>
+        <Muted>
+          처음이라면 <Link href="/ko/guides" className="text-fg underline">MCP 안내</Link>를 먼저 보세요. Claude Code와 Cursor 설치법, 설치 전 보안 확인, 용도별 추천을 정리했어요.
+        </Muted>
       </Section>
 
       <Section id="install-skill" title="스킬 설치">
