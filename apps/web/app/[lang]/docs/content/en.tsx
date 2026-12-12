@@ -166,7 +166,8 @@ export const en: DocsContent = {
           rows={[
             [<C key="a">add</C>, "Check, show what changes, ask, then install."],
             [<C key="r">remove</C>, "Take out one item you added, however long ago (a stack name removes its members)."],
-            [<C key="u">undo</C>, "Take out whatever the last add put in."],
+            [<C key="u">undo</C>, "Show what the last add put in and where, ask, then take it out."],
+            [<C key="au">audit</C>, "Check the MCP servers already in your AI tools for risk signals and known vulnerabilities. Changes nothing."],
             [<C key="m">mcp</C>, "Start the local MCP server for agents (see Use DuoM from an AI agent)."],
           ]}
         />

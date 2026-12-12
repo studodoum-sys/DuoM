@@ -55,9 +55,10 @@ AI coding agents like Claude Code, Cursor and Codex can do more when you give th
 - **No install:** open [duom.cloud](https://duom.cloud) and search.
 - **In a terminal**, add the Playwright browser tool to Claude Code:
   ```bash
-  npx @duom/cli@1.3 add io.github.microsoft/playwright-mcp --client claude-code
+  npx @duom/cli@1.4 add io.github.microsoft/playwright-mcp --client claude-code
   ```
-- **Changed your mind?** `npx @duom/cli@1.3 undo` takes back the last install.
+- **Already have servers?** `npx @duom/cli@1.4 audit` checks the MCP servers in your AI tools for risk signals and known vulnerabilities, without changing anything.
+- **Changed your mind?** `npx @duom/cli@1.4 undo` takes back the last install.
 
 **Website:** https://duom.cloud · **CLI:** [`@duom/cli`](https://www.npmjs.com/package/@duom/cli) · **Docs:** https://duom.cloud/docs
 
@@ -100,8 +101,8 @@ GitHub stars, npm and PyPI downloads, freshness and a verified domain, with the 
 
 ### One-command install
 ```bash
-npx @duom/cli@1.3 add io.github.owner/repo --client cursor
-npx @duom/cli@1.3 undo
+npx @duom/cli@1.4 add io.github.owner/repo --client cursor
+npx @duom/cli@1.4 undo
 ```
 The CLI checks the risk signals again, backs up every file it changes, and `remove` takes out exactly what it added.
 
@@ -126,12 +127,12 @@ flowchart LR
 
 **Install an item** (MCP server, skill, rule or stack) in your project folder:
 ```bash
-npx @duom/cli@1.3 add stack/nextjs-supabase --client claude-code
+npx @duom/cli@1.4 add stack/nextjs-supabase --client claude-code
 ```
 
 **Connect DuoM to your agent (local MCP)**, so it can find, install and use tools itself:
 ```bash
-claude mcp add duom-local -- npx -y --prefer-online @duom/cli@1.3 mcp
+claude mcp add duom-local -- npx -y --prefer-online @duom/cli@1.4 mcp
 ```
 Without an API key the agent sees MCP servers only; add a free [API key](https://duom.cloud/account/keys) with `-e DUOM_API_KEY=duom_live_...` to let it find and use skills, stacks and rules too. Every install and every server start asks for your approval. To skip the prompt for items without high risk signals, add `-e DUOM_AUTO_APPROVE=1`.
 

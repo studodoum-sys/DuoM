@@ -34,7 +34,7 @@ export function skillInstall(c: SkillContent, slug: string, client: string, lice
   const notice = [
     `This skill was copied from https://github.com/${c.repo}/tree/${c.commit}/${c.dir}`,
     `License: ${license ?? "see the repository"}${files.some((f) => /^(LICEN[CS]E|COPYING)/i.test(f.path)) ? " (full text in this folder)" : ""}. Copyright stays with its authors.`,
-    `Installed with DuoM. Remove with: npx @duom/cli@1.3 remove ${"skill/" + c.repo.toLowerCase() + "/" + slug}`,
+    `Installed with DuoM. Remove with: npx @duom/cli@1.4 remove ${"skill/" + c.repo.toLowerCase() + "/" + slug}`,
   ].join("\n");
   return {
     folder: `${t.folder}/${slug}`, // inside the project
@@ -52,4 +52,4 @@ export function ruleInstall(name: string, body: string, client: string) {
   return { file: CLIENT_TARGETS[client]?.rules ?? "AGENTS.md", block: ruleBlock(name, body) };
 }
 
-export const duomAdd = (name: string, client?: string) => `npx @duom/cli@1.3 add ${name}${client ? ` --client ${client}` : ""}`;
+export const duomAdd = (name: string, client?: string) => `npx @duom/cli@1.4 add ${name}${client ? ` --client ${client}` : ""}`;

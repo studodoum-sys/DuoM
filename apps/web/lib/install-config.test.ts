@@ -75,7 +75,7 @@ test("install options bundle every client and the exact command that runs", () =
   const [o] = installOptions(s);
   assert.equal(o.runs, "npx -y @ghcardhq/ghcard@0.2.0 mcp");
   assert.equal(o.clients.length, 7);
-  assert.equal(o.clients.find((c) => c.id === "grok")!.duom, "npx @duom/cli@1.3 add com.githubcard/mcp --client grok");
+  assert.equal(o.clients.find((c) => c.id === "grok")!.duom, "npx @duom/cli@1.4 add com.githubcard/mcp --client grok");
 });
 
 test("shell-quotes placeholders", () => {

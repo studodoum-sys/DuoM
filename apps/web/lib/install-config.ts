@@ -171,7 +171,7 @@ export function deeplink(client: ClientId, name: string, l: Launch): string | nu
 // The exact process that will run on the user's machine, shown next to every install button.
 export const runs = (l: Launch) => (l.type === "stdio" ? [l.command, ...l.args].map(shq).join(" ") : `connects to ${l.url}`);
 
-export const duomCommand = (serverName: string, client: ClientId) => `npx @duom/cli@1.3 add ${serverName} --client ${client}`;
+export const duomCommand = (serverName: string, client: ClientId) => `npx @duom/cli@1.4 add ${serverName} --client ${client}`;
 
 // Everything a client needs for one launch option; shared by the web page, the REST API and both MCP servers.
 export function installOptions(s: ServerJson) {

@@ -7,7 +7,7 @@ import { Code } from "@/app/code";
 
 import { SITE } from "@/lib/site";
 export { SITE };
-export const NPX = "npx @duom/cli@1.3"; // pinned minor: npx may reuse a cached older 1.x otherwise; bump everywhere (grep "@duom/cli@1.") on each CLI minor release
+export const NPX = "npx @duom/cli@1.4"; // pinned minor: npx may reuse a cached older 1.x otherwise; bump everywhere (grep "@duom/cli@1.") on each CLI minor release
 
 export type DocsContent = { title: string; intro: ReactNode; toc: [string, string][]; body: ReactNode };
 
@@ -144,8 +144,8 @@ url = "${SITE}/mcp"
 bearer_token_env_var = "DUOM_API_KEY"
 
 # codex mcp add duom --url ${SITE}/mcp --bearer-token-env-var DUOM_API_KEY`,
-  localClaude: `claude mcp add duom-local -e DUOM_API_KEY=duom_live_... -- npx -y --prefer-online @duom/cli@1.3 mcp`,
-  localJson: `{ "mcpServers": { "duom-local": { "command": "npx", "args": ["-y", "--prefer-online", "@duom/cli@1.3", "mcp"], "env": { "DUOM_API_KEY": "duom_live_..." } } } }`,
+  localClaude: `claude mcp add duom-local -e DUOM_API_KEY=duom_live_... -- npx -y --prefer-online @duom/cli@1.4 mcp`,
+  localJson: `{ "mcpServers": { "duom-local": { "command": "npx", "args": ["-y", "--prefer-online", "@duom/cli@1.4", "mcp"], "env": { "DUOM_API_KEY": "duom_live_..." } } } }`,
   rest: `curl "${SITE}/api/v1/items?type=skill&q=testing&sort=popular"
 curl "${SITE}/api/v1/install/rule/nextjs?client=claude-code"`,
 };

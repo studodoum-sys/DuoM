@@ -149,7 +149,8 @@ export const zh: DocsContent = {
           rows={[
             [<C key="a">add</C>, "检查、显示变更、询问,然后安装。"],
             [<C key="r">remove</C>, "移除你添加过的某一项,无论多久以前(组合名称会移除其所有成员)。"],
-            [<C key="u">undo</C>, "移除上一次 add 添加的内容。"],
+            [<C key="u">undo</C>, "显示上一次 add 在哪里添加了什么,询问后再移除。"],
+            [<C key="au">audit</C>, "检查 AI 工具中已有的 MCP 服务器的风险信号和已知漏洞。不做任何修改。"],
             [<C key="m">mcp</C>, "启动供智能体使用的本地 MCP 服务器(见“在 AI 智能体中使用 DuoM”)。"],
           ]}
         />

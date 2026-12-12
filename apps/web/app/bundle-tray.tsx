@@ -32,7 +32,7 @@ export function BundleTray() {
   const target = CLIENT_TARGETS[client];
   const skipped = items.filter((r) => (r.type === "skill" && !target?.skills) || (r.type === "rule" && !target?.rules));
   const high = items.filter((r) => r.level === "high");
-  const command = `npx @duom/cli@1.3 add ${items.map((r) => r.name).join(" ")} --client ${client}`;
+  const command = `npx @duom/cli@1.4 add ${items.map((r) => r.name).join(" ")} --client ${client}`;
 
   const types = t.card.types as Record<string, string>;
   const row = (r: (typeof items)[number]) => (
