@@ -99,3 +99,13 @@ test("addresses with a token in the path are neither sent nor shown", async () =
   assert.equal(identify({ url: "https://price2spy.usefulapi.io/mcp" }).key, "url:price2spy.usefulapi.io/mcp");
   assert.equal(identify({ url: "https://agent-observatory-sensor.nolimit-observatory.workers.dev/s/docs-slug-ok/mcp" }).key?.startsWith("url:"), true, "ordinary words with hyphens stay");
 });
+
+test("mcp-remote: the address is looked up, and its own version is checked too", async () => {
+  const { signalsFor } = await import("./audit.mjs");
+  const server = { command: "npx", args: ["-y", "mcp-remote@0.1.15", "https://mcp.notion.com/mcp"] };
+  const id = identify(server);
+  assert.equal(id.key, "url:mcp.notion.com/mcp");
+  assert.deepEqual(id.via, { key: "npm:mcp-remote", version: "0.1.15" });
+  const sig = signalsFor({ server, id, scope: "user", viaAnswer: { version: "0.1.15", vulns: ["GHSA-6xpm-ggf7-wc3p"] } }, { item: { signals: [] }, vulns: null });
+  assert.match(sig[0].message, /mcp-remote, which connects to this server/);
+});

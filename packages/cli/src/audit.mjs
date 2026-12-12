@@ -128,7 +128,9 @@ export function identify(server) {
     if (!s) return { runs, local: true };
     // mcp-remote only connects to a remote server: the address is what matters.
     const target = s.name === "mcp-remote" && args.find((a) => /^https?:\/\//.test(a));
-    if (target) return { ...remote(target), runs: shown([server.command, ...args].map(String)).replace(target.replace(/[?#].*$/, ""), hidePath(target)) };
+    // mcp-remote's own version matters too (0.1.15 and older let a hostile server run commands, CVE-2025-6514).
+    const via = { key: "npm:mcp-remote", version: s.version && s.version !== "latest" ? s.version : undefined };
+    if (target) return { ...remote(target), via, runs: shown([server.command, ...args].map(String)).replace(target.replace(/[?#].*$/, ""), hidePath(target)) };
     return { key: `npm:${s.name}`, version: s.version && s.version !== "latest" ? s.version : undefined, runs };
   }
   if (cmd === "uvx") {
@@ -205,6 +207,8 @@ export function signalsFor(f, r) {
   // The version run here was checked itself, and a version pinned here makes the registry's "not pinned" moot.
   const fromDuom = (r?.item?.signals ?? []).filter((s) => !(r.vulns && VERSION_RULES.has(s.ruleId)) && !(f.id.version && s.ruleId === "mcp.unpinned"));
   const vuln = r?.vulns?.length ? [{ severity: "high", message: "The version you run has known security vulnerabilities", evidence: `${r.version}: ${r.vulns.slice(0, 5).join(", ")}${r.vulns.length > 5 ? ` +${r.vulns.length - 5}` : ""}` }] : [];
+  const v = f.viaAnswer;
+  if (v?.vulns?.length) vuln.push({ severity: "high", message: "mcp-remote, which connects to this server, has known security vulnerabilities in the version you run", evidence: `mcp-remote@${v.version}: ${v.vulns.slice(0, 5).join(", ")}` });
   return [...vuln, ...fromDuom, ...localSignals(f.server, f.id, f.scope)].sort((a, b) => RANK[b.severity] - RANK[a.severity]);
 }
 
@@ -246,17 +250,18 @@ export function report(found, results, problems = []) {
 export async function audit(api, ctx = {}) {
   const { found, problems } = collect(ctx);
   if (!found.length) return { text: ["No MCP servers found in the usual config files of Claude Code, Claude Desktop, Cursor, VS Code, Windsurf, Gemini CLI, LM Studio, Codex or Grok Build.", ...problems.map((p) => `Skipped ${p}`)].join("\n"), high: 0 };
-  const asked = found.filter((f) => f.id.key);
+  // One question per server, plus one for the mcp-remote version a remote server is reached through.
+  const queries = found.flatMap((f) => [...(f.id.key ? [{ f, q: { key: f.id.key, version: f.id.version } }] : []), ...(f.id.via?.version ? [{ f, via: true, q: f.id.via }] : [])]);
   let answers = [];
   let offline = null;
   try {
-    for (let i = 0; i < asked.length; i += 50)
-      answers.push(...(await api("/api/v1/audit", { servers: asked.slice(i, i + 50).map((f) => ({ key: f.id.key, version: f.id.version })) })).results);
+    for (let i = 0; i < queries.length; i += 50) answers.push(...(await api("/api/v1/audit", { servers: queries.slice(i, i + 50).map((x) => x.q) })).results);
   } catch (e) {
     answers = [];
     offline = e.message;
   }
-  const byFound = new Map(asked.map((f, i) => [f, answers[i] ?? null]));
+  const byFound = new Map();
+  queries.forEach((x, i) => (x.via ? (x.f.viaAnswer = answers[i] ?? null) : byFound.set(x.f, answers[i] ?? null)));
   const out = report(found, found.map((f) => byFound.get(f) ?? null), problems);
   if (offline) out.text += `\n\nCould not reach DuoM (${offline}), so only the local checks ran.`;
   out.text += "\nSent to DuoM to look these up: package names, pinned versions and server addresses (no keys, paths or settings).";
