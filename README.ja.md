@@ -168,7 +168,7 @@ API キーがない場合、エージェントが見られるのは MCP サー�
 
 ## 開発
 
-ローカルでの実行、環境変数、プロジェクト構成は [English README](README.md#development) にあります。
+DuoM を自分で動かしたり、コードを変更したりしたい場合は [CONTRIBUTING.md](CONTRIBUTING.md)(英語)をご覧ください。
 
 ## コントリビュート
 

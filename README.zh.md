@@ -168,7 +168,7 @@ claude mcp add duom-local -- npx -y --prefer-online @duom/cli@1.3 mcp
 
 ## 开发
 
-本地运行、环境变量和项目结构见 [English README](README.md#development)。
+想自己运行 DuoM 或修改代码,请看 [CONTRIBUTING.md](CONTRIBUTING.md)(英文)。
 
 ## 参与贡献
 

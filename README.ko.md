@@ -168,7 +168,7 @@ API 키가 없으면 에이전트는 MCP 서버만 볼 수 있어요. 무료 [AP
 
 ## 개발
 
-로컬 실행, 환경 변수, 프로젝트 구조는 [English README](README.md#development)에 있어요.
+DuoM을 직접 실행하거나 코드를 고치고 싶다면 [CONTRIBUTING.md](CONTRIBUTING.md)(영어)를 보세요.
 
 ## 기여
 
