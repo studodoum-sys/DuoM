@@ -60,13 +60,17 @@ export function CatalogControls({ params, total }: { params: ListParams; total: 
 
   const chip = (active: boolean) => `press rounded-full px-3 py-1 text-[13px] ${active ? "bg-surface text-fg" : "text-muted hover:text-fg"}`;
   const isMcp = shown.type === "mcp";
+  // Phones: sort, tool and filters fold behind one button so the first card sits in the first screen. From sm up: always shown.
+  const [open, setOpen] = useState(false);
+  const fold = open ? "flex" : "hidden sm:flex";
+  const active = [shown.sort !== "popular", !!shown.run, !!shown.cat, shown.all].filter(Boolean).length;
 
   return (
     <div className="space-y-4">
       {/* Thin bar at the top of the page while a new list loads. */}
       <div aria-hidden className={`fixed inset-x-0 top-0 z-50 h-0.5 origin-left bg-fg transition-transform duration-700 ${pending ? "scale-x-75" : "scale-x-0 duration-0"}`} />
       <div className="flex flex-wrap items-center gap-3">
-        <div className="flex gap-1" role="tablist" aria-label={t.catalog.sortAria}>
+        <div id="catalog-sort" className={`${fold} gap-1`} role="tablist" aria-label={t.catalog.sortAria}>
           {SORTS.map((s) => (
             <button
               key={s.id}
@@ -79,7 +83,7 @@ export function CatalogControls({ params, total }: { params: ListParams; total: 
             </button>
           ))}
         </div>
-        <label className="tool-pick ml-auto flex h-12 items-center gap-2 rounded-full border border-line pl-4 pr-3 text-[14px] text-muted">
+        <label className={`tool-pick ml-auto ${fold} h-12 items-center gap-2 rounded-full border border-line pl-4 pr-3 text-[14px] text-muted`}>
           {t.catalog.myTool}
           <select value={client} onChange={(e) => pickClient(e.target.value)} className="h-full bg-transparent pr-1 font-medium text-fg outline-none">
             {CLIENTS.map((c) => (
@@ -89,7 +93,8 @@ export function CatalogControls({ params, total }: { params: ListParams; total: 
             ))}
           </select>
         </label>
-        <label className="flex h-12 w-full max-w-sm items-center gap-3 rounded-full border border-line px-5 transition-colors focus-within:border-fg/50">
+        <div className="flex w-full gap-2 sm:max-w-sm">
+        <label className="flex h-12 min-w-0 flex-1 items-center gap-3 rounded-full border border-line px-5 transition-colors focus-within:border-fg/50">
           <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="shrink-0 text-muted">
             <circle cx="11" cy="11" r="7" />
             <path d="m20 20-3.5-3.5" />
@@ -104,9 +109,21 @@ export function CatalogControls({ params, total }: { params: ListParams; total: 
             className="w-full bg-transparent text-[15px] outline-none placeholder:text-muted"
           />
         </label>
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls="catalog-sort catalog-filters"
+          onClick={() => setOpen(!open)}
+          className={`press h-12 shrink-0 rounded-full border px-4 text-[14px] sm:hidden ${open ? "border-muted text-fg" : "border-line text-muted"}`}
+        >
+          {t.catalog.filters}
+          {active > 0 && <span className="ml-1.5 text-fg">{active}</span>}
+        </button>
+        </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 text-muted">
+      {/* While searching, the type chips stay visible on phones too: they narrow the results. */}
+      <div id="catalog-filters" className={`${open || shown.q ? "flex" : "hidden sm:flex"} flex-wrap items-center gap-2 text-muted`}>
         {shown.q && (
           <div className="flex gap-1" role="group" aria-label={t.catalog.typeAria}>
             {[{ id: "all" }, ...TYPES].map((x) => (

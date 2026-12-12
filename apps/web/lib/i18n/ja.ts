@@ -63,6 +63,7 @@ export const ja: Dict = {
     failed: "うまくいきませんでした。もう一度お試しください。",
   },
   catalog: {
+    filters: "フィルター",
     aboutTitle: "DuoM について",
     about: "DuoM は、Claude Code、Cursor、Codex などの AI コーディングツール向けの MCP サーバー、スキル、ルール、スタックのカタログです。各項目のリスクシグナル(何にアクセスできるか、必要なキー、ライセンスと保守状況)と正確なインストールコマンドを表示します。",
     aboutSignIn: "Google または GitHub でのログインは DuoM アカウントの作成にのみ使います。アカウントがあると無料の API キーの取得、レビューの投稿、自作項目の登録ができます。DuoM が受け取るのは名前、メールアドレス、プロフィール写真だけで、Gmail、Drive、連絡先などほかの Google データは読みません。DuoM は画像、動画、音声を生成せず、Google API をほかの目的には使いません。",

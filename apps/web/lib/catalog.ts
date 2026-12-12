@@ -34,10 +34,15 @@ function where(p: ListParams) {
   );
 }
 
+// One repo, many servers (Babylon.js publishes 7 from one repo): they share its stars, tie on popularity and used to fill
+// the top of the list side by side. A repo's third MCP server onward drops 20 points in the popular order only; nothing is hidden.
+const REPO = sql`case when ${items.type} = 'mcp' and ${items.repoUrl} is not null then lower(regexp_replace(${items.repoUrl}, '(\\.git)?/*$', '')) else ${items.name} end`;
+const REPO_DEMOTED = sql`case when row_number() over (partition by ${REPO} order by ${items.popularity} desc, ${items.name}) > 2 then ${items.popularity} - 20 else ${items.popularity} end desc`;
+
 // Name last: rows that tie (many skills share a date or a popularity of 0) keep one order, so
 // infinite scroll pages neither repeat nor skip rows.
 const ORDER: Record<string, SQL[]> = {
-  popular: [desc(items.popularity), desc(items.featured), desc(items.registryUpdatedAt), asc(items.name)],
+  popular: [REPO_DEMOTED, desc(items.popularity), desc(items.featured), desc(items.registryUpdatedAt), asc(items.name)],
   updated: [desc(items.registryUpdatedAt), asc(items.name)],
   new: [desc(items.firstSeenAt), asc(items.name)],
 };

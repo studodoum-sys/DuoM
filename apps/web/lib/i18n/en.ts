@@ -63,6 +63,7 @@ export const en = {
     failed: "That didn't work. Try again.",
   },
   catalog: {
+    filters: "Filters",
     aboutTitle: "About DuoM",
     about: "DuoM is a catalog of MCP servers, skills, rules and stacks for AI coding tools such as Claude Code, Cursor and Codex. For each item it shows risk signals (what it can access, which keys it needs, its license and how it is maintained) and the exact command to install it.",
     aboutSignIn: "Signing in with Google or GitHub only creates your DuoM account, so you can get a free API key, write reviews and register your own items. DuoM receives your name, email address and profile picture, and never reads your Gmail, Drive, contacts or other Google data. DuoM does not generate images, video or audio, and uses Google APIs for nothing else.",

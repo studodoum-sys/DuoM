@@ -63,6 +63,7 @@ export const zh: Dict = {
     failed: "操作失败,请重试。",
   },
   catalog: {
+    filters: "筛选",
     aboutTitle: "关于 DuoM",
     about: "DuoM 是面向 Claude Code、Cursor、Codex 等 AI 编程工具的 MCP 服务器、技能、规则和组合的目录。每个条目都会显示风险信号(能访问什么、需要哪些密钥、许可证和维护情况)以及准确的安装命令。",
     aboutSignIn: "使用 Google 或 GitHub 登录只用于创建 DuoM 账户。有了账户,你可以获取免费 API 密钥、撰写评价并登记自己的条目。DuoM 只获取你的名字、邮箱地址和头像,不会读取 Gmail、Drive、联系人等其他 Google 数据。DuoM 不生成图片、视频或音频,也不将 Google API 用于其他用途。",

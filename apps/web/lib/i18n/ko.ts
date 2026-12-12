@@ -63,6 +63,7 @@ export const ko: Dict = {
     failed: "실패했어요. 다시 시도해 주세요.",
   },
   catalog: {
+    filters: "필터",
     aboutTitle: "DuoM 소개",
     about: "DuoM은 Claude Code, Cursor, Codex 같은 AI 코딩 도구에 쓰는 MCP 서버, 스킬, 규칙, 스택의 목록이에요. 항목마다 위험 신호(무엇에 접근하는지, 어떤 키가 필요한지, 라이선스와 관리 상태)와 정확한 설치 명령을 보여줘요.",
     aboutSignIn: "Google이나 GitHub 로그인은 DuoM 계정을 만드는 데만 써요. 계정이 있으면 무료 API 키를 받고, 리뷰를 쓰고, 직접 만든 항목을 등록할 수 있어요. DuoM이 받는 정보는 이름, 이메일 주소, 프로필 사진뿐이고 Gmail, Drive, 연락처 같은 다른 Google 데이터는 읽지 않아요. DuoM은 이미지, 영상, 음성을 생성하지 않으며 Google API를 다른 용도로 쓰지 않아요.",
