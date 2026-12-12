@@ -143,7 +143,7 @@ export async function serve() {
         `${info.title} (${info.name}) v${info.version}`,
         `Will run: ${where(pick.r.spec)}`,
         used.length ? `Reads these keys from ${KEYS_FILE} or your environment: ${used.join(", ")}` : "Reads no keys",
-        info.signals.length ? "Risk signals:" : "Risk signals: none found in registry metadata (code not scanned; not a safety guarantee)",
+        info.signals.length ? "Risk signals:" : "Risk signals: none found (registry metadata, known vulnerabilities, and the package code when DuoM could read it; not a safety guarantee)",
         ...info.signals.map((s) => `  [${s.severity}] ${s.message} (${s.evidence})`),
         "Approval lasts until this session ends.",
       ].join("\n");

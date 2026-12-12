@@ -33,7 +33,7 @@ export function describe(info, p) {
     `Install option: ${p.o.option}`,
     `Will run on your machine: ${p.o.runs}`,
     `Config file: ${p.o.file.path.default}`,
-    info.signals.length ? "Risk signals:" : "Risk signals: none found in registry metadata (code not scanned; not a safety guarantee)",
+    info.signals.length ? "Risk signals:" : "Risk signals: none found (registry metadata, known vulnerabilities, and the package code when DuoM could read it; not a safety guarantee)",
     ...info.signals.map((s) => `  [${s.severity}] ${s.message} (${s.evidence})`),
   ];
   // The registry rarely says whether a key is required (Context7 runs without one), so do not claim it is.
