@@ -268,7 +268,7 @@ export const ja: Dict = {
     sourceRegistry: "公式 MCP Registry",
     details: "情報",
     badge: "READMEバッジ",
-    badgeNote: "READMEにこのサーバーのDuoMリスクシグナルを表示します。",
+    badgeNote: "このサーバーのREADMEに載せるDuoMリスクシグナルのバッジです。クリックするとコードが表示されます。",
     readMore: "もっと見る",
     readLess: "閉じる",
     metaLicense: "ライセンス",

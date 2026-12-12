@@ -268,7 +268,7 @@ export const zh: Dict = {
     sourceRegistry: "官方 MCP Registry",
     details: "信息",
     badge: "README 徽章",
-    badgeNote: "在 README 中显示此服务器的 DuoM 风险信号。",
+    badgeNote: "可放入此服务器 README 的 DuoM 风险信号徽章。点击即可显示代码。",
     readMore: "展开",
     readLess: "收起",
     metaLicense: "许可证",

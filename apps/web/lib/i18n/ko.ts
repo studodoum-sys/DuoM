@@ -268,7 +268,7 @@ export const ko: Dict = {
     sourceRegistry: "공식 MCP 레지스트리",
     details: "정보",
     badge: "README 배지",
-    badgeNote: "README에 이 서버의 DuoM 위험 신호를 표시해요.",
+    badgeNote: "이 서버 README에 넣는 DuoM 위험 신호 배지예요. 누르면 넣을 코드가 나와요.",
     readMore: "더 보기",
     readLess: "접기",
     metaLicense: "라이선스",

@@ -249,7 +249,7 @@ export const en = {
     sourceRegistry: "Official MCP Registry",
     details: "Details",
     badge: "README badge",
-    badgeNote: "Show this server's DuoM risk signals in its README.",
+    badgeNote: "A badge for this server's README with its DuoM risk signals. Click it for the code.",
     readMore: "Show more",
     readLess: "Show less",
     metaLicense: "License",

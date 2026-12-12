@@ -189,9 +189,15 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
           <div className="rounded-card border border-line bg-surface p-4">
             <h2 className="mb-1 text-[13px] font-semibold">{t.item.badge}</h2>
             <p className="mb-3 text-[13px] text-muted">{t.item.badgeNote}</p>
-            {/* eslint-disable-next-line @next/next/no-img-element -- our own SVG, shown as it will look in a README */}
-            <img src={`/badge/${itemPath(s.name, "mcp").slice("/servers/".length)}`} alt="" height={20} className="mb-3" />
-            <Code wrap text={`[![DuoM](${SITE}/badge/${itemPath(s.name, "mcp").slice("/servers/".length)})](${SITE}${itemPath(s.name, "mcp")})`} />
+            <details>
+              <summary className="w-fit cursor-pointer list-none rounded-sm [&::-webkit-details-marker]:hidden">
+                {/* eslint-disable-next-line @next/next/no-img-element -- our own SVG, shown as it will look in a README */}
+                <img src={`/badge/${itemPath(s.name, "mcp").slice("/servers/".length)}`} alt={t.item.badge} height={20} />
+              </summary>
+              <div className="mt-3">
+                <Code wrap text={`[![DuoM](${SITE}/badge/${itemPath(s.name, "mcp").slice("/servers/".length)})](${SITE}${itemPath(s.name, "mcp")})`} />
+              </div>
+            </details>
           </div>
         </aside>
       </div>
