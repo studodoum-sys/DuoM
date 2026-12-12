@@ -76,7 +76,7 @@ DuoM checks, among others:
 - Servers likely to pass text written by others (email, chat, web pages) to the agent, flagged higher when they can also send, delete or pay.
 - In skills: hidden characters and comments, instructions to send secrets out, code downloaded and run.
 
-**Risk signals are indicators, not a safety guarantee.** Server code is not scanned yet; remote servers can't be.
+**Risk signals are indicators, not a safety guarantee.** DuoM reads the package code of npm, PyPI and mcpb servers; Docker images, binaries and remote servers show "code not visible".
 
 ### 📊 Popularity score (0–100)
 GitHub stars, npm and PyPI downloads, freshness and a verified domain, with the breakdown shown on every item.
