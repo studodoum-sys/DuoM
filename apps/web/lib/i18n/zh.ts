@@ -171,6 +171,7 @@ export const zh: Dict = {
     severity: { high: "高", medium: "中", low: "低", info: "提示" },
     messages: {
       "This version has known security vulnerabilities": "此版本存在已知安全漏洞",
+      "A newer version with no known vulnerabilities is out, but the registry still lists this one": "已有无已知漏洞的新版本，但注册表仍指向此版本",
       "Runs its own script while being installed": "安装时会运行自带的脚本",
       "Downloads a script from the internet and runs it": "从网上下载脚本并直接运行",
       "Has obfuscated code that is hard to review": "含有难以审查的混淆代码",

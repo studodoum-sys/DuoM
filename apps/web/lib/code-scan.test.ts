@@ -1,6 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { scanPackage, scanPython } from "./code-scan.ts";
+import { newer, scanPackage, scanPython } from "./code-scan.ts";
+
+test("code scan: newer release by major.minor.patch", () => {
+  assert.equal(newer("0.15.0", "0.5.2"), true);
+  assert.equal(newer("2.41.0", "2.12.6"), true);
+  assert.equal(newer("1.0.1", "1.0.1"), false);
+  assert.equal(newer("1.0.0", "1.0.1-beta"), false);
+  assert.equal(newer("2.0.0rc1", "1.0.0"), false);
+});
 
 const ids = (s: { ruleId: string }[]) => s.map((x) => x.ruleId).sort();
 

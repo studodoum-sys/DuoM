@@ -171,6 +171,7 @@ export const ko: Dict = {
     severity: { high: "높음", medium: "중간", low: "낮음", info: "정보" },
     messages: {
       "This version has known security vulnerabilities": "이 버전에 알려진 보안 취약점이 있어요",
+      "A newer version with no known vulnerabilities is out, but the registry still lists this one": "알려진 취약점이 없는 새 버전이 나왔지만, 레지스트리는 아직 이 버전을 가리켜요",
       "Runs its own script while being installed": "설치되는 동안 자체 스크립트를 실행해요",
       "Downloads a script from the internet and runs it": "인터넷에서 스크립트를 내려받아 바로 실행해요",
       "Has obfuscated code that is hard to review": "읽기 어렵게 난독화된 코드가 있어요",

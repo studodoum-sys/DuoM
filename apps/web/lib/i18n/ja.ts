@@ -171,6 +171,7 @@ export const ja: Dict = {
     severity: { high: "高", medium: "中", low: "低", info: "情報" },
     messages: {
       "This version has known security vulnerabilities": "このバージョンには既知の脆弱性があります",
+      "A newer version with no known vulnerabilities is out, but the registry still lists this one": "既知の脆弱性がない新しいバージョンが出ていますが、レジストリはまだこのバージョンを指しています",
       "Runs its own script while being installed": "インストール中に独自のスクリプトを実行します",
       "Downloads a script from the internet and runs it": "インターネットからスクリプトをダウンロードして実行します",
       "Has obfuscated code that is hard to review": "読みにくく難読化されたコードがあります",

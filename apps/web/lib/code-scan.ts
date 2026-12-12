@@ -172,6 +172,29 @@ export async function osvBatch(queries: Query[]): Promise<(string[] | null)[]> {
 }
 
 const PINNED = /^\d+\.\d+\.\d+([-+][\w.-]+)?$/;
+
+// a > b by major.minor.patch. Pre-release or odd versions (NaN parts) never count as newer.
+export function newer(a: string, b: string) {
+  const [x, y] = [a, b].map((v) => v.split(/[-+]/)[0].split(".").map(Number));
+  if ([...x, ...y].some(Number.isNaN)) return false;
+  for (let i = 0; i < 3; i++) if ((x[i] ?? 0) !== (y[i] ?? 0)) return (x[i] ?? 0) > (y[i] ?? 0);
+  return false;
+}
+
+const latestVersion = async ({ package: p }: Query): Promise<string | null> => {
+  const j = p.ecosystem === "npm" ? await getJson(`https://registry.npmjs.org/${p.name.replace("/", "%2F")}/latest`) : (await getJson(`https://pypi.org/pypi/${encodeURIComponent(p.name)}/json`))?.info;
+  return typeof j?.version === "string" ? j.version : null;
+};
+
+// For vulnerable versions: the package's latest release, when it is newer and OSV knows no vulnerability in it. The registry
+// entry often lags the package (the author fixed it but never republished server.json), which the user should know.
+async function fixedReleases(queries: Query[], vulns: (string[] | null)[]) {
+  const hit = queries.flatMap((q, k) => (vulns[k]?.length ? [k] : []));
+  const latest = await Promise.all(hit.map((k) => latestVersion(queries[k])));
+  const fresh = hit.flatMap((k, j) => (latest[j] && newer(latest[j], queries[k].version) ? [{ k, q: { ...queries[k], version: latest[j] } }] : []));
+  const ok = await osvBatch(fresh.map((x) => x.q));
+  return new Map(fresh.filter((_, j) => ok[j]?.length === 0).map((x) => [x.k, x.q.version]));
+}
 const ECO = { npm: "npm", pypi: "PyPI" } as const;
 
 // One batch: the most popular MCP servers whose current version was not checked yet. Call until `remaining` is 0.
@@ -182,6 +205,7 @@ export async function refreshCodeSignals(db: Db, limit = 300) {
   const pkgs = rows.map((r) => (r.serverJson?.packages ?? []).filter((p) => p.registryType === "npm" || p.registryType === "pypi"));
   const queries = pkgs.flatMap((ps, i) => ps.filter((p) => p.version && PINNED.test(p.version)).map((p) => ({ i, q: { package: { name: p.identifier, ecosystem: ECO[p.registryType as "npm" | "pypi"] }, version: p.version! } })));
   const vulns = await osvBatch(queries.map((x) => x.q));
+  const fixed = await fixedReleases(queries.map((x) => x.q), vulns);
   let flagged = 0;
   let i = 0;
   await Promise.all(Array.from({ length: 6 }, async () => {
@@ -192,6 +216,8 @@ export async function refreshCodeSignals(db: Db, limit = 300) {
         const ids = vulns[k];
         if (x.i === n && ids?.length)
           out.push({ ruleId: "code.known-vuln", severity: "high", message: "This version has known security vulnerabilities", evidence: `${x.q.package.name}@${x.q.version}: ${ids.slice(0, 5).join(", ")}${ids.length > 5 ? ` +${ids.length - 5}` : ""}` });
+        if (x.i === n && fixed.has(k))
+          out.push({ ruleId: "code.newer-release", severity: "info", message: "A newer version with no known vulnerabilities is out, but the registry still lists this one", evidence: `${x.q.package.name}@${fixed.get(k)}` });
       });
       // codeRead: some package's own code was actually read. Docker, nuget, cargo and failed downloads leave it false.
       let read = false;
