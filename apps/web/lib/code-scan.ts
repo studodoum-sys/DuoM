@@ -26,6 +26,8 @@ const READS = /\b(readFile|readFileSync|createReadStream)\s*\(/;
 const NOT_RUN = /(^|\/)(tests?|__tests__|spec|fixtures?|examples?|demo)(\/|$)|\.(test|spec)\.[cm]?[jt]s$|(^|\/)demo\.[cm]?js$/i;
 const COMMENT_LINE = /^\s*(\/\/|\*|\/\*)/;
 const STRINGS = /(["'`])(?:\\.|(?!\1)[^\\])*\1/g;
+const QUOTED = /(["'])(?:\\.|(?!\1)[^\\])*\1/g;
+const TICK = /(?<!\\)`/g;
 const cut = (s: string) => (s.length > 120 ? `${s.slice(0, 117)}...` : s).trim();
 
 // Pure: what the package's files and package.json scripts show.
@@ -43,11 +45,17 @@ export function scanPackage(files: CodeFile[], scripts: Record<string, string> =
     // javascript-obfuscator output names everything _0x1a2b; bundlers (esbuild, terser) do not.
     if ((f.text.match(OBF_NAMES)?.length ?? 0) > 100)
       add({ ruleId: "code.obfuscated", severity: "medium", message: "Has obfuscated code that is hard to review", evidence: f.path });
+    // Inside a template literal opened on an earlier line (a test case, a sample package.json), the text is a string too.
+    // shortcut: backticks are counted outside '...' and "..." only; one inside a regex literal can still throw the count off.
+    let tpl = false;
     f.text.split("\n").forEach((line, i) => {
+      const closes = !tpl || line.search(TICK) >= 0;
+      const rest = !tpl ? line : closes ? line.split(TICK).slice(1).join("`") : "";
+      if (closes) tpl = (rest.replace(QUOTED, '""').match(TICK)?.length ?? 0) % 2 === 1;
       if (line.length > 2000) return; // minified bundles: one line holds everything, so same-line rules would mean nothing
       if (COMMENT_LINE.test(line)) return;
       const at = `${f.path}:${i + 1}: ${cut(line)}`;
-      const code = line.replace(STRINGS, '""');
+      const code = rest.replace(STRINGS, '""');
       if (DECODE_RUN.test(code)) add({ ruleId: "code.decode-exec", severity: "high", message: "Decodes hidden text and runs it as code", evidence: at });
       if (PIPE_RUN.test(line) && RUNS.test(code)) add({ ruleId: "code.pipe-run", severity: "high", message: "Downloads a script from the internet and runs it", evidence: at });
       if (SENDER.test(line) && SECRET.test(line) && READS.test(line)) add({ ruleId: "code.exfil", severity: "high", message: "Sends secret files (.env, SSH or cloud keys) to a network address", evidence: at });

