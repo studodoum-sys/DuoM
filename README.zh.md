@@ -36,11 +36,26 @@
 
 ## DuoM 是什么?
 
-**DuoM 是一个开源的 AI 智能体工具目录和安装器。**
+Claude Code、Cursor、Codex 这样的 AI 编程智能体,装上扩展工具后能做的事会更多。这样的工具有好几万个,其中也有危险的。**DuoM 帮你找到工具、检查工具,并安全地安装。**
 
-它把 MCP 服务器、智能体技能、组合和编码规则放在一个可搜索的地方,在安装前显示每一项的风险信号,并用一条命令把它装进你的工具:Claude Code、Cursor、Codex、Gemini CLI、VS Code、LM Studio 或 Grok。
+**以前的麻烦**
+- 工具太多,散落在很多网站上。
+- 很难看出哪些有风险。
+- 安装时要手动改配置文件。
 
-你也可以通过 MCP 把 DuoM 连接到智能体,让它在任务中搜索目录并使用需要的工具。
+**DuoM 做什么**
+1. **找:** 在一个地方搜索所有工具。
+2. **查:** 安装前先显示风险信号。
+3. **装:** 一条命令装到正确的位置,并备份原来的文件。
+
+## 10 秒试用
+
+- **不用安装:** 打开 [duom.cloud/zh](https://duom.cloud/zh) 搜索。
+- **在终端里**,给 Claude Code 装上 Playwright 浏览器工具:
+  ```bash
+  npx @duom/cli@1.3 add io.github.microsoft/playwright-mcp --client claude-code
+  ```
+- **改主意了?** 用 `npx @duom/cli@1.3 undo` 撤销刚才的安装。
 
 🌐 **网站:** https://duom.cloud/zh · 📦 **CLI:** [`@duom/cli`](https://www.npmjs.com/package/@duom/cli) · 📖 **文档:** https://duom.cloud/zh/docs
 
@@ -56,10 +71,10 @@
 
 | 类型 | 是什么 | 装到哪里 |
 | --- | --- | --- |
-| **MCP 服务器** | 给智能体提供新工具的程序:GitHub、数据库、浏览器、Slack 等。 | 工具的 MCP 配置文件 |
-| **技能** | 含有 SKILL.md 的文件夹:任务需要时智能体加载的指令(有时含脚本)。 | 工具的技能文件夹 |
-| **规则** | 针对某个框架的编码规则,智能体每次任务都会读取。 | AGENTS.md、CLAUDE.md 或 GEMINI.md |
-| **组合** | 为某个场景准备好的 MCP 服务器、技能和规则,例如 Next.js + Supabase。 | 每个成员各自的位置 |
+| **MCP 服务器** | 给智能体用的应用。让智能体能使用 GitHub、数据库、浏览器、Slack。 | 工具的 MCP 配置文件 |
+| **技能** | 写着做事方法的笔记。任务需要时智能体会读取(有时含脚本)。 | 工具的技能文件夹 |
+| **规则** | 写代码时要遵守的约定。智能体每次任务都会读取。 | AGENTS.md、CLAUDE.md 或 GEMINI.md |
+| **组合** | 套餐:一类项目需要的服务器、技能和规则打包在一起,例如 Next.js + Supabase。 | 每个成员各自的位置 |
 
 ## 功能
 

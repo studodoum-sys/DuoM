@@ -36,11 +36,26 @@
 
 ## What is DuoM?
 
-**DuoM is an open-source catalog and installer for AI agent tools.**
+AI coding agents like Claude Code, Cursor and Codex can do more when you give them add-ons. There are tens of thousands of add-ons, and some of them are risky. **DuoM helps you find them, check them and install them safely.**
 
-It puts MCP servers, agent skills, stacks and coding rules in one searchable place, shows the risk signals of each before you install it, and installs it into your tool with one command: Claude Code, Cursor, Codex, Gemini CLI, VS Code, LM Studio or Grok.
+**The problem**
+- There are too many add-ons, spread over many websites.
+- It is hard to tell which ones are risky.
+- Installing one means editing config files by hand.
 
-Or connect DuoM to your agent over MCP, and it can search the catalog and use the tools it needs during a task.
+**What DuoM does**
+1. **Find:** search every add-on in one place.
+2. **Check:** see the warning signs before you install.
+3. **Install:** one command puts it in the right place and backs up your files.
+
+## Try it in 10 seconds
+
+- **No install:** open [duom.cloud](https://duom.cloud) and search.
+- **In a terminal**, add the Playwright browser tool to Claude Code:
+  ```bash
+  npx @duom/cli@1.3 add io.github.microsoft/playwright-mcp --client claude-code
+  ```
+- **Changed your mind?** `npx @duom/cli@1.3 undo` takes back the last install.
 
 🌐 **Website:** https://duom.cloud · 📦 **CLI:** [`@duom/cli`](https://www.npmjs.com/package/@duom/cli) · 📖 **Docs:** https://duom.cloud/docs
 
@@ -56,10 +71,10 @@ Or connect DuoM to your agent over MCP, and it can search the catalog and use th
 
 | Type | What it is | Where it lands |
 | --- | --- | --- |
-| **MCP server** | A program that gives the agent new tools: GitHub, a database, a browser, Slack. | Your client's MCP config file |
-| **Skill** | A folder with a SKILL.md: instructions (sometimes scripts) the agent loads when a task needs them. | Your tool's skills folder |
-| **Rule** | Coding rules for one framework that the agent reads on every task. | AGENTS.md, CLAUDE.md or GEMINI.md |
-| **Stack** | A ready-made set of MCP servers, skills and rules for one situation, e.g. Next.js + Supabase. | Each member in its own place |
+| **MCP server** | An app for your agent. It lets the agent use GitHub, a database, a browser or Slack. | Your tool's MCP config file |
+| **Skill** | A how-to note. The agent reads it when a task needs it (sometimes with scripts). | Your tool's skills folder |
+| **Rule** | House rules for your code. The agent reads them on every task. | AGENTS.md, CLAUDE.md or GEMINI.md |
+| **Stack** | A bundle: the servers, skills and rules one kind of project needs, e.g. Next.js + Supabase. | Each part in its own place |
 
 ## Features
 
