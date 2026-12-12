@@ -28,6 +28,7 @@ const COMMENT_LINE = /^\s*(\/\/|\*|\/\*)/;
 const STRINGS = /(["'`])(?:\\.|(?!\1)[^\\])*\1/g;
 const QUOTED = /(["'])(?:\\.|(?!\1)[^\\])*\1/g;
 const TICK = /(?<!\\)`/g;
+const OPENS_TPL = /(?<!\\)`\s*[{[]?\s*$/;
 const cut = (s: string) => (s.length > 120 ? `${s.slice(0, 117)}...` : s).trim();
 
 // Pure: what the package's files and package.json scripts show.
@@ -51,7 +52,8 @@ export function scanPackage(files: CodeFile[], scripts: Record<string, string> =
     f.text.split("\n").forEach((line, i) => {
       const closes = !tpl || line.search(TICK) >= 0;
       const rest = !tpl ? line : closes ? line.split(TICK).slice(1).join("`") : "";
-      if (closes) tpl = (rest.replace(QUOTED, '""').match(TICK)?.length ?? 0) % 2 === 1;
+      // Opens only when the line ends on the backtick (or "`{", "`[") so a nested or quoted backtick mid-line cannot desync it.
+      if (closes) tpl = OPENS_TPL.test(rest) && (rest.replace(QUOTED, '""').match(TICK)?.length ?? 0) % 2 === 1;
       if (line.length > 2000) return; // minified bundles: one line holds everything, so same-line rules would mean nothing
       if (COMMENT_LINE.test(line)) return;
       const at = `${f.path}:${i + 1}: ${cut(line)}`;
