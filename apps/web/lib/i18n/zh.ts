@@ -540,6 +540,8 @@ export const zh: Dict = {
     securityDesc: "登录方式、密码和已登录的设备。",
     methods: "登录方式",
     connected: "已关联",
+    myServers: "我的 MCP 服务器",
+    myServersHint: "用你的 GitHub 账号发布的服务器。你可以更换图标并回应风险信号。",
     providers: { credential: "邮箱和密码", google: "Google", github: "GitHub" },
     password: "密码",
     passwordHint: "更改后,其他所有设备都会退出登录。",

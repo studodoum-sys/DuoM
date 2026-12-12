@@ -520,6 +520,8 @@ export const en = {
     securityDesc: "The ways you sign in, your password and where you are signed in.",
     methods: "Sign-in methods",
     connected: "Connected",
+    myServers: "My MCP servers",
+    myServersHint: "Published with your GitHub account. You can change their icon and answer their risk signals.",
     providers: { credential: "Email and password", google: "Google", github: "GitHub" } as Record<string, string>,
     password: "Password",
     passwordHint: "Changing it signs you out everywhere else.",

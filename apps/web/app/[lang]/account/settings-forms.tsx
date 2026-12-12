@@ -8,7 +8,9 @@ import { authClient } from "@/lib/auth-client";
 import { fmt } from "@/lib/i18n/config";
 
 const input = "h-10 w-full rounded-lg border border-line bg-bg px-3 text-[14px] text-fg placeholder:text-muted focus:border-fg/50 focus:outline-none disabled:opacity-60";
-const button = "press h-10 shrink-0 rounded-full border border-line px-5 text-[14px] hover:bg-surface disabled:opacity-50";
+// Filled for the form's own action (faint until there is something to save), surface tone for the rest: no outlines.
+const button = "press h-10 shrink-0 rounded-lg bg-accent px-4 text-[14px] font-medium text-on-accent hover:opacity-90 disabled:opacity-30";
+const soft = "press h-10 shrink-0 rounded-lg bg-surface px-4 text-[14px] transition-colors hover:bg-line disabled:opacity-50";
 
 // A form's busy flag and the line under it ("Saved." or the error).
 function useSubmit() {
@@ -128,7 +130,7 @@ export function OtherSessions({ count }: { count: number }) {
       {count > 1 && (
         <button
           disabled={busy}
-          className={button}
+          className={soft}
           onClick={async () => {
             if (await run(() => authClient.revokeOtherSessions(), t.settings.othersOut)) router.refresh();
           }}
@@ -150,7 +152,7 @@ export function DeleteAccount({ email, hasPassword }: { email: string; hasPasswo
   const { busy, run, line } = useSubmit();
   if (!open)
     return (
-      <button onClick={() => setOpen(true)} className="press h-10 rounded-full border border-sev-high/40 px-5 text-[14px] text-sev-high hover:bg-sev-high/10">
+      <button onClick={() => setOpen(true)} className="press h-10 rounded-lg bg-sev-high/10 px-4 text-[14px] text-sev-high hover:bg-sev-high/20">
         {t.settings.deleteButton}
       </button>
     );
@@ -172,11 +174,11 @@ export function DeleteAccount({ email, hasPassword }: { email: string; hasPasswo
       <div className="flex flex-wrap gap-2">
         <button
           disabled={busy || typed.trim().toLowerCase() !== email.toLowerCase()}
-          className="press h-10 rounded-full bg-sev-high px-5 text-[14px] font-medium text-white disabled:opacity-40"
+          className="press h-10 rounded-lg bg-sev-high px-4 text-[14px] font-medium text-white disabled:opacity-40"
         >
           {t.settings.deleteFinal}
         </button>
-        <button type="button" onClick={() => setOpen(false)} className={button}>
+        <button type="button" onClick={() => setOpen(false)} className={soft}>
           {t.common.cancel}
         </button>
       </div>

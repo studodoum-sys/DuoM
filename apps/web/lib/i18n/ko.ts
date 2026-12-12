@@ -540,6 +540,8 @@ export const ko: Dict = {
     securityDesc: "로그인 방법, 비밀번호, 로그인된 기기를 관리해요.",
     methods: "로그인 방법",
     connected: "연결됨",
+    myServers: "내 MCP 서버",
+    myServersHint: "내 GitHub 계정으로 올린 서버예요. 아이콘을 바꾸고 위험 신호에 답할 수 있어요.",
     providers: { credential: "이메일과 비밀번호", google: "Google", github: "GitHub" },
     password: "비밀번호",
     passwordHint: "바꾸면 다른 모든 기기에서 로그아웃돼요.",

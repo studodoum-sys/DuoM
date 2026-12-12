@@ -20,6 +20,6 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 - Separate with space, then a heading, then the surface tone (`bg-surface`), then one hairline. An outlined box is the last resort.
 - Outlined boxes only for text fields and the risk-signals panel. Never a box inside a box.
-- Two button kinds: filled (`bg-accent`) for the one main action, plain text for the rest. Outlined pills only for menus that open (language).
+- Buttons: filled (`bg-accent`) for the one main action, the surface tone (`bg-surface`, no outline) for secondary ones, plain text for the rest. Danger uses the red tint, never an outline. Outlined pills only for menus that open (language).
 - States (connected, you, author, maker) are quiet text, never a bordered chip: something that cannot be clicked must not look clickable.
 - Color only for risk signals; ratings are white and grey.

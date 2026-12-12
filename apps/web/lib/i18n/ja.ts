@@ -540,6 +540,8 @@ export const ja: Dict = {
     securityDesc: "ログイン方法、パスワード、ログイン中の端末を管理します。",
     methods: "ログイン方法",
     connected: "連携済み",
+    myServers: "自分の MCP サーバー",
+    myServersHint: "自分の GitHub アカウントで公開したサーバーです。アイコンの変更やリスクシグナルへの回答ができます。",
     providers: { credential: "メールとパスワード", google: "Google", github: "GitHub" },
     password: "パスワード",
     passwordHint: "変更すると、他のすべての端末からログアウトされます。",

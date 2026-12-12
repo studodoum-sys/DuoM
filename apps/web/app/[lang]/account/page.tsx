@@ -1,9 +1,10 @@
-import { and, eq, isNull } from "drizzle-orm";
+import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { Suspense, type ReactNode } from "react";
-import { getAccountsDb } from "@/db/client";
-import { apiKeys } from "@/db/schema";
+import { getAccountsDb, getDb } from "@/db/client";
+import { apiKeys, items } from "@/db/schema";
+import { makerPrefix } from "@/lib/maker";
 import { getAuth, getSession } from "@/lib/auth";
 import { fmt } from "@/lib/i18n/config";
 import { getT } from "@/lib/i18n/server";
@@ -22,17 +23,18 @@ export async function generateMetadata() {
 
 type T = Awaited<ReturnType<typeof getT>>;
 const TOOLS = Object.entries(CLIENT_TARGETS).map(([id, t]) => [id, t.label] as [string, string]);
-const pill = "press inline-flex h-10 items-center rounded-full border border-line px-5 text-[14px] hover:bg-surface";
+// Secondary action: the surface tone, no outline (AGENTS.md, Borders).
+const soft = "press inline-flex h-10 items-center rounded-lg bg-surface px-4 text-[14px] transition-colors hover:bg-line";
 
-// A settings group: title and one line on top, then rows.
+// A settings group: a heading over one hairline, then rows held apart by space alone (no box around it).
 function Card({ id, title, desc, danger, children }: { id: string; title: string; desc?: string; danger?: boolean; children: ReactNode }) {
   return (
-    <section id={id} className={`fade-in scroll-mt-16 rounded-card border lg:scroll-mt-6 ${danger ? "border-sev-high/40" : "border-line"}`}>
-      <header className="space-y-1 px-6 pt-5">
+    <section id={id} className="fade-in scroll-mt-16 lg:scroll-mt-6">
+      <header className="space-y-1 border-b border-line pb-4">
         <h2 className={`text-[17px] font-semibold ${danger ? "text-sev-high" : ""}`}>{title}</h2>
         {desc && <p className="text-[13px] text-muted">{desc}</p>}
       </header>
-      <div className="divide-y divide-line px-6 pb-1">{children}</div>
+      <div className="pt-1">{children}</div>
     </section>
   );
 }
@@ -40,7 +42,7 @@ function Card({ id, title, desc, danger, children }: { id: string; title: string
 // One setting: what it is on the left, the control on the right (stacked on narrow screens).
 function Row({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
-    <div className="grid gap-3 py-5 sm:grid-cols-[200px_1fr] sm:gap-8">
+    <div className="grid gap-3 py-4 sm:grid-cols-[200px_1fr] sm:gap-8">
       <div>
         <p className="text-[14px] font-medium">{label}</p>
         {hint && <p className="mt-0.5 text-[12px] leading-5 text-muted">{hint}</p>}
@@ -53,9 +55,9 @@ function Row({ label, hint, children }: { label: string; hint?: string; children
 export default async function SettingsPage() {
   const t = await getT();
   return (
-    <div className="mx-auto grid max-w-[880px] gap-10 pt-4 lg:grid-cols-[200px_1fr]">
+    <div className="mx-auto grid max-w-[880px] grid-cols-[minmax(0,1fr)] gap-10 pt-4 lg:grid-cols-[200px_minmax(0,1fr)]">
       <h1 className="text-2xl font-semibold lg:col-span-2">{t.settings.h1}</h1>
-      <Suspense fallback={<div className="h-96 rounded-card border border-line lg:col-start-2" />}>
+      <Suspense fallback={<div className="h-96 lg:col-start-2" />}>
         <Body t={t} />
       </Suspense>
     </div>
@@ -100,10 +102,10 @@ async function Body({ t }: { t: T }) {
         <div className="lg:sticky lg:top-6 lg:self-start">
           <DocsToc items={[["preferences", t.settings.nav.preferences]]} />
         </div>
-        <div className="space-y-6">
-          <section className="rounded-card border border-line p-6">
-            <p className="mb-4 text-muted">{t.settings.signInPrompt}</p>
-            <SignInLink next="/account" label={t.nav.signIn} className="press inline-flex h-10 items-center rounded-full bg-fg px-5 font-medium text-bg hover:bg-fg/90" />
+        <div className="space-y-12">
+          <section className="flex flex-wrap items-center justify-between gap-4 rounded-card bg-surface px-5 py-4">
+            <p className="text-muted">{t.settings.signInPrompt}</p>
+            <SignInLink next="/account" label={t.nav.signIn} className="press inline-flex h-10 items-center rounded-lg bg-accent px-4 text-[14px] font-medium text-on-accent hover:opacity-90" />
           </section>
           <Preferences t={t} />
         </div>
@@ -114,10 +116,23 @@ async function Body({ t }: { t: T }) {
   const auth = await getAuth();
   const h = await headers();
   const db = await getAccountsDb();
-  const [accounts, sessions, keyCount] = await Promise.all([
+  const login = (u as { githubLogin?: string | null }).githubLogin ?? null;
+  const prefix = makerPrefix(login);
+  const [accounts, sessions, keyCount, mine] = await Promise.all([
     auth.api.listUserAccounts({ headers: h }),
     auth.api.listSessions({ headers: h }),
     db.$count(apiKeys, and(eq(apiKeys.userId, u.id), isNull(apiKeys.revokedAt))),
+    // The servers this GitHub account published (lib/maker.ts): where its maker mark and answers live.
+    prefix
+      ? getDb().then((c) =>
+          c
+            .select({ name: items.name, title: items.title })
+            .from(items)
+            .where(and(sql`lower(${items.name}) like ${prefix + "%"}`, isNull(items.hiddenAt)))
+            .orderBy(desc(items.popularity))
+            .limit(10),
+        )
+      : [],
   ]);
   const hasPassword = accounts.some((a) => a.providerId === "credential");
   const provider = (id: string) => t.settings.providers[id] ?? id;
@@ -128,50 +143,64 @@ async function Body({ t }: { t: T }) {
       <div className="lg:sticky lg:top-6 lg:self-start">
         <DocsToc items={toc} />
       </div>
-      <div className="min-w-0 space-y-6">
+      <div className="min-w-0 space-y-12">
         <Card id="profile" title={t.settings.nav.profile} desc={t.settings.profileDesc}>
-          <div className="flex items-center gap-4 py-5">
-            <Avatar name={u.name || u.email} image={u.image} size={56} />
-            <div className="min-w-0">
-              <p className="truncate text-[16px] font-semibold">{u.name || u.email}</p>
-              <p className="truncate text-muted">{u.email}</p>
-            </div>
-          </div>
           <Row label={t.settings.displayName} hint={t.settings.displayNameHint}>
-            <NameForm name={u.name} />
+            <div className="flex items-start gap-3">
+              <Avatar name={u.name || u.email} image={u.image} size={40} />
+              <div className="min-w-0 flex-1">
+                <NameForm name={u.name} />
+              </div>
+            </div>
           </Row>
           <Row label={t.settings.email} hint={t.settings.emailHint}>
-            <p className="flex h-10 items-center rounded-lg border border-line bg-surface/50 px-3 text-[14px] text-muted">{u.email}</p>
+            <p className="break-all py-2 text-[14px]">{u.email}</p>
           </Row>
+          {mine.length > 0 && (
+            <Row label={t.settings.myServers} hint={t.settings.myServersHint}>
+              <ul className="space-y-1.5 py-2 text-[14px]">
+                {mine.map((m) => (
+                  <li key={m.name} className="min-w-0">
+                    <Link href={`/servers/${m.name}`} className="block truncate hover:underline">
+                      {m.title} <span className="font-mono text-[12px] text-muted">{m.name}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </Row>
+          )}
         </Card>
 
         <Card id="security" title={t.settings.nav.security} desc={t.settings.securityDesc}>
           <Row label={t.settings.methods}>
-            <ul className="space-y-2">
+            <ul className="space-y-3 py-2">
               {accounts.map((a) => (
-                <li key={a.id} className="flex items-center gap-3 rounded-lg border border-line px-3 py-2.5">
+                <li key={a.id} className="flex items-center gap-3 text-[14px]">
                   <ProviderIcon id={a.providerId} />
-                  <span className="flex-1 text-[14px]">{provider(a.providerId)}</span>
-                  <span className="rounded-full bg-surface px-2 text-[11px] leading-5 text-muted">{t.settings.connected}</span>
+                  <span className="min-w-0 flex-1 truncate">
+                    {provider(a.providerId)}
+                    {a.providerId === "github" && login && <span className="ml-2 text-muted">{login}</span>}
+                  </span>
+                  <span className="text-[13px] text-muted">{t.settings.connected}</span>
                 </li>
               ))}
             </ul>
           </Row>
           <Row label={t.settings.password} hint={hasPassword ? t.settings.passwordHint : undefined}>
-            {hasPassword ? <PasswordForm /> : <p className="text-muted">{fmt(t.settings.noPassword, { providers: accounts.map((a) => provider(a.providerId)).join(", ") })}</p>}
+            {hasPassword ? <PasswordForm /> : <p className="py-2 text-muted">{fmt(t.settings.noPassword, { providers: accounts.map((a) => provider(a.providerId)).join(", ") })}</p>}
           </Row>
           <Row label={t.settings.sessions}>
             <div className="space-y-3">
               <OtherSessions count={sessions.length} />
-              <SignOutButton className="press h-10 rounded-full border border-line px-5 text-[14px] text-sev-high hover:bg-sev-high/10" />
+              <SignOutButton className={soft} />
             </div>
           </Row>
         </Card>
 
         <Card id="keys" title={t.settings.nav.keys} desc={t.settings.keysDesc}>
-          <div className="flex flex-wrap items-center justify-between gap-3 py-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 py-4">
             <p>{fmt(t.settings.keysActive, { n: keyCount })}</p>
-            <Link href="/account/keys" className={pill}>
+            <Link href="/account/keys" className={soft}>
               {t.settings.manageKeys} →
             </Link>
           </div>
@@ -180,7 +209,7 @@ async function Body({ t }: { t: T }) {
         <Preferences t={t} />
 
         <Card id="danger" title={t.settings.nav.danger} desc={t.settings.dangerDesc} danger>
-          <div className="py-5">
+          <div className="py-4">
             <DeleteAccount email={u.email} hasPassword={hasPassword} />
           </div>
         </Card>
