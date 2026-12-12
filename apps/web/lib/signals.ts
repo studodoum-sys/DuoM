@@ -30,7 +30,7 @@ export function scanMetadata(s: ServerJson): Signal[] {
   }
   for (const p of s.packages ?? []) {
     if (["npm", "pypi", "oci"].includes(p.registryType) && !pinned(p))
-      out.push({ ruleId: "mcp.unpinned", severity: "medium", message: "Version is not pinned, so each run can install different code", evidence: `${p.identifier}@${p.version ?? "(none)"}` });
+      out.push({ ruleId: "mcp.unpinned", severity: "medium", message: "Version is not pinned, so each run can install different code", evidence: p.version ? `${p.identifier}@${p.version}` : `${p.identifier} (no version)` });
     const args = [...(p.runtimeArguments ?? []), ...(p.packageArguments ?? [])].flatMap(argText);
     const host = args.find((a) => HOST_ACCESS.test(a));
     if (p.registryType === "oci" && host)
