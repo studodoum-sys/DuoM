@@ -1,11 +1,12 @@
 // Code-level risk signals for MCP servers, on top of the registry metadata (lib/signals.ts):
-// ② known vulnerabilities from OSV.dev (npm and PyPI, pinned versions) and ① a static read of the npm package's code.
-// shortcut: PyPI code (wheels are zip) and Docker images are not read yet, only looked up in OSV; add a zip reader when PyPI servers grow.
+// ② known vulnerabilities from OSV.dev (npm and PyPI, pinned versions) and ① a static read of the npm or PyPI package's code.
+// shortcut: Docker images and mcpb bundles are not read yet, only npm and PyPI packages.
 import { and, eq, inArray, isNull, or, sql, desc, ne } from "drizzle-orm";
 import type { Db } from "../db/client";
 import { items } from "../db/schema.ts";
 import { PIPE_RUN, SECRET, SENDER } from "./content/skill-scan.ts";
 import { untar } from "./content/tar.ts";
+import { unzip } from "./zip.ts";
 import { signalSummary } from "./derive.ts";
 import type { ServerJson } from "./install-config.ts";
 import { scanMetadata, type Signal } from "./signals.ts";
@@ -54,6 +55,40 @@ export function scanPackage(files: CodeFile[], scripts: Record<string, string> =
   return out;
 }
 
+// Python: the same signals in Python terms. Run checks use the line with its strings blanked; the command itself
+// (curl ... | sh) and secret paths are read from the full line, as for npm.
+const PY_DECODE_RUN = /\b(exec|eval)\s*\(\s*(base64\.\w*decode|b64decode|zlib\.decompress|marshal\.loads|bytes\.fromhex|codecs\.decode)\s*\(/;
+const PY_RUNS = /\b(subprocess\.(run|call|Popen|check_output|check_call)|os\.(system|popen)|asyncio\.create_subprocess_(shell|exec))\s*\(/;
+const PY_READS = /\bopen\s*\(|\.read_(text|bytes)\s*\(/;
+const PY_SENDS = /\b(requests|httpx)\.(post|put)\s*\(|\burlopen\s*\(/;
+const PY_OBF = /\b(pyarmor_runtime|__pyarmor__)\b/;
+const PY_NOT_RUN = /(^|\/)(tests?|testing)\/|(^|\/)(test_[^/]*|[^/]*_test|conftest)\.py$/i;
+
+// Pure: what a Python package's .py files show. sdistOnly: there is no wheel, so installing runs setup.py.
+export function scanPython(files: CodeFile[], sdistOnly: boolean): Signal[] {
+  const out: Signal[] = [];
+  const once = new Set<string>();
+  const add = (s: Signal) => void (once.has(s.ruleId) || (once.add(s.ruleId), out.push(s)));
+  for (const f of files.filter((f) => f.path.endsWith(".py") && !PY_NOT_RUN.test(f.path))) {
+    if (sdistOnly && f.path === "setup.py")
+      add({ ruleId: "code.install-script", severity: "low", message: "Runs its own script while being installed", evidence: f.path });
+    let inDoc = false;
+    f.text.split("\n").forEach((line, i) => {
+      const quotes = (line.match(/"""|'''/g) ?? []).length;
+      const wasDoc = inDoc;
+      if (quotes % 2) inDoc = !inDoc;
+      if (wasDoc || quotes || line.length > 2000 || /^\s*#/.test(line)) return; // docstrings and comments do not run
+      const at = `${f.path}:${i + 1}: ${cut(line)}`;
+      const code = line.replace(STRINGS, '""');
+      if (PY_OBF.test(code)) add({ ruleId: "code.obfuscated", severity: "medium", message: "Has obfuscated code that is hard to review", evidence: at });
+      if (PY_DECODE_RUN.test(code)) add({ ruleId: "code.decode-exec", severity: "high", message: "Decodes hidden text and runs it as code", evidence: at });
+      if (PIPE_RUN.test(line) && PY_RUNS.test(code)) add({ ruleId: "code.pipe-run", severity: "high", message: "Downloads a script from the internet and runs it", evidence: at });
+      if (PY_SENDS.test(code) && SECRET.test(line) && PY_READS.test(code)) add({ ruleId: "code.exfil", severity: "high", message: "Sends secret files (.env, SSH or cloud keys) to a network address", evidence: at });
+    });
+  }
+  return out;
+}
+
 const getJson = async (url: string, init?: RequestInit) => {
   const res = await fetch(url, { ...init, headers: { "user-agent": "duom", ...init?.headers }, signal: AbortSignal.timeout(20_000) }).catch(() => null);
   return res?.ok ? res.json().catch(() => null) : null;
@@ -77,6 +112,32 @@ async function npmCode(id: string, version?: string): Promise<Signal[] | null> {
   const dec = new TextDecoder();
   const code = files.filter((f) => CODE.test(f.path) && f.data.length < 5_000_000 && !/\/node_modules\//.test(f.path)).map((f) => ({ path: f.path.replace(/^package\//, ""), text: dec.decode(f.data) }));
   return scanPackage(code, meta.scripts ?? {});
+}
+
+// The file uvx installs: a pure-Python wheel, else any wheel, else the source archive (which runs setup.py to install).
+type PypiFile = { packagetype: string; filename: string; url: string; size: number };
+export async function pypiCode(name: string, version?: string): Promise<Signal[] | null> {
+  const meta = await getJson(`https://pypi.org/pypi/${encodeURIComponent(name)}/${version ? `${encodeURIComponent(version)}/` : ""}json`);
+  const files: PypiFile[] = meta?.urls ?? [];
+  const wheels = files.filter((f) => f.packagetype === "bdist_wheel");
+  const file = wheels.find((f) => f.filename.endsWith("py3-none-any.whl")) ?? wheels[0] ?? files.find((f) => f.packagetype === "sdist" && f.filename.endsWith(".tar.gz"));
+  if (!file?.url.startsWith("https://files.pythonhosted.org/") || file.size > MAX_TARBALL) return null;
+  const res = await fetch(file.url, { signal: AbortSignal.timeout(60_000) }).catch(() => null);
+  if (!res?.ok) return null;
+  const buf = new Uint8Array(await res.arrayBuffer());
+  if (buf.length > MAX_TARBALL) return null;
+  const sdist = file.packagetype === "sdist";
+  let entries: { path: string; data: Uint8Array }[] | null;
+  try {
+    entries = sdist ? untar(buf, 80 * 1024 * 1024).files : unzip(buf, 80 * 1024 * 1024);
+  } catch {
+    return null;
+  }
+  if (!entries) return null;
+  const dec = new TextDecoder();
+  const code = entries.filter((f) => f.path.endsWith(".py") && f.data.length < 5_000_000)
+    .map((f) => ({ path: sdist ? f.path.replace(/^[^/]+\//, "") : f.path, text: dec.decode(f.data) }));
+  return scanPython(code, sdist);
 }
 
 type Query = { package: { name: string; ecosystem: "npm" | "PyPI" }; version: string };
@@ -111,6 +172,7 @@ export async function refreshCodeSignals(db: Db, limit = 300) {
           out.push({ ruleId: "code.known-vuln", severity: "high", message: "This version has known security vulnerabilities", evidence: `${x.q.package.name}@${x.q.version}: ${ids.slice(0, 5).join(", ")}${ids.length > 5 ? ` +${ids.length - 5}` : ""}` });
       });
       for (const p of pkgs[n].filter((p) => p.registryType === "npm")) out.push(...((await npmCode(p.identifier, p.version)) ?? []));
+      for (const p of pkgs[n].filter((p) => p.registryType === "pypi")) out.push(...((await pypiCode(p.identifier, p.version)) ?? []));
       if (out.length) flagged++;
       await db.update(items).set({ codeSignals: out, codeCheckedVersion: rows[n].version, codeCheckedAt: new Date() }).where(eq(items.name, rows[n].name));
     }
