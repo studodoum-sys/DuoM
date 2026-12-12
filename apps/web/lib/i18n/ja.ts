@@ -320,6 +320,18 @@ export const ja: Dict = {
     pinnedOnly: "バージョンは DuoM がチェックしたものに固定されます。",
     runsOnLabel: "あなたのマシンで実行されるもの",
   },
+  maker: {
+    verified: "メーカー確認済み",
+    verifiedTip: "このサーバーを MCP レジストリに公開した GitHub アカウントが DuoM にログインしました。誰が作ったかを示すもので、安全という意味ではありません。",
+    noteTitle: "メーカーからの回答",
+    edit: "リスクシグナルに回答する",
+    noteHint: "リスクシグナルの下に全員に表示されます。テキストのみ、{n} 文字まで。空にして保存すると削除されます。",
+    notePlaceholder: "例: このシグナルは実行されないテストコードによるものです。",
+    save: "保存",
+    saving: "保存中…",
+    saved: "保存しました。",
+    tooLong: "{n} 文字以内にしてください。",
+  },
   icon: {
     uploading: "アップロード中…",
     upload: "アイコンをアップロード",

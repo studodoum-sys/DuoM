@@ -3,13 +3,14 @@ import { APIError, createAuthMiddleware } from "better-auth/api";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 import { captcha, emailOTP } from "better-auth/plugins";
-import { eq } from "drizzle-orm";
+import { and, eq, isNull, sql } from "drizzle-orm";
 import { headers } from "next/headers";
-import { accountsDbNow, getAccountsDb } from "@/db/client";
+import { accountsDbNow, getAccountsDb, getDb } from "@/db/client";
 import * as schema from "@/db/schema";
 import { emailProblem } from "./email-check.ts";
 import { fmt } from "./i18n/config";
 import { codeMailHtml, mailConfigured, mailT, sendMail } from "./mail";
+import { makerPrefix } from "./maker";
 
 export const githubConfigured = () => !!(process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET);
 export const googleConfigured = () => !!(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
@@ -42,7 +43,8 @@ function create() {
     session: { expiresIn: 30 * 24 * 3600 },
     user: {
       // Self-serve from Settings. Needs the password, or for Google/GitHub-only users a sign-in within the last day.
-      deleteUser: { enabled: true },
+      // Deleting the account takes its maker marks and answers off the servers (lib/maker.ts).
+      deleteUser: { enabled: true, afterDelete: async (u) => setMaker((u as { githubLogin?: string | null }).githubLogin, false).catch((e) => console.error("maker unmark failed", e)) },
       additionalFields: {
         role: { type: "string", defaultValue: "user", input: false },
         githubLogin: { type: "string", required: false, input: false },
@@ -60,6 +62,19 @@ function create() {
       }),
     },
     databaseHooks: {
+      // Signing in with the GitHub account in an io.github.<login>/ name marks those servers maker verified. A catalog
+      // database hiccup must not block sign-in: the next sign-in marks them.
+      session: {
+        create: {
+          after: async (sess) => {
+            const mark = async () => {
+              const [u] = await accountsDbNow().select({ login: schema.user.githubLogin }).from(schema.user).where(eq(schema.user.id, sess.userId));
+              await setMaker(u?.login, true);
+            };
+            await mark().catch((e) => console.error("maker mark failed", e));
+          },
+        },
+      },
       user: {
         update: {
           // Sign-in with Google/GitHub refreshes the picture (and GitHub login) only: a name changed in Settings, and the
@@ -117,6 +132,17 @@ function create() {
       nextCookies(),
     ],
   });
+}
+
+// Sign-in marks every io.github.<login>/ server of that GitHub account maker verified; deleting the account takes the
+// mark and the answers away.
+async function setMaker(login: string | null | undefined, on: boolean) {
+  const prefix = makerPrefix(login);
+  if (!prefix) return;
+  const db = await getDb();
+  const mine = sql`lower(${schema.items.name}) like ${prefix + "%"}`;
+  if (on) await db.update(schema.items).set({ makerVerifiedAt: new Date() }).where(and(mine, isNull(schema.items.makerVerifiedAt)));
+  else await db.update(schema.items).set({ makerVerifiedAt: null, makerNote: null }).where(mine);
 }
 
 let auth: ReturnType<typeof create> | undefined;

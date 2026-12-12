@@ -8,9 +8,10 @@ import { items } from "@/db/schema";
 import { getSession } from "@/lib/auth";
 import { resolveIcon, storeIcon } from "@/lib/icons";
 import { sniff } from "@/lib/image";
-import { LOCALES } from "@/lib/i18n/config";
+import { fmt, LOCALES } from "@/lib/i18n/config";
 import { actionT } from "@/lib/i18n/server";
 import { canEditServer } from "@/lib/permissions";
+import { cleanNote, NOTE_MAX } from "@/lib/maker";
 
 export type IconState = { error?: string; ok?: string };
 const MAX = 1024 * 1024;
@@ -60,4 +61,18 @@ export async function resetIcon(_: IconState, form: FormData): Promise<IconState
   refresh(name);
   revalidateCatalog();
   return { ok: found ? t.icon.backToAuto : t.icon.noAuto };
+}
+
+// The maker's answer to the risk signals (lib/maker.ts). The same people who may change the icon: the maker, or an admin
+// clearing an answer that should not be there.
+export async function saveNote(_: IconState, form: FormData): Promise<IconState> {
+  const t = await actionT();
+  const name = String(form.get("name") ?? "");
+  const e = await editable(name);
+  if ("error" in e) return { error: e.error };
+  const note = cleanNote(form.get("note"));
+  if (note === undefined) return { error: fmt(t.maker.tooLong, { n: NOTE_MAX }) };
+  await e.db.update(items).set({ makerNote: note }).where(eq(items.name, name));
+  refresh(name);
+  return { ok: t.maker.saved };
 }

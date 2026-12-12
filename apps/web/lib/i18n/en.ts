@@ -300,6 +300,18 @@ export const en = {
     pinnedOnly: "The version is pinned to the one DuoM checked.",
     runsOnLabel: "What runs on your machine",
   },
+  maker: {
+    verified: "Maker verified",
+    verifiedTip: "The GitHub account that published this server to the MCP registry has signed in to DuoM. It says who made it, not that it is safe.",
+    noteTitle: "From the maker",
+    edit: "Answer the risk signals",
+    noteHint: "Shown to everyone under the risk signals. Plain text, up to {n} characters. Leave it empty to remove it.",
+    notePlaceholder: "For example: this signal comes from test code that never runs.",
+    save: "Save",
+    saving: "Saving…",
+    saved: "Saved.",
+    tooLong: "Keep it to {n} characters.",
+  },
   icon: {
     uploading: "Uploading…",
     upload: "Upload icon",

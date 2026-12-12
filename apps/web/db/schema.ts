@@ -66,6 +66,9 @@ export const items = pgTable(
     popularity: real().notNull().default(0),
     popularityCheckedAt: timestamp({ withTimezone: true }),
     duomInstalls: integer().notNull().default(0), // installs and starts through the DuoM CLI, counted without who (app/api/v1/install)
+    // Maker (lib/maker.ts): set when the GitHub account in an io.github.<login>/ name signs in to DuoM; sync keeps both.
+    makerVerifiedAt: timestamp({ withTimezone: true }),
+    makerNote: text(), // the maker's answer to the risk signals, plain text, 500 characters at most
   },
   (t) => [
     index("servers_popularity_index").on(t.popularity),

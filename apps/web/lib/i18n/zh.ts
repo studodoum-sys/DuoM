@@ -320,6 +320,18 @@ export const zh: Dict = {
     pinnedOnly: "版本固定为 DuoM 检查过的版本。",
     runsOnLabel: "在你电脑上运行的内容",
   },
+  maker: {
+    verified: "创作者已确认",
+    verifiedTip: "将此服务器发布到 MCP 注册表的 GitHub 账号已登录 DuoM。这只说明是谁制作的，并不代表它安全。",
+    noteTitle: "创作者回复",
+    edit: "回应风险信号",
+    noteHint: "会显示在风险信号下方，所有人可见。纯文本，最多 {n} 个字符。留空保存即可删除。",
+    notePlaceholder: "例如：这个信号来自从不运行的测试代码。",
+    save: "保存",
+    saving: "保存中…",
+    saved: "已保存。",
+    tooLong: "请控制在 {n} 个字符以内。",
+  },
   icon: {
     uploading: "上传中…",
     upload: "上传图标",

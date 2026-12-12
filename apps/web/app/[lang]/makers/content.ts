@@ -64,12 +64,13 @@ const en: MakersContent = {
   ],
   nowTitle: "What you can do today",
   now: [
+    "Sign in with the GitHub account that published a server under io.github.<your login>/…: its page gets a Maker verified mark, and you can answer its risk signals there.",
     "Change your server's icon: sign in with GitHub, open a server under io.github.<your login>/… and upload (PNG, JPEG or WebP, 1 MB max).",
     "Fix wrong information at the source (server.json or SKILL.md). DuoM follows at the next sync.",
     "Report a wrong risk signal, or ask to have your item taken down, from the report page.",
   ],
   soonTitle: "Coming with maker accounts",
-  soon: ["Verified badge for items under your own domain", "Screenshots and a longer page", "Answer the risk signals on your page", "See install counts", "Add your skill repository yourself"],
+  soon: ["Verified badge for items under your own domain", "Screenshots and a longer page", "See install counts", "Add your skill repository yourself"],
   joinTitle: "Join the maker waitlist",
 };
 
@@ -122,12 +123,13 @@ const ko: MakersContent = {
   ],
   nowTitle: "지금 할 수 있는 것",
   now: [
+    "io.github.<내 아이디>/… 서버를 올린 GitHub 계정으로 로그인하세요. 서버 페이지에 '제작자 확인됨'이 붙고, 거기서 위험 신호에 답할 수 있어요.",
     "서버 아이콘 바꾸기: GitHub로 로그인한 뒤 io.github.<내 아이디>/… 서버 페이지에서 올리면 돼요 (PNG, JPEG, WebP, 1MB 이하).",
     "잘못된 정보는 원본(server.json이나 SKILL.md)에서 고치세요. 다음 동기화 때 DuoM에도 반영돼요.",
     "위험 신호가 틀렸거나 내 항목을 내리고 싶으면 신고 페이지에서 알려 주세요.",
   ],
   soonTitle: "제작자 계정과 함께 나올 것",
-  soon: ["내 도메인으로 올린 항목에 인증 배지", "스크린샷과 더 긴 소개 페이지", "내 페이지의 위험 신호에 답변", "설치 수 확인", "스킬 저장소 직접 추가"],
+  soon: ["내 도메인으로 올린 항목에 인증 배지", "스크린샷과 더 긴 소개 페이지", "설치 수 확인", "스킬 저장소 직접 추가"],
   joinTitle: "제작자 대기 명단",
 };
 
@@ -171,12 +173,13 @@ const ja: MakersContent = {
   ],
   nowTitle: "今できること",
   now: [
+    "io.github.<ログイン名>/… のサーバーを公開した GitHub アカウントでログインしてください。サーバーページに「メーカー確認済み」が付き、そこでリスクシグナルに回答できます。",
     "サーバーのアイコン変更: GitHub でログインし、io.github.<ログイン名>/… のサーバーページからアップロード（PNG・JPEG・WebP、1 MB まで）。",
     "誤った情報は元（server.json や SKILL.md）で直してください。次の同期で DuoM にも反映されます。",
     "リスクシグナルの誤りや掲載取り下げは、報告ページからお知らせください。",
   ],
   soonTitle: "メーカーアカウントで追加予定",
-  soon: ["自分のドメインの作品に認証バッジ", "スクリーンショットと詳しい紹介ページ", "リスクシグナルへの回答", "インストール数の確認", "スキルリポジトリを自分で追加"],
+  soon: ["自分のドメインの作品に認証バッジ", "スクリーンショットと詳しい紹介ページ", "インストール数の確認", "スキルリポジトリを自分で追加"],
   joinTitle: "メーカー向けウェイトリスト",
 };
 
@@ -220,12 +223,13 @@ const zh: MakersContent = {
   ],
   nowTitle: "现在可以做的",
   now: [
+    "用发布 io.github.<你的用户名>/… 服务器的 GitHub 账号登录：服务器页面会显示“创作者已确认”，你还可以在那里回应风险信号。",
     "更换服务器图标：用 GitHub 登录，打开 io.github.<你的用户名>/… 的服务器页面上传（PNG、JPEG、WebP，最大 1 MB）。",
     "错误信息请在源头（server.json 或 SKILL.md）修改，下次同步时 DuoM 会跟进。",
     "风险信号有误或想下架作品，请通过举报页面告诉我们。",
   ],
   soonTitle: "随创作者账号推出",
-  soon: ["自有域名作品的认证徽章", "截图和更完整的介绍页", "回应页面上的风险信号", "查看安装数", "自行添加技能仓库"],
+  soon: ["自有域名作品的认证徽章", "截图和更完整的介绍页", "查看安装数", "自行添加技能仓库"],
   joinTitle: "创作者候补名单",
 };
 

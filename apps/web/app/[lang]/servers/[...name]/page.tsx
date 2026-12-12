@@ -22,6 +22,7 @@ import { isBot } from "@/lib/bot";
 import { canEditServer } from "@/lib/permissions";
 import { getReadme, readmeBase } from "@/lib/readme";
 import { IconEditor } from "./icon-editor";
+import { NoteEditor } from "./note-editor";
 import { InstallPanel } from "./install-tabs";
 import { CachedReadme as Readme } from "./readme";
 
@@ -61,6 +62,13 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
   const canEdit = canEditServer(session?.user as { role?: string; githubLogin?: string } | undefined, s.name);
 
   const owner = website ?? repo;
+  // Only an answer from a verified maker is shown as theirs (an admin can only clear one).
+  const makerNote = s.makerVerifiedAt && s.makerNote && (
+    <div className="rounded-card border border-line bg-surface p-4">
+      <h2 className="mb-1 text-[13px] font-semibold">{t.maker.noteTitle}</h2>
+      <p className="whitespace-pre-line break-words text-[13px] text-muted">{s.makerNote}</p>
+    </div>
+  );
   const meta: [string, React.ReactNode][] = [
     [t.item.metaCategory, t.categories[s.category]],
     [t.item.metaRuns, s.kinds.map(runLabel).join(", ")],
@@ -113,6 +121,14 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
               ) : (
                 <span>{s.ownerName}</span>
               )}
+              {s.makerVerifiedAt && (
+                <span className="flex items-center gap-1 text-fg" title={t.maker.verifiedTip}>
+                  <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                    <path d="m3.5 8.5 3 3 6-7" />
+                  </svg>
+                  {t.maker.verified}
+                </span>
+              )}
               {repo && website && (
                 <a href={repo} {...ext} className="hover:text-fg">
                   {t.item.repository}
@@ -126,12 +142,13 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
         </div>
         <Description s={s} t={t} />
         {canEdit && <IconEditor name={s.name} uploaded={s.iconSource === "upload"} />}
+        {canEdit && <NoteEditor name={s.name} note={s.makerNote} />}
       </header>
 
       <div className="grid gap-8 md:grid-cols-[1fr_300px]">
         <section className="min-w-0 space-y-3">
           {/* Phones: the aside comes after a long README, so the signals are shown before install here instead. */}
-          <div className="pb-5 md:hidden">
+          <div className="space-y-4 pb-5 md:hidden">
   <SignalsPanel
               signals={s.signals}
               count={s.signalCount}
@@ -141,6 +158,7 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
               codeRead={s.codeRead}
               note={t.signals.noteMcp}
             />
+            {makerNote}
           </div>
           <h2 className="text-[17px] font-semibold">{t.item.install}</h2>
           {options.length ? (
@@ -164,7 +182,7 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
 
         <aside className="min-w-0 space-y-4">
           <BundleButton item={{ name: s.name, title: s.title, type: s.type, level: s.signalLevel }} />
-          <div className="hidden md:block">
+          <div className="hidden space-y-4 md:block">
   <SignalsPanel
               signals={s.signals}
               count={s.signalCount}
@@ -174,6 +192,7 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
               codeRead={s.codeRead}
               note={t.signals.noteMcp}
             />
+            {makerNote}
           </div>
           <div className="rounded-card border border-line bg-surface p-4">
             <h2 className="mb-3 text-[13px] font-semibold">{t.item.details}</h2>

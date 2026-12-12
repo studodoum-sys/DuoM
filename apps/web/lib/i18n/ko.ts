@@ -320,6 +320,18 @@ export const ko: Dict = {
     pinnedOnly: "버전은 DuoM이 검사한 버전으로 고정돼요.",
     runsOnLabel: "내 컴퓨터에서 실행되는 것",
   },
+  maker: {
+    verified: "제작자 확인됨",
+    verifiedTip: "MCP 레지스트리에 이 서버를 올린 GitHub 계정이 DuoM에 로그인했어요. 누가 만들었는지를 알려 줄 뿐, 안전하다는 뜻은 아니에요.",
+    noteTitle: "제작자 답변",
+    edit: "위험 신호에 답하기",
+    noteHint: "위험 신호 아래에 모두에게 보여요. 글자만, {n}자까지 쓸 수 있어요. 비우고 저장하면 지워져요.",
+    notePlaceholder: "예: 이 신호는 실행되지 않는 테스트 코드에서 나온 거예요.",
+    save: "저장",
+    saving: "저장하는 중…",
+    saved: "저장했어요.",
+    tooLong: "{n}자 이하로 써 주세요.",
+  },
   icon: {
     uploading: "올리는 중…",
     upload: "아이콘 올리기",
