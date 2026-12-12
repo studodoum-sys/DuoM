@@ -18,7 +18,7 @@ export async function Legal({ title, updated, children }: { title: string; updat
     return cloneElement(el, { id, className: "scroll-mt-16 lg:scroll-mt-6" });
   });
   return (
-    <div className="grid gap-10 pt-4 lg:grid-cols-[220px_1fr]">
+    <div className="grid grid-cols-1 gap-10 pt-4 lg:grid-cols-[220px_1fr]">
       <div className="lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:self-start lg:overflow-y-auto">{toc.length > 0 && <DocsToc items={toc} />}</div>
       <article className="max-w-3xl space-y-4 text-[15px] leading-7 [&_h2]:pt-8 [&_h2]:text-xl [&_h2]:font-semibold [&_h3]:pt-2 [&_h3]:text-[15px] [&_h3]:font-semibold [&_li]:ml-5 [&_li]:list-disc [&_li]:text-muted [&_li+li]:mt-1.5 [&_p]:text-muted [&_strong]:text-fg [&_code]:rounded [&_code]:bg-surface [&_code]:px-1 [&_code]:font-mono [&_code]:text-[13px] [&_code]:text-fg [&_table]:w-full [&_table]:border-collapse [&_table]:text-[13px] [&_td]:border [&_td]:border-line [&_td]:px-3 [&_td]:py-2 [&_td]:align-top [&_td]:text-muted [&_th]:border [&_th]:border-line [&_th]:bg-surface [&_th]:px-3 [&_th]:py-2 [&_th]:text-left [&_th]:font-medium">
         <header className="space-y-2">

@@ -68,7 +68,7 @@ export function DocsToc({ items }: { items: [id: string, label: string][] }) {
               <a
                 href={`#${id}`}
                 data-chip={id}
-                className={`press block whitespace-nowrap rounded-full border px-3 py-1 ${active === id ? "border-fg text-fg" : "border-line text-muted"}`}
+                className={`press block whitespace-nowrap rounded-full border px-3 py-2 ${active === id ? "border-fg text-fg" : "border-line text-muted"}`}
               >
                 {label}
               </a>

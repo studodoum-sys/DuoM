@@ -130,6 +130,18 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
 
       <div className="grid gap-8 md:grid-cols-[1fr_300px]">
         <section className="min-w-0 space-y-3">
+          {/* Phones: the aside comes after a long README, so the signals are shown before install here instead. */}
+          <div className="pb-5 md:hidden">
+  <SignalsPanel
+              signals={s.signals}
+              count={s.signalCount}
+              level={s.signalLevel}
+              type="mcp"
+              kinds={s.kinds}
+              codeRead={s.codeRead}
+              note={t.signals.noteMcp}
+            />
+          </div>
           <h2 className="text-[17px] font-semibold">{t.item.install}</h2>
           {options.length ? (
             <InstallPanel options={options} highSignals={highSignals} />
@@ -152,15 +164,17 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
 
         <aside className="min-w-0 space-y-4">
           <BundleButton item={{ name: s.name, title: s.title, type: s.type, level: s.signalLevel }} />
-          <SignalsPanel
-            signals={s.signals}
-            count={s.signalCount}
-            level={s.signalLevel}
-            type="mcp"
-            kinds={s.kinds}
-            codeRead={s.codeRead}
-            note={t.signals.noteMcp}
-          />
+          <div className="hidden md:block">
+  <SignalsPanel
+              signals={s.signals}
+              count={s.signalCount}
+              level={s.signalLevel}
+              type="mcp"
+              kinds={s.kinds}
+              codeRead={s.codeRead}
+              note={t.signals.noteMcp}
+            />
+          </div>
           <div className="rounded-card border border-line bg-surface p-4">
             <h2 className="mb-3 text-[13px] font-semibold">{t.item.details}</h2>
             <dl className="space-y-2.5 text-[13px]">

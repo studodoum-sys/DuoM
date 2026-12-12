@@ -48,7 +48,7 @@ export function BundleButton({ item, small = false }: { item: BundleItem; small?
           aria-pressed={inIt}
           aria-label={label}
           title={full ? fmt(t.bundle.full, { n: BUNDLE_MAX }) : label}
-          className="press flex h-9 w-9 items-center justify-center rounded-full aria-disabled:opacity-40 focus-visible:outline-none"
+          className="press flex h-11 w-11 items-center justify-center rounded-full md:h-9 md:w-9 aria-disabled:opacity-40 focus-visible:outline-none"
         >
           <span
             className={`flex h-6 w-6 items-center justify-center rounded-full border transition-colors ${inIt ? "border-fg bg-fg text-bg" : "border-line text-muted/70 group-hover:border-muted/70 group-hover:text-fg"} [button:focus-visible>&]:ring-2 [button:focus-visible>&]:ring-accent`}
