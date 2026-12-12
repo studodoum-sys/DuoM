@@ -57,6 +57,7 @@ export const items = pgTable(
     codeSignals: jsonb().$type<Signal[]>(),
     codeCheckedVersion: text(),
     codeCheckedAt: timestamp({ withTimezone: true }),
+    codeRead: boolean(), // the last code check could read the package code; false: remote-only excluded, Docker, a binary or a failed download
     // Popularity (lib/popularity.ts)
     stars: integer(),
     weeklyDownloads: integer(),

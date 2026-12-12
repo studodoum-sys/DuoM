@@ -116,7 +116,7 @@ export const zh: Dict = {
     badgeTip: "基于注册表信息、已知漏洞和 npm、PyPI 包代码。",
     noSignalsSkillTip: "技能文件中未发现风险信号。这并不代表绝对安全。",
     codeUnknown: "无法查看代码",
-    codeUnknownTip: "远程服务器运行在作者的机器上,无法检查其代码。",
+    codeUnknownTip: "未能检查此服务器的代码:它运行在作者的机器上、以 Docker 镜像或可执行文件发布,或无法下载其软件包。",
     official: "官方",
     officialTip: "由产品背后的公司直接提供。",
     domainTip: "域名已验证:注册表已确认该命名空间拥有此域名。",

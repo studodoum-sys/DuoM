@@ -1,12 +1,13 @@
 // Code-level risk signals for MCP servers, on top of the registry metadata (lib/signals.ts):
 // ② known vulnerabilities from OSV.dev (npm and PyPI, pinned versions) and ① a static read of the npm or PyPI package's code.
-// shortcut: Docker images and mcpb bundles are not read yet, only npm and PyPI packages.
+// shortcut: Docker images (whole OS layers) are not read; their servers show "code not visible".
 import { and, eq, inArray, isNull, or, sql, desc, ne } from "drizzle-orm";
 import type { Db } from "../db/client";
 import { items } from "../db/schema.ts";
 import { PIPE_RUN, SECRET, SENDER } from "./content/skill-scan.ts";
 import { untar } from "./content/tar.ts";
 import { unzip } from "./zip.ts";
+import { createHash } from "node:crypto";
 import { signalSummary } from "./derive.ts";
 import type { ServerJson } from "./install-config.ts";
 import { scanMetadata, type Signal } from "./signals.ts";
@@ -140,6 +141,27 @@ export async function pypiCode(name: string, version?: string): Promise<Signal[]
   return scanPython(code, sdist);
 }
 
+// An MCP bundle (.mcpb) is a zip of the server and its dependencies, from a GitHub or GitLab release. Only the server's own
+// JavaScript or Python is read (dependencies are other packages); a bundle of native binaries has nothing to read: null.
+const MAX_BUNDLE = 50 * 1024 * 1024;
+const BUNDLED_DEPS = /(^|\/)(node_modules|site-packages|lib\/python[\d.]+|vendor|\.venv|venv)\//;
+export async function mcpbCode(url: string, sha256?: string): Promise<Signal[] | null> {
+  if (!/^https:\/\/(github\.com|gitlab\.com)\//.test(url)) return null;
+  const res = await fetch(url, { signal: AbortSignal.timeout(120_000) }).catch(() => null);
+  if (!res?.ok || Number(res.headers.get("content-length") ?? 0) > MAX_BUNDLE) return null;
+  const buf = new Uint8Array(await res.arrayBuffer());
+  if (buf.length > MAX_BUNDLE) return null;
+  if (sha256 && createHash("sha256").update(buf).digest("hex") !== sha256.toLowerCase()) return null; // not the file the registry lists
+  const entries = unzip(buf, 300 * 1024 * 1024);
+  if (!entries) return null;
+  const dec = new TextDecoder();
+  const own = entries.filter((f) => !BUNDLED_DEPS.test(f.path) && f.data.length < 5_000_000);
+  const js = own.filter((f) => CODE.test(f.path)).map((f) => ({ path: f.path, text: dec.decode(f.data) }));
+  const py = own.filter((f) => f.path.endsWith(".py")).map((f) => ({ path: f.path, text: dec.decode(f.data) }));
+  if (!js.length && !py.length) return null;
+  return [...scanPackage(js), ...scanPython(py, false)];
+}
+
 type Query = { package: { name: string; ecosystem: "npm" | "PyPI" }; version: string };
 // One batch call for many packages; each answer lists the vulnerability ids affecting that exact version.
 export async function osvBatch(queries: Query[]): Promise<(string[] | null)[]> {
@@ -154,7 +176,7 @@ const ECO = { npm: "npm", pypi: "PyPI" } as const;
 
 // One batch: the most popular MCP servers whose current version was not checked yet. Call until `remaining` is 0.
 export async function refreshCodeSignals(db: Db, limit = 300) {
-  const due = and(eq(items.type, "mcp"), isNull(items.hiddenAt), sql`${items.kinds} && array['npm','pypi']::text[]`,
+  const due = and(eq(items.type, "mcp"), isNull(items.hiddenAt), sql`not ${items.kinds} <@ array['remote']::text[]`,
     or(isNull(items.codeCheckedVersion), ne(items.codeCheckedVersion, items.version)));
   const rows = await db.select({ name: items.name, version: items.version, serverJson: items.serverJson }).from(items).where(due).orderBy(desc(items.popularity)).limit(limit);
   const pkgs = rows.map((r) => (r.serverJson?.packages ?? []).filter((p) => p.registryType === "npm" || p.registryType === "pypi"));
@@ -171,10 +193,16 @@ export async function refreshCodeSignals(db: Db, limit = 300) {
         if (x.i === n && ids?.length)
           out.push({ ruleId: "code.known-vuln", severity: "high", message: "This version has known security vulnerabilities", evidence: `${x.q.package.name}@${x.q.version}: ${ids.slice(0, 5).join(", ")}${ids.length > 5 ? ` +${ids.length - 5}` : ""}` });
       });
-      for (const p of pkgs[n].filter((p) => p.registryType === "npm")) out.push(...((await npmCode(p.identifier, p.version)) ?? []));
-      for (const p of pkgs[n].filter((p) => p.registryType === "pypi")) out.push(...((await pypiCode(p.identifier, p.version)) ?? []));
+      // codeRead: some package's own code was actually read. Docker, nuget, cargo and failed downloads leave it false.
+      let read = false;
+      const take = (s: Signal[] | null) => void (s && ((read = true), out.push(...s)));
+      for (const p of pkgs[n].filter((p) => p.registryType === "npm")) take(await npmCode(p.identifier, p.version));
+      for (const p of pkgs[n].filter((p) => p.registryType === "pypi")) take(await pypiCode(p.identifier, p.version));
+      // Platform builds of one bundle hold the same code: the first is enough.
+      const bundle = (rows[n].serverJson?.packages ?? []).find((p) => p.registryType === "mcpb");
+      if (bundle) take(await mcpbCode(bundle.identifier, (bundle as { fileSha256?: string }).fileSha256));
       if (out.length) flagged++;
-      await db.update(items).set({ codeSignals: out, codeCheckedVersion: rows[n].version, codeCheckedAt: new Date() }).where(eq(items.name, rows[n].name));
+      await db.update(items).set({ codeSignals: out, codeCheckedVersion: rows[n].version, codeCheckedAt: new Date(), codeRead: read }).where(eq(items.name, rows[n].name));
     }
   }));
   await mergeCodeSignals(db, rows.map((r) => r.name));

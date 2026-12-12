@@ -116,7 +116,7 @@ export const en = {
     badgeTip: "Based on registry metadata, known vulnerabilities and npm and PyPI package code.",
     noSignalsSkillTip: "No risk signals in the skill's files. Not a safety guarantee.",
     codeUnknown: "code not visible",
-    codeUnknownTip: "A remote server runs on its maker's machines, so its code can't be checked.",
+    codeUnknownTip: "DuoM could not read this server's code: it runs on its maker's machines, ships as a Docker image or a binary, or its package could not be downloaded.",
     official: "Official",
     officialTip: "Made by the company behind the product.",
     domainTip: "Domain verified: the registry confirmed this namespace owns the domain.",

@@ -158,6 +158,7 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
             level={s.signalLevel}
             type="mcp"
             kinds={s.kinds}
+            codeRead={s.codeRead}
             note={t.signals.noteMcp}
           />
           <div className="rounded-card border border-line bg-surface p-4">

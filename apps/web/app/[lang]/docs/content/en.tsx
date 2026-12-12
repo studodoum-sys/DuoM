@@ -202,7 +202,7 @@ export const en: DocsContent = {
         <Table
           head={["Type", "What DuoM checks"]}
           rows={[
-            ["MCP server", "Registry metadata: plain-HTTP remotes, unpinned versions, Docker access to your whole machine, secrets written into config, no source repository. Known vulnerabilities, and for npm and PyPI packages the package code itself (install scripts, hidden code that runs, piped downloads, secret uploads). Docker images, mcpb bundles and remote servers are not code-checked."],
+            ["MCP server", "Registry metadata: plain-HTTP remotes, unpinned versions, Docker access to your whole machine, secrets written into config, no source repository. Known vulnerabilities, and for npm, PyPI and mcpb packages the server's own code (install scripts, hidden code that runs, piped downloads, secret uploads). Docker images, binaries and remote servers show 'code not visible'."],
             [
               "Skill",
               "Every file of the skill: invisible characters that hide text (skill.hidden-text), instructions hidden in HTML comments, sending secret files or keys to a web address (skill.exfil-instruction), downloading and running code (skill.remote-exec), and whether it ships scripts (skill.scripts).",

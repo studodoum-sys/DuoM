@@ -138,7 +138,7 @@ export async function ItemDetail({ name: pending }: { name: Promise<string> }) {
                                 </div>
                                 {c.notes && (
                                   <span className="hidden shrink-0 text-[12px] sm:inline">
-                                    <SignalBadge count={r.signalCount} level={r.signalLevel} type={r.type} kinds={r.kinds} />
+                                    <SignalBadge count={r.signalCount} level={r.signalLevel} type={r.type} kinds={r.kinds} codeRead={r.codeRead} />
                                   </span>
                                 )}
                                 <span className="rounded border border-line px-1.5 text-[11px] leading-[18px] text-muted">{t.card.types[r.type]}</span>

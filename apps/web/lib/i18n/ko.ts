@@ -116,7 +116,7 @@ export const ko: Dict = {
     badgeTip: "레지스트리 정보, 알려진 취약점, npm·PyPI 패키지 코드 기준이에요.",
     noSignalsSkillTip: "스킬 파일에서 위험 신호를 찾지 못했어요. 안전을 보장하는 것은 아니에요.",
     codeUnknown: "코드 확인 불가",
-    codeUnknownTip: "원격 서버는 제작자의 서버에서 돌아가서 코드를 확인할 수 없어요.",
+    codeUnknownTip: "이 서버의 코드는 확인하지 못했어요. 제작자의 서버에서 돌아가거나, Docker 이미지나 실행 파일로 배포되거나, 패키지를 받지 못했어요.",
     official: "공식",
     officialTip: "제품을 만든 회사가 직접 제공해요.",
     domainTip: "도메인 확인됨: 레지스트리가 이 네임스페이스의 도메인 소유를 확인했어요.",

@@ -181,7 +181,7 @@ export const zh: DocsContent = {
         <Table
           head={["类型", "DuoM 检查什么"]}
           rows={[
-            ["MCP 服务器", "注册表元数据:明文 HTTP 远程地址、未固定的版本、可访问整台机器的 Docker、写入配置的密钥、没有源码仓库。已知漏洞；npm 和 PyPI 包还会检查代码本身(安装脚本、隐藏执行的代码、下载即执行、发送密钥文件)。Docker 镜像、mcpb 包和远程服务器不检查代码。"],
+            ["MCP 服务器", "注册表元数据:明文 HTTP 远程地址、未固定的版本、可访问整台机器的 Docker、写入配置的密钥、没有源码仓库。已知漏洞；npm、PyPI 和 mcpb 包还会检查服务器自身的代码(安装脚本、隐藏执行的代码、下载即执行、发送密钥文件)。Docker 镜像、可执行文件和远程服务器显示“无法查看代码”。"],
             [
               "技能",
               "技能的每个文件:隐藏文字的不可见字符(skill.hidden-text)、藏在 HTML 注释里的指令、把密钥文件或密钥发送到网址(skill.exfil-instruction)、下载并运行代码(skill.remote-exec),以及是否附带脚本(skill.scripts)。",

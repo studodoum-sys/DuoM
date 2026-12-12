@@ -40,18 +40,18 @@ export function ServerIcon({ icon, name, title, size = 40 }: { icon: string | nu
   );
 }
 
-// A remote-only server runs on its maker's machines: there is no package whose code anyone could check.
+// No code was read: a remote-only server runs on its maker's machines; codeRead false is a Docker image, a binary or a failed download.
 const remoteOnly = (kinds: string[] | null | undefined) => !!kinds?.length && kinds.every((k) => k === "remote");
 
 // Never reads as a safety stamp: no signals is grey text with what was (and wasn't) checked in its tooltip.
 // Signals keep the severity tokens, shape as well as color (⬣ high, ▲ medium, ● low).
-export function SignalBadge({ count, level, type = "mcp", kinds }: { count: number; level: string | null; type?: string; kinds?: string[] | null }) {
+export function SignalBadge({ count, level, type = "mcp", kinds, codeRead }: { count: number; level: string | null; type?: string; kinds?: string[] | null; codeRead?: boolean | null }) {
   const { t } = useI18n();
   if (!count)
     return (
       <span className="text-muted" title={type === "skill" ? t.card.noSignalsSkillTip : t.card.noSignalsTip}>
         {t.card.noSignals}
-        {type === "mcp" && remoteOnly(kinds) && <span title={t.card.codeUnknownTip}> · {t.card.codeUnknown}</span>}
+        {type === "mcp" && (remoteOnly(kinds) || codeRead === false) && <span title={t.card.codeUnknownTip}> · {t.card.codeUnknown}</span>}
       </span>
     );
   const [color, shape, word] =
