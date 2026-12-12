@@ -35,9 +35,9 @@ function create() {
       ...(githubConfigured() && { github: {
         clientId: process.env.GITHUB_CLIENT_ID ?? "",
         clientSecret: process.env.GITHUB_CLIENT_SECRET ?? "",
-        // Login and picture kept current on every sign-in, since GitHub usernames and avatars can change.
+        // Picture kept current on every sign-in. The login is not taken from here: better-auth drops profile values for
+        // input: false fields, and githubLogin must stay one users cannot set. The session hook below looks it up.
         overrideUserInfoOnSignIn: true,
-        mapProfileToUser: (profile) => ({ githubLogin: profile.login }),
       } }),
     },
     session: { expiresIn: 30 * 24 * 3600 },
@@ -62,14 +62,18 @@ function create() {
       }),
     },
     databaseHooks: {
-      // Signing in with the GitHub account in an io.github.<login>/ name marks those servers maker verified. A catalog
-      // database hiccup must not block sign-in: the next sign-in marks them.
+      // Signing in with a linked GitHub account stores its current login and marks its io.github.<login>/ servers maker verified. A GitHub or
+      // database hiccup must not block sign-in: the next sign-in tries again.
       session: {
         create: {
           after: async (sess) => {
             const mark = async () => {
-              const [u] = await accountsDbNow().select({ login: schema.user.githubLogin }).from(schema.user).where(eq(schema.user.id, sess.userId));
-              await setMaker(u?.login, true);
+              const db = accountsDbNow();
+              const [gh] = await db.select({ id: schema.account.accountId }).from(schema.account).where(and(eq(schema.account.userId, sess.userId), eq(schema.account.providerId, "github")));
+              const login = gh && (await githubLoginOf(gh.id));
+              if (!login) return;
+              await db.update(schema.user).set({ githubLogin: login }).where(eq(schema.user.id, sess.userId));
+              await setMaker(login, true);
             };
             await mark().catch((e) => console.error("maker mark failed", e));
           },
@@ -77,7 +81,7 @@ function create() {
       },
       user: {
         update: {
-          // Sign-in with Google/GitHub refreshes the picture (and GitHub login) only: a name changed in Settings, and the
+          // Sign-in with Google/GitHub refreshes the picture only: a name changed in Settings, and the
           // sign-in email, stay as they are.
           before: async (data, ctx) => {
             if (!ctx?.path?.startsWith("/callback")) return;
@@ -132,6 +136,18 @@ function create() {
       nextCookies(),
     ],
   });
+}
+
+// The current login of a GitHub account, by its numeric id (ids never change; logins can).
+async function githubLoginOf(id: string) {
+  if (!/^\d{1,12}$/.test(id)) return null;
+  const token = process.env.GITHUB_TOKEN;
+  const res = await fetch(`https://api.github.com/user/${id}`, {
+    headers: { "user-agent": "duom", accept: "application/vnd.github+json", ...(token && { authorization: `Bearer ${token}` }) },
+    signal: AbortSignal.timeout(5000),
+  });
+  const login = res.ok ? ((await res.json()) as { login?: unknown }).login : null;
+  return typeof login === "string" ? login : null;
 }
 
 // Sign-in marks every io.github.<login>/ server of that GitHub account maker verified; deleting the account takes the
