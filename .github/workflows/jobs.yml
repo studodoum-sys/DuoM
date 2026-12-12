@@ -79,6 +79,8 @@ jobs:
           fi
           # Descriptions are translated into Korean only (about 30 minutes a day); the site's interface stays in four languages.
           if [ -n "$ai" ]; then here translate-ko 6; else drain "translate?lang=ko" 1; fi
+          # READMEs for the pages in the sitemap: crawlers never fetch one, so without this they index a single line. Daily, ~30 s a round.
+          if [ -n "$db" ]; then here readme 30; fi
           # Jobs run here changed the database behind the site's cache: clear it (and keep the accounts database awake).
           site revalidate
           [ -z "$fail" ] || { echo "failed:$fail"; exit 1; }

@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, asc, eq, gte, isNull, lt, or, sql } from "drizzle-orm";
 import { after } from "next/server";
 import { getDb } from "@/db/client";
 import { items } from "@/db/schema";
@@ -19,13 +19,12 @@ export function readmeBase(repoUrl: string | null, subfolder?: string) {
   };
 }
 
-// All spellings at once, first one in this order wins: a repo without a README costs one round trip, not five.
+const get = (url: string) => fetch(url, { signal: AbortSignal.timeout(5000) }).then((r) => (r.ok ? r.text() : null), () => null);
+// README.md first (nearly every repo), then the other spellings at once: one request for most repos, two round trips at most.
 async function fetchReadme(raw: string) {
-  const res = await Promise.all(
-    ["README.md", "readme.md", "Readme.md", "README.MD", "README"].map((f) =>
-      fetch(raw + f, { signal: AbortSignal.timeout(5000) }).then((r) => (r.ok ? r.text() : null), () => null),
-    ),
-  );
+  const first = await get(raw + "README.md");
+  if (first !== null) return first.slice(0, MAX);
+  const res = await Promise.all(["readme.md", "Readme.md", "README.MD", "README"].map((f) => get(raw + f)));
   return res.find((t) => t !== null)?.slice(0, MAX) ?? null;
 }
 
@@ -46,4 +45,27 @@ export async function getReadme(s: { name: string; repoUrl: string | null; readm
   if (!s.readmeFetchedAt) return refresh();
   after(() => refresh().catch(() => {}));
   return s.readmeMd;
+}
+
+// Daily job (GitHub Actions, not Vercel): READMEs for the server pages in the sitemap, so crawlers, who never trigger a
+// fetch, see the README and not one line. Never-fetched first, then copies older than a week. Call until remaining is 0.
+export async function refreshReadmes(db: Awaited<ReturnType<typeof getDb>>, limit = 500) {
+  const due = and(eq(items.type, "mcp"), eq(items.status, "active"), isNull(items.hiddenAt), eq(items.listed, true), gte(items.popularity, 20),
+    sql`${items.repoUrl} like 'https://github.com/%'`, or(isNull(items.readmeFetchedAt), lt(items.readmeFetchedAt, new Date(Date.now() - 7 * DAY))));
+  const rows = await db.select({ name: items.name, repoUrl: items.repoUrl, readmeMd: items.readmeMd, serverJson: items.serverJson })
+    .from(items).where(due).orderBy(sql`${items.readmeFetchedAt} nulls first`, asc(items.name)).limit(limit);
+  let found = 0;
+  let i = 0;
+  await Promise.all(Array.from({ length: 8 }, async () => {
+    while (i < rows.length) {
+      const r = rows[i++];
+      const base = readmeBase(r.repoUrl, (r.serverJson?.repository as { subfolder?: string } | undefined)?.subfolder);
+      const md = base ? await fetchReadme(base.raw) : null;
+      if (md) found++;
+      // A failed fetch keeps the old copy; the date moves on so the row waits a week either way.
+      await db.update(items).set({ readmeMd: md ?? r.readmeMd, readmeFetchedAt: new Date() }).where(eq(items.name, r.name));
+    }
+  }));
+  const [{ remaining }] = await db.select({ remaining: sql<number>`count(*)::int` }).from(items).where(due);
+  return { processed: rows.length, found, remaining };
 }
