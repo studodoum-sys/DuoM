@@ -163,7 +163,7 @@ export const en = {
     severity: { high: "high", medium: "medium", low: "low", info: "info" } as Record<string, string>,
     // Keyed by the English message the checks store, so stored signals show in the reader's language.
     messages: {} as Record<string, string>,
-    noteMcp: "Checked from registry metadata, and for npm and PyPI packages: known vulnerabilities (OSV.dev); npm code is also read for risky patterns. Remote servers can't be checked. No signals does not mean safe.",
+    noteMcp: "Checked from registry metadata, and for npm and PyPI packages: known vulnerabilities (OSV.dev); npm, PyPI and mcpb code is also read for risky patterns. Remote servers, Docker images and binaries can't be read. No signals does not mean safe.",
     noteSkill:
       "DuoM read every file of this skill for hidden text, instructions to send secrets out, and code downloaded and run. No signals does not mean safe: read what the skill tells the agent to do.",
     noteStack: "The signals of every member of this stack. Each member is checked on its own page.",

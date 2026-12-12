@@ -40,12 +40,14 @@ const ORDER: Record<string, SQL[]> = {
   new: [desc(items.firstSeenAt), asc(items.name)],
 };
 
-// With a query, the exact title first, then items with it in the title or name, then description-only matches.
+// With a query: the exact title, then titles that start with it, then it anywhere in the title or name, then description-only
+// matches. Without the "starts with" step, "postgres" listed a dozen "Oracle To Postgres ..." skills before any Postgres server.
 const order = (p: ListParams) =>
   p.q
     ? [
         sql`case when lower(${items.title}) = lower(${p.q}) then 0
-          when ${items.title} ILIKE ${likeOf(p.q)} or ${searchName} ILIKE ${likeOf(p.q)} then 1 else 2 end`,
+          when ${items.title} ILIKE ${likeOf(p.q).slice(1)} then 1
+          when ${items.title} ILIKE ${likeOf(p.q)} or ${searchName} ILIKE ${likeOf(p.q)} then 2 else 3 end`,
         ...ORDER[p.sort],
       ]
     : ORDER[p.sort];

@@ -182,7 +182,7 @@ export const zh: Dict = {
       "Tells the agent to send secrets to a web address": "指示智能体把机密信息发送到网址",
       "Includes scripts the agent may run on your machine": "包含智能体可能在你的机器上运行的脚本",
     },
-    noteMcp: "检查注册表信息；npm 和 PyPI 包还会查询已知漏洞（OSV.dev），npm 包还会检查代码中的风险模式。远程服务器的代码无法检查。没有信号不代表安全。",
+    noteMcp: "检查注册表信息；npm 和 PyPI 包还会查询已知漏洞（OSV.dev），npm、PyPI 和 mcpb 包还会检查代码中的风险模式。远程服务器、Docker 镜像和可执行文件的代码无法检查。没有信号不代表安全。",
     noteSkill:
       "DuoM 检查了这个技能的每个文件:隐藏文字、把机密发送出去的指令,以及下载后执行的代码。没有信号不代表安全,请阅读技能要求智能体做什么。",
     noteStack: "这个组合中所有成员的信号。每个成员都在各自页面单独检查。",

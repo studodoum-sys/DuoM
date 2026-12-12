@@ -182,7 +182,7 @@ export const ko: Dict = {
       "Tells the agent to send secrets to a web address": "에이전트에게 비밀 정보를 웹 주소로 보내라고 지시해요",
       "Includes scripts the agent may run on your machine": "에이전트가 내 컴퓨터에서 실행할 수 있는 스크립트가 들어 있어요",
     },
-    noteMcp: "레지스트리 정보를 확인하고, npm·PyPI 패키지는 알려진 취약점(OSV.dev)도 조회해요. npm은 코드에서 위험한 패턴도 찾아요. 원격 서버는 코드를 볼 수 없어요. 신호가 없다고 안전한 것은 아니에요.",
+    noteMcp: "레지스트리 정보를 확인하고, npm·PyPI 패키지는 알려진 취약점(OSV.dev)도 조회해요. npm·PyPI·mcpb는 코드에서 위험한 패턴도 찾아요. 원격 서버, Docker 이미지, 실행 파일은 코드를 볼 수 없어요. 신호가 없다고 안전한 것은 아니에요.",
     noteSkill:
       "DuoM이 이 스킬의 모든 파일에서 숨겨진 글, 비밀 정보를 밖으로 보내라는 지시, 내려받아 실행하는 코드를 찾아봤어요. 신호가 없다고 안전한 것은 아니에요. 스킬이 에이전트에게 무엇을 시키는지 읽어 보세요.",
     noteStack: "이 스택에 든 모든 항목의 신호예요. 각 항목은 자기 페이지에서 따로 검사해요.",
