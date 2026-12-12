@@ -67,7 +67,9 @@ jobs:
           ai=$([ -n "$db" ] && [ -n "$GEMINI_API_KEY$GROQ_API_KEY" ] && echo 1 || echo "")
           heavy=$( { [ "$(date +%u)" = "1" ] || [ "$(date +%u)" = "4" ] || [ "$HEAVY" = "true" ]; } && echo 1 || echo "")
 
-          if [ -n "$db" ]; then here sync; else site sync; fi
+          # Twice a week a full sync: a version the registry deletes (e.g. a malicious release) never shows up as "changed since",
+          # so only a full pass brings the server back to its real latest version.
+          if [ -n "$db" ]; then here "sync${heavy:+-full}"; else site "sync${heavy:+?full}"; fi
           # Skills stay on Vercel: their install counts come from an API that answers Vercel's own token only. Twice a week.
           if [ -n "$heavy" ]; then site content; fi
           # Skill repos with archives over 60 MB are imported here instead (a function would run out of memory).
