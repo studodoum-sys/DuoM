@@ -64,7 +64,7 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
   const owner = website ?? repo;
   // Only an answer from a verified maker is shown as theirs (an admin can only clear one).
   const makerNote = s.makerVerifiedAt && s.makerNote && (
-    <div className="rounded-card border border-line bg-surface p-4">
+    <div className="rounded-card bg-surface p-4">
       <h2 className="mb-1 text-[13px] font-semibold">{t.maker.noteTitle}</h2>
       <p className="whitespace-pre-line break-words text-[13px] text-muted">{s.makerNote}</p>
     </div>
@@ -180,7 +180,7 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
           )}
         </section>
 
-        <aside className="min-w-0 space-y-4">
+        <aside className="min-w-0 space-y-6">
           <BundleButton item={{ name: s.name, title: s.title, type: s.type, level: s.signalLevel }} />
           <div className="hidden space-y-4 md:block">
   <SignalsPanel
@@ -194,7 +194,8 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
             />
             {makerNote}
           </div>
-          <div className="rounded-card border border-line bg-surface p-4">
+          {/* Only the risk signals keep a box: the rest of the sidebar is headings over a hairline (AGENTS.md, Borders). */}
+          <div className="border-t border-line pt-5">
             <h2 className="mb-3 text-[13px] font-semibold">{t.item.details}</h2>
             <dl className="space-y-2.5 text-[13px]">
               {meta.map(([k, v]) => (
@@ -205,7 +206,7 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
               ))}
             </dl>
           </div>
-          <div className="rounded-card border border-line bg-surface p-4">
+          <div className="border-t border-line pt-5">
             <h2 className="mb-1 text-[13px] font-semibold">{t.item.badge}</h2>
             <p className="mb-3 text-[13px] text-muted">{t.item.badgeNote}</p>
             <details>

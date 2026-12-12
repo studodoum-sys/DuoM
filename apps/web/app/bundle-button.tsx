@@ -63,7 +63,7 @@ export function BundleButton({ item, small = false }: { item: BundleItem; small?
         )}
       </span>
     );
-  const look = inIt ? "border-fg bg-fg text-bg hover:bg-fg/90" : "border-line text-fg hover:border-muted/60 hover:bg-bg";
+  const look = inIt ? "bg-fg text-bg hover:bg-fg/90" : "bg-surface text-fg hover:bg-line";
   return (
     <span className="relative z-10 inline-flex items-center gap-2">
       <button
@@ -73,7 +73,7 @@ export function BundleButton({ item, small = false }: { item: BundleItem; small?
         aria-pressed={inIt}
         aria-label={label}
         title={full ? fmt(t.bundle.full, { n: BUNDLE_MAX }) : undefined}
-        className={`press inline-flex items-center gap-1.5 rounded-full border font-medium transition-colors aria-disabled:opacity-40 ${look} h-10 px-4 text-[14px]`}
+        className={`press inline-flex items-center gap-1.5 rounded-lg font-medium transition-colors aria-disabled:opacity-40 ${look} h-10 px-4 text-[14px]`}
       >
         {inIt ? <Check /> : <Plus />}
         {inIt ? t.bundle.added : t.bundle.add}

@@ -122,7 +122,7 @@ export function InstallPanel({ options, highSignals }: { options: InstallOption[
       {c.command && <Code text={c.command} beforeCopy={confirmHigh} label={t.install.runInTerminal} />}
       {!c.deeplink && !c.command && <Code text={c.snippet} beforeCopy={confirmHigh} label={fmt(t.install.addToFile, { file: c.file.path.default })} />}
 
-      <div className="rounded-card border border-line bg-surface p-4">
+      <div className="rounded-card bg-surface p-4">
         <h3 className="text-[13px] font-semibold">{t.install.needed}</h3>
         {needed.length ? (
           <>
@@ -172,7 +172,7 @@ function KeyList({ keys, secret }: { keys: KeyVar[]; secret: string }) {
           <div className="flex flex-wrap items-center gap-2">
             <code className="break-all font-mono text-[12px] text-fg">{k.name}</code>
             {k.isSecret && (
-              <span className="inline-flex items-center gap-1 rounded-[5px] border border-line px-1.5 text-[11px] leading-[18px] text-muted">
+              <span className="inline-flex items-center gap-1 rounded-[5px] bg-line px-1.5 text-[11px] leading-[18px] text-muted">
                 <Lock />
                 {secret}
               </span>
