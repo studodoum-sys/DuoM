@@ -59,7 +59,7 @@ Claude Code, Cursor, Codex 같은 AI 코딩 에이전트는 추가 도구를 넣
   ```
 - **마음이 바뀌면** `npx @duom/cli@1.3 undo`로 방금 한 설치를 되돌려요.
 
-🌐 **웹사이트:** https://duom.cloud/ko · 📦 **CLI:** [`@duom/cli`](https://www.npmjs.com/package/@duom/cli) · 📖 **문서:** https://duom.cloud/ko/docs
+**웹사이트:** https://duom.cloud/ko · **CLI:** [`@duom/cli`](https://www.npmjs.com/package/@duom/cli) · **문서:** https://duom.cloud/ko/docs
 
 ## 화면
 
@@ -80,13 +80,13 @@ Claude Code, Cursor, Codex 같은 AI 코딩 에이전트는 추가 도구를 넣
 
 ## 기능
 
-### 🔎 카탈로그 하나로
+### 카탈로그 하나로
 - 공식 MCP 레지스트리의 MCP 서버 약 5만 개를 매일 동기화해요.
 - 공개 GitHub 저장소의 에이전트 스킬 500개 이상. 라이선스가 허락하는 것만 가져오고, DuoM이 검사한 커밋에 고정해요.
 - DuoM이 직접 만든 스택과 규칙 템플릿.
 - 제품을 만든 회사가 직접 낸 서버에는 **공식** 표시를 달아요(GitHub, Stripe, Notion, Figma 등). 레지스트리에 없는 공식 서버(Slack, Asana, HubSpot, Shopify, Higgsfield, Roblox Studio 등)는 각 회사의 문서를 보고 추가해요.
 
-### 🛡️ 설치 전 위험 신호
+### 설치 전 위험 신호
 DuoM이 확인하는 것들이에요(일부):
 - 버전이 고정되지 않아 실행할 때마다 다른 코드가 설치될 수 있는지.
 - 설정에 비밀 키가 그대로 적혀 있는지, 암호화되지 않은 HTTP 연결인지, Docker가 컴퓨터 전체에 접근하는지.
@@ -95,20 +95,20 @@ DuoM이 확인하는 것들이에요(일부):
 
 **위험 신호는 참고 지표이지 안전 보증이 아니에요.** npm, PyPI, mcpb 서버는 패키지 코드까지 읽어요. Docker 이미지, 실행 파일, 원격 서버는 "코드 확인 불가"로 표시해요.
 
-### 📊 인기 점수 (0~100)
+### 인기 점수 (0~100)
 GitHub 별, npm·PyPI 다운로드, 최근 업데이트, 도메인 인증을 합쳐서 계산하고, 항목마다 세부 점수를 보여 줘요.
 
-### ⚡ 명령 한 줄 설치
+### 명령 한 줄 설치
 ```bash
 npx @duom/cli@1.3 add io.github.owner/repo --client cursor
 npx @duom/cli@1.3 undo
 ```
 CLI는 설치 전에 위험 신호를 다시 확인하고, 바꾸는 파일을 모두 백업하고, `remove`는 자기가 추가한 것만 정확히 지워요.
 
-### 🤖 AI 에이전트용
+### AI 에이전트용
 DuoM을 MCP로 연결하면 에이전트가 카탈로그를 검색하고, 항목의 위험 신호를 읽고, 사용자의 승인을 받아 설치하고, 승인된 MCP 서버를 실행해서 그 도구를 쓸 수 있어요. 서버 API 키는 내 컴퓨터의 키 파일에만 있고 에이전트를 거치지 않아요.
 
-### 🌐 4개 언어
+### 4개 언어
 한국어, English, 日本語, 中文(`/ko`, `/ja`, `/zh`). 설명은 기계 번역이에요.
 
 ## 작동 방식

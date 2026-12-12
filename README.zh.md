@@ -59,7 +59,7 @@ Claude Code、Cursor、Codex 这样的 AI 编程智能体,装上扩展工具后�
   ```
 - **改主意了?** 用 `npx @duom/cli@1.3 undo` 撤销刚才的安装。
 
-🌐 **网站:** https://duom.cloud/zh · 📦 **CLI:** [`@duom/cli`](https://www.npmjs.com/package/@duom/cli) · 📖 **文档:** https://duom.cloud/zh/docs
+**网站:** https://duom.cloud/zh · **CLI:** [`@duom/cli`](https://www.npmjs.com/package/@duom/cli) · **文档:** https://duom.cloud/zh/docs
 
 ## 截图
 
@@ -80,13 +80,13 @@ Claude Code、Cursor、Codex 这样的 AI 编程智能体,装上扩展工具后�
 
 ## 功能
 
-### 🔎 一个目录
+### 一个目录
 - 来自官方 MCP 注册表的约 5 万个 MCP 服务器,每天同步。
 - 来自公开 GitHub 仓库的 500 多个智能体技能,只在许可证允许时导入,并固定在 DuoM 检查过的提交上。
 - DuoM 编写的现成组合和规则模板。
 - 由产品背后的公司自己发布的服务器带有 **官方** 标记(GitHub、Stripe、Notion、Figma 等)。注册表中没有的官方服务器(如 Slack、Asana、HubSpot、Shopify、Higgsfield、Roblox Studio)根据各公司自己的文档添加。
 
-### 🛡️ 安装前的风险信号
+### 安装前的风险信号
 DuoM 检查的内容包括:
 - 版本未固定,每次运行可能安装不同的代码。
 - 写在配置里的密钥、未加密的 HTTP 连接、能访问整台机器的 Docker。
@@ -95,20 +95,20 @@ DuoM 检查的内容包括:
 
 **风险信号是提示,不是安全保证。** npm、PyPI、mcpb 服务器会读取包代码;Docker 镜像、二进制文件和远程服务器显示"无法查看代码"。
 
-### 📊 人气分 (0–100)
+### 人气分 (0–100)
 综合 GitHub 星标、npm 和 PyPI 下载量、更新时间和域名验证计算,每一项都显示明细。
 
-### ⚡ 一条命令安装
+### 一条命令安装
 ```bash
 npx @duom/cli@1.3 add io.github.owner/repo --client cursor
 npx @duom/cli@1.3 undo
 ```
 CLI 会再次检查风险信号,备份它修改的每个文件,`remove` 只会删除它自己添加的内容。
 
-### 🤖 面向 AI 智能体
+### 面向 AI 智能体
 通过 MCP 连接 DuoM 后,智能体可以搜索目录、读取条目的风险信号、经你批准后安装,并启动已批准的 MCP 服务器来调用其工具。服务器的 API 密钥只保存在本机的密钥文件中,不会经过智能体。
 
-### 🌐 四种语言
+### 四种语言
 中文、English、한국어 和 日本語(`/zh`、`/ko`、`/ja`),描述为机器翻译。
 
 ## 工作方式

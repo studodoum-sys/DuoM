@@ -59,7 +59,7 @@ AI coding agents like Claude Code, Cursor and Codex can do more when you give th
   ```
 - **Changed your mind?** `npx @duom/cli@1.3 undo` takes back the last install.
 
-🌐 **Website:** https://duom.cloud · 📦 **CLI:** [`@duom/cli`](https://www.npmjs.com/package/@duom/cli) · 📖 **Docs:** https://duom.cloud/docs
+**Website:** https://duom.cloud · **CLI:** [`@duom/cli`](https://www.npmjs.com/package/@duom/cli) · **Docs:** https://duom.cloud/docs
 
 ## Screenshots
 
@@ -80,13 +80,13 @@ AI coding agents like Claude Code, Cursor and Codex can do more when you give th
 
 ## Features
 
-### 🔎 One catalog
+### One catalog
 - About 50,000 MCP servers from the official MCP Registry, synced daily.
 - 500+ agent skills from public GitHub repositories, imported only when their license allows it and pinned to the commit DuoM checked.
 - Ready-made stacks and rule templates written by DuoM.
 - **Official** mark for servers made by the company behind the product (GitHub, Stripe, Notion, Figma…). Official servers the registry lacks, such as Slack, Asana, HubSpot, Shopify, Higgsfield and Roblox Studio, are added from each company's own docs.
 
-### 🛡️ Risk signals before you install
+### Risk signals before you install
 DuoM checks, among others:
 - Versions that are not pinned, so each run can install different code.
 - Secret keys written into the config, plain-HTTP connections, Docker access to your whole machine.
@@ -95,20 +95,20 @@ DuoM checks, among others:
 
 **Risk signals are indicators, not a safety guarantee.** DuoM reads the package code of npm, PyPI and mcpb servers; Docker images, binaries and remote servers show "code not visible".
 
-### 📊 Popularity score (0–100)
+### Popularity score (0–100)
 GitHub stars, npm and PyPI downloads, freshness and a verified domain, with the breakdown shown on every item.
 
-### ⚡ One-command install
+### One-command install
 ```bash
 npx @duom/cli@1.3 add io.github.owner/repo --client cursor
 npx @duom/cli@1.3 undo
 ```
 The CLI checks the risk signals again, backs up every file it changes, and `remove` takes out exactly what it added.
 
-### 🤖 For AI agents
+### For AI agents
 Connect DuoM over MCP and your agent can search the catalog, read an item's risk signals, install it with your approval, and start an approved MCP server to call its tools. Server API keys stay in your local key file and never pass through the agent.
 
-### 🌐 Four languages
+### Four languages
 English, 한국어, 日本語 and 中文 (`/ko`, `/ja`, `/zh`), with machine-translated descriptions.
 
 ## How it works
