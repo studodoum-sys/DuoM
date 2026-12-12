@@ -105,6 +105,7 @@ const getJson = async (url: string, init?: RequestInit) => {
   return res?.ok ? res.json().catch(() => null) : null;
 };
 
+// A download whose body times out becomes an empty buffer, which each reader below returns as null (not read).
 const MAX_TARBALL = 15 * 1024 * 1024;
 async function npmCode(id: string, version?: string): Promise<Signal[] | null> {
   const meta = await getJson(`https://registry.npmjs.org/${id.replace("/", "%2F")}/${encodeURIComponent(version || "latest")}`);
@@ -112,8 +113,8 @@ async function npmCode(id: string, version?: string): Promise<Signal[] | null> {
   if (!url?.startsWith("https://registry.npmjs.org/")) return null;
   const res = await fetch(url, { signal: AbortSignal.timeout(60_000) }).catch(() => null);
   if (!res?.ok || Number(res.headers.get("content-length") ?? 0) > MAX_TARBALL) return null;
-  const gz = new Uint8Array(await res.arrayBuffer());
-  if (gz.length > MAX_TARBALL) return null;
+  const gz = new Uint8Array((await res.arrayBuffer().catch(() => null)) ?? new ArrayBuffer(0));
+  if (!gz.length || gz.length > MAX_TARBALL) return null;
   let files;
   try {
     files = untar(gz, 80 * 1024 * 1024).files;
@@ -135,8 +136,8 @@ export async function pypiCode(name: string, version?: string): Promise<Signal[]
   if (!file?.url.startsWith("https://files.pythonhosted.org/") || file.size > MAX_TARBALL) return null;
   const res = await fetch(file.url, { signal: AbortSignal.timeout(60_000) }).catch(() => null);
   if (!res?.ok) return null;
-  const buf = new Uint8Array(await res.arrayBuffer());
-  if (buf.length > MAX_TARBALL) return null;
+  const buf = new Uint8Array((await res.arrayBuffer().catch(() => null)) ?? new ArrayBuffer(0));
+  if (!buf.length || buf.length > MAX_TARBALL) return null;
   const sdist = file.packagetype === "sdist";
   let entries: { path: string; data: Uint8Array }[] | null;
   try {
@@ -159,8 +160,8 @@ export async function mcpbCode(url: string, sha256?: string): Promise<Signal[] |
   if (!/^https:\/\/(github\.com|gitlab\.com)\//.test(url)) return null;
   const res = await fetch(url, { signal: AbortSignal.timeout(120_000) }).catch(() => null);
   if (!res?.ok || Number(res.headers.get("content-length") ?? 0) > MAX_BUNDLE) return null;
-  const buf = new Uint8Array(await res.arrayBuffer());
-  if (buf.length > MAX_BUNDLE) return null;
+  const buf = new Uint8Array((await res.arrayBuffer().catch(() => null)) ?? new ArrayBuffer(0));
+  if (!buf.length || buf.length > MAX_BUNDLE) return null;
   if (sha256 && createHash("sha256").update(buf).digest("hex") !== sha256.toLowerCase()) return null; // not the file the registry lists
   const entries = unzip(buf, 300 * 1024 * 1024);
   if (!entries) return null;
