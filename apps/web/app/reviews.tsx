@@ -1,6 +1,5 @@
 import { connection } from "next/server";
 import { and, asc, desc, eq, inArray, isNull } from "drizzle-orm";
-import Link from "next/link";
 import { getAccountsDb } from "@/db/client";
 import { reviewReplies, reviews, user } from "@/db/schema";
 import { getSession } from "@/lib/auth";
@@ -9,14 +8,15 @@ import { fmt } from "@/lib/i18n/config";
 import { getLang, getT } from "@/lib/i18n/server";
 import { activeSuspension } from "@/lib/suspension";
 import { deleteReply } from "./review-actions";
-import { Avatar, ReplyBox, ReportReview, ReviewForm, Stars } from "./review-form";
+import { makerPrefix } from "@/lib/maker";
+import { Avatar, ReplyBox, ReportReview, ReviewForm, ReviewPrompt, Stars } from "./review-form";
 
 // Ratings and reviews at the bottom of every item page, each with its replies. Hidden ones are left out.
 export async function Reviews({ item }: { item: string }) {
   await connection(); // dates are read at request time
   const [t, lang, session] = await Promise.all([getT(), getLang(), getSession()]);
   const db = await getAccountsDb();
-  const who = { name: user.name, image: user.image };
+  const who = { name: user.name, image: user.image, login: user.githubLogin };
   const rows = await db
     .select({ id: reviews.id, rating: reviews.rating, body: reviews.body, updatedAt: reviews.updatedAt, userId: reviews.userId, ...who })
     .from(reviews)
@@ -39,102 +39,107 @@ export async function Reviews({ item }: { item: string }) {
   const name = (n: string | null) => n || t.reviews.anonymous;
   const path = item.startsWith("skill/") || item.startsWith("stack/") || item.startsWith("rule/") ? item : `servers/${item}`;
 
+  const isMaker = (login: string | null) => {
+    const p = makerPrefix(login);
+    return !!p && item.toLowerCase().startsWith(p);
+  };
+  // Who someone is here, as quiet text after the name: you, the review's author (in replies), the item's maker.
+  const tags = (p: { userId: string; login: string | null }, authorId?: string) =>
+    [isMaker(p.login) && t.reviews.maker, authorId && p.userId === authorId && t.reviews.author, p.userId === me && t.reviews.you].filter(Boolean) as string[];
+  const Who = ({ n, list, at, small }: { n: string | null; list: string[]; at: Date; small?: boolean }) => (
+    <span className={`flex min-w-0 flex-wrap items-baseline gap-x-1.5 ${small ? "text-[13px]" : "text-[14px]"}`}>
+      <span className="font-medium">{name(n)}</span>
+      {list.map((x) => (
+        <span key={x} className={`flex items-center gap-0.5 text-[12px] ${x === t.reviews.maker ? "font-medium text-fg" : "text-muted"}`}>
+          {x === t.reviews.maker && (
+            <svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="m3.5 8.5 3 3 6-7" />
+            </svg>
+          )}
+          {x}
+        </span>
+      ))}
+      <span className="text-[12px] text-muted" suppressHydrationWarning>
+        · {ago(at, lang)}
+      </span>
+    </span>
+  );
+  const signIn = `/sign-in?next=${encodeURIComponent(`/${path}#reviews`)}`;
+
   return (
-    <section id="reviews" className="space-y-4 border-t border-line pt-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+    <section id="reviews" className="border-t border-line pt-8">
+      <div className="max-w-3xl space-y-5">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
         <h2 className="text-[18px] font-semibold">{t.reviews.title}</h2>
         {rows.length > 0 && (
-          <div className="flex items-center gap-2 text-[14px]">
-            <span className="text-[22px] font-semibold leading-none">{avg.toFixed(1)}</span>
-            <Stars value={Math.round(avg)} />
-            <span className="text-muted">{fmt(t.reviews.count, { n: rows.length })}</span>
+          <div className="flex items-center gap-2.5 text-[13px] text-muted">
+            <span className="text-[20px] font-semibold leading-none text-fg">{avg.toFixed(1)}</span>
+            <Stars value={Math.round(avg)} size={15} />
+            <span>{rows.length === 1 ? t.reviews.countOne : fmt(t.reviews.count, { n: rows.length })}</span>
           </div>
         )}
       </div>
 
       {!session ? (
-        <p className="rounded-card border border-dashed border-line px-4 py-3 text-[14px] text-muted">
-          <Link href={`/sign-in?next=${encodeURIComponent(`/${path}#reviews`)}`} className="text-fg underline">
-            {t.reviews.signInLink}
-          </Link>{" "}
-          {t.reviews.signInToWrite}
-        </p>
+        <ReviewPrompt href={signIn} empty={!rows.length} />
       ) : ban ? (
-        <p className="rounded-lg border border-sev-high/40 bg-sev-high/5 px-4 py-3 text-[14px] text-sev-high">
+        <p className="rounded-card bg-sev-high/10 px-4 py-3 text-[14px] text-sev-high">
           {fmt(ban.until ? t.reviews.suspendedUntil : t.reviews.suspendedForever, { date: ban.until?.toISOString().slice(0, 10) ?? "", reason: ban.reason })}
         </p>
       ) : (
-        <div className="flex gap-3">
-          <Avatar name={session.user.name || session.user.email} image={session.user.image ?? null} size={36} />
-          <div className="min-w-0 flex-1">
-            <ReviewForm item={item} mine={mine ? { id: mine.id, rating: mine.rating, body: mine.body } : null} />
-          </div>
-        </div>
+        <ReviewForm item={item} mine={mine ? { id: mine.id, rating: mine.rating, body: mine.body } : null} empty={!rows.length} />
       )}
 
-      {rows.length === 0 ? (
-        <p className="text-[14px] text-muted">{t.reviews.none}</p>
-      ) : (
-        <ul className="space-y-3">
-          {rows.map((r) => (
-            <li key={r.id} className="rounded-card border border-line bg-surface p-4">
-              <div className="flex gap-3">
-                <Avatar name={name(r.name)} image={r.image} size={36} />
-                <div className="min-w-0 flex-1 space-y-1">
-                  <div className="flex flex-wrap items-center gap-x-2 text-[14px]">
-                    <span className="font-medium">{name(r.name)}</span>
-                    {r.userId === me && <span className="rounded-full border border-line px-1.5 text-[11px] text-muted">{t.reviews.you}</span>}
-                    <span className="text-muted">·</span>
-                    <span className="text-[13px] text-muted" suppressHydrationWarning>
-                      {ago(r.updatedAt, lang)}
-                    </span>
+      {rows.length > 0 && (
+        <ul className="divide-y divide-line">
+          {rows.map((r) => {
+            const thread = replies.filter((x) => x.reviewId === r.id);
+            return (
+              <li key={r.id} className="flex gap-3 py-5 first:pt-1">
+                <Avatar name={name(r.name)} image={r.image} size={32} />
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                    <Who n={r.name} list={tags(r)} at={r.updatedAt} />
+                    <Stars value={r.rating} />
                   </div>
-                  <Stars value={r.rating} />
-                  {r.body && <p className="whitespace-pre-wrap pt-1 text-[14px] leading-relaxed">{r.body}</p>}
-                  <div className="flex flex-wrap items-center gap-x-4 pt-1 text-muted">
+                  {r.body && <p className="mt-1.5 whitespace-pre-wrap break-words text-[14px] leading-relaxed">{r.body}</p>}
+                  <div className="mt-2 flex flex-wrap items-center gap-x-4 text-muted">
                     <ReplyBox reviewId={r.id} signedIn={!!session && !ban} />
                     {me && r.userId !== me && <ReportReview id={r.id} />}
                   </div>
 
-                  {replies.some((x) => x.reviewId === r.id) && (
-                    <ul className="mt-3 space-y-3 border-l-2 border-line pl-4">
-                      {replies
-                        .filter((x) => x.reviewId === r.id)
-                        .map((x) => (
-                          <li key={x.id} className="flex gap-2.5">
-                            <Avatar name={name(x.name)} image={x.image} size={28} />
-                            <div className="min-w-0 flex-1">
-                              <div className="flex flex-wrap items-center gap-x-2 text-[13px]">
-                                <span className="font-medium">{name(x.name)}</span>
-                                {x.userId === r.userId && <span className="rounded-full border border-line px-1.5 text-[11px] text-muted">{t.reviews.author}</span>}
-                                <span className="text-muted" suppressHydrationWarning>
-                                  {ago(x.createdAt, lang)}
-                                </span>
+                  {thread.length > 0 && (
+                    <ul className="mt-4 space-y-4">
+                      {thread.map((x) => (
+                        <li key={x.id} className="flex gap-2.5">
+                          <Avatar name={name(x.name)} image={x.image} size={24} />
+                          <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-center gap-x-3">
+                              <Who n={x.name} list={tags(x, r.userId)} at={x.createdAt} small />
+                              <span className="text-muted">
                                 {x.userId === me ? (
                                   <form action={deleteReply}>
                                     <input type="hidden" name="id" value={x.id} />
-                                    <button className="text-[12px] text-muted hover:text-fg">{t.reviews.remove}</button>
+                                    <button className="text-[12px] hover:text-fg">{t.reviews.remove}</button>
                                   </form>
                                 ) : (
-                                  me && (
-                                    <span className="text-muted">
-                                      <ReportReview id={x.id} reply />
-                                    </span>
-                                  )
+                                  me && <ReportReview id={x.id} reply />
                                 )}
-                              </div>
-                              <p className="whitespace-pre-wrap text-[14px] leading-relaxed">{x.body}</p>
+                              </span>
                             </div>
-                          </li>
-                        ))}
+                            <p className="mt-0.5 whitespace-pre-wrap break-words text-[14px] leading-relaxed">{x.body}</p>
+                          </div>
+                        </li>
+                      ))}
                     </ul>
                   )}
                 </div>
-              </div>
-            </li>
-          ))}
+              </li>
+            );
+          })}
         </ul>
       )}
+      </div>
     </section>
   );
 }

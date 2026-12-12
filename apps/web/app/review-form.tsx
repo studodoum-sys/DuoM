@@ -1,70 +1,123 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useState, useTransition } from "react";
 import { useI18n } from "@/app/i18n";
 import { deleteReview, reportReply, reportReview, saveReply, saveReview, type ReplyState, type ReviewState } from "./review-actions";
 
-export function Stars({ value }: { value: number }) {
+// Ratings are not a risk signal, so no color: filled stars in the text color, empty ones faint.
+export function Stars({ value, size = 13 }: { value: number; size?: number }) {
   return (
-    <span aria-label={`${value}/5`} className="tracking-tight text-[#f5b301]">
-      {"★".repeat(value)}
-      <span className="text-line">{"★".repeat(5 - value)}</span>
+    <span role="img" aria-label={`${value}/5`} className="shrink-0 leading-none tracking-[0.06em]" style={{ fontSize: size }}>
+      <span className="text-fg">{"★".repeat(value)}</span>
+      <span className="text-muted opacity-35">{"★".repeat(5 - value)}</span>
     </span>
   );
 }
 
-// Writing or editing your own review. What you typed stays after an error; the error shows in red under the box.
-export function ReviewForm({ item, mine }: { item: string; mine: { id: number; rating: number; body: string } | null }) {
-  const { t } = useI18n();
-  const [state, action, pending] = useActionState<ReviewState, FormData>(saveReview, {});
-  const [rating, setRating] = useState(Number(state.values?.rating) || mine?.rating || 0);
+// The writing area is one soft block (no outline): a one-line prompt until a star or the prompt is clicked.
+const BLOCK = "rounded-card bg-surface";
+
+function StarPicker({ value, onPick }: { value: number; onPick: (n: number) => void }) {
   const [hover, setHover] = useState(0);
   return (
-    <form action={action} className="space-y-3 rounded-card border border-line p-4">
+    <span className="flex shrink-0 text-[20px] leading-none" onMouseLeave={() => setHover(0)}>
+      {[1, 2, 3, 4, 5].map((n) => (
+        <button
+          key={n}
+          type="button"
+          aria-label={`${n}/5`}
+          aria-pressed={value === n}
+          onClick={() => onPick(n)}
+          onMouseEnter={() => setHover(n)}
+          className={`px-[1px] transition-colors ${(hover || value) >= n ? "text-fg" : "text-muted opacity-35 hover:opacity-70"}`}
+        >
+          ★
+        </button>
+      ))}
+    </span>
+  );
+}
+
+// Signed out: the same prompt, leading to sign-in and back here.
+export function ReviewPrompt({ href, empty }: { href: string; empty: boolean }) {
+  const { t } = useI18n();
+  return (
+    <Link href={href} className={`${BLOCK} flex items-center justify-between gap-4 px-4 py-3.5 text-[14px] text-muted transition-colors hover:text-fg`}>
+      <span>{empty ? t.reviews.promptSignInEmpty : t.reviews.promptSignIn}</span>
+      <Stars value={0} size={20} />
+    </Link>
+  );
+}
+
+// Writing or editing your own review. What you typed stays after an error; the error shows in red under the box.
+export function ReviewForm({ item, mine, empty }: { item: string; mine: { id: number; rating: number; body: string } | null; empty: boolean }) {
+  const { t } = useI18n();
+  const [open, setOpen] = useState(false);
+  const [state, action, pending] = useActionState<ReviewState, FormData>(async (prev, f) => {
+    const r = await saveReview(prev, f);
+    if (r.ok) setOpen(false);
+    return r;
+  }, {});
+  const [rating, setRating] = useState(Number(state.values?.rating) || mine?.rating || 0);
+  const pick = (n: number) => (setRating(n), setOpen(true));
+
+  if (!open)
+    return (
+      <div className={`${BLOCK} flex items-center justify-between gap-4 px-4 py-3`}>
+        <button type="button" onClick={() => setOpen(true)} className="min-w-0 text-left text-[14px] text-muted transition-colors hover:text-fg">
+          {mine ? (
+            <>
+              {t.reviews.yours} <span className="text-fg underline decoration-line underline-offset-4">{t.reviews.edit}</span>
+            </>
+          ) : empty ? (
+            t.reviews.promptEmpty
+          ) : (
+            t.reviews.prompt
+          )}
+          {state.ok && <span className="ml-2 text-fg">{t.reviews.saved}</span>}
+        </button>
+        <StarPicker value={rating} onPick={pick} />
+      </div>
+    );
+
+  return (
+    <form action={action} className={`${BLOCK} fade-in px-4 pb-3 pt-3.5 focus-within:ring-1 focus-within:ring-line`}>
       <input type="hidden" name="item" value={item} />
       <input type="hidden" name="rating" value={rating || ""} />
-      <div className="flex items-center gap-3">
+      <div className="flex items-center justify-between gap-4">
         <span className="text-[14px] font-medium">{mine ? t.reviews.yours : t.reviews.write}</span>
-        <div className="flex text-[22px] leading-none" onMouseLeave={() => setHover(0)}>
-          {[1, 2, 3, 4, 5].map((n) => (
-            <button
-              key={n}
-              type="button"
-              aria-label={`${n}/5`}
-              onClick={() => setRating(n)}
-              onMouseEnter={() => setHover(n)}
-              className={(hover || rating) >= n ? "text-[#f5b301]" : "text-line hover:text-muted"}
-            >
-              ★
-            </button>
-          ))}
-        </div>
+        <StarPicker value={rating} onPick={setRating} />
       </div>
       <textarea
         name="body"
+        autoFocus
         maxLength={500}
         rows={3}
         defaultValue={state.values?.body ?? mine?.body ?? ""}
         placeholder={t.reviews.placeholder}
+        aria-label={t.reviews.placeholder}
         aria-invalid={!!state.error}
-        className={`w-full rounded-lg border bg-bg px-3 py-2 text-[14px] outline-none focus:border-fg ${state.error ? "border-sev-high" : "border-line"}`}
+        className="mt-3 block w-full resize-none bg-transparent text-[14px] leading-relaxed outline-none placeholder:text-muted"
       />
       {state.error && (
-        <p role="alert" className="text-[13px] text-sev-high">
+        <p role="alert" className="mt-1 text-[13px] text-sev-high">
           {state.error}
         </p>
       )}
-      {state.ok && !state.error && <p className="text-[13px] text-muted">{t.reviews.saved}</p>}
-      <div className="flex items-center gap-2">
-        <button disabled={pending} className="press h-9 rounded-lg bg-accent px-4 text-[14px] font-medium text-on-accent hover:opacity-90 disabled:opacity-40">
-          {mine ? t.reviews.update : t.reviews.post}
-        </button>
+      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
+        <span className="mr-auto text-[12px] text-muted">{t.reviews.rules}</span>
         {mine && (
-          <button formAction={deleteReview} name="id" value={mine.id} formNoValidate className="press h-9 rounded-lg border border-line px-4 text-[14px] text-muted hover:text-fg">
+          <button formAction={deleteReview} name="id" value={mine.id} formNoValidate className="text-[13px] text-muted hover:text-sev-high">
             {t.reviews.remove}
           </button>
         )}
-        <span className="ml-auto text-[12px] text-muted">{t.reviews.rules}</span>
+        <button type="button" onClick={() => setOpen(false)} className="text-[13px] text-muted hover:text-fg">
+          {t.common.cancel}
+        </button>
+        <button disabled={pending || !rating} className="press h-8 rounded-lg bg-accent px-4 text-[13px] font-medium text-on-accent hover:opacity-90 disabled:opacity-40">
+          {mine ? t.reviews.update : t.reviews.post}
+        </button>
       </div>
     </form>
   );
@@ -86,20 +139,20 @@ export function ReportReview({ id, reply }: { id: number; reply?: boolean }) {
           setDone(true);
         })
       }
-      className="text-[12px] hover:text-fg"
+      className="py-1 text-[12px] hover:text-fg"
     >
       {t.reviews.report}
     </button>
   );
 }
 
-// Profile picture from Google or GitHub, else the first letter of the name.
+// Profile picture from Google or GitHub, else the first letter of the name on the surface tone.
 export function Avatar({ name, image, size = 32 }: { name: string; image: string | null; size?: number }) {
   const style = { width: size, height: size };
   // eslint-disable-next-line @next/next/no-img-element
-  if (image?.startsWith("https://")) return <img src={image} alt="" style={style} referrerPolicy="no-referrer" className="shrink-0 rounded-full border border-line object-cover" />;
+  if (image?.startsWith("https://")) return <img src={image} alt="" style={style} referrerPolicy="no-referrer" className="shrink-0 rounded-full bg-surface object-cover" />;
   return (
-    <span aria-hidden style={{ ...style, fontSize: size * 0.45 }} className="grid shrink-0 place-items-center rounded-full border border-line bg-bg font-semibold text-muted">
+    <span aria-hidden style={{ ...style, fontSize: size * 0.42 }} className="grid shrink-0 place-items-center rounded-full bg-surface font-semibold text-muted">
       {(name.trim()[0] ?? "?").toUpperCase()}
     </span>
   );
@@ -117,28 +170,29 @@ export function ReplyBox({ reviewId, signedIn }: { reviewId: number; signedIn: b
   if (!signedIn) return null;
   if (!open)
     return (
-      <button onClick={() => setOpen(true)} className="text-[12px] text-muted hover:text-fg">
+      <button onClick={() => setOpen(true)} className="py-1 text-[12px] hover:text-fg">
         {t.reviews.reply}
       </button>
     );
   return (
-    <form action={action} className="mt-2 w-full space-y-1.5">
+    <form action={action} className="mt-1 w-full basis-full space-y-1.5">
       <input type="hidden" name="reviewId" value={reviewId} />
-      <div className="flex gap-2">
+      <div className={`flex items-center gap-3 rounded-lg bg-surface pl-3 pr-2 focus-within:ring-1 ${state.error ? "ring-1 ring-sev-high" : "focus-within:ring-line"}`}>
         <input
           name="body"
           autoFocus
           maxLength={500}
           defaultValue={state.body ?? ""}
           placeholder={t.reviews.replyPlaceholder}
+          aria-label={t.reviews.replyPlaceholder}
           aria-invalid={!!state.error}
-          className={`h-9 min-w-0 flex-1 rounded-lg border bg-bg px-3 text-[14px] outline-none focus:border-fg ${state.error ? "border-sev-high" : "border-line"}`}
+          className="h-10 min-w-0 flex-1 bg-transparent text-[14px] text-fg outline-none placeholder:text-muted"
         />
-        <button disabled={pending} className="press h-9 rounded-lg bg-accent px-3 text-[13px] font-medium text-on-accent hover:opacity-90 disabled:opacity-40">
-          {t.reviews.post}
-        </button>
-        <button type="button" onClick={() => setOpen(false)} className="press h-9 rounded-lg border border-line px-3 text-[13px] text-muted hover:text-fg">
+        <button type="button" onClick={() => setOpen(false)} className="text-[13px] hover:text-fg">
           {t.common.cancel}
+        </button>
+        <button disabled={pending} className="press h-7 rounded-md bg-accent px-3 text-[12px] font-medium text-on-accent hover:opacity-90 disabled:opacity-40">
+          {t.reviews.post}
         </button>
       </div>
       {state.error && (
