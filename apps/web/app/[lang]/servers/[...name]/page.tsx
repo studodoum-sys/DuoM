@@ -175,7 +175,6 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
               kinds={s.kinds}
               codeRead={s.codeRead}
               note={t.signals.noteMcp}
-              checks={checks}
             />
             {makerNote}
           </div>
@@ -210,11 +209,22 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
               kinds={s.kinds}
               codeRead={s.codeRead}
               note={t.signals.noteMcp}
-              checks={checks}
             />
             {makerNote}
           </div>
           {/* Only the risk signals keep a box: the rest of the sidebar is headings over a hairline (AGENTS.md, Borders). */}
+          {/* Same shape as the details below: a heading over a hairline, label and value in two columns. */}
+          <div className="border-t border-line pt-5">
+            <h2 className="mb-3 text-[13px] font-semibold">{t.item.checksTitle}</h2>
+            <dl className="space-y-2.5 text-[13px]">
+              {checks.map(([k, v]) => (
+                <div key={k} className="grid grid-cols-[104px_1fr] gap-3">
+                  <dt className="text-muted">{k}</dt>
+                  <dd className="min-w-0">{v}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
           <div className="border-t border-line pt-5">
             <h2 className="mb-3 text-[13px] font-semibold">{t.item.details}</h2>
             <dl className="space-y-2.5 text-[13px]">

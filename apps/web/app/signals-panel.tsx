@@ -18,7 +18,7 @@ const withLinks = (e: string) =>
 const SEV = { high: "text-sev-high", medium: "text-sev-medium", low: "text-sev-low", info: "text-sev-info" };
 
 // Risk signals with their evidence, as on every detail page. `note` says what was checked.
-export async function SignalsPanel({ signals, count, level, note, type, kinds, codeRead, checks }: { signals: Signal[]; count: number; level: string | null; note: string; type: string; kinds?: string[]; codeRead?: boolean | null; checks?: [string, string][] }) {
+export async function SignalsPanel({ signals, count, level, note, type, kinds, codeRead }: { signals: Signal[]; count: number; level: string | null; note: string; type: string; kinds?: string[]; codeRead?: boolean | null }) {
   const t = await getT();
   return (
     <div className="rounded-card border border-line bg-surface p-4">
@@ -37,19 +37,6 @@ export async function SignalsPanel({ signals, count, level, note, type, kinds, c
             </li>
           ))}
         </ul>
-      )}
-      {checks && (
-        <div className="mb-3 border-t border-line pt-3 text-xs">
-          <h3 className="mb-1.5 font-semibold">{t.item.checksTitle}</h3>
-          <dl className="space-y-1">
-            {checks.map(([k, v]) => (
-              <div key={k} className="flex justify-between gap-3">
-                <dt className="shrink-0 text-muted">{k}</dt>
-                <dd className="text-right">{v}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
       )}
       <p className="text-xs text-muted">{note}</p>
     </div>
