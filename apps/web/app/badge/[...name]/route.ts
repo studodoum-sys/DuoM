@@ -7,7 +7,11 @@ export async function GET(_: Request, { params }: RouteContext<"/badge/[...name]
   await connection();
   const name = (await params).name.map(decodeURIComponent).join("/");
   const s = name.length <= 300 ? await getItem(name) : undefined;
-  return new Response(badgeSvg(badgeText(s && s.status === "active" ? s : null)), {
+  const live = s && s.status === "active" ? s : null;
+  // An MCP server whose package code was not read for its current version yet (remote-only servers have none to read).
+  const pending = !!live && live.type === "mcp" && !live.kinds.every((k) => k === "remote") && live.codeCheckedVersion !== live.version;
+  const item = live && { name: live.name, signalCount: live.signalCount, signalLevel: live.signalLevel, infoCount: live.signals.length - live.signalCount, pending };
+  return new Response(badgeSvg(badgeText(item)), {
     headers: {
       "content-type": "image/svg+xml",
       "cache-control": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400",

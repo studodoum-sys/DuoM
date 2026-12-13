@@ -78,6 +78,9 @@ export function auth(s: ServerJson): "key" | "none" | null {
 }
 
 const TESTY = /\b(test|testing|demo|example|hello[- ]?world|sample|tmp|temp|playground)\b/i;
+export const looksTest = (name: string, title?: string | null) => TESTY.test(`${name} ${title ?? ""}`.replace(/[/._-]/g, " "));
+// The same words for SQL over name and title (searches skip these unless "show all" is on).
+export const TESTY_SQL = "(^|[^a-z0-9])(test|testing|demo|example|hello[- ]?world|sample|tmp|temp|playground)([^a-z0-9]|$)";
 // Shown in the default list only with a source repo, a real description and no test-like name.
 export const listed = (s: ServerJson) =>
   !!s.repository?.url && (s.description ?? "").trim().length >= 20 && !TESTY.test(`${s.name} ${s.title ?? ""}`.replace(/[/._-]/g, " "));

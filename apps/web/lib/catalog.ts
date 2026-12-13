@@ -9,6 +9,7 @@ import { inLang } from "./translate-page";
 import { items, type ItemType } from "@/db/schema";
 import { itemHref, RUNS, type ListParams } from "./catalog-params";
 import { installOptions } from "./install-config";
+import { TESTY_SQL } from "./derive";
 import { ruleInstall, skillInstall } from "./item-install";
 
 export const PAGE_SIZE = 30;
@@ -27,7 +28,8 @@ function where(p: ListParams) {
     isNull(items.hiddenAt),
     p.type === "all" ? undefined : eq(items.type, p.type as ItemType),
     // The quality bar keeps browsing clean; a search looks through everything (a remote server with no public repo is still findable).
-    p.all || p.q ? undefined : eq(items.listed, true),
+    // A search still hides test-looking entries ("Enrich Probe (test entry)") unless "show all" is on.
+    p.all ? undefined : p.q ? sql`not (lower(${items.name} || ' ' || coalesce(${items.title}, '')) ~ ${TESTY_SQL})` : eq(items.listed, true),
     p.q ? sql`${searchText} ILIKE ${like}` : undefined,
     run ? arrayContains(items.kinds, [run.raw]) : undefined,
     p.cat ? eq(items.category, p.cat) : undefined,

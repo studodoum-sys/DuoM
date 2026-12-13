@@ -23,7 +23,8 @@ export async function SignalsPanel({ signals, count, level, note, type, kinds, c
   return (
     <div className="border-t border-line pt-5">
       <h2 className="mb-3 flex justify-between text-[13px] font-semibold">
-        {t.signals.title} <SignalBadge count={count} level={level} type={type} kinds={kinds} codeRead={codeRead} />
+        {/* Info signals are left out of the count elsewhere (lists, filters); here they are listed below, so they count. */}
+        {t.signals.title} {count === 0 && signals.length > 0 ? <SignalBadge count={signals.length} level="info" /> : <SignalBadge count={count} level={level} type={type} kinds={kinds} codeRead={codeRead} />}
       </h2>
       {signals.length > 0 && (
         <ul className="mb-3 space-y-2">

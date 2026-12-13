@@ -73,6 +73,21 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
   ];
   const parts = popularityParts({ stars: s.stars, downloads: s.scoredDownloads ?? s.weeklyDownloads, updatedAt: s.registryUpdatedAt, domainVerified: domainVerified(s.name) });
 
+  // Same shape as the details: a heading over a hairline, label and value in two columns. On phones it sits right under the signals.
+  const checksBlock = (
+    <div className="border-t border-line pt-5">
+      <h2 className="mb-3 text-[13px] font-semibold">{t.item.checksTitle}</h2>
+      <dl className="space-y-2.5 text-[13px]">
+        {checks.map(([k, v]) => (
+          <div key={k} className="grid grid-cols-[104px_1fr] gap-3">
+            <dt className="text-muted">{k}</dt>
+            <dd className="min-w-0">{v}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+
   const owner = website ?? repo;
   // Only an answer from a verified maker is shown as theirs (an admin can only clear one).
   const makerNote = s.makerVerifiedAt && s.makerNote && (
@@ -97,7 +112,7 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
           {Math.round(s.popularity)}
         </Link>
         <span className="block text-muted">
-          {fmt(t.card.scoreParts, { score: s.popularity, s: parts.stars, d: parts.downloads, f: parts.fresh, v: parts.domain })}
+          {fmt(t.item.popularityParts, { s: Math.round(parts.stars), d: Math.round(parts.downloads), f: Math.round(parts.fresh), v: parts.domain })}
           {s.popularityCheckedAt && <> {fmt(t.item.popularityCounted, { date: dateLong(s.popularityCheckedAt, lang) })}</>}
         </span>
       </span>,
@@ -177,6 +192,7 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
               codeRead={s.codeRead}
               note={t.signals.noteMcp}
             />
+            {checksBlock}
             {makerNote}
           </div>
           <h2 className="text-[17px] font-semibold">{t.item.install}</h2>
@@ -214,18 +230,7 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
             {makerNote}
           </div>
           {/* The sidebar is headings over a hairline, the risk signals included (AGENTS.md, Borders). */}
-          {/* Same shape as the details below: a heading over a hairline, label and value in two columns. */}
-          <div className="border-t border-line pt-5">
-            <h2 className="mb-3 text-[13px] font-semibold">{t.item.checksTitle}</h2>
-            <dl className="space-y-2.5 text-[13px]">
-              {checks.map(([k, v]) => (
-                <div key={k} className="grid grid-cols-[104px_1fr] gap-3">
-                  <dt className="text-muted">{k}</dt>
-                  <dd className="min-w-0">{v}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
+          <div className="hidden md:block">{checksBlock}</div>
           <div className="border-t border-line pt-5">
             <h2 className="mb-3 text-[13px] font-semibold">{t.item.details}</h2>
             <dl className="space-y-2.5 text-[13px]">

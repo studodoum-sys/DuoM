@@ -5,6 +5,7 @@ import { badRequest, guard, ok } from "@/lib/api-guard";
 import { itemPath } from "@/lib/catalog";
 import { osvBatch } from "@/lib/code-scan";
 import { SITE } from "@/lib/site";
+import { looksTest } from "@/lib/derive";
 import type { Signal } from "@/lib/signals";
 
 // POST /api/v1/audit {servers: [{key, version?}]}: the MCP servers already set up on someone's computer (`npx @duom/cli
@@ -45,7 +46,8 @@ export async function POST(req: Request) {
   const rows = ((await db.execute(match([...new Set(asked.map((x) => x.key))]))) as unknown as { rows: Row[] }).rows;
   // A package listed by several registry entries: the most popular one stands for it.
   const best = new Map<string, Row>();
-  for (const r of rows) if (!best.has(r.k) || r.popularity > best.get(r.k)!.popularity) best.set(r.k, r);
+  // A test entry pointing at the same package or address ("Enrich Probe (test entry)" on example.com) never stands for it.
+  for (const r of rows) if (looksTest(r.name, r.title)) continue; else if (!best.has(r.k) || r.popularity > best.get(r.k)!.popularity) best.set(r.k, r);
 
   // The exact version someone runs can differ from the one DuoM checked, so pinned npm and PyPI versions go to OSV as well.
   const pinned = asked.flatMap((x, i) => (x.version && /^(npm|pypi):/.test(x.key) ? [{ i, q: { package: { name: x.key.slice(x.key.indexOf(":") + 1), ecosystem: x.key.startsWith("npm:") ? ("npm" as const) : ("PyPI" as const) }, version: x.version } }] : []));

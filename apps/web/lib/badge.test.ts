@@ -1,14 +1,28 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { badgeSvg, badgeText } from "./badge.ts";
+import { badgeSvg, badgeText, shortName } from "./badge.ts";
 
-test("badge text follows the highest signal level", () => {
+const s = (o: object) => ({ name: "io.github.a/my-server", signalCount: 0, signalLevel: null, ...o });
+
+test("badge names its server and follows the highest signal level", () => {
   assert.equal(badgeText(null).text, "not listed");
-  assert.equal(badgeText({ signalCount: 0, signalLevel: null }).text, "no risk signals");
-  assert.equal(badgeText({ signalCount: 2, signalLevel: "high" }).text, "high risk · 2");
-  assert.equal(badgeText({ signalCount: 3, signalLevel: "medium" }).text, "caution · 3");
-  assert.equal(badgeText({ signalCount: 1, signalLevel: "low" }).text, "info · 1");
-  const svg = badgeSvg(badgeText({ signalCount: 0, signalLevel: null }));
+  assert.equal(badgeText(s({})).text, "my-server: no signals");
+  assert.equal(badgeText(s({ signalCount: 2, signalLevel: "high" })).text, "my-server: high risk · 2");
+  assert.equal(badgeText(s({ signalCount: 3, signalLevel: "medium" })).text, "my-server: caution · 3");
+  assert.equal(badgeText(s({ signalCount: 1, signalLevel: "low" })).text, "my-server: info · 1");
+  assert.equal(shortName("io.github.microsoft/playwright-mcp"), "playwright-mcp");
+  assert.equal(shortName("x/" + "a".repeat(40)).length, 24);
+});
+
+test("badge never says no signals before the code was read, and counts info signals", () => {
+  assert.equal(badgeText(s({ pending: true })).text, "my-server: not checked yet");
+  assert.equal(badgeText(s({ pending: true, signalCount: 1, signalLevel: "high" })).text, "my-server: high risk · 1");
+  assert.equal(badgeText(s({ infoCount: 2 })).text, "my-server: info · 2");
+});
+
+test("badge svg escapes the name", () => {
+  const svg = badgeSvg(badgeText(s({ name: 'x/<a&"b>' })));
   assert.match(svg, /^<svg [^>]*width="\d+" height="20"/);
-  assert.match(svg, />no risk signals</);
+  assert.ok(!svg.includes("<a&"), svg);
+  assert.match(svg, /&#60;a&#38;&#34;b&#62;: no signals/);
 });
