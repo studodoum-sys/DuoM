@@ -308,6 +308,11 @@ export const zh: DocsContent = {
             账户登录即可在服务器页面上传图标(PNG、JPEG 或 WebP,最大 1 MB)。
           </li>
           <li>
+            <b className="text-fg">README 徽章</b>:如果你的服务器在 <C>io.github.&lt;你的登录名&gt;/</C> 下,用该 GitHub 账户登录,在服务器页面的「README
+            徽章」中点击徽章,即可得到粘贴到 README 的 Markdown 代码。徽章显示该服务器当前的风险信号,信号变化后一天内更新。徽章代码只对服务器所有者显示。公司域名(
+            <C>com.example/</C>)下的服务器暂不支持。
+          </li>
+          <li>
             <b className="text-fg">技能</b>从一组公开仓库导入,每天重新检查。只有当文件夹或仓库采用开放许可证(MIT、Apache-2.0、BSD、ISC、MPL-2.0、CC0、CC-BY、
             Unlicense),且 SKILL.md 有名称和描述时才会收录。自助登记即将推出:
             <Link href="/makers" className="underline">

@@ -335,6 +335,11 @@ export const ko: DocsContent = {
             GitHub 계정으로 로그인해서 서버 페이지에서 아이콘을 올릴 수 있어요(PNG, JPEG, WebP, 최대 1MB).
           </li>
           <li>
+            <b className="text-fg">README 배지</b>: 서버가 <C>io.github.&lt;내 로그인&gt;/</C> 아래에 있다면 그 GitHub 계정으로 로그인한 뒤, 서버 페이지의
+            &quot;README 배지&quot;에서 배지를 누르면 README에 붙여 넣을 Markdown 코드가 나와요. 배지는 그 서버의 현재 위험 신호 상태를 보여 주고, 신호가
+            바뀌면 하루 안에 따라 바뀌어요. 배지 코드는 서버 주인에게만 보여요. 회사 도메인(<C>com.example/</C>) 아래 서버는 아직 지원하지 않아요.
+          </li>
+          <li>
             <b className="text-fg">스킬</b>은 공개 저장소 목록에서 가져오고 매일 다시 확인해요. 폴더나 저장소에 오픈 라이선스(MIT, Apache-2.0, BSD,
             ISC, MPL-2.0, CC0, CC-BY, Unlicense)가 있고 SKILL.md에 이름과 설명이 있어야 목록에 올라요. 직접 등록 기능은 준비 중이에요:{" "}
             <Link href="/makers" className="underline">

@@ -328,6 +328,11 @@ export const ja: DocsContent = {
             配下にある場合、その GitHub アカウントでログインすると、サーバーのページでアイコンをアップロードできます(PNG、JPEG、WebP、最大 1 MB)。
           </li>
           <li>
+            <b className="text-fg">README バッジ</b>: サーバーが <C>io.github.&lt;あなたのログイン名&gt;/</C> 配下にある場合、その GitHub アカウントでログインし、サーバーのページの
+            「README バッジ」でバッジを押すと、README に貼る Markdown コードが表示されます。バッジはそのサーバーの現在のリスクシグナルを表示し、シグナルが変わると 1
+            日以内に反映されます。バッジのコードはサーバーの所有者にだけ表示されます。会社ドメイン(<C>com.example/</C>)配下のサーバーはまだ対応していません。
+          </li>
+          <li>
             <b className="text-fg">スキル</b>は公開リポジトリのリストから取り込み、毎日再チェックします。フォルダーかリポジトリにオープンライセンス(MIT、
             Apache-2.0、BSD、ISC、MPL-2.0、CC0、CC-BY、Unlicense)があり、SKILL.md に名前と説明がある場合だけ掲載されます。セルフサービス登録は準備中です:
             <Link href="/makers" className="underline">
