@@ -11,6 +11,10 @@ COPY apps/web/package.json apps/web/
 COPY packages/cli/package.json packages/cli/
 RUN pnpm install --frozen-lockfile --filter @duom/web...
 COPY apps/web apps/web
+# One id per deploy: a tab left open from the previous deploy reloads on its next click instead of mixing old page code
+# with the new server (the old settings page showing, then failing). Cloud Build passes the commit.
+ARG DEPLOY_ID
+ENV NEXT_DEPLOYMENT_ID=$DEPLOY_ID
 ENV STANDALONE=1 NEXT_TELEMETRY_DISABLED=1 NEXT_PUBLIC_SITE_URL=https://duom.cloud
 # Secrets arrive as files in /run/secrets (Cloud Build's Docker has no env= secret mounts).
 RUN --mount=type=secret,id=DATABASE_URL --mount=type=secret,id=README_DATABASE_URL --mount=type=secret,id=ACCOUNTS_DATABASE_URL \

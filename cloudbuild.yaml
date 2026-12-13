@@ -11,7 +11,7 @@ steps:
     secretEnv: ["DATABASE_URL", "README_DATABASE_URL", "ACCOUNTS_DATABASE_URL"]
     args:
       - -c
-      - docker build -f apps/web/Dockerfile --secret id=DATABASE_URL,env=DATABASE_URL --secret id=README_DATABASE_URL,env=README_DATABASE_URL --secret id=ACCOUNTS_DATABASE_URL,env=ACCOUNTS_DATABASE_URL -t asia-southeast1-docker.pkg.dev/$PROJECT_ID/duom/web:$SHORT_SHA .
+      - docker build -f apps/web/Dockerfile --secret id=DATABASE_URL,env=DATABASE_URL --secret id=README_DATABASE_URL,env=README_DATABASE_URL --secret id=ACCOUNTS_DATABASE_URL,env=ACCOUNTS_DATABASE_URL --build-arg DEPLOY_ID=$SHORT_SHA -t asia-southeast1-docker.pkg.dev/$PROJECT_ID/duom/web:$SHORT_SHA .
   - name: gcr.io/cloud-builders/docker
     args: ["push", "asia-southeast1-docker.pkg.dev/$PROJECT_ID/duom/web:$SHORT_SHA"]
   # At most 2 instances and none when idle: a crawler surge can't run up the trial credit.
