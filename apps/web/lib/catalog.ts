@@ -119,6 +119,20 @@ export async function skillRows() {
     .orderBy(...ORDER.popular);
 }
 
+// Other skills by the same maker, most popular first, for the skill page.
+export async function makerSkills(owner: string, exclude: string) {
+  "use cache";
+  cacheTag(CATALOG_TAG);
+  cacheLife("days");
+  const db = await getDb();
+  return db
+    .select(CARD)
+    .from(items)
+    .where(and(where({ q: "", type: "skill", run: "", cat: "", sort: "popular", all: false, by: owner }), ne(items.name, exclude)))
+    .orderBy(...ORDER.popular)
+    .limit(5);
+}
+
 export async function countServers(p: ListParams) {
   "use cache";
   cacheTag(CATALOG_TAG);

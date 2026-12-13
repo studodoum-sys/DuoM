@@ -1,7 +1,7 @@
 // Run: pnpm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { auth, claimedRepo, derive, displayTitle, listed, namespaceDomain, owner, ownRepo, sameSite } from "./derive.ts";
+import { auth, claimedRepo, derive, displayTitle, listed, namespaceDomain, owner, ownRepo, sameSite, humanize } from "./derive.ts";
 import { classify } from "./categories.ts";
 import { scanMetadata } from "./signals.ts";
 
@@ -95,4 +95,15 @@ test("official company servers", async () => {
   assert.equal(vendorOf("io.github.PagerDuty/pagerduty-mcp"), "PagerDuty", "namespace match ignores case");
   assert.equal(derive({ name: "app.vercel.someone/x", version: "1" }).featured, false, "a vercel.app subdomain is not Vercel");
   for (const s of VENDOR_SERVERS) assert.ok(vendorOf(s.name), s.name);
+});
+
+test("humanize: acronyms and product names from a skill slug", () => {
+  assert.equal(humanize("aks-gpu-inference"), "AKS GPU Inference");
+  assert.equal(humanize("hf-cli"), "HF CLI");
+  assert.equal(humanize("codeql"), "CodeQL");
+  assert.equal(humanize("aspnet-core"), "ASP.NET Core");
+  assert.equal(humanize("appinsights-instrumentation"), "App Insights Instrumentation");
+  assert.equal(humanize("dotnet-net-tools"), ".NET Net Tools");
+  assert.equal(humanize("13c-metabolic-flux"), "13c Metabolic Flux");
+  assert.equal(humanize("brave_search.mcp"), "Brave Search MCP");
 });

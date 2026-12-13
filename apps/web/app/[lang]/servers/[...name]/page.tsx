@@ -16,6 +16,7 @@ import { docInLang, inLang } from "@/lib/translate-page";
 import { TranslatedDoc } from "@/app/translated-doc";
 import { Description } from "@/app/description";
 import { ServerIcon } from "@/app/server-card";
+import { Crumbs } from "@/app/crumbs";
 import { SignalsPanel } from "@/app/signals-panel";
 import { getSession } from "@/lib/auth";
 import { isBot } from "@/lib/bot";
@@ -140,6 +141,7 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
 
   return (
     <article className="fade-in space-y-6 pt-4">
+      <Crumbs type="mcp" title={s.title} t={t} />
       <header className="space-y-3 border-b border-line pb-6">
         <div className="flex items-start gap-4">
           <ServerIcon icon={s.icon} name={s.name} title={s.title} size={64} />

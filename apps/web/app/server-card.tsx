@@ -140,21 +140,39 @@ export function ServerCard({ s, sort, badge }: { s: CardRow; sort: string; badge
             <Link href={itemHref(s.name, s.type)} className="truncate text-[15px] font-semibold tracking-[-0.01em] after:absolute after:inset-0 after:rounded-card">
               {s.title}
             </Link>
-            {s.featured && s.type !== "stack" && (
-              <span title={t.card.officialTip} className="shrink-0 rounded-[5px] border border-line px-1.5 text-[10px] font-semibold leading-[14px] text-fg">
-                {t.card.official}
-              </span>
-            )}
             {badge && <span className="shrink-0 rounded-[5px] bg-line px-1.5 text-[10px] font-semibold leading-[16px] text-muted">{t.card.types[s.type] ?? s.type}</span>}
           </div>
           <div className="mt-0.5 flex min-w-0 items-center text-[12px] text-muted">
             <Maker s={s} t={t} />
+            {s.featured && s.type !== "stack" && (
+              <span title={t.card.officialTip} className="ml-1.5 flex shrink-0 items-center gap-0.5 font-medium text-fg/85">
+                <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden>
+                  <path d="M8 1.2 9.6 2.5l2-.2.7 1.9 1.8 1-.4 2 1 1.8-1.5 1.4-.1 2-2 .4-1.3 1.6L8 13.8l-1.8.6-1.3-1.6-2-.4-.1-2L1.3 9 2.3 7.2l-.4-2 1.8-1 .7-1.9 2 .2Z" fill="currentColor" />
+                  <path d="m5.3 8.1 1.8 1.8 3.6-3.6" fill="none" stroke="var(--color-bg)" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                {t.card.official}
+              </span>
+            )}
           </div>
         </div>
         {m.text && (
           <span className="relative shrink-0 self-start text-[12px] font-semibold tabular-nums text-fg/85" title={m.title} suppressHydrationWarning>
             {m.text}
           </span>
+        )}
+        {s.type === "skill" && (
+          // Above the stretched title link, so it downloads instead of opening the page.
+          <a
+            href={`/api/download/${s.name.split("/").map(encodeURIComponent).join("/")}`}
+            download
+            title={t.card.download}
+            aria-label={`${t.card.download}: ${s.title}`}
+            className="relative z-10 -m-1 shrink-0 self-start rounded-md p-1 text-muted hover:bg-line hover:text-fg"
+          >
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14" />
+            </svg>
+          </a>
         )}
       </div>
       <p className="mt-3 line-clamp-2 min-h-[2lh] text-[13px] leading-[1.5] text-muted">{s.description}</p>

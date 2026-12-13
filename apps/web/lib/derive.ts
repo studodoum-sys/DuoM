@@ -6,12 +6,23 @@ import { vendorOf } from "./vendors.ts";
 
 const GENERIC = /^(mcp|server|mcp[-_ ]?server|server[-_ ]?mcp|api|app|main|default|remote)$/i;
 
+// Words a slug spells in lower case that read wrong title-cased ("Aks Gpu Inference", "Codeql", "Aspnet Core").
+const WORDS: Record<string, string> = Object.fromEntries(
+  [
+    ..."MCP API SDK CLI AI LLM RAG GPU CPU AKS AWS GCP PDF XLSX DOCX PPTX CSV JSON YAML SQL HTML CSS UI UX URL HTTP CI SEO HF TTS OCR SSH DNS GH".split(" "),
+    "CodeQL", "ASP.NET", "GitHub", "GitLab", "Next.js", "OpenAI", "MongoDB", "GraphQL", "TypeScript", "JavaScript", "iOS", "macOS", "DevOps", "OAuth",
+    "WordPress", "PostgreSQL", "BigQuery", "DuckDB", "FastAPI", "PyTorch", "LangChain", "LaTeX", "SwiftUI", "Node.js", "Vue.js", "WebGL",
+  ].map((w) => [w.toLowerCase().replace(/[.]/g, ""), w]),
+);
+Object.assign(WORDS, { aspnet: "ASP.NET", dotnet: ".NET", nextjs: "Next.js", nodejs: "Node.js", vscode: "VS Code", appinsights: "App Insights", applicationinsights: "Application Insights", postgres: "Postgres" });
+
 export const humanize = (s: string) =>
   s
     .replace(/[-_.]+/g, " ")
-    .replace(/\b\w/g, (c) => c.toUpperCase())
-    .replace(/\bmcp\b/gi, "MCP")
-    .trim();
+    .trim()
+    .split(/\s+/)
+    .map((w) => WORDS[w.toLowerCase()] ?? w.charAt(0).toUpperCase() + w.slice(1))
+    .join(" ");
 
 // io.github.FunplayAI → FunplayAI, cloud.krova → krova. The registry verified this namespace (GitHub login or DNS).
 const nsLogin = (ns: string) => ns.match(/^io\.github\.(.+)$/i)?.[1];

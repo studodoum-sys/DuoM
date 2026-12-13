@@ -4,7 +4,9 @@ import Link from "next/link";
 import { isBot } from "@/lib/bot";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { getItem, getItems, httpsOnly } from "@/lib/catalog";
+import { getItem, getItems, httpsOnly, makerSkills } from "@/lib/catalog";
+import { makerName } from "@/lib/skill-shelves";
+import { Crumbs } from "./crumbs";
 import { itemHref } from "@/lib/catalog-params";
 import { ago, num } from "@/lib/format";
 import { fmt } from "@/lib/i18n/config";
@@ -20,6 +22,13 @@ import { CachedReadme as Readme } from "@/app/[lang]/servers/[...name]/readme";
 import { SignalsPanel } from "./signals-panel";
 import { BundleButton } from "./bundle-button";
 
+// First sentence of a description, for the skill page's lead; short descriptions come back whole.
+export function firstSentence(d: string) {
+  if (d.length <= 160) return d;
+  const m = d.match(/^[\s\S]{20,220}?[.!?。！？](?=\s|$)/);
+  return m ? m[0] : `${d.slice(0, 200).replace(/\s+\S*$/, "")}…`; // cut at a word boundary
+}
+
 const ext = { target: "_blank", rel: "noopener noreferrer ugc nofollow" };
 
 // Detail page for skills, stacks and rules. `name` is the full item name (skill/owner/repo/slug, stack/slug, rule/slug).
@@ -34,6 +43,9 @@ export async function ItemDetail({ name: pending }: { name: Promise<string> }) {
   const type = s.type as "skill" | "rule" | "stack";
   const services = s.name === "stack/starter" ? STARTER_SERVICES : []; // the starter's "connect a service you use" list
   const members = c?.kind === "stack" ? await getItems([...c.members, ...services]) : new Map();
+  const more = c?.kind === "skill" ? await inLang(await makerSkills(s.ownerName, s.name), lang, !bot) : [];
+  const maker = c?.kind === "skill" ? makerName(s.ownerName) : s.ownerName;
+  const lead = firstSentence(s.description);
   const doc = s.readmeMd ? await docInLang(s.name, s.readmeMd, lang, !bot) : null;
   const highSignals = s.signals.filter((x) => x.severity === "high").map((x) => x.message);
   const repo = httpsOnly(s.repoUrl);
@@ -46,6 +58,8 @@ export async function ItemDetail({ name: pending }: { name: Promise<string> }) {
 
   return (
     <article className="fade-in space-y-6 pt-4">
+      <Crumbs type={s.type} title={s.title} t={t} />
+      {c?.kind !== "skill" && (
       <header className="space-y-3 border-b border-line pb-6">
         <div className="flex items-start gap-4">
           <ServerIcon icon={s.icon} name={s.name} title={s.title} size={64} />
@@ -55,7 +69,6 @@ export async function ItemDetail({ name: pending }: { name: Promise<string> }) {
                 {s.title}
                 <span className="rounded border border-line px-1.5 text-[12px] font-normal leading-5 text-muted">{t.card.types[s.type]}</span>
               </h1>
-              {c?.kind === "skill" && <span className="font-mono text-muted">@{s.version}</span>}
             </div>
             <div className="flex flex-wrap items-center gap-x-3 text-muted">
               <span>{byline(t, s)}</span>
@@ -68,48 +81,49 @@ export async function ItemDetail({ name: pending }: { name: Promise<string> }) {
               <a href={`/report?item=${encodeURIComponent(s.name)}`} className="hover:text-fg">
                 {t.item.report}
               </a>
-              {source && (
-                <a href={source} {...ext} className="hover:text-fg">
-                  {t.item.skillFolder}
-                </a>
-              )}
             </div>
           </div>
         </div>
         <Description s={s} t={t} />
-        {c?.kind === "skill" && (
-          <div className="flex max-w-3xl flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-line px-4 py-3 text-[14px]">
-            <span className="text-muted">{t.item.originalBy}</span>
-            <a href={`https://github.com/${c.repo.split("/")[0]}`} {...ext} className="font-medium hover:underline">
-              {c.repo.split("/")[0]}
-            </a>
-            <span className="text-muted">{t.item.in}</span>
-            <a href={`https://github.com/${c.repo}`} {...ext} className="font-mono hover:underline">
-              github.com/{c.repo} ↗
-            </a>
-            <span className="text-muted">
-              · {fmt(t.item.licenseNote, { license: s.license ?? t.item.licenseInRepo })}
-            </span>
-          </div>
-        )}
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
           <span>{t.categories[s.category]}</span>
           {s.license && <span>{fmt(t.item.license, { license: s.license })}</span>}
           {s.installs != null && <span title={t.card.installsTip}>{fmt(t.card.installsShort, { n: num(s.installs, lang) })}</span>}
-          {s.stars != null && (
-            <span title={c?.kind === "skill" ? fmt(t.card.repoStarsTip, { repo: c.repo }) : undefined}>
-              {c?.kind === "skill" ? fmt(t.card.repoStarsShort, { n: num(s.stars, lang) }) : `★ GitHub ${num(s.stars, lang)}`}
-            </span>
-          )}
-          {c?.kind === "skill" && <span>{fmt(t.item.files, { n: c.files.length })}</span>}
+          {s.stars != null && <span>★ GitHub {num(s.stars, lang)}</span>}
           {c?.kind === "stack" && <span>{fmt(t.item.items, { n: c.members.length })}</span>}
           <span>{fmt(t.item.updated, { ago: ago(s.registryUpdatedAt, lang) })}</span>
           <span className="font-mono">{s.name}</span>
         </div>
       </header>
+      )}
 
       <div className="grid gap-6 md:grid-cols-[1fr_280px]">
         <section className="min-w-0 space-y-3">
+          {c?.kind === "skill" && (
+            <header className="space-y-3 pb-6">
+              <div className="flex items-center gap-4">
+                <ServerIcon icon={s.icon} name={s.name} title={s.title} size={64} />
+                <div className="min-w-0 space-y-1">
+                  <h1 className="text-2xl font-semibold">{s.title}</h1>
+                  <p className="text-muted">{byline(t, s)}</p>
+                </div>
+              </div>
+              {lead === s.description ? (
+                <Description s={s} t={t} />
+              ) : (
+                <>
+                  <p className="max-w-3xl text-[15px]">{lead}</p>
+                  {/* SKILL.md descriptions are written for the agent ("Use when ..."): the full text stays one click away. */}
+                  <details className="max-w-3xl text-[13px] text-muted">
+                    <summary className="cursor-pointer select-none hover:text-fg">{t.item.agentDesc}</summary>
+                    <div className="mt-2 text-fg">
+                      <Description s={s} t={t} />
+                    </div>
+                  </details>
+                </>
+              )}
+            </header>
+          )}
           {/* Phones: signals before install, as on server pages. */}
           <div className="pb-5 md:hidden [&>div:first-child]:border-t-0 [&>div:first-child]:pt-0"><SignalsPanel signals={s.signals} count={s.signalCount} level={s.signalLevel} type={type} note={NOTE[type]} /></div>
           <h2 className="text-[15px] font-semibold">{t.item.install}</h2>
@@ -158,18 +172,8 @@ export async function ItemDetail({ name: pending }: { name: Promise<string> }) {
             </>
           )}
 
-          {s.readmeMd && (
-            <>
-              <h2 className="pt-6 text-[15px] font-semibold">{c?.kind === "skill" ? "SKILL.md" : t.item.theRule}</h2>
-              <TranslatedDoc
-                original={<Readme md={s.readmeMd} base={base} />}
-                translated={doc?.translated ? <Readme md={doc.md} base={base} /> : undefined}
-                pending={!!doc?.pending}
-              />
-            </>
-          )}
           {c?.kind === "skill" && (
-            <details className="text-[13px] text-muted">
+            <details className="pt-4 text-[13px] text-muted">
               <summary className="cursor-pointer">{fmt(t.item.filesCount, { n: c.files.length })}</summary>
               <ul className="mt-2 space-y-0.5 font-mono text-[12px]">
                 {c.files.map((f) => (
@@ -182,13 +186,89 @@ export async function ItemDetail({ name: pending }: { name: Promise<string> }) {
               </ul>
             </details>
           )}
+          {s.readmeMd && (
+            <>
+              <h2 className="pt-6 text-[15px] font-semibold">{c?.kind === "skill" ? "SKILL.md" : t.item.theRule}</h2>
+              <TranslatedDoc
+                original={<Readme md={s.readmeMd} base={base} />}
+                translated={doc?.translated ? <Readme md={doc.md} base={base} /> : undefined}
+                pending={!!doc?.pending}
+              />
+            </>
+          )}
         </section>
 
         <aside className="min-w-0 space-y-4">
           <BundleButton item={{ name: s.name, title: s.title, type: s.type, level: s.signalLevel }} />
+          {c?.kind === "skill" && (
+            <div className="space-y-3 border-t border-line pt-4">
+              <a
+                href={`/api/download/${s.name.split("/").map(encodeURIComponent).join("/")}`}
+                download
+                className="press flex h-9 items-center justify-center gap-2 rounded-lg border border-line text-[14px] hover:border-muted/50"
+              >
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                  <path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14" />
+                </svg>
+                {t.item.downloadZip}
+              </a>
+              <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-[13px]">
+                <dt className="text-muted">{t.item.metaLicense}</dt>
+                <dd>{s.license ?? t.item.licenseInRepo}</dd>
+                <dt className="text-muted">{t.item.metaFiles}</dt>
+                <dd>{c.files.length}</dd>
+                <dt className="text-muted">{t.item.metaUpdated}</dt>
+                <dd>{ago(s.registryUpdatedAt, lang)}</dd>
+                <dt className="text-muted">GitHub</dt>
+                <dd className="min-w-0">
+                  <a href={`https://github.com/${c.repo}`} {...ext} className="block truncate hover:underline">
+                    {c.repo}
+                  </a>
+                  {s.stars != null && (
+                    <span className="text-muted" title={fmt(t.item.repoStarsTip, { repo: c.repo })}>
+                      {fmt(t.item.repoStars, { n: num(s.stars, lang) })}
+                    </span>
+                  )}
+                </dd>
+              </dl>
+              <p className="text-[12px] leading-relaxed text-muted">{fmt(t.item.licenseNote, { license: s.license ?? t.item.licenseInRepo })}</p>
+              <p className="flex gap-3 text-[12px] text-muted">
+                {source && (
+                  <a href={source} {...ext} className="hover:text-fg">
+                    {t.item.skillFolder}
+                  </a>
+                )}
+                <a href={`/report?item=${encodeURIComponent(s.name)}`} className="hover:text-fg">
+                  {t.item.report}
+                </a>
+              </p>
+            </div>
+          )}
           <div className="hidden md:block">
             <SignalsPanel signals={s.signals} count={s.signalCount} level={s.signalLevel} type={type} note={NOTE[type]} />
           </div>
+          {more.length > 0 && (
+            <section className="space-y-2 border-t border-line pt-4">
+              <h2 className="text-[14px] font-semibold">
+                <Link href={`/?type=skill&by=${encodeURIComponent(s.ownerName)}`} className="hover:underline">
+                  {fmt(t.item.moreFrom, { maker })}
+                </Link>
+              </h2>
+              <ul className="space-y-2">
+                {more.map((m) => (
+                  <li key={m.name}>
+                    <Link href={itemHref(m.name, m.type)} className="flex gap-3 rounded-card border border-line p-3 hover:border-muted/50">
+                      <ServerIcon icon={m.icon} name={m.name} title={m.title} size={32} />
+                      <span className="min-w-0">
+                        <span className="block truncate text-[14px] font-medium">{m.title}</span>
+                        <span className="line-clamp-2 text-[12px] leading-[1.45] text-muted">{m.description}</span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
         </aside>
       </div>
       <Suspense fallback={null}>

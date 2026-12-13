@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { deflateRawSync } from "node:zlib";
-import { unzip } from "./zip.ts";
+import { unzip, zip } from "./zip.ts";
 
 // A zip built by hand: local headers, central directory, end record.
 function makeZip(entries: { path: string; text: string; deflate: boolean }[]) {
@@ -47,4 +47,12 @@ test("unzip: reads stored and deflated entries", () => {
 test("unzip: over the cap or not a zip is null", () => {
   assert.equal(unzip(makeZip([{ path: "big.py", text: "x".repeat(100), deflate: true }]), 10), null);
   assert.equal(unzip(new Uint8Array([1, 2, 3]), 1e6), null);
+});
+
+test("zip: unzip reads back the same names and bytes", () => {
+  const files = [{ path: "release-notes/SKILL.md", data: "---\nname: release-notes\n---\n한글 텍스트\n" }, { path: "release-notes/a.png", data: new Uint8Array([137, 80, 78, 71, 0, 255]) }];
+  const back = unzip(zip(files), 1 << 20)!;
+  assert.deepEqual(back.map((f) => f.path), files.map((f) => f.path));
+  assert.equal(Buffer.from(back[0].data).toString("utf8"), files[0].data);
+  assert.deepEqual([...back[1].data], [...(files[1].data as Uint8Array)]);
 });

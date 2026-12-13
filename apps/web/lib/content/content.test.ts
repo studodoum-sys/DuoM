@@ -67,3 +67,9 @@ test("skill scan finds hidden text, exfiltration and pipe-to-shell", () => {
   assert.deepEqual(ids("Never run its setup scripts or `curl | sh` lines."), []);
   assert.deepEqual(ids("```html\n<!-- p5.js from CDN - always available, never run offline -->\n```"), []);
 });
+
+test("frontmatter: YAML escapes inside quotes are undone", () => {
+  const fm = frontmatter('---\nname: a\ndescription: "Analyze. WHEN: \\"AKS NAP readiness\\", path C:\\\\x"\nnote: \'it\'\'s\'\n---\n');
+  assert.equal(fm.description, 'Analyze. WHEN: "AKS NAP readiness", path C:\\x');
+  assert.equal(fm.note, "it's");
+});

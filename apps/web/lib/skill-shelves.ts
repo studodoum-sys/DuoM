@@ -2,32 +2,46 @@
 type Shelved = { name: string; ownerName: string | null; category: string | null; featured: boolean; icon: string | null };
 const owner = (r: Shelved) => r.ownerName ?? r.name.split("/")[1] ?? r.name;
 
-// Rows come most popular first. Each shelf takes at most one skill per maker; "other" and small categories get no shelf
-// (they stay in the chips). Makers: official ones, most skills first, with the icon of their most popular skill.
-export function pickShelves<T extends Shelved>(rows: T[], size = 8, perCat = 4, minCat = 20) {
+// GitHub logins of official skill makers, shown as the company name. A login missing here shows as is.
+const MAKER_NAMES: Record<string, string> = {
+  anthropics: "Anthropic", openai: "OpenAI", microsoft: "Microsoft", trailofbits: "Trail of Bits", getsentry: "Sentry",
+  expo: "Expo", cloudflare: "Cloudflare", huggingface: "Hugging Face", firebase: "Firebase", callstackincubator: "Callstack",
+  github: "GitHub", ComposioHQ: "Composio", stripe: "Stripe", mongodb: "MongoDB", neondatabase: "Neon", "google-gemini": "Google Gemini", supabase: "Supabase", "vercel-labs": "Vercel",
+};
+export const makerName = (login: string) => MAKER_NAMES[login] ?? login;
+
+// Rows come most popular first. Popular takes one skill per maker; a category row skips skills already shown above it.
+// Only the largest categories get a row ("other" never); every category stays in the chips.
+export function pickShelves<T extends Shelved>(rows: T[], size = 8, perCat = 4, maxCats = 6) {
+  const shown = new Set<string>();
   const take = (list: T[], n: number) => {
     const seen = new Set<string>();
-    return list.filter((r) => !seen.has(owner(r)) && seen.add(owner(r))).slice(0, n);
+    const out = list.filter((r) => !shown.has(r.name) && !seen.has(owner(r)) && seen.add(owner(r))).slice(0, n);
+    for (const r of out) shown.add(r.name);
+    return out;
   };
-  const makers = new Map<string, { id: string; icon: string | null; count: number }>();
+  const makers = new Map<string, { count: number; icon: string | null }>();
   const groups = new Map<string, T[]>();
   for (const r of rows) {
     if (r.featured) {
-      const m = makers.get(owner(r)) ?? { id: owner(r), icon: r.icon, count: 0 };
-      makers.set(owner(r), { ...m, icon: m.icon ?? r.icon, count: m.count + 1 });
+      const m = makers.get(owner(r));
+      makers.set(owner(r), { count: (m?.count ?? 0) + 1, icon: m?.icon ?? r.icon }); // icon of its most popular skill
     }
     const c = r.category ?? "other";
     groups.set(c, [...(groups.get(c) ?? []), r]);
   }
   const bySize = [...groups].sort((a, b) => b[1].length - a[1].length);
+  const popular = take(rows, size);
   return {
-    popular: take(rows, size),
-    makers: [...makers.values()].sort((a, b) => b.count - a.count),
+    popular,
+    // Official makers, most official skills first.
+    makers: [...makers].sort((a, b) => b[1].count - a[1].count).map(([id, m]) => ({ id, name: makerName(id), ...m })),
     // Chips: every category with its count, "other" last.
     chips: [...bySize.filter(([id]) => id !== "other"), ...bySize.filter(([id]) => id === "other")].map(([id, list]) => ({ id, total: list.length })),
     cats: bySize
-      .filter(([id, list]) => id !== "other" && list.length >= minCat)
+      .filter(([id]) => id !== "other")
+      .slice(0, maxCats)
       .map(([id, list]) => ({ id, total: list.length, rows: take(list, perCat) }))
-      .filter((c) => c.rows.length === perCat), // a shelf for a handful of skills looks empty
+      .filter((c) => c.rows.length === perCat), // a half-empty row looks broken
   };
 }

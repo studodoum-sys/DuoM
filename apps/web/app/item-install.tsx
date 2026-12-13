@@ -54,6 +54,7 @@ export function ItemInstall({ name, type, highSignals, ruleBody, sourceUrl }: Pr
         </select>
       </label>
 
+      {!chosen && saved === "lmstudio" && <p className="text-[13px] text-muted">{fmt(tr.install.lmstudioNote, { client: client.label })}</p>}
       {!ok ? (
         <p className="rounded-xl border border-line px-4 py-3 text-[14px] text-muted">
           {fmt(type === "skill" ? tr.install.noPlaceSkills : tr.install.noPlaceRules, { client: client.label })}

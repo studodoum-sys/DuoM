@@ -85,7 +85,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         <I18nProvider lang={lang} t={t}>
           <header className="mb-6 border-b border-line">
             {/* Phones: logo and account on top, the tabs in a scrolling row underneath. From sm up: one 64px row. */}
-            <nav className="mx-auto flex max-w-[1280px] flex-wrap items-center gap-x-7 px-6 sm:h-16 sm:flex-nowrap">
+            <nav className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-7 px-6 sm:h-16 sm:flex-nowrap">
               <Suspense fallback={<LogoLink label={t.nav.home} />}>
                 <HeaderLogo label={t.nav.home} />
               </Suspense>
@@ -100,8 +100,8 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
               </Suspense>
             </nav>
           </header>
-          <main className="mx-auto max-w-[1280px] px-6 pb-16">{children}</main>
-          <footer className="mx-auto flex max-w-[1280px] flex-wrap items-center gap-x-5 gap-y-2 border-t border-line px-6 py-8 text-[13px] text-muted">
+          <main className="mx-auto max-w-[1440px] px-6 pb-16">{children}</main>
+          <footer className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-5 gap-y-2 border-t border-line px-6 py-8 text-[13px] text-muted">
             <span>{t.footer.tagline}</span>
             <span>
               {t.footer.contact}:{" "}

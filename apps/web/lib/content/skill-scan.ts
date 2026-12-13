@@ -86,7 +86,9 @@ export function frontmatter(md: string) {
       while (i + 1 < lines.length && (/^\s+\S/.test(lines[i + 1]) || lines[i + 1].trim() === "")) block.push(lines[++i].trim());
       v = block.join(v.startsWith(">") ? " " : "\n").trim();
     }
-    out[kv[1]] = v.replace(/^(["'])([\s\S]*)\1$/, "$2");
+    // YAML quoting: "..." takes backslash escapes (\" \\ \n), '...' doubles its quote.
+    const q = v.match(/^(["'])([\s\S]*)\1$/);
+    out[kv[1]] = !q ? v : q[1] === "'" ? q[2].replace(/''/g, "'") : q[2].replace(/\\(["\\n])/g, (_, c) => (c === "n" ? "\n" : c));
   }
   return out;
 }

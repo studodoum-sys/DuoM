@@ -3,15 +3,17 @@ import type { CardRow } from "@/lib/catalog";
 import { fmt } from "@/lib/i18n/config";
 import { getT } from "@/lib/i18n/server";
 import { ServerCard, ServerIcon } from "./server-card";
+import { ScrollRow } from "./scroll-row";
 
 type Props = {
   popular: CardRow[];
-  makers: { id: string; icon: string | null; count: number }[];
+  makers: { id: string; name: string; icon: string | null; count: number }[];
   chips: { id: string; total: number }[];
   cats: { id: string; total: number; rows: CardRow[] }[];
 };
 
-// The plain skills tab: official makers, category chips, popular skills, then one row per category. The full list follows.
+// The plain skills tab: official makers, category chips, popular skills (two rows), then a row for each large
+// category. The full list follows.
 export async function SkillShelves({ popular, makers, chips, cats }: Props) {
   const t = await getT();
   const cat = (id: string) => t.categories[id as keyof typeof t.categories] ?? id;
@@ -19,22 +21,26 @@ export async function SkillShelves({ popular, makers, chips, cats }: Props) {
     <div className="space-y-12">
       <section className="space-y-3">
         <h2 className="text-[17px] font-semibold">{t.catalog.shelfOfficial}</h2>
-        <div className="-mx-1 flex snap-x gap-3 overflow-x-auto px-1 pb-2">
+        <ScrollRow prev={t.catalog.scrollPrev} next={t.catalog.scrollNext}>
           {makers.map((m) => (
-            <Link key={m.id} href={`/?type=skill&by=${encodeURIComponent(m.id)}`} className="press flex w-40 shrink-0 snap-start flex-col gap-3 rounded-card border border-line p-4 hover:border-fg/30">
-              <ServerIcon icon={m.icon} name={m.id} title={m.id} size={36} />
+            <Link
+              key={m.id}
+              href={`/?type=skill&by=${encodeURIComponent(m.id)}`}
+              className="press flex w-56 shrink-0 snap-start items-center gap-3 rounded-card border border-line bg-surface p-4 hover:border-muted/50"
+            >
+              <ServerIcon icon={m.icon} name={m.id} title={m.name} size={44} />
               <span className="min-w-0">
-                <span className="block truncate text-[14px] font-semibold">{m.id}</span>
-                <span className="block text-[12px] text-muted">{fmt(t.catalog.shelfMakerCount, { n: m.count })}</span>
+                <span className="block truncate text-[15px] font-semibold">{m.name}</span>
+                <span className="block text-[13px] text-muted">{fmt(t.catalog.shelfMakerCount, { n: m.count })}</span>
               </span>
             </Link>
           ))}
-        </div>
+        </ScrollRow>
       </section>
 
-      <nav aria-label={t.catalog.categoryAria} className="flex flex-wrap gap-2">
+      <nav aria-label={t.catalog.categoryAria} className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 sm:flex-wrap">
         {chips.map((c) => (
-          <Link key={c.id} href={`/?type=skill&cat=${c.id}`} className="press inline-flex h-8 items-center gap-1.5 rounded-full border border-line px-3 text-[13px] hover:border-fg/30">
+          <Link key={c.id} href={`/?type=skill&cat=${c.id}`} className="press inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-line px-3 text-[13px] hover:border-fg/30">
             {cat(c.id)} <span className="text-muted">{c.total}</span>
           </Link>
         ))}
@@ -48,7 +54,7 @@ export async function SkillShelves({ popular, makers, chips, cats }: Props) {
   );
 }
 
-// Four across on wide screens, two on tablets; phones show the first `phone` cards.
+// Four across on wide screens, two on tablets; a phone shows the first `phone` cards.
 function Shelf({ title, total, href, rows, phone }: { title: string; total?: number; href?: string; rows: CardRow[]; phone: 2 | 4 }) {
   if (!rows.length) return null;
   const head = (

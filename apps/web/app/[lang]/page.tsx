@@ -58,16 +58,8 @@ async function Results({ searchParams }: Pick<PageProps<"/[lang]">, "searchParam
   return (
     <div className="space-y-6">
       {starter && <StarterCard {...starter} />}
-      <CatalogControls params={params} total={total} />
+      <CatalogControls params={params} total={total} shelves={!!shelves} makers={params.type === "skill" ? pickShelves(await skillRows()).makers : undefined} />
       {shelves && <SkillShelves {...shelves} />}
-      {params.by && (
-        <p className="text-[13px] text-muted">
-          {t.catalog.shelfBy} <b className="text-fg">{params.by}</b> ·{" "}
-          <Link href={listHref({ ...params, by: "" })} className="underline hover:text-fg">
-            {t.catalog.shelfByClear}
-          </Link>
-        </p>
-      )}
       {shelves && <h2 className="text-[15px] font-semibold">{t.catalog.shelfAll}</h2>}
       {rows.length === 0 ? (
         <p className="rounded-card border border-line p-6 text-muted">
@@ -75,7 +67,7 @@ async function Results({ searchParams }: Pick<PageProps<"/[lang]">, "searchParam
         </p>
       ) : (
         // key: a new search starts a fresh list instead of appending to the old one
-        <ServerList key={JSON.stringify(params)} params={params} initial={rows} hasMore={hasMore} />
+        <ServerList key={JSON.stringify(params)} params={params} initial={rows} hasMore={hasMore} skip={shelves ? [...shelves.popular, ...shelves.cats.flatMap((c) => c.rows)].map((r) => r.name) : undefined} />
       )}
     </div>
   );

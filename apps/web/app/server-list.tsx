@@ -9,7 +9,8 @@ import { ServerCard } from "./server-card";
 
 
 // A grid of same-height cards, filled left to right; the next page loads when the sentinel nears the viewport.
-export function ServerList({ params, initial, hasMore: initialMore }: { params: ListParams; initial: CardRow[]; hasMore: boolean }) {
+// skip: names already shown above the list (the skills tab's shelves), left out of every page.
+export function ServerList({ params, initial, hasMore: initialMore, skip }: { params: ListParams; initial: CardRow[]; hasMore: boolean; skip?: string[] }) {
   const { t } = useI18n();
   const [rows, setRows] = useState(initial);
   const [hasMore, setHasMore] = useState(initialMore);
@@ -44,8 +45,8 @@ export function ServerList({ params, initial, hasMore: initialMore }: { params: 
 
   return (
     <>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {rows.map((s) => (
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {rows.filter((r) => !skip?.includes(r.name)).map((s) => (
           <ServerCard key={s.name} s={s} sort={params.sort} badge={params.type === "all"} />
         ))}
       </div>

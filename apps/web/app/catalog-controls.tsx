@@ -12,7 +12,9 @@ import { setClient, useClient } from "./client-pref";
 import { useI18n } from "./i18n";
 
 
-export function CatalogControls({ params, total }: { params: ListParams; total: number }) {
+// makers: official skill makers for the maker filter (skills tab only).
+// shelves: the plain skills tab, where chips and the maker row already do what the two dropdowns do.
+export function CatalogControls({ params, total, makers, shelves }: { params: ListParams; total: number; makers?: { id: string; name: string; count: number }[]; shelves?: boolean }) {
   const router = useRouter();
   const { t, lang } = useI18n();
   const [pending, start] = useTransition();
@@ -63,7 +65,7 @@ export function CatalogControls({ params, total }: { params: ListParams; total: 
   // Phones: sort, tool and filters fold behind one button so the first card sits in the first screen. From sm up: always shown.
   const [open, setOpen] = useState(false);
   const fold = open ? "flex" : "hidden sm:flex";
-  const active = [shown.sort !== "popular", !!shown.run, !!shown.cat, shown.all].filter(Boolean).length;
+  const active = [shown.sort !== "popular", !!shown.run, !!shown.cat, !!shown.by, shown.all].filter(Boolean).length;
 
   return (
     <div className="space-y-4">
@@ -142,7 +144,7 @@ export function CatalogControls({ params, total }: { params: ListParams; total: 
             ))}
           </div>
         )}
-        {(isMcp || shown.type === "skill") && (
+        {(isMcp || (shown.type === "skill" && !shelves)) && (
           <select aria-label={t.catalog.categoryAria} className="press h-7 rounded-full border border-line bg-bg px-3 text-[13px] text-muted hover:text-fg" value={shown.cat} onChange={(e) => go({ cat: e.target.value })}>
             <option value="">{t.catalog.allCategories}</option>
             {CATEGORIES.map((c) => (
@@ -151,6 +153,16 @@ export function CatalogControls({ params, total }: { params: ListParams; total: 
               </option>
             ))}
             <option value="other">{t.categories.other}</option>
+          </select>
+        )}
+        {makers && !shelves && (
+          <select aria-label={t.catalog.makerAria} className="press h-7 rounded-full border border-line bg-bg px-3 text-[13px] text-muted hover:text-fg" value={shown.by ?? ""} onChange={(e) => go({ by: e.target.value })}>
+            <option value="">{t.catalog.allMakers}</option>
+            {makers.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.name} ({m.count})
+              </option>
+            ))}
           </select>
         )}
         {isMcp && (
