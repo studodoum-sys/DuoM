@@ -112,7 +112,7 @@ export const ja: DocsContent = {
 
       <Section id="skills" title="エージェントスキルを詳しく">
         <p>スキルはエージェントに渡す業務マニュアルです。人が初めての仕事でマニュアルを開くように、エージェントもその作業が必要になったときにスキルを開き、書かれた手順どおりに進めます。同じスキルフォルダを Claude Code、Codex、Cursor、VS Code、Gemini CLI が共通で読みます。</p>
-        <Video {...SKILLS_VIDEO} caption="Anthropic によるスキルの紹介動画です(英語)。再生ボタンを押したときに YouTube から読み込みます。" play="再生" />
+        <Video {...SKILLS_VIDEO} play="再生" />
         <H3>フォルダの中身</H3>
         <Block>{SKILL_TREE}</Block>
         <ul className="list-disc space-y-1 pl-5">

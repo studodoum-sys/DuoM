@@ -117,7 +117,7 @@ export const ko: DocsContent = {
 
       <Section id="skills" title="에이전트 스킬 자세히">
         <p>스킬은 에이전트에게 주는 업무 매뉴얼이에요. 사람이 처음 맡은 일을 할 때 매뉴얼을 펴 보듯, 에이전트도 그 일이 필요할 때 스킬을 펴서 적힌 순서대로 일해요. 같은 스킬 폴더를 Claude Code, Codex, Cursor, VS Code, Gemini CLI가 함께 읽어요.</p>
-        <Video {...SKILLS_VIDEO} caption="Anthropic이 만든 스킬 소개 영상이에요(영어). 재생 버튼을 누를 때 YouTube에서 불러와요." play="재생" />
+        <Video {...SKILLS_VIDEO} play="재생" />
         <H3>폴더 안에 있는 것</H3>
         <Block>{SKILL_TREE}</Block>
         <ul className="list-disc space-y-1 pl-5">

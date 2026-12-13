@@ -106,7 +106,7 @@ export const zh: DocsContent = {
 
       <Section id="skills" title="深入了解代理技能">
         <p>技能是给代理的工作手册。就像人第一次做某项工作时会翻开手册,代理也会在需要这项工作时打开技能,按里面写的步骤去做。Claude Code、Codex、Cursor、VS Code 和 Gemini CLI 读取的是同样的技能文件夹。</p>
-        <Video {...SKILLS_VIDEO} caption="Anthropic 制作的技能介绍视频(英语)。点击播放时才从 YouTube 加载。" play="播放" />
+        <Video {...SKILLS_VIDEO} play="播放" />
         <H3>文件夹里有什么</H3>
         <Block>{SKILL_TREE}</Block>
         <ul className="list-disc space-y-1 pl-5">

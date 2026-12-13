@@ -116,7 +116,7 @@ export const en: DocsContent = {
 
       <Section id="skills" title="Agent skills in depth">
         <p>A skill is a work manual for an agent. The way a person opens the manual for a task they have not done before, an agent opens a skill when the task comes up and follows the steps in it. Claude Code, Codex, Cursor, VS Code and Gemini CLI all read the same skill folders.</p>
-        <Video {...SKILLS_VIDEO} caption="Anthropic's introduction to skills (English). It loads from YouTube when you press play." play="Play" />
+        <Video {...SKILLS_VIDEO} play="Play" />
         <H3>What is in the folder</H3>
         <Block>{SKILL_TREE}</Block>
         <ul className="list-disc space-y-1 pl-5">
