@@ -8,7 +8,10 @@ export const zh: DocsContent = {
     "DuoM 为你的编程智能体查找 MCP 服务器、技能、规则和现成的组合,检查风险,并用一条命令安装到你使用的工具中。无论通过网站、CLI、REST API 还是 MCP,用法都一样。",
   toc: [
     ["basics", "什么是 MCP、技能、规则和组合?"],
+    ["mcp", "深入了解 MCP 服务器"],
     ["skills", "深入了解代理技能"],
+    ["rules", "深入了解规则"],
+    ["stacks", "深入了解组合"],
     ["what", "DuoM 里有什么"],
     ["quick-start", "快速开始"],
     ["install-mcp", "安装 MCP 服务器"],
@@ -58,6 +61,49 @@ export const zh: DocsContent = {
         </p>
       </Section>
 
+      <Section id="mcp" title="深入了解 MCP 服务器">
+        <p>MCP 服务器是一种连接器,让代理能直接使用外部服务或你电脑上的程序。MCP(Model Context Protocol)是 Anthropic 在 2024 年 11 月公开的开放标准,所以一个服务器可以同时在 Claude Code、Codex、Cursor、VS Code、Gemini CLI 等工具里使用。</p>
+        <H3>分为三部分</H3>
+        <ul className="list-disc space-y-2 pl-5">
+          <li><b>主机</b>: 你使用的 AI 工具,例如 Claude Code、Cursor。</li>
+          <li><b>客户端</b>: 主机里负责与某一个服务器连接的部分,每个服务器一个。</li>
+          <li><b>服务器</b>: 与真正的对象通信的程序,例如 GitHub、数据库、浏览器。</li>
+        </ul>
+        <H3>服务器给代理提供什么</H3>
+        <ul className="list-disc space-y-2 pl-5">
+          <li><b>工具</b>(tools): 代理调用的操作。例如: 创建 issue、执行查询。</li>
+          <li><b>资源</b>(resources): 代理可以读取的数据。例如: 文件、文档。</li>
+          <li><b>提示</b>(prompts): 服务器预先准备好的任务指令。</li>
+        </ul>
+        <p>大多数服务器以工具为主。DuoM 服务器页面上的工具列表就是这些 tools。</p>
+        <H3>代理使用 MCP 工具的顺序</H3>
+        <ol className="list-decimal space-y-2 pl-5">
+          <li><b>连接</b>: 工具启动时,运行配置里写的服务器(本地),或连接到它的地址(远程)。</li>
+          <li><b>列表</b>: 向服务器询问工具列表,把工具名称、说明和需要的参数告诉代理。</li>
+          <li><b>调用</b>: 有符合请求的工具时,代理会调用它。大多数 AI 工具在执行前会先征求你的同意。</li>
+          <li><b>结果</b>: 代理读取服务器返回的结果,继续下一步。</li>
+        </ol>
+        <p>和技能不同,已开启服务器的工具说明通常从一开始就进入代理记住的对话内容(上下文)。不用的服务器最好关掉。</p>
+        <H3>本地服务器和远程服务器</H3>
+        <Table
+          head={["","本地服务器","远程服务器"]}
+          rows={[["运行位置","你的电脑(用 npx、uvx、Docker 启动)","服务商自己的服务器(通过地址连接)"],["配置里写","command、args、env","url,需要时加请求头或登录"],["密钥","放在配置文件的 env 里","通常登录该服务"],["适合","你的文件、浏览器、本地程序","公司的服务(issue、文档、支付)"]]}
+        />
+        <H3>配置的样子</H3>
+        <Block label="mcp.json">{SAMPLES.mcpConfig}</Block>
+        <p>每个工具存放配置的位置和格式略有不同(Codex 用 TOML)。位置见 <a href="#install-mcp" className="underline">安装 MCP 服务器</a> 里的表格。DuoM 会按你的工具生成这份配置,密钥一栏留空。</p>
+        <H3>安装前要确认的事</H3>
+        <ul className="list-disc space-y-2 pl-5">
+          <li>本地服务器在你的电脑上、以你的权限运行。请确认它的源码仓库是公开的。</li>
+          <li>固定版本。用 <C>@latest</C> 时,下次启动可能会拉取不同的代码。DuoM 安装的是它检查过的版本。</li>
+          <li>密钥会原样保存在配置文件里。不要分享这个文件,也不要提交到仓库。</li>
+          <li>如果一个服务器既有读取他人所写内容(issue、网页、邮件)的工具,又有写入的工具,代理可能会照着那些内容里藏的指令去做(提示注入)。DuoM 会把这种组合显示为 <a href="#risk" className="underline">风险信号</a>。</li>
+        </ul>
+        <Muted>
+          <Link href="/" className="text-fg underline">浏览 MCP 服务器 →</Link>
+        </Muted>
+      </Section>
+
       <Section id="skills" title="深入了解代理技能">
         <p>技能是给代理的工作手册。就像人第一次做某项工作时会翻开手册,代理也会在需要这项工作时打开技能,按里面写的步骤去做。Claude Code、Codex、Cursor、VS Code 和 Gemini CLI 读取的是同样的技能文件夹。</p>
         <Video {...SKILLS_VIDEO} caption="Anthropic 制作的技能介绍视频(英语)。点击播放时才从 YouTube 加载。" play="播放" />
@@ -105,6 +151,52 @@ export const zh: DocsContent = {
         <p>技能里的脚本由代理在你的电脑上、以你的权限运行。来源不明的技能,请先读 SKILL.md 和 scripts 文件夹。DuoM 的技能页面会显示原始仓库和许可证,DuoM 会原样安装它检查过的那次提交里的文件夹。</p>
         <Muted>
           <Link href="/?type=skill" className="text-fg underline">浏览技能 →</Link>
+        </Muted>
+      </Section>
+
+      <Section id="rules" title="深入了解规则">
+        <p>规则是放在项目里的指令文件。代理每次开始工作时都会先读它,并照着去做,就像交给新同事的团队工作方式文档。</p>
+        <H3>文件名</H3>
+        <p><C>AGENTS.md</C> 是 Codex、Cursor、VS Code 等多个工具共同读取的通用格式。Claude Code 读取 <C>CLAUDE.md</C>,Gemini CLI 读取 <C>GEMINI.md</C>。各工具对应的文件见 <a href="#install-rule" className="underline">安装规则</a> 里的表格。</p>
+        <H3>写什么</H3>
+        <Block label="AGENTS.md">{SAMPLES.agentsMd}</Block>
+        <p>写代理只看代码看不出来的东西: 构建和测试命令、代码风格、绝对不要做的事。</p>
+        <H3>和技能的区别</H3>
+        <Table
+          head={["","规则","技能"]}
+          rows={[["何时读取","每次工作开始时全部读取","只在需要这项工作时"],["内容","这个项目的做法","做某类任务的方法"],["长度","越短越好","可以较长"],["运行代码","不会","可能会"]]}
+        />
+        <H3>怎样写好规则</H3>
+        <ul className="list-disc space-y-2 pl-5">
+          <li><b>简短</b>: 每次都会全部读取,越长越占用代理可用的空间。</li>
+          <li><b>具体</b>: 写实际的命令和例子,而不是“写得干净点”这样的话。</li>
+          <li><b>按文件夹</b>: 按 AGENTS.md 标准,子文件夹里的 AGENTS.md 适用于那里的工作,离得最近的文件优先。</li>
+        </ul>
+        <p>用 DuoM 安装规则时,只会在文件末尾加一个带标记的块,你自己写的内容保持不变。</p>
+        <Muted>
+          <Link href="/?type=rule" className="text-fg underline">浏览规则 →</Link>
+        </Muted>
+      </Section>
+
+      <Section id="stacks" title="深入了解组合">
+        <p>组合是 DuoM 整理好的一套: 把某个场景(例如用 Next.js 和 Supabase 做网页应用)需要的 MCP 服务器、技能和规则一起挑好。</p>
+        <H3>例: Next.js + Supabase 组合里有什么</H3>
+        <Block>{SAMPLES.stackMembers}</Block>
+        <H3>安装时会发生什么</H3>
+        <ol className="list-decimal space-y-2 pl-5">
+          <li>把所有成员和风险信号一起列出来,只确认一次。</li>
+          <li>MCP 服务器写进工具配置,技能放进技能文件夹,规则写进指令文件。</li>
+          <li>需要密钥的服务器会以空值写入。请按各服务器页面的“需要准备”填写。</li>
+          <li>已经配置过或工具不支持的成员会跳过。删除时整个组合一次移除。</li>
+        </ol>
+        <H3>适合这些时候</H3>
+        <ul className="list-disc space-y-2 pl-5">
+          <li>开始新项目,想一次备齐需要的东西</li>
+          <li>整个团队需要用同一套配置开始</li>
+          <li>还不知道该选什么</li>
+        </ul>
+        <Muted>
+          <Link href="/?type=stack" className="text-fg underline">浏览组合 →</Link>
         </Muted>
       </Section>
 

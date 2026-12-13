@@ -30,13 +30,14 @@ const defaultType = (q: string) => (q ? "all" : "mcp");
 // Detail page of an item. Non-MCP names start with their type (skill/..., stack/..., rule/...), so they map to /<name>.
 export const itemHref = (name: string, type: string) => (type === "mcp" ? `/servers/${name}` : `/${name}`);
 
-export type ListParams = { q: string; type: string; run: string; cat: string; sort: string; all: boolean };
+export type ListParams = { q: string; type: string; run: string; cat: string; sort: string; all: boolean; by?: string };
 
 export const listHref = (p: ListParams) => {
   const u = new URLSearchParams();
   if (p.q) u.set("q", p.q);
   if (p.type !== defaultType(p.q)) u.set("type", p.type);
   if (p.type === "mcp" && p.run) u.set("run", p.run);
+  if (p.type === "skill" && p.by) u.set("by", p.by);
   if (p.cat) u.set("cat", p.cat);
   if (p.sort !== "popular") u.set("sort", p.sort);
   if (p.type === "mcp" && p.all) u.set("all", "1");
@@ -56,5 +57,6 @@ export function parseParams(sp: Record<string, string | string[] | undefined | b
     cat: CATEGORIES.some((c) => c.id === sp.cat) || sp.cat === "other" ? str(sp.cat) : "",
     sort: SORTS.some((s) => s.id === sp.sort) ? str(sp.sort) : "popular",
     all: type === "mcp" && (sp.all === "1" || sp.all === true),
+    by: type === "skill" && /^[\w.-]{1,60}$/.test(str(sp.by)) ? str(sp.by) : "",
   };
 }

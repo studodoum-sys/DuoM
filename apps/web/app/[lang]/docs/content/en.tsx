@@ -8,7 +8,10 @@ export const en: DocsContent = {
     "DuoM finds MCP servers, skills, rules and ready-made stacks for your coding agent, checks them for risk, and installs them into the tool you use with one command. Everything here works the same from the website, the CLI, the REST API and over MCP.",
   toc: [
     ["basics", "What are MCP servers, skills, rules and stacks?"],
+    ["mcp", "MCP servers in depth"],
     ["skills", "Agent skills in depth"],
+    ["rules", "Rules in depth"],
+    ["stacks", "Stacks in depth"],
     ["what", "What is in DuoM"],
     ["quick-start", "Quick start"],
     ["install-mcp", "Install an MCP server"],
@@ -68,6 +71,49 @@ export const en: DocsContent = {
         </p>
       </Section>
 
+      <Section id="mcp" title="MCP servers in depth">
+        <p>An MCP server is a connector that lets an agent use an outside service or a program on your computer directly. MCP (Model Context Protocol) is an open standard Anthropic published in November 2024, so one server works in many tools: Claude Code, Codex, Cursor, VS Code, Gemini CLI and more.</p>
+        <H3>Three parts</H3>
+        <ul className="list-disc space-y-2 pl-5">
+          <li><b>Host</b>: the AI tool you use, such as Claude Code or Cursor.</li>
+          <li><b>Client</b>: the part inside the host that holds the connection to one server. There is one per server.</li>
+          <li><b>Server</b>: the program that talks to the real thing: GitHub, a database, a browser.</li>
+        </ul>
+        <H3>What a server gives the agent</H3>
+        <ul className="list-disc space-y-2 pl-5">
+          <li><b>Tools</b>: actions the agent calls. For example: create an issue, run a query.</li>
+          <li><b>Resources</b>: data the agent can read. For example: files, documents.</li>
+          <li><b>Prompts</b>: ready-made task instructions the server provides.</li>
+        </ul>
+        <p>Most servers are mostly tools. The tool list on a DuoM server page is exactly these tools.</p>
+        <H3>How an agent uses an MCP tool</H3>
+        <ol className="list-decimal space-y-2 pl-5">
+          <li><b>Connect</b>: when the tool starts, it runs each configured server (local) or connects to its address (remote).</li>
+          <li><b>List</b>: it asks each server for its tools and tells the agent their names, descriptions and inputs.</li>
+          <li><b>Call</b>: when a tool fits the request, the agent calls it. Most AI tools ask your permission first.</li>
+          <li><b>Result</b>: the agent reads what the server returns and carries on.</li>
+        </ol>
+        <p>Unlike skills, the tool descriptions of every server you turn on usually go into what the agent keeps in mind (its context) from the start. Turn off servers you do not use.</p>
+        <H3>Local and remote servers</H3>
+        <Table
+          head={["","Local server","Remote server"]}
+          rows={[["Runs on","Your computer (started with npx, uvx or Docker)","The service's own servers (reached by address)"],["In the config","command, args, env","url, plus headers or a sign-in when needed"],["Keys","In your config file's env","Usually you sign in to the service"],["Good for","Your files, the browser, local programs","A company's service: issues, docs, payments"]]}
+        />
+        <H3>What the config looks like</H3>
+        <Block label="mcp.json">{SAMPLES.mcpConfig}</Block>
+        <p>Each tool keeps this in a slightly different place and format (Codex uses TOML). The locations are in the table under <a href="#install-mcp" className="underline">Install an MCP server</a>. DuoM writes this config for your tool and leaves key values empty.</p>
+        <H3>Check before installing</H3>
+        <ul className="list-disc space-y-2 pl-5">
+          <li>A local server runs on your computer with your permissions. Check that its source repository is public.</li>
+          <li>Pin the version. With <C>@latest</C> the next start can fetch different code. DuoM installs the version it checked.</li>
+          <li>Keys are stored in the config file as they are. Do not share that file or commit it.</li>
+          <li>If a server has tools that read text other people wrote (issues, web pages, mail) and tools that write, the agent may follow instructions hidden in that text (prompt injection). DuoM shows such combinations as <a href="#risk" className="underline">risk signals</a>.</li>
+        </ul>
+        <Muted>
+          <Link href="/" className="text-fg underline">Browse MCP servers →</Link>
+        </Muted>
+      </Section>
+
       <Section id="skills" title="Agent skills in depth">
         <p>A skill is a work manual for an agent. The way a person opens the manual for a task they have not done before, an agent opens a skill when the task comes up and follows the steps in it. Claude Code, Codex, Cursor, VS Code and Gemini CLI all read the same skill folders.</p>
         <Video {...SKILLS_VIDEO} caption="Anthropic's introduction to skills (English). It loads from YouTube when you press play." play="Play" />
@@ -115,6 +161,52 @@ export const en: DocsContent = {
         <p>The agent runs a skill's scripts on your computer, with your permissions. For a skill from somewhere you do not know, read SKILL.md and the scripts folder first. A skill's page on DuoM shows its source repository and license, and DuoM installs the folder from the commit it checked.</p>
         <Muted>
           <Link href="/?type=skill" className="text-fg underline">Browse skills →</Link>
+        </Muted>
+      </Section>
+
+      <Section id="rules" title="Rules in depth">
+        <p>A rule is an instructions file kept in your project. The agent reads it at the start of every task and follows it, like the how-we-work page you hand a new teammate.</p>
+        <H3>File names</H3>
+        <p><C>AGENTS.md</C> is the shared format that Codex, Cursor, VS Code and other tools read. Claude Code reads <C>CLAUDE.md</C> and Gemini CLI reads <C>GEMINI.md</C>. The file for each tool is in the table under <a href="#install-rule" className="underline">Install a rule</a>.</p>
+        <H3>What to write</H3>
+        <Block label="AGENTS.md">{SAMPLES.agentsMd}</Block>
+        <p>Write what the agent cannot tell from the code alone: build and test commands, code style, things never to do.</p>
+        <H3>How rules differ from skills</H3>
+        <Table
+          head={["","Rule","Skill"]}
+          rows={[["Read","In full, at the start of every task","Only when its task comes up"],["Holds","How this project works","How to do one kind of task"],["Length","The shorter the better","Can be long"],["Runs code","Never","Can"]]}
+        />
+        <H3>Writing good rules</H3>
+        <ul className="list-disc space-y-2 pl-5">
+          <li><b>Short</b>: it is read in full every time, so every line takes room the agent could use.</li>
+          <li><b>Concrete</b>: real commands and examples instead of words like clean.</li>
+          <li><b>Per folder</b>: under the AGENTS.md standard, an AGENTS.md in a subfolder applies to work there, and the nearest file wins.</li>
+        </ul>
+        <p>Installing a rule with DuoM adds one marked block at the end of the file. What you wrote stays as it is.</p>
+        <Muted>
+          <Link href="/?type=rule" className="text-fg underline">Browse rules →</Link>
+        </Muted>
+      </Section>
+
+      <Section id="stacks" title="Stacks in depth">
+        <p>A stack is a set DuoM put together: the MCP servers, skills and rules one situation needs, such as building a web app with Next.js and Supabase.</p>
+        <H3>Example: what the Next.js + Supabase stack holds</H3>
+        <Block>{SAMPLES.stackMembers}</Block>
+        <H3>What installing does</H3>
+        <ol className="list-decimal space-y-2 pl-5">
+          <li>Shows every member and its risk signals together, and asks once.</li>
+          <li>Puts MCP servers in the tool's config, skills in its skills folder and rules in its instructions file.</li>
+          <li>Leaves keys empty for servers that need them. Fill them in from each server page's What you need.</li>
+          <li>Skips members already set up or not supported by the tool. Removing takes the whole stack out at once.</li>
+        </ol>
+        <H3>Good for</H3>
+        <ul className="list-disc space-y-2 pl-5">
+          <li>Starting a new project with everything it needs in one go</li>
+          <li>Getting a whole team onto the same setup</li>
+          <li>When you do not know yet what to pick</li>
+        </ul>
+        <Muted>
+          <Link href="/?type=stack" className="text-fg underline">Browse stacks →</Link>
         </Muted>
       </Section>
 

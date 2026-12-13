@@ -33,6 +33,7 @@ function where(p: ListParams) {
     p.q ? sql`${searchText} ILIKE ${like}` : undefined,
     run ? arrayContains(items.kinds, [run.raw]) : undefined,
     p.cat ? eq(items.category, p.cat) : undefined,
+    p.by ? eq(items.ownerName, p.by) : undefined,
   );
 }
 
@@ -65,34 +66,37 @@ const order = (p: ListParams) =>
 // thousands of rows is the slow part of a click, so both are cached. Jobs call revalidateCatalog().
 export const CATALOG_TAG = "catalog";
 
+// Columns a catalog card shows.
+const CARD = {
+    name: items.name,
+    type: items.type,
+    title: items.title,
+    description: items.description,
+    ownerName: items.ownerName,
+    icon: items.icon,
+    kinds: items.kinds,
+    auth: items.auth,
+    signalCount: items.signalCount,
+    signalLevel: items.signalLevel,
+    updatedAt: items.registryUpdatedAt,
+    firstSeenAt: items.firstSeenAt,
+    stars: items.stars,
+    weeklyDownloads: items.weeklyDownloads,
+    scoredDownloads: items.scoredDownloads,
+    installs: items.installs,
+    duomInstalls: items.duomInstalls,
+    popularity: items.popularity,
+    category: items.category,
+    featured: items.featured,
+};
+
 export async function listServers(p: ListParams, page: number) {
   "use cache";
   cacheTag(CATALOG_TAG);
   cacheLife("days"); // jobs call revalidateCatalog() when the data changes, so a long life only saves database wake-ups
   const db = await getDb();
   const rows = await db
-    .select({
-      name: items.name,
-      type: items.type,
-      title: items.title,
-      description: items.description,
-      ownerName: items.ownerName,
-      icon: items.icon,
-      kinds: items.kinds,
-      auth: items.auth,
-      signalCount: items.signalCount,
-      signalLevel: items.signalLevel,
-      updatedAt: items.registryUpdatedAt,
-      firstSeenAt: items.firstSeenAt,
-      stars: items.stars,
-      weeklyDownloads: items.weeklyDownloads,
-      scoredDownloads: items.scoredDownloads,
-      installs: items.installs,
-      duomInstalls: items.duomInstalls,
-      popularity: items.popularity,
-      category: items.category,
-      featured: items.featured,
-    })
+    .select(CARD)
     .from(items)
     .where(where(p))
     .orderBy(...order(p))
@@ -101,6 +105,19 @@ export async function listServers(p: ListParams, page: number) {
   return { rows: rows.slice(0, PAGE_SIZE), hasMore: rows.length > PAGE_SIZE };
 }
 export type CardRow = Awaited<ReturnType<typeof listServers>>["rows"][number];
+
+// Every listed skill, most popular first, for the shelves on the skills tab (about 1,200 small rows).
+export async function skillRows() {
+  "use cache";
+  cacheTag(CATALOG_TAG);
+  cacheLife("days");
+  const db = await getDb();
+  return db
+    .select(CARD)
+    .from(items)
+    .where(where({ q: "", type: "skill", run: "", cat: "", sort: "popular", all: false }))
+    .orderBy(...ORDER.popular);
+}
 
 export async function countServers(p: ListParams) {
   "use cache";

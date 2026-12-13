@@ -8,7 +8,10 @@ export const ko: DocsContent = {
     "DuoM은 코딩 에이전트용 MCP 서버, 스킬, 규칙, 미리 구성된 스택을 찾아 위험 요소를 검사하고, 쓰는 도구에 명령 한 줄로 설치해 줘요. 웹사이트, CLI, REST API, MCP 어디서 쓰든 똑같이 동작해요.",
   toc: [
     ["basics", "MCP, 스킬, 규칙, 스택이란?"],
+    ["mcp", "MCP 서버 자세히"],
     ["skills", "에이전트 스킬 자세히"],
+    ["rules", "규칙 자세히"],
+    ["stacks", "스택 자세히"],
     ["what", "DuoM에 있는 것"],
     ["quick-start", "빠른 시작"],
     ["install-mcp", "MCP 서버 설치"],
@@ -69,6 +72,49 @@ export const ko: DocsContent = {
         </p>
       </Section>
 
+      <Section id="mcp" title="MCP 서버 자세히">
+        <p>MCP 서버는 에이전트가 바깥 서비스나 내 컴퓨터의 프로그램을 직접 쓰게 해 주는 연결 장치예요. MCP(Model Context Protocol)는 Anthropic이 2024년 11월에 공개한 열린 표준이라, 서버 하나를 만들면 Claude Code, Codex, Cursor, VS Code, Gemini CLI 같은 여러 도구에서 함께 쓸 수 있어요.</p>
+        <H3>세 부분으로 나뉘어요</H3>
+        <ul className="list-disc space-y-2 pl-5">
+          <li><b>호스트</b>: 내가 쓰는 AI 도구예요. Claude Code, Cursor 같은 것이에요.</li>
+          <li><b>클라이언트</b>: 호스트 안에서 서버 하나와의 연결을 맡는 부분이에요. 서버마다 하나씩 생겨요.</li>
+          <li><b>서버</b>: GitHub, 데이터베이스, 브라우저처럼 실제 대상과 통신하는 프로그램이에요.</li>
+        </ul>
+        <H3>서버가 에이전트에게 주는 것</H3>
+        <ul className="list-disc space-y-2 pl-5">
+          <li><b>도구</b>(tools): 에이전트가 부르는 동작이에요. 예: 이슈 만들기, 쿼리 실행.</li>
+          <li><b>리소스</b>(resources): 에이전트가 읽을 수 있는 데이터예요. 예: 파일, 문서.</li>
+          <li><b>프롬프트</b>(prompts): 서버가 미리 만들어 둔 작업 지시문이에요.</li>
+        </ul>
+        <p>대부분의 서버는 도구 위주예요. DuoM 서버 페이지의 도구 목록이 바로 이 tools예요.</p>
+        <H3>에이전트가 MCP 도구를 쓰는 순서</H3>
+        <ol className="list-decimal space-y-2 pl-5">
+          <li><b>연결</b>: 도구가 시작할 때 설정에 적힌 서버를 실행하거나(로컬) 주소로 연결해요(원격).</li>
+          <li><b>목록</b>: 서버에 도구 목록을 물어서 도구 이름, 설명, 받는 값을 에이전트에게 알려 줘요.</li>
+          <li><b>호출</b>: 요청에 맞는 도구가 있으면 에이전트가 그 도구를 불러요. 대부분의 AI 도구는 실행 전에 허락을 물어요.</li>
+          <li><b>결과</b>: 서버가 돌려준 결과를 에이전트가 읽고 다음 일을 이어 가요.</li>
+        </ol>
+        <p>스킬과 달리, 켜 둔 서버의 도구 설명은 보통 처음부터 에이전트가 기억하는 대화 내용(컨텍스트)에 들어가요. 쓰지 않는 서버는 꺼 두는 게 좋아요.</p>
+        <H3>로컬 서버와 원격 서버</H3>
+        <Table
+          head={["","로컬 서버","원격 서버"]}
+          rows={[["실행되는 곳","내 컴퓨터 (npx, uvx, Docker로 실행)","서비스 회사의 서버 (주소로 연결)"],["설정에 적는 것","command, args, env","url, 필요하면 헤더나 로그인"],["키","내 설정 파일의 env에 들어가요","보통 그 서비스에 로그인해요"],["잘 맞는 일","내 파일, 브라우저, 로컬 프로그램 다루기","회사 서비스(이슈, 문서, 결제) 다루기"]]}
+        />
+        <H3>설정 모양</H3>
+        <Block label="mcp.json">{SAMPLES.mcpConfig}</Block>
+        <p>도구마다 파일 위치와 형식이 조금씩 달라요(Codex는 TOML). 위치는 <a href="#install-mcp" className="underline">MCP 서버 설치</a>의 표에 있어요. DuoM은 이 설정을 도구에 맞게 만들어 주고, 키 칸은 비워 둬요.</p>
+        <H3>설치 전에 확인할 것</H3>
+        <ul className="list-disc space-y-2 pl-5">
+          <li>로컬 서버는 내 컴퓨터에서 내 권한으로 실행돼요. 소스 저장소가 공개돼 있는지 보세요.</li>
+          <li>버전을 고정하세요. <C>@latest</C>는 다음 실행 때 다른 코드가 받아질 수 있어요. DuoM은 검사한 버전으로 설치해요.</li>
+          <li>키는 설정 파일에 그대로 저장돼요. 그 파일을 공유하거나 저장소에 올리지 마세요.</li>
+          <li>다른 사람이 쓴 글(이슈, 웹페이지, 메일)을 읽는 도구와 쓰기 도구가 함께 있으면, 그 글 속 지시를 에이전트가 따를 위험(프롬프트 인젝션)이 있어요. DuoM은 이런 조합을 <a href="#risk" className="underline">위험 신호</a>로 보여 줘요.</li>
+        </ul>
+        <Muted>
+          <Link href="/" className="text-fg underline">MCP 서버 목록 보기 →</Link>
+        </Muted>
+      </Section>
+
       <Section id="skills" title="에이전트 스킬 자세히">
         <p>스킬은 에이전트에게 주는 업무 매뉴얼이에요. 사람이 처음 맡은 일을 할 때 매뉴얼을 펴 보듯, 에이전트도 그 일이 필요할 때 스킬을 펴서 적힌 순서대로 일해요. 같은 스킬 폴더를 Claude Code, Codex, Cursor, VS Code, Gemini CLI가 함께 읽어요.</p>
         <Video {...SKILLS_VIDEO} caption="Anthropic이 만든 스킬 소개 영상이에요(영어). 재생 버튼을 누를 때 YouTube에서 불러와요." play="재생" />
@@ -116,6 +162,52 @@ export const ko: DocsContent = {
         <p>스킬의 스크립트는 에이전트가 내 컴퓨터에서 내 권한으로 실행해요. 모르는 곳의 스킬은 SKILL.md와 scripts 폴더를 먼저 읽어 보세요. DuoM의 스킬 페이지에는 원본 저장소와 라이선스가 나오고, DuoM은 확인한 커밋의 폴더를 그대로 설치해요.</p>
         <Muted>
           <Link href="/?type=skill" className="text-fg underline">스킬 목록 보기 →</Link>
+        </Muted>
+      </Section>
+
+      <Section id="rules" title="규칙 자세히">
+        <p>규칙은 프로젝트에 두는 지침 파일이에요. 에이전트는 이 파일을 작업할 때마다 처음에 읽고 그대로 따라요. 새로 온 동료에게 건네는 우리 팀 방식 문서와 비슷해요.</p>
+        <H3>파일 이름</H3>
+        <p><C>AGENTS.md</C>는 Codex, Cursor, VS Code 같은 여러 도구가 함께 읽는 공용 형식이에요. Claude Code는 <C>CLAUDE.md</C>, Gemini CLI는 <C>GEMINI.md</C>를 읽어요. 도구별 파일은 <a href="#install-rule" className="underline">규칙 설치</a>의 표에 있어요.</p>
+        <H3>무엇을 적나</H3>
+        <Block label="AGENTS.md">{SAMPLES.agentsMd}</Block>
+        <p>빌드와 테스트 명령, 코드 스타일, 하지 말아야 할 것처럼 에이전트가 코드만 보고는 알기 어려운 것을 적어요.</p>
+        <H3>스킬과 다른 점</H3>
+        <Table
+          head={["","규칙","스킬"]}
+          rows={[["읽는 때","작업할 때마다 처음에 전부","그 일이 필요할 때만"],["담는 것","이 프로젝트의 방식","특정 작업을 하는 방법"],["길이","짧을수록 좋아요","길어도 괜찮아요"],["실행되는 코드","없어요","있을 수 있어요"]]}
+        />
+        <H3>잘 쓰는 법</H3>
+        <ul className="list-disc space-y-2 pl-5">
+          <li><b>짧게</b>: 매번 전부 읽혀서, 길수록 에이전트가 기억할 공간을 차지해요.</li>
+          <li><b>구체적으로</b>: ‘깔끔하게’ 대신 실제 명령과 예를 적어요.</li>
+          <li><b>폴더별로</b>: AGENTS.md 표준에서는 하위 폴더에 AGENTS.md를 두면, 그 폴더 작업에는 더 가까운 파일이 우선해요.</li>
+        </ul>
+        <p>DuoM으로 규칙을 설치하면 파일 끝에 표시된 블록 하나만 추가되고, 내가 쓴 내용은 그대로 남아요.</p>
+        <Muted>
+          <Link href="/?type=rule" className="text-fg underline">규칙 목록 보기 →</Link>
+        </Muted>
+      </Section>
+
+      <Section id="stacks" title="스택 자세히">
+        <p>스택은 DuoM이 만든 묶음이에요. 한 가지 상황(예: Next.js와 Supabase로 웹앱 만들기)에 필요한 MCP 서버, 스킬, 규칙을 함께 골라 뒀어요.</p>
+        <H3>예: Next.js + Supabase 스택에 든 것</H3>
+        <Block>{SAMPLES.stackMembers}</Block>
+        <H3>설치하면 일어나는 일</H3>
+        <ol className="list-decimal space-y-2 pl-5">
+          <li>모든 구성원과 위험 신호를 한 번에 보여 주고 한 번만 확인받아요.</li>
+          <li>MCP 서버는 도구 설정에, 스킬은 스킬 폴더에, 규칙은 지침 파일에 들어가요.</li>
+          <li>키가 필요한 서버는 빈칸으로 들어가요. 서버 페이지의 필요한 것을 보고 채우세요.</li>
+          <li>이미 설정돼 있거나 도구가 지원하지 않는 구성원은 건너뛰어요. 지울 때는 스택 전체가 한 번에 빠져요.</li>
+        </ol>
+        <H3>이럴 때 좋아요</H3>
+        <ul className="list-disc space-y-2 pl-5">
+          <li>새 프로젝트를 시작하면서 필요한 걸 한 번에 갖추고 싶을 때</li>
+          <li>팀원 모두가 같은 구성으로 시작해야 할 때</li>
+          <li>무엇을 골라야 할지 아직 모를 때</li>
+        </ul>
+        <Muted>
+          <Link href="/?type=stack" className="text-fg underline">스택 목록 보기 →</Link>
         </Muted>
       </Section>
 
