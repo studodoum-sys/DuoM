@@ -266,6 +266,7 @@ export const en = {
     details: "Details",
     badge: "README badge",
     badgeNote: "A badge for this server's README with its DuoM risk signals. Click it for the code.",
+    badgeOwnerOnly: "The repository owner can get the README badge code by signing in with GitHub.",
     readMore: "Show more",
     readLess: "Show less",
     metaLicense: "License",

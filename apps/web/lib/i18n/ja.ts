@@ -286,6 +286,7 @@ export const ja: Dict = {
     details: "情報",
     badge: "READMEバッジ",
     badgeNote: "このサーバーのREADMEに載せるDuoMリスクシグナルのバッジです。クリックするとコードが表示されます。",
+    badgeOwnerOnly: "リポジトリの所有者は GitHub でログインすると README バッジのコードを取得できます。",
     readMore: "もっと見る",
     readLess: "閉じる",
     metaLicense: "ライセンス",

@@ -286,6 +286,7 @@ export const zh: Dict = {
     details: "信息",
     badge: "README 徽章",
     badgeNote: "可放入此服务器 README 的 DuoM 风险信号徽章。点击即可显示代码。",
+    badgeOwnerOnly: "仓库所有者使用 GitHub 登录后即可获取 README 徽章代码。",
     readMore: "展开",
     readLess: "收起",
     metaLicense: "许可证",

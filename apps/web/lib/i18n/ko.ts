@@ -286,6 +286,7 @@ export const ko: Dict = {
     details: "정보",
     badge: "README 배지",
     badgeNote: "이 서버 README에 넣는 DuoM 위험 신호 배지예요. 누르면 넣을 코드가 나와요.",
+    badgeOwnerOnly: "저장소 주인이 GitHub로 로그인하면 README 배지 코드를 받을 수 있어요.",
     readMore: "더 보기",
     readLess: "접기",
     metaLicense: "라이선스",
