@@ -9,6 +9,13 @@ test("clientIp: the first forwarded address; a sent cf-connecting-ip is not trus
   assert.equal(clientIp(h({})), "local");
 });
 
+test("clientIp on Cloud Run: the address Google appended, not one the caller sent", () => {
+  const h = (o: Record<string, string>) => new Headers(o);
+  assert.equal(clientIp(h({ "x-forwarded-for": "10.9.1.1, 203.0.113.7" }), true), "203.0.113.7");
+  assert.equal(clientIp(h({ "x-forwarded-for": "203.0.113.7" }), true), "203.0.113.7");
+  assert.equal(clientIp(h({}), true), "local");
+});
+
 test("fromAnthropic: only Anthropic's outbound ranges", () => {
   assert.equal(fromAnthropic("160.79.104.1"), true);
   assert.equal(fromAnthropic("160.79.111.255"), true);

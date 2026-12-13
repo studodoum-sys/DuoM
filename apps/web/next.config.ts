@@ -19,6 +19,8 @@ const nextConfig: NextConfig = {
           { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          // HTTPS only from the first visit on (Vercel adds this itself; Cloud Run does not). Browsers ignore it on http://localhost.
+          { key: "Strict-Transport-Security", value: "max-age=63072000" },
         ],
       },
     ];
