@@ -52,6 +52,8 @@ export function SignalBadge({ count, level, type = "mcp", kinds, codeRead }: { c
       <span className="text-muted" title={type === "skill" ? t.card.noSignalsSkillTip : t.card.noSignalsTip}>
         {t.card.noSignals}
         {type === "mcp" && (remoteOnly(kinds) || codeRead === false) && <span title={t.card.codeUnknownTip}> · {t.card.codeUnknown}</span>}
+        {/* null: the code job has not reached it yet (undefined: a caller that doesn't know, such as the list card) */}
+        {type === "mcp" && codeRead === null && !remoteOnly(kinds) && <span title={t.card.codePendingTip}> · {t.card.codePending}</span>}
       </span>
     );
   const [color, shape, word] =

@@ -20,6 +20,7 @@ import { SignalsPanel } from "@/app/signals-panel";
 import { getSession } from "@/lib/auth";
 import { isBot } from "@/lib/bot";
 import { canEditServer } from "@/lib/permissions";
+import { domainVerified, popularityParts } from "@/lib/popularity-score";
 import { getReadme, readmeBase } from "@/lib/readme";
 import { IconEditor } from "./icon-editor";
 import { NoteEditor } from "./note-editor";
@@ -61,6 +62,17 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
   const doc = readme ? await docInLang(s.name, readme, lang, !bot) : null;
   const canEdit = canEditServer(session?.user as { role?: string; githubLogin?: string } | undefined, s.name);
 
+  // What the risk check covered, so "no signals" never reads as "checked" when it wasn't.
+  const remoteOnly = s.kinds.length > 0 && s.kinds.every((k) => k === "remote");
+  const hasPkg = !!json.packages?.some((p) => p.registryType === "npm" || p.registryType === "pypi");
+  const checked = s.codeCheckedVersion === s.version && s.codeCheckedAt ? fmt(t.item.checkDone, { version: s.version, date: dateLong(s.codeCheckedAt, lang) }) : null;
+  const checks: [string, string][] = [
+    [t.item.checkRegistry, t.item.checkOk],
+    [t.item.checkVulns, remoteOnly ? t.item.checkRemote : !hasPkg ? t.item.checkNoPkg : (checked ?? t.item.checkPending)],
+    [t.item.checkCode, remoteOnly ? t.item.checkRemote : !checked ? t.item.checkPending : s.codeRead ? checked : t.item.checkUnread],
+  ];
+  const parts = popularityParts({ stars: s.stars, downloads: s.scoredDownloads ?? s.weeklyDownloads, updatedAt: s.registryUpdatedAt, domainVerified: domainVerified(s.name) });
+
   const owner = website ?? repo;
   // Only an answer from a verified maker is shown as theirs (an admin can only clear one).
   const makerNote = s.makerVerifiedAt && s.makerNote && (
@@ -76,13 +88,19 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
     ...(json.packages?.length
       ? [[t.item.metaPackage, <span key="p" className="font-mono text-[12px]">{json.packages.map((p) => `${source(p.registryType)} ${p.identifier}`).join(", ")}</span>] as [string, React.ReactNode]]
       : []),
-    ...(s.weeklyDownloads != null ? [[t.item.metaDownloads, num(s.weeklyDownloads, lang)] as [string, React.ReactNode]] : []),
+    [t.item.metaDownloads, s.weeklyDownloads != null ? num(s.weeklyDownloads, lang) : <span key="d" className="text-muted">{remoteOnly ? t.item.downloadsRemote : !hasPkg ? t.item.checkNoPkg : t.item.downloadsNone}</span>],
     ...(s.stars != null ? [[t.item.metaStars, num(s.stars, lang)] as [string, React.ReactNode]] : []),
     [
       t.item.metaPopularity,
-      <Link key="pop" href="/docs#popularity" className="underline decoration-line underline-offset-2 hover:decoration-fg">
-        {Math.round(s.popularity)}
-      </Link>,
+      <span key="pop">
+        <Link href="/docs#popularity" className="underline decoration-line underline-offset-2 hover:decoration-fg">
+          {Math.round(s.popularity)}
+        </Link>
+        <span className="block text-muted">
+          {fmt(t.card.scoreParts, { score: s.popularity, s: parts.stars, d: parts.downloads, f: parts.fresh, v: parts.domain })}
+          {s.popularityCheckedAt && <> {fmt(t.item.popularityCounted, { date: dateLong(s.popularityCheckedAt, lang) })}</>}
+        </span>
+      </span>,
     ],
     [
       t.item.metaUpdated,
@@ -157,6 +175,7 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
               kinds={s.kinds}
               codeRead={s.codeRead}
               note={t.signals.noteMcp}
+              checks={checks}
             />
             {makerNote}
           </div>
@@ -191,6 +210,7 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
               kinds={s.kinds}
               codeRead={s.codeRead}
               note={t.signals.noteMcp}
+              checks={checks}
             />
             {makerNote}
           </div>

@@ -15,21 +15,30 @@ async function pool<T>(items: T[], n: number, fn: (x: T) => Promise<void>) {
   }));
 }
 
-const getJson = async (url: string) => {
-  const res = await fetch(url, { headers: { "user-agent": "duom" }, signal: AbortSignal.timeout(10_000) }).catch(() => null);
-  return res?.ok ? res.json().catch(() => null) : null;
+// null: not found (404). undefined: the request failed (network, rate limit, 5xx) even after retries, so the caller keeps
+// what it had: on 2026-12-12 a run of ~28K packages was refused by npm and every failure was saved as "no downloads".
+export const getJson = async (url: string, tries = 3, wait = 5_000): Promise<any> => {
+  for (let i = 0; i < tries; i++) {
+    const res = await fetch(url, { headers: { "user-agent": "duom" }, signal: AbortSignal.timeout(10_000) }).catch(() => null);
+    if (res?.ok) return res.json().catch(() => undefined);
+    if (res?.status === 404) return null;
+    if (i < tries - 1) await new Promise((r) => setTimeout(r, wait * (i + 1) * (res?.status === 429 ? 3 : 1)));
+  }
+  return undefined;
 };
 
 // "owner/repo" from any GitHub URL form npm or the registry uses (git+https, .git, ssh, trailing path).
 export const repoKey = (u?: string | null) => u?.match(/github\.com[/:]([\w.-]+)\/([\w.-]+?)(\.git)?(\/|#|$)/i)?.slice(1, 3).join("/").toLowerCase() ?? null;
 
 // npm weekly downloads. The registry only lists an npm package whose package.json names this server (mcpName).
-async function npmDownloads(ids: string[]) {
+async function npmDownloads(ids: string[], failed: Set<string>) {
   const out = new Map<string, number>();
   const api = (path: string) => getJson(`https://api.npmjs.org/downloads/point/last-week/${path}`);
   const plain = ids.filter((id) => !id.startsWith("@"));
   for (let i = 0; i < plain.length; i += 128) {
-    const j = await api(plain.slice(i, i + 128).join(","));
+    const chunk = plain.slice(i, i + 128);
+    const j = await api(chunk.join(","));
+    if (j === undefined) chunk.forEach((id) => failed.add(id));
     // A single-package answer is not keyed by name.
     if (j?.package) out.set(j.package, j.downloads);
     else for (const [k, v] of Object.entries(j ?? {})) if (v) out.set(k, (v as { downloads: number }).downloads);
@@ -37,7 +46,8 @@ async function npmDownloads(ids: string[]) {
   // Scoped packages have no bulk endpoint.
   await pool(ids.filter((id) => id.startsWith("@")), 6, async (id) => {
     const j = await api(id.replace("/", "%2F"));
-    if (j?.downloads !== undefined) out.set(id, j.downloads);
+    if (j === undefined) failed.add(id);
+    else if (j?.downloads !== undefined) out.set(id, j.downloads);
   });
   return out;
 }
@@ -61,10 +71,11 @@ export const GENERAL_SHARE = 0.1;
 
 // PyPI weekly downloads from pypistats.org (the registry checks the package README names this server).
 // shortcut: one request per package, 2 at a time; move to the BigQuery dataset if the PyPI share grows past a few thousand.
-async function pypiDownloads(ids: string[]) {
+async function pypiDownloads(ids: string[], failed: Set<string>) {
   const out = new Map<string, number>();
   await pool(ids, 2, async (id) => {
     const j = await getJson(`https://pypistats.org/api/packages/${encodeURIComponent(id.toLowerCase())}/recent`);
+    if (j === undefined) failed.add(id);
     if (typeof j?.data?.last_week === "number") out.set(id, j.data.last_week);
   });
   return out;
@@ -101,7 +112,7 @@ const stale = () => and(eq(items.type, "mcp"), or(isNull(items.popularityChecked
 // Run daily: each call is one batch, so GitHub's hourly limit is spread across calls.
 export async function refreshPopularity(db: Db, limit = 3000) {
   const rows = await db
-    .select({ name: items.name, repoUrl: items.repoUrl, json: items.serverJson, updatedAt: items.registryUpdatedAt })
+    .select({ name: items.name, repoUrl: items.repoUrl, json: items.serverJson, updatedAt: items.registryUpdatedAt, oldDownloads: items.weeklyDownloads, oldScored: items.scoredDownloads })
     .from(items)
     .where(stale())
     .orderBy(asc(items.popularityCheckedAt))
@@ -109,9 +120,10 @@ export async function refreshPopularity(db: Db, limit = 3000) {
 
   const pkgs = (r: (typeof rows)[number], type: string) => (r.json?.packages ?? []).filter((p) => p.registryType === type).map((p) => p.identifier);
   const token = process.env.GITHUB_TOKEN;
+  const failed = new Set<string>();
   const [npm, pypi, stars] = await Promise.all([
-    npmDownloads([...new Set(rows.flatMap((r) => pkgs(r, "npm")))]),
-    pypiDownloads([...new Set(rows.flatMap((r) => pkgs(r, "pypi")))]),
+    npmDownloads([...new Set(rows.flatMap((r) => pkgs(r, "npm")))], failed),
+    pypiDownloads([...new Set(rows.flatMap((r) => pkgs(r, "pypi")))], failed),
     token
       ? // GitHub refusing or failing (rate limit, 5xx, network) stops the run before anything is written: the next run continues.
         githubStars([...new Set(rows.map((r) => claimedRepo(r.name, r.repoUrl)).filter((r): r is string => !!r))], token).catch((e) => String(e))
@@ -143,6 +155,12 @@ export async function refreshPopularity(db: Db, limit = 3000) {
           d = (d ?? 0) + pypi.get(id)!;
           scored += pypi.get(id)!;
         }
+      // A download count that could not be fetched keeps yesterday's numbers; tomorrow's run asks again.
+      const kept = [...pkgs(r, "npm"), ...pkgs(r, "pypi")].some((id) => failed.has(id));
+      if (kept) {
+        d = r.oldDownloads;
+        scored = r.oldScored ?? r.oldDownloads ?? 0;
+      }
       const repo = claimedRepo(r.name, r.repoUrl);
       const g = repo ? stars.get(repo) : undefined;
       // io.github.<login> repos are the login's own; a company namespace needs the account's website to be its domain.
@@ -152,7 +170,7 @@ export async function refreshPopularity(db: Db, limit = 3000) {
     }
   });
   const [{ remaining }] = await db.select({ remaining: sql<number>`count(*)::int` }).from(items).where(stale());
-  return { processed: rows.length, remaining, githubStars: !!token, mismatched };
+  return { processed: rows.length, remaining, githubStars: !!token, downloadsFailed: failed.size, mismatched };
 }
 
 // Every MCP server due again: after GITHUB_TOKEN is first set, so stars arrive today rather than over the next days.

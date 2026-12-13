@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { domainVerified, popularityScore, repoKey } from "./popularity.ts";
+import { domainVerified, getJson, popularityScore, repoKey } from "./popularity.ts";
 
 test("popularity: log scale keeps one outlier from burying the rest", () => {
   const old = new Date(Date.now() - 400 * 86_400_000);
@@ -28,4 +28,17 @@ test("npm repository urls compare as owner/repo", () => {
   assert.equal(repoKey("https://gitlab.com/a/b"), null);
   assert.ok(domainVerified("com.stripe/mcp"));
   assert.ok(!domainVerified("io.github.x/y"));
+});
+
+test("a failed download lookup reads as failed (undefined), not as not-found (null)", async () => {
+  const real = globalThis.fetch;
+  const answers = [500, 429, 404, 200];
+  globalThis.fetch = (async () => { const st = answers.shift()!; return new Response(st === 200 ? "{\"downloads\":5}" : "", { status: st }); }) as typeof fetch;
+  try {
+    assert.equal(await getJson("x", 2, 1), undefined); // 500 then 429: gave up
+    assert.equal(await getJson("x", 2, 1), null); // 404
+    assert.deepEqual(await getJson("x", 2, 1), { downloads: 5 });
+  } finally {
+    globalThis.fetch = real;
+  }
 });
