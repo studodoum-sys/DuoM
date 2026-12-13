@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Block, C, CLIENT_IDS, H3, McpClientsTable, Muted, NPX, RuleFilesTable, SAMPLES, Section, SITE, SkillFoldersTable, Table, type DocsContent } from "../parts";
+import { Block, C, CLIENT_IDS, H3, McpClientsTable, Muted, NPX, RuleFilesTable, SAMPLES, Section, SITE, SkillFoldersTable, SKILL_TREE, SKILLS_VIDEO, Table, type DocsContent } from "../parts";
+import { Video } from "../video";
 
 export const ko: DocsContent = {
   title: "DuoM 문서",
@@ -7,6 +8,7 @@ export const ko: DocsContent = {
     "DuoM은 코딩 에이전트용 MCP 서버, 스킬, 규칙, 미리 구성된 스택을 찾아 위험 요소를 검사하고, 쓰는 도구에 명령 한 줄로 설치해 줘요. 웹사이트, CLI, REST API, MCP 어디서 쓰든 똑같이 동작해요.",
   toc: [
     ["basics", "MCP, 스킬, 규칙, 스택이란?"],
+    ["skills", "에이전트 스킬 자세히"],
     ["what", "DuoM에 있는 것"],
     ["quick-start", "빠른 시작"],
     ["install-mcp", "MCP 서버 설치"],
@@ -65,6 +67,56 @@ export const ko: DocsContent = {
           레지스트리에서 가져오지만, Slack, Asana, HubSpot, Higgsfield, Roblox Studio처럼 레지스트리에 없는 회사 공식 서버는 DuoM이 회사 문서를 확인해 직접
           추가했어요. 이런 서버는 상세 페이지의 출처에 회사 문서 링크가 있어요.
         </p>
+      </Section>
+
+      <Section id="skills" title="에이전트 스킬 자세히">
+        <p>스킬은 에이전트에게 주는 업무 매뉴얼이에요. 사람이 처음 맡은 일을 할 때 매뉴얼을 펴 보듯, 에이전트도 그 일이 필요할 때 스킬을 펴서 적힌 순서대로 일해요. 같은 스킬 폴더를 Claude Code, Codex, Cursor, VS Code, Gemini CLI가 함께 읽어요.</p>
+        <Video {...SKILLS_VIDEO} caption="Anthropic이 만든 스킬 소개 영상이에요(영어). 재생 버튼을 누를 때 YouTube에서 불러와요." play="재생" />
+        <H3>폴더 안에 있는 것</H3>
+        <Block>{SKILL_TREE}</Block>
+        <ul className="list-disc space-y-1 pl-5">
+          <li>
+            <C>SKILL.md</C>: 필수: 이름, 설명, 작업 순서
+          </li>
+          <li>
+            <C>scripts/</C>: 선택: 에이전트가 실행하는 코드
+          </li>
+          <li>
+            <C>reference.md</C>: 선택: 필요할 때만 읽는 참고 자료
+          </li>
+        </ul>
+        <p>꼭 있어야 하는 건 SKILL.md 하나예요. 스크립트와 참고 자료는 필요한 스킬만 넣어요.</p>
+        <H3>SKILL.md 모양</H3>
+        <Block label="SKILL.md">{SAMPLES.skillMd}</Block>
+        <p>
+          맨 위 --- 사이가 머리말이에요. <C>name</C>은 스킬 이름이고 폴더 이름과 같게 맞춰요. <C>description</C>은 무엇을 하고 언제 쓰는지예요. 에이전트는 이 설명을 보고 지금 이 스킬이 필요한지 판단해서, &quot;언제 쓰는지&quot;를 분명히 적는 게 가장 중요해요. 머리말 아래 본문에는 작업 순서를 적어요.
+        </p>
+        <H3>에이전트가 스킬을 쓰는 순서</H3>
+        <ol className="list-decimal space-y-2 pl-5">
+          <li>
+            <b>시작할 때</b>: 설치된 모든 스킬의 name과 description만 읽어요. 스킬 하나에 한두 줄이라 많이 설치해도 부담이 적어요.
+          </li>
+          <li>
+            <b>일을 받았을 때</b>: 요청이 어떤 스킬의 description과 맞으면 그 스킬의 SKILL.md 본문을 읽어요.
+          </li>
+          <li>
+            <b>더 필요할 때</b>: 본문이 가리키는 참고 파일을 읽거나 scripts의 코드를 실행해요. 필요 없으면 열지 않아요.
+          </li>
+        </ol>
+        <p>이렇게 필요한 만큼만 단계적으로 읽기 때문에, 스킬은 에이전트가 기억하는 대화 내용(컨텍스트)을 거의 차지하지 않아요. 규칙(AGENTS.md, CLAUDE.md)은 반대로 매번 처음부터 끝까지 읽혀요.</p>
+        <H3>직접 만들어 보기</H3>
+        <ol className="list-decimal space-y-2 pl-5">
+          <li>폴더를 만들고 그 안에 SKILL.md를 써요. 폴더 이름과 name을 같게 해요.</li>
+          <li>
+            쓰는 도구의 스킬 폴더에 넣어요. 위치는 <a href="#install-skill" className="underline">스킬 설치</a>의 표에 있어요.
+          </li>
+          <li>도구를 다시 열거나 새 대화를 시작하고, description에 적은 일을 시켜 봐요.</li>
+        </ol>
+        <H3>설치 전에 확인할 것</H3>
+        <p>스킬의 스크립트는 에이전트가 내 컴퓨터에서 내 권한으로 실행해요. 모르는 곳의 스킬은 SKILL.md와 scripts 폴더를 먼저 읽어 보세요. DuoM의 스킬 페이지에는 원본 저장소와 라이선스가 나오고, DuoM은 확인한 커밋의 폴더를 그대로 설치해요.</p>
+        <Muted>
+          <Link href="/?type=skill" className="text-fg underline">스킬 목록 보기 →</Link>
+        </Muted>
       </Section>
 
       <Section id="what" title="DuoM에 있는 것">

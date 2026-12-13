@@ -93,6 +93,7 @@ export const ko: Dict = {
     firstPublished: "처음 등록",
     popularity: "인기 점수",
     popularityTip: "별 수, 다운로드, 최신성, 인증을 합친 0-100 점수예요. 계산 방법 보기.",
+    whatSkill: "스킬이란?",
     loadError: "더 불러오지 못했어요. 다시 시도",
     end: "모두 봤어요",
     myTool: "내 도구",

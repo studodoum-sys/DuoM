@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Block, C, CLIENT_IDS, H3, McpClientsTable, Muted, NPX, RuleFilesTable, SAMPLES, Section, SITE, SkillFoldersTable, Table, type DocsContent } from "../parts";
+import { Block, C, CLIENT_IDS, H3, McpClientsTable, Muted, NPX, RuleFilesTable, SAMPLES, Section, SITE, SkillFoldersTable, SKILL_TREE, SKILLS_VIDEO, Table, type DocsContent } from "../parts";
+import { Video } from "../video";
 
 export const en: DocsContent = {
   title: "DuoM docs",
@@ -7,6 +8,7 @@ export const en: DocsContent = {
     "DuoM finds MCP servers, skills, rules and ready-made stacks for your coding agent, checks them for risk, and installs them into the tool you use with one command. Everything here works the same from the website, the CLI, the REST API and over MCP.",
   toc: [
     ["basics", "What are MCP servers, skills, rules and stacks?"],
+    ["skills", "Agent skills in depth"],
     ["what", "What is in DuoM"],
     ["quick-start", "Quick start"],
     ["install-mcp", "Install an MCP server"],
@@ -64,6 +66,56 @@ export const en: DocsContent = {
           Most come from the official MCP Registry. Company servers the registry does not have, such as Slack, Asana, HubSpot, Higgsfield and Roblox Studio, were
           added by DuoM after checking the company&apos;s own docs; their page links to those docs under Source.
         </p>
+      </Section>
+
+      <Section id="skills" title="Agent skills in depth">
+        <p>A skill is a work manual for an agent. The way a person opens the manual for a task they have not done before, an agent opens a skill when the task comes up and follows the steps in it. Claude Code, Codex, Cursor, VS Code and Gemini CLI all read the same skill folders.</p>
+        <Video {...SKILLS_VIDEO} caption="Anthropic's introduction to skills (English). It loads from YouTube when you press play." play="Play" />
+        <H3>What is in the folder</H3>
+        <Block>{SKILL_TREE}</Block>
+        <ul className="list-disc space-y-1 pl-5">
+          <li>
+            <C>SKILL.md</C>: required: name, description, steps
+          </li>
+          <li>
+            <C>scripts/</C>: optional: code the agent runs
+          </li>
+          <li>
+            <C>reference.md</C>: optional: read only when needed
+          </li>
+        </ul>
+        <p>Only SKILL.md is required. Scripts and reference files are there only when a skill needs them.</p>
+        <H3>What SKILL.md looks like</H3>
+        <Block label="SKILL.md">{SAMPLES.skillMd}</Block>
+        <p>
+          The part between the --- lines at the top is the header. <C>name</C> is the skill's name and matches the folder name. <C>description</C> says what the skill does and when to use it. The agent reads this to decide whether the skill fits the task at hand, so saying clearly when to use it matters most. The steps go below the header.
+        </p>
+        <H3>How an agent uses a skill</H3>
+        <ol className="list-decimal space-y-2 pl-5">
+          <li>
+            <b>At start</b>: It reads only the name and description of every installed skill. That is a line or two each, so many installed skills cost little.
+          </li>
+          <li>
+            <b>When given a task</b>: If the request matches a skill's description, it reads that skill's SKILL.md.
+          </li>
+          <li>
+            <b>When it needs more</b>: It reads the reference files the steps point to, or runs code from scripts. Files it does not need stay closed.
+          </li>
+        </ol>
+        <p>Because it reads only as much as it needs, a skill takes up almost none of what the agent keeps in mind (its context). Rules (AGENTS.md, CLAUDE.md) are the opposite: they are read in full every time.</p>
+        <H3>Make one yourself</H3>
+        <ol className="list-decimal space-y-2 pl-5">
+          <li>Make a folder and write a SKILL.md in it. Use the same name for the folder and for name.</li>
+          <li>
+            Put it in your tool's skills folder. The locations are in the table under <a href="#install-skill" className="underline">Install a skill</a>.
+          </li>
+          <li>Reopen the tool or start a new chat, then ask for the task the description names.</li>
+        </ol>
+        <H3>Check before installing</H3>
+        <p>The agent runs a skill's scripts on your computer, with your permissions. For a skill from somewhere you do not know, read SKILL.md and the scripts folder first. A skill's page on DuoM shows its source repository and license, and DuoM installs the folder from the commit it checked.</p>
+        <Muted>
+          <Link href="/?type=skill" className="text-fg underline">Browse skills →</Link>
+        </Muted>
       </Section>
 
       <Section id="what" title="What is in DuoM">

@@ -93,6 +93,7 @@ export const en = {
     firstPublished: "First published",
     popularity: "Popularity score",
     popularityTip: "Stars, downloads, freshness and verification, 0-100. How it is computed.",
+    whatSkill: "What is a skill?",
     loadError: "Could not load more. Try again",
     end: "That's everything",
     myTool: "My tool",

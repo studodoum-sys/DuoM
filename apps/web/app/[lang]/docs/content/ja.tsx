@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Block, C, CLIENT_IDS, H3, McpClientsTable, Muted, NPX, RuleFilesTable, SAMPLES, Section, SITE, SkillFoldersTable, Table, type DocsContent } from "../parts";
+import { Block, C, CLIENT_IDS, H3, McpClientsTable, Muted, NPX, RuleFilesTable, SAMPLES, Section, SITE, SkillFoldersTable, SKILL_TREE, SKILLS_VIDEO, Table, type DocsContent } from "../parts";
+import { Video } from "../video";
 
 export const ja: DocsContent = {
   title: "DuoM ドキュメント",
@@ -7,6 +8,7 @@ export const ja: DocsContent = {
     "DuoM はコーディングエージェント向けの MCP サーバー、スキル、ルール、構成済みスタックを見つけ、リスクをチェックし、使っているツールにコマンド 1 つでインストールします。Web サイト、CLI、REST API、MCP のどこから使っても同じように動きます。",
   toc: [
     ["basics", "MCP、スキル、ルール、スタックとは?"],
+    ["skills", "エージェントスキルを詳しく"],
     ["what", "DuoM にあるもの"],
     ["quick-start", "クイックスタート"],
     ["install-mcp", "MCP サーバーのインストール"],
@@ -60,6 +62,56 @@ export const ja: DocsContent = {
           製品を作った会社が提供する MCP サーバー(GitHub、Stripe、Notion、Figma など)には<b>公式</b>マークが付き、一覧の上に表示されます。多くは公式 MCP Registry
           から取り込みますが、Slack、Asana、HubSpot、Higgsfield、Roblox Studio のようにレジストリにない会社公式のサーバーは、DuoM が会社のドキュメントを確認して追加しました。詳細ページの出典にそのドキュメントへのリンクがあります。
         </p>
+      </Section>
+
+      <Section id="skills" title="エージェントスキルを詳しく">
+        <p>スキルはエージェントに渡す業務マニュアルです。人が初めての仕事でマニュアルを開くように、エージェントもその作業が必要になったときにスキルを開き、書かれた手順どおりに進めます。同じスキルフォルダを Claude Code、Codex、Cursor、VS Code、Gemini CLI が共通で読みます。</p>
+        <Video {...SKILLS_VIDEO} caption="Anthropic によるスキルの紹介動画です(英語)。再生ボタンを押したときに YouTube から読み込みます。" play="再生" />
+        <H3>フォルダの中身</H3>
+        <Block>{SKILL_TREE}</Block>
+        <ul className="list-disc space-y-1 pl-5">
+          <li>
+            <C>SKILL.md</C>: 必須: 名前、説明、手順
+          </li>
+          <li>
+            <C>scripts/</C>: 任意: エージェントが実行するコード
+          </li>
+          <li>
+            <C>reference.md</C>: 任意: 必要なときだけ読む資料
+          </li>
+        </ul>
+        <p>必須なのは SKILL.md だけです。スクリプトや参考資料は必要なスキルにだけ入れます。</p>
+        <H3>SKILL.md の形</H3>
+        <Block label="SKILL.md">{SAMPLES.skillMd}</Block>
+        <p>
+          先頭の --- で囲まれた部分がヘッダーです。<C>name</C> はスキル名で、フォルダ名と同じにします。<C>description</C> は何をするか、いつ使うかです。エージェントはこの説明を見て今そのスキルが必要かを判断するので、「いつ使うか」をはっきり書くことがいちばん大切です。ヘッダーの下に手順を書きます。
+        </p>
+        <H3>エージェントがスキルを使う流れ</H3>
+        <ol className="list-decimal space-y-2 pl-5">
+          <li>
+            <b>起動時</b>: インストール済みのすべてのスキルの name と description だけを読みます。1 つあたり 1〜2 行なので、たくさん入れても負担は小さいです。
+          </li>
+          <li>
+            <b>作業を頼まれたとき</b>: 依頼があるスキルの description に合えば、そのスキルの SKILL.md 本文を読みます。
+          </li>
+          <li>
+            <b>さらに必要なとき</b>: 本文が示す参考ファイルを読んだり、scripts のコードを実行したりします。不要なファイルは開きません。
+          </li>
+        </ol>
+        <p>必要な分だけ段階的に読むので、スキルはエージェントが覚えておく会話の内容(コンテキスト)をほとんど使いません。ルール(AGENTS.md、CLAUDE.md)は逆に毎回最初から最後まで読まれます。</p>
+        <H3>自分で作ってみる</H3>
+        <ol className="list-decimal space-y-2 pl-5">
+          <li>フォルダを作り、その中に SKILL.md を書きます。フォルダ名と name は同じにします。</li>
+          <li>
+            使っているツールのスキルフォルダに置きます。場所は <a href="#install-skill" className="underline">スキルのインストール</a> の表にあります。
+          </li>
+          <li>ツールを開き直すか新しい会話を始めて、description に書いた作業を頼んでみます。</li>
+        </ol>
+        <H3>インストール前に確認すること</H3>
+        <p>スキルのスクリプトは、エージェントがあなたのコンピュータ上であなたの権限で実行します。知らない提供元のスキルは、先に SKILL.md と scripts フォルダを読んでください。DuoM のスキルページには元のリポジトリとライセンスが表示され、DuoM は確認したコミットのフォルダをそのままインストールします。</p>
+        <Muted>
+          <Link href="/?type=skill" className="text-fg underline">スキル一覧を見る →</Link>
+        </Muted>
       </Section>
 
       <Section id="what" title="DuoM にあるもの">

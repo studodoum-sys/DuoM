@@ -42,7 +42,7 @@ function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
 // PIPC guideline's section order. Review it whenever a field, cookie or service is added.
 const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
   ko: {
-    updated: "2026년 12월 12일",
+    updated: "2026년 12월 13일",
     body: (
       <>
         <p>
@@ -152,6 +152,10 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           HTTPS에서는 로그인 쿠키 이름 앞에 {code("__Secure-")}가 붙어요. 분석·광고 쿠키는 쓰지 않아요. 브라우저 설정에서 쿠키를 막을 수 있지만, 그러면 로그인할 수
           없어요.
         </p>
+        <p>
+          문서의 소개 영상은 재생 버튼을 누를 때만 YouTube(youtube-nocookie.com)에서 불러와요. 누르기 전에는 YouTube로 아무것도 보내지 않고, 누른 뒤에는 Google의
+          개인정보처리방침이 적용돼요.
+        </p>
 
         <h2>9. 개인정보 보호책임자</h2>
         <p>DuoM 운영자가 개인정보 보호책임자를 맡아요. 개인정보와 관련한 문의, 불만, 피해 구제는 {to("/report", "신고 페이지")}에서 &quot;개인정보 요청&quot;을 골라 보내거나, studio.mcp.duom@gmail.com 으로 메일을 보내 주세요.</p>
@@ -180,7 +184,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
     ),
   },
   en: {
-    updated: "December 12, 2026",
+    updated: "December 13, 2026",
     body: (
       <>
         <p>
@@ -290,6 +294,10 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
         <p>
           Over HTTPS the sign-in cookies are prefixed {code("__Secure-")}. We use no analytics or ad cookies. You can block cookies in your browser, but then
           you can&apos;t sign in.
+        </p>
+        <p>
+          The introduction video in the docs loads from YouTube (youtube-nocookie.com) only when you press play. Nothing is sent to YouTube before that; after
+          it, Google&apos;s privacy policy applies.
         </p>
 
         <h2>9. Privacy officer</h2>

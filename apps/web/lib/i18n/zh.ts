@@ -93,6 +93,7 @@ export const zh: Dict = {
     firstPublished: "首次发布",
     popularity: "热度分",
     popularityTip: "综合星标、下载量、更新时间和认证的 0-100 分。查看计算方法。",
+    whatSkill: "什么是技能?",
     loadError: "加载失败,点击重试",
     end: "已经到底了",
     myTool: "我的工具",

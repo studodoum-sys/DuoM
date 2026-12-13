@@ -109,10 +109,16 @@ export function RuleFilesTable({ head, unsupported }: { head: string[]; unsuppor
   return <Table head={head} rows={Object.entries(CLIENT_TARGETS).map(([id, t]) => [t.label, t.rules ? <C key={id}>{t.rules}</C> : unsupported])} />;
 }
 
+// The parts of a skill folder (each language explains them in a list below it).
+export const SKILL_TREE = "release-notes/\n├── SKILL.md\n├── scripts/\n│   └── merged-prs.sh\n└── reference.md";
+// Anthropic's own introduction to skills (youtube.com/@anthropic-ai), shown with a picture stored on DuoM until played.
+export const SKILLS_VIDEO = { id: "fOxC44g8vig", poster: "/duom-skills-video.jpg", title: "Claude Agent Skills Explained" };
+
 export const CLIENT_IDS = CLIENTS.map((c) => c.id).join(", ");
 
 // Code samples are the same in every language (only their labels are translated).
 export const SAMPLES = {
+  skillMd: "---\nname: release-notes\ndescription: Writes release notes from merged pull requests. Use when the user asks for release notes or a changelog for a version.\n---\n\n# Release notes\n\n1. Run scripts/merged-prs.sh to list the pull requests merged since the last tag.\n2. Group them into Features, Fixes and Other.\n3. Write one plain line per change with its PR number, in the format shown in reference.md.",
   quick: `${NPX} add stack/nextjs-supabase --client claude-code`,
   mcp: `${NPX} add io.github.mongodb-js/mongodb-mcp-server --client cursor
 ${NPX} add com.stripe/mcp --client codex --option 1`,

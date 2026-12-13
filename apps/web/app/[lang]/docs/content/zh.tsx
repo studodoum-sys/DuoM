@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Block, C, CLIENT_IDS, H3, McpClientsTable, Muted, NPX, RuleFilesTable, SAMPLES, Section, SITE, SkillFoldersTable, Table, type DocsContent } from "../parts";
+import { Block, C, CLIENT_IDS, H3, McpClientsTable, Muted, NPX, RuleFilesTable, SAMPLES, Section, SITE, SkillFoldersTable, SKILL_TREE, SKILLS_VIDEO, Table, type DocsContent } from "../parts";
+import { Video } from "../video";
 
 export const zh: DocsContent = {
   title: "DuoM 文档",
@@ -7,6 +8,7 @@ export const zh: DocsContent = {
     "DuoM 为你的编程智能体查找 MCP 服务器、技能、规则和现成的组合,检查风险,并用一条命令安装到你使用的工具中。无论通过网站、CLI、REST API 还是 MCP,用法都一样。",
   toc: [
     ["basics", "什么是 MCP、技能、规则和组合?"],
+    ["skills", "深入了解代理技能"],
     ["what", "DuoM 里有什么"],
     ["quick-start", "快速开始"],
     ["install-mcp", "安装 MCP 服务器"],
@@ -54,6 +56,56 @@ export const zh: DocsContent = {
         <p>
           由产品背后的公司提供的 MCP 服务器(GitHub、Stripe、Notion、Figma 等)带有<b>官方</b>标记,并排在列表前面。大多数来自官方 MCP Registry;Slack、Asana、HubSpot、Higgsfield、Roblox Studio 等注册表中没有的公司官方服务器,由 DuoM 核对公司文档后添加,其详情页的来源处附有文档链接。
         </p>
+      </Section>
+
+      <Section id="skills" title="深入了解代理技能">
+        <p>技能是给代理的工作手册。就像人第一次做某项工作时会翻开手册,代理也会在需要这项工作时打开技能,按里面写的步骤去做。Claude Code、Codex、Cursor、VS Code 和 Gemini CLI 读取的是同样的技能文件夹。</p>
+        <Video {...SKILLS_VIDEO} caption="Anthropic 制作的技能介绍视频(英语)。点击播放时才从 YouTube 加载。" play="播放" />
+        <H3>文件夹里有什么</H3>
+        <Block>{SKILL_TREE}</Block>
+        <ul className="list-disc space-y-1 pl-5">
+          <li>
+            <C>SKILL.md</C>: 必需: 名称、说明、步骤
+          </li>
+          <li>
+            <C>scripts/</C>: 可选: 代理运行的代码
+          </li>
+          <li>
+            <C>reference.md</C>: 可选: 需要时才读的参考资料
+          </li>
+        </ul>
+        <p>只有 SKILL.md 是必需的。脚本和参考资料只放在需要它们的技能里。</p>
+        <H3>SKILL.md 的样子</H3>
+        <Block label="SKILL.md">{SAMPLES.skillMd}</Block>
+        <p>
+          顶部两行 --- 之间是文件头。<C>name</C> 是技能名称,要和文件夹名称一致。<C>description</C> 写的是它做什么、什么时候用。代理根据这段说明判断当前是否需要这个技能,所以写清楚“什么时候用”最重要。文件头下面写步骤。
+        </p>
+        <H3>代理使用技能的顺序</H3>
+        <ol className="list-decimal space-y-2 pl-5">
+          <li>
+            <b>启动时</b>: 只读取所有已安装技能的 name 和 description。每个只有一两行,所以装很多也几乎没有负担。
+          </li>
+          <li>
+            <b>接到任务时</b>: 如果请求和某个技能的 description 相符,就读取这个技能的 SKILL.md 正文。
+          </li>
+          <li>
+            <b>需要更多时</b>: 读取正文指向的参考文件,或运行 scripts 里的代码。用不到的文件不会打开。
+          </li>
+        </ol>
+        <p>因为只按需要逐步读取,技能几乎不占用代理记住的对话内容(上下文)。规则(AGENTS.md、CLAUDE.md)正好相反,每次都会从头读到尾。</p>
+        <H3>自己做一个</H3>
+        <ol className="list-decimal space-y-2 pl-5">
+          <li>新建一个文件夹,在里面写 SKILL.md。文件夹名称和 name 保持一致。</li>
+          <li>
+            放进所用工具的技能文件夹。位置见 <a href="#install-skill" className="underline">安装技能</a> 里的表格。
+          </li>
+          <li>重新打开工具或开始新对话,让它做 description 里写的工作。</li>
+        </ol>
+        <H3>安装前要确认的事</H3>
+        <p>技能里的脚本由代理在你的电脑上、以你的权限运行。来源不明的技能,请先读 SKILL.md 和 scripts 文件夹。DuoM 的技能页面会显示原始仓库和许可证,DuoM 会原样安装它检查过的那次提交里的文件夹。</p>
+        <Muted>
+          <Link href="/?type=skill" className="text-fg underline">浏览技能 →</Link>
+        </Muted>
       </Section>
 
       <Section id="what" title="DuoM 里有什么">

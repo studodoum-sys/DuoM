@@ -93,6 +93,7 @@ export const ja: Dict = {
     firstPublished: "初回公開",
     popularity: "人気スコア",
     popularityTip: "スター数、ダウンロード数、更新の新しさ、認証をもとにした 0-100 のスコア。計算方法を見る。",
+    whatSkill: "スキルとは?",
     loadError: "続きを読み込めませんでした。再試行",
     end: "以上です",
     myTool: "使うツール",

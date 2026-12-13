@@ -180,6 +180,15 @@ export function CatalogControls({ params, total }: { params: ListParams; total: 
               ⓘ
             </span>
           )}
+          {/* What a skill is, for visitors new to them: the docs explain it with a video. */}
+          {params.type === "skill" && (
+            <>
+              <span className="mx-2 text-line">|</span>
+              <Link href="/docs#skills" className="text-muted hover:text-fg">
+                {t.catalog.whatSkill}
+              </Link>
+            </>
+          )}
           {/* What the number on each card means, on the same line instead of a row of its own. */}
           {params.sort !== "updated" && params.sort !== "new" && params.type !== "stack" && params.type !== "rule" && (
             <>
