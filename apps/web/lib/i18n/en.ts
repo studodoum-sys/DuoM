@@ -659,6 +659,9 @@ export const en = {
     suspendedForever: "Your account is suspended permanently. Reason: {reason}",
   },
   tour: {
+    pickTitle: "Which tool do you install into?",
+    pickBody: "Install buttons and commands will be made for this tool. You can change it any time in Settings.",
+    pickLater: "Decide later",
     next: "Next",
     back: "Back",
     close: "Close",

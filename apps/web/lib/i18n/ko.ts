@@ -679,6 +679,9 @@ export const ko: Dict = {
     suspendedForever: "계정이 영구 정지됐어요. 사유: {reason}",
   },
   tour: {
+    pickTitle: "어떤 도구에 설치하세요?",
+    pickBody: "설치 버튼과 명령이 이 도구에 맞춰 나와요. 설정에서 언제든 바꿀 수 있어요.",
+    pickLater: "나중에 고르기",
     next: "다음",
     back: "이전",
     close: "닫기",

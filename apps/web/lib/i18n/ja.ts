@@ -679,6 +679,9 @@ export const ja: Dict = {
     suspendedForever: "アカウントは永久に停止されています。理由: {reason}",
   },
   tour: {
+    pickTitle: "どのツールにインストールしますか?",
+    pickBody: "インストールボタンとコマンドがこのツールに合わせて表示されます。設定でいつでも変更できます。",
+    pickLater: "あとで選ぶ",
     next: "次へ",
     back: "戻る",
     close: "閉じる",

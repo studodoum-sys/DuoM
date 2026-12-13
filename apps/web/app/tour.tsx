@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useEffect, useLayoutEffect, useState } from "react";
 import { useI18n } from "@/app/i18n";
 import { finishTour } from "./tour-actions";
+import { setClient } from "./client-pref";
+import { CLIENTS } from "@/lib/install-config";
 
 // First-visit tour, like Figma's: a bubble next to each part of the page, "1/5" and Next. Shown once per account
 // (app/[lang]/page.tsx decides). A step whose target isn't on the page shows in the middle of the screen instead.
@@ -15,9 +17,16 @@ export function Tour() {
   const [open, setOpen] = useState(true);
   const [box, setBox] = useState<DOMRect | null>(null);
   const steps = t.tour.steps;
+  // Before the tour: which tool to install into, unless this browser already has one. Read after mount (localStorage).
+  const [asking, setAsking] = useState(false);
+  useEffect(() => {
+    try {
+      setAsking(!localStorage.getItem("duom.client"));
+    } catch {}
+  }, []);
 
   useLayoutEffect(() => {
-    if (!open) return;
+    if (!open || asking) return;
     const el = TARGETS[step].map((k) => document.querySelector<HTMLElement>(`[data-tour="${k}"]`)).find(Boolean) ?? null;
     if (!el) return setBox(null);
     el.scrollIntoView({ block: "center", behavior: "smooth" });
@@ -27,7 +36,7 @@ export function Tour() {
     window.addEventListener("resize", place);
     window.addEventListener("scroll", place, { passive: true });
     return () => (clearTimeout(id), window.removeEventListener("resize", place), window.removeEventListener("scroll", place));
-  }, [step, open]);
+  }, [step, open, asking]);
 
   useEffect(() => {
     const esc = (e: KeyboardEvent) => e.key === "Escape" && done();
@@ -40,6 +49,30 @@ export function Tour() {
     setOpen(false);
     finishTour();
   };
+  if (asking)
+    return (
+      <div role="dialog" aria-label={t.tour.pickTitle} className="fade-in fixed left-1/2 top-1/2 z-[61] w-[min(420px,calc(100vw-24px))] -translate-x-1/2 -translate-y-1/2 rounded-xl border border-line bg-surface p-5 shadow-2xl">
+        <h2 className="text-[16px] font-semibold">{t.tour.pickTitle}</h2>
+        <p className="mt-2 text-[14px] leading-relaxed text-muted">{t.tour.pickBody}</p>
+        <div className="mt-4 grid grid-cols-2 gap-2">
+          {CLIENTS.map((c) => (
+            <button
+              key={c.id}
+              onClick={() => {
+                setClient(c.id);
+                setAsking(false);
+              }}
+              className="press h-10 rounded-lg bg-bg px-3 text-left text-[14px] hover:bg-line"
+            >
+              {c.label}
+            </button>
+          ))}
+        </div>
+        <button onClick={() => setAsking(false)} className="mt-4 text-[13px] text-muted hover:text-fg">
+          {t.tour.pickLater}
+        </button>
+      </div>
+    );
   const last = step === steps.length - 1;
   const W = 320;
   // Below the target, or above it near the bottom of the screen; kept inside the window.

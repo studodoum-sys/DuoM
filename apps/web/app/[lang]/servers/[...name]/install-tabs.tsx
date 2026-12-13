@@ -157,6 +157,16 @@ export function InstallPanel({ options, highSignals }: { options: InstallOption[
         </div>
       )}
 
+      {/* The other ways sit right above the main action, so they are seen before it rather than after. */}
+      <details className="text-[13px] text-muted">
+        <summary className="cursor-pointer">{t.install.otherWays}</summary>
+        <div className="mt-3 space-y-3">
+          {(c.deeplink || c.command) && <Code text={c.snippet} label={fmt(t.install.manualConfig, { file: c.file.path.default })} />}
+          <Code text={c.duom} label={t.install.cliBackup} />
+          <Code text={o.runs} label={t.install.runsOnLabel} wrap />
+        </div>
+      </details>
+
       <div className="space-y-3">
         {highSignals.length > 0 && <p className="text-[13px] text-sev-high">{t.install.highConfirm}</p>}
         {c.deeplink ? (
@@ -184,14 +194,6 @@ export function InstallPanel({ options, highSignals }: { options: InstallOption[
         )}
       </div>
 
-      <details className="text-[13px] text-muted">
-        <summary className="cursor-pointer">{t.install.otherWays}</summary>
-        <div className="mt-3 space-y-3">
-          {(c.deeplink || c.command) && <Code text={c.snippet} label={fmt(t.install.manualConfig, { file: c.file.path.default })} />}
-          <Code text={c.duom} label={t.install.cliBackup} />
-          <Code text={o.runs} label={t.install.runsOnLabel} wrap />
-        </div>
-      </details>
     </div>
   );
 

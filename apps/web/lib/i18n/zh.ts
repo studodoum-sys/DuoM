@@ -679,6 +679,9 @@ export const zh: Dict = {
     suspendedForever: "你的账号已被永久封禁。理由: {reason}",
   },
   tour: {
+    pickTitle: "你要安装到哪个工具?",
+    pickBody: "安装按钮和命令会按这个工具生成。可随时在设置中更改。",
+    pickLater: "以后再选",
     next: "下一步",
     back: "上一步",
     close: "关闭",
