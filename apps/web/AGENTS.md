@@ -19,7 +19,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 ## Borders (DuoM design)
 
 - Separate with space, then a heading, then the surface tone (`bg-surface`), then one hairline. An outlined box is the last resort.
-- Outlined boxes only for text fields and the risk-signals panel. Never a box inside a box.
+- Outlined boxes only for text fields. The risk signals are a heading over a hairline like the rest of the sidebar. Never a box inside a box.
 - Buttons: filled (`bg-accent`) for the one main action, the surface tone (`bg-surface`, no outline) for secondary ones, plain text for the rest. Danger uses the red tint, never an outline. Outlined pills only for menus that open (language).
 - States (connected, you, author, maker) are quiet text, never a bordered chip: something that cannot be clicked must not look clickable.
 - Color only for risk signals; ratings are white and grey.

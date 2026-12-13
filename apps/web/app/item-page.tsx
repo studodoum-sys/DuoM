@@ -111,7 +111,7 @@ export async function ItemDetail({ name: pending }: { name: Promise<string> }) {
       <div className="grid gap-6 md:grid-cols-[1fr_280px]">
         <section className="min-w-0 space-y-3">
           {/* Phones: signals before install, as on server pages. */}
-          <div className="pb-5 md:hidden"><SignalsPanel signals={s.signals} count={s.signalCount} level={s.signalLevel} type={type} note={NOTE[type]} /></div>
+          <div className="pb-5 md:hidden [&>div:first-child]:border-t-0 [&>div:first-child]:pt-0"><SignalsPanel signals={s.signals} count={s.signalCount} level={s.signalLevel} type={type} note={NOTE[type]} /></div>
           <h2 className="text-[15px] font-semibold">{t.item.install}</h2>
           <ItemInstall name={s.name} type={type} highSignals={highSignals} ruleBody={c?.kind === "rule" ? c.body : undefined} sourceUrl={source} />
 

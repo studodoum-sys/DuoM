@@ -166,7 +166,8 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
       <div className="grid gap-8 md:grid-cols-[1fr_300px]">
         <section className="min-w-0 space-y-3">
           {/* Phones: the aside comes after a long README, so the signals are shown before install here instead. */}
-          <div className="space-y-4 pb-5 md:hidden">
+          {/* The header already ends in a hairline. */}
+          <div className="space-y-4 pb-5 md:hidden [&>div:first-child]:border-t-0 [&>div:first-child]:pt-0">
   <SignalsPanel
               signals={s.signals}
               count={s.signalCount}
@@ -212,7 +213,7 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
             />
             {makerNote}
           </div>
-          {/* Only the risk signals keep a box: the rest of the sidebar is headings over a hairline (AGENTS.md, Borders). */}
+          {/* The sidebar is headings over a hairline, the risk signals included (AGENTS.md, Borders). */}
           {/* Same shape as the details below: a heading over a hairline, label and value in two columns. */}
           <div className="border-t border-line pt-5">
             <h2 className="mb-3 text-[13px] font-semibold">{t.item.checksTitle}</h2>

@@ -21,8 +21,8 @@ const SEV = { high: "text-sev-high", medium: "text-sev-medium", low: "text-sev-l
 export async function SignalsPanel({ signals, count, level, note, type, kinds, codeRead }: { signals: Signal[]; count: number; level: string | null; note: string; type: string; kinds?: string[]; codeRead?: boolean | null }) {
   const t = await getT();
   return (
-    <div className="rounded-card border border-line bg-surface p-4">
-      <h2 className="mb-2 flex justify-between font-semibold">
+    <div className="border-t border-line pt-5">
+      <h2 className="mb-3 flex justify-between text-[13px] font-semibold">
         {t.signals.title} <SignalBadge count={count} level={level} type={type} kinds={kinds} codeRead={codeRead} />
       </h2>
       {signals.length > 0 && (
