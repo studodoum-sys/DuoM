@@ -1,10 +1,10 @@
-// The visitor's address. duom.cloud is served through Cloudflare, so x-forwarded-for there is a Cloudflare server shared by
-// many visitors; Cloudflare puts the visitor in cf-connecting-ip.
-// shortcut: cf-connecting-ip is trusted on the duom.cloud host without checking the request came from Cloudflare's ranges; a
-// caller reaching Vercel directly with that host could pick its own address. Check the ranges if the limits ever guard money.
+// The visitor's address: the first x-forwarded-for entry. duom.cloud is served by Cloud Run (Google's front end) and the
+// CLI's API by Vercel; neither has Cloudflare in front any more (2026-12-13), so cf-connecting-ip is not trusted: anyone
+// could send it. With the Cloudflare proxy back on, Cloudflare puts the visitor first in x-forwarded-for, so this still holds.
+// shortcut: Google's front end keeps a client-sent x-forwarded-for and appends after it, so a caller can pick its first
+// entry on Cloud Run; take the entry Google appended if the per-IP limits ever guard money.
 export function clientIp(h: Headers) {
-  const viaCloudflare = h.get("host") === "duom.cloud" && h.get("cf-connecting-ip");
-  return viaCloudflare || h.get("x-forwarded-for")?.split(",")[0].trim() || "local";
+  return h.get("x-forwarded-for")?.split(",")[0].trim() || "local";
 }
 
 // Anthropic's published outbound ranges (platform.claude.com/docs/en/api/ip-addresses, checked 2026-12-11): every Claude
