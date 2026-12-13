@@ -14,7 +14,7 @@ import { frontmatter, scanSkill } from "./skill-scan";
 import { untar, type TarFile } from "./tar";
 
 // community: a collection gathered from many authors, so not marked as the company's own.
-export type SkillSource = { repo: string; person?: boolean; community?: boolean; big?: boolean };
+export type SkillSource = { repo: string; person?: boolean; icon?: string; community?: boolean; big?: boolean };
 
 const MAX_FILES = 150;
 const MAX_SKILL_BYTES = 5 * 1024 * 1024;
@@ -64,7 +64,7 @@ export async function importSkillRepo(db: Db, src: SkillSource, oidc?: string) {
   const repoLicense = licenseIn(files, "");
   const skillDirs = files.filter((f) => /(^|\/)SKILL\.md$/.test(f.path)).map((f) => f.path.slice(0, -"SKILL.md".length));
 
-  const [count, icon, installs] = await Promise.all([stars(src.repo), src.person ? null : storeIconFrom(`https://github.com/${owner}.png?size=128`), skillInstalls(src.repo, oidc)]);
+  const [count, icon, installs] = await Promise.all([stars(src.repo), src.icon ? storeIconFrom(src.icon) : src.person ? null : storeIconFrom(`https://github.com/${owner}.png?size=128`), skillInstalls(src.repo, oidc)]);
   const rows = [];
   const skipped: Record<string, number> = {};
   const skip = (why: string) => (skipped[why] = (skipped[why] ?? 0) + 1);

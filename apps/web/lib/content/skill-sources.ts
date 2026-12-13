@@ -1,13 +1,14 @@
 // Public repositories DUOM imports skills from. Each is checked per skill for an open license on import.
 // `big: true`: an archive over 60 MB, imported by the GitHub Actions runner (scripts/job.ts skills-big), not by a Vercel function.
 // `person: true` marks a personal account: its avatar is someone's photo, so no icon is taken from it.
+// `icon`: the project's own logo, used instead of the account avatar.
 // shortcut: hand-picked list; replace with maker registration (v0.3) plus a GitHub code search for SKILL.md.
 import type { SkillSource } from "./skills";
 
 export const SKILL_SOURCES: SkillSource[] = [
   { repo: "anthropics/skills" },
   { repo: "openai/skills" },
-  { repo: "obra/superpowers", person: true },
+  { repo: "obra/superpowers", person: true, icon: "https://raw.githubusercontent.com/obra/superpowers/HEAD/assets/app-icon.png" },
   { repo: "vercel-labs/agent-skills" },
   { repo: "huggingface/skills" },
   { repo: "trailofbits/skills" },
