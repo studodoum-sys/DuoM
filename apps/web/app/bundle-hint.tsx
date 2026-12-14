@@ -12,8 +12,11 @@ export function BundleHint() {
   const items = useBundle();
   const { t } = useI18n();
   const [box, setBox] = useState<DOMRect | null>(null);
+  // Closed for good on this page: the scroll and resize listeners below would otherwise place it again.
+  const [closed, setClosed] = useState(false);
 
   const dismiss = () => {
+    setClosed(true);
     setBox(null);
     try {
       localStorage.setItem(SEEN, "1");
@@ -21,6 +24,7 @@ export function BundleHint() {
   };
 
   useEffect(() => {
+    if (closed) return;
     if (items.length) return dismiss();
     let seen = true;
     try {
@@ -50,9 +54,9 @@ export function BundleHint() {
       addEventListener("resize", place);
     }, 1200);
     return () => (clearTimeout(id), io?.disconnect(), removeEventListener("scroll", place), removeEventListener("resize", place));
-  }, [items.length]);
+  }, [items.length, closed]);
 
-  if (!box) return null;
+  if (!box || closed) return null;
   const W = 260;
   const GAP = 18; // space between the + and the bubble
   // Beside the + on its right when there is room (desktop), else above it (phones). Placed with left/top/bottom and
