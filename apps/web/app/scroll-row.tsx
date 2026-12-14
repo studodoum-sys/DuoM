@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Icon } from "@/app/material-icon";
 
 // A sideways row without the native scrollbar: arrow buttons appear on the side that has more.
 export function ScrollRow({ children, prev, next }: { children: ReactNode; prev: string; next: string }) {
@@ -24,12 +25,12 @@ export function ScrollRow({ children, prev, next }: { children: ReactNode; prev:
       </div>
       {!edge.start && (
         <button type="button" aria-label={prev} onClick={() => go(-1)} className={`${btn} -left-4`}>
-          ‹
+          <Icon name="chevronLeft" size={22} />
         </button>
       )}
       {!edge.end && (
         <button type="button" aria-label={next} onClick={() => go(1)} className={`${btn} -right-4`}>
-          ›
+          <Icon name="chevronRight" size={22} />
         </button>
       )}
     </div>

@@ -2,19 +2,10 @@
 
 import { useRef, useState } from "react";
 import { useI18n } from "./i18n";
+import { Icon } from "@/app/material-icon";
 
-const icon = "h-3.5 w-3.5";
-const CopyIcon = () => (
-  <svg className={icon} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
-    <rect x="5.5" y="5.5" width="8" height="8" rx="1.5" />
-    <path d="M10.5 5.5v-2A1.5 1.5 0 0 0 9 2H3.5A1.5 1.5 0 0 0 2 3.5V9a1.5 1.5 0 0 0 1.5 1.5h2" />
-  </svg>
-);
-const CheckIcon = () => (
-  <svg className={`${icon} pop`} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-    <path d="M3 8.5l3.2 3L13 4.5" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-);
+const CopyIcon = () => <Icon name="contentCopy" size={15} />;
+const CheckIcon = () => <Icon name="check" size={15} className="pop" />;
 
 // Copy button. The clipboard API is missing on plain-http pages (a LAN address, for example): then the text is
 // selected so Ctrl+C still works, and the button says so.

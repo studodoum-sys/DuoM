@@ -5,34 +5,39 @@ import { byline } from "@/lib/byline";
 import Link from "next/link";
 import { useState } from "react";
 import type { CardRow } from "@/lib/catalog";
-import { itemHref, runLabel } from "@/lib/catalog-params";
+import { itemHref } from "@/lib/catalog-params";
 import { ago, compact, num } from "@/lib/format";
 import { fmt } from "@/lib/i18n/config";
 import type { Dict } from "@/lib/i18n";
 import { domainVerified, popularityParts } from "@/lib/popularity-score";
 import { BundleButton } from "./bundle-button";
 import { useI18n } from "./i18n";
+import { Icon } from "@/app/material-icon";
 
-// Muted tile colors for servers without an image, picked by name so each one keeps its color.
-const TILES = ["#3b4a63", "#4a3b63", "#633b4f", "#63503b", "#3b6352", "#3b5c63", "#5a633b", "#4f4f57"];
+// GitHub's stock grey picture, stored for many makers by mistake (lib/icons.ts GITHUB_STOCK_AVATAR): shown as no icon.
+const STOCK = "/icons/2ae73e12cb1e9989929920c4e9da0b02b6f6f8f0bd1944ac9ebfbf6b4dca746b";
 
-// Stored icon (served by DUOM itself), else a tile with initials.
+// Hues for the initials tile, picked by name so each item keeps its own; the tile's lightness lives in globals.css (.tile).
+const HUES = [25, 55, 85, 150, 190, 230, 265, 310, 350];
+
+// Stored icon (served by DUOM itself), else a soft tinted tile with initials.
 export function ServerIcon({ icon, name, title, size = 40 }: { icon: string | null; name: string; title: string; size?: number }) {
   const [broken, setBroken] = useState(false);
   const box = { width: size, height: size };
-  if (icon && !broken)
+  if (icon && !broken && !icon.startsWith(STOCK))
     return (
       // eslint-disable-next-line @next/next/no-img-element
-      <img src={icon} alt="" style={box} loading="lazy" onError={() => setBroken(true)} className="shrink-0 rounded-[10px] bg-white object-contain" />
+      <img src={icon} alt="" style={box} loading="lazy" onError={() => setBroken(true)} className="shrink-0 rounded-[10px] border border-line bg-white object-contain" />
     );
   let h = 0;
   for (const c of name) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  const words = title.replace(/\b(MCP|Server)\b/gi, "").trim().split(/[\s_-]+/).filter(Boolean);
-  const initials = ((words[0]?.[0] ?? title[0] ?? "?") + (words[1]?.[0] ?? "")).toUpperCase();
+  // Letters and digits only: "EdgarTools (Python library)" is E P, not E(.
+  const words = title.replace(/\b(MCP|Server)\b/gi, "").split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  const initials = ((words[0]?.[0] ?? "?") + (words[1]?.[0] ?? "")).toUpperCase();
   return (
     <div
-      style={{ ...box, background: TILES[h % TILES.length], fontSize: size * 0.36 }}
-      className="flex shrink-0 items-center justify-center rounded-[10px] font-semibold text-white/90"
+      style={{ ...box, fontSize: size * 0.34, "--tile-h": HUES[h % HUES.length] } as React.CSSProperties}
+      className="tile font-display flex shrink-0 items-center justify-center rounded-[10px] font-semibold tracking-[-0.02em]"
       aria-hidden
     >
       {initials}
@@ -87,76 +92,79 @@ const GITHUB = "M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7
 
 // Who made it, and how the registry knows: a GitHub account, or a DNS/HTTP-verified domain.
 function Maker({ s, t }: { s: CardRow; t: Dict }) {
+  const official = s.featured && s.type !== "stack";
   if (s.type !== "mcp") return <span className="truncate">{byline(t, s)}</span>;
   const gh = s.name.startsWith("io.github.");
   return (
     <span className="flex min-w-0 items-center gap-1" title={gh ? t.card.githubTip : domainVerified(s.name) ? t.card.domainTip : undefined}>
       <span className="truncate">{fmt(t.card.by, { owner: s.ownerName })}</span>
-      {gh ? (
+      {official ? null : gh ? (
         <svg viewBox="0 0 16 16" width="11" height="11" fill="currentColor" className="shrink-0" aria-hidden>
           <path d={GITHUB} />
         </svg>
       ) : (
         domainVerified(s.name) && (
-          <svg viewBox="0 0 16 16" width="12" height="12" className="shrink-0 text-fg" aria-hidden>
-            <path d="M8 1.2 9.6 2.5l2-.2.7 1.9 1.8 1-.4 2 1 1.8-1.5 1.4-.1 2-2 .4-1.3 1.6L8 13.8l-1.8.6-1.3-1.6-2-.4-.1-2L1.3 9 2.3 7.2l-.4-2 1.8-1 .7-1.9 2 .2Z" fill="currentColor" opacity=".9" />
-            <path d="m5.3 8.1 1.8 1.8 3.6-3.6" fill="none" stroke="var(--color-bg)" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
+          <Icon name="language" size={13} />
         )
       )}
     </span>
   );
 }
 
-// Card: icon + name + maker (and the sort number) on top, two lines of description, then a meta line
-// (risk signals only when there are some · how it runs · stars and downloads).
+// A GitHub account picture is a logo for companies but often a face for one person; on MCP cards only official makers keep it
+// (skills come from a curated list of repos, mostly companies), so the grid reads as one set: real logos or the same quiet tile.
+const cardIcon = (s: CardRow) => s.type === "mcp" && (s.iconSource === "account" || s.iconSource === "github") && !s.featured ? null : s.icon;
+
+// Card: icon + name + maker on top, two lines of description, then one quiet line: risk signals first when there are
+// some (the point of DuoM; "no signals" on nearly every card read as boilerplate), then stars and weekly downloads. The sort number shows only for the time sorts, where it is the order itself.
 // The whole card is a link (stretched from the title); installing happens on the item's page.
 export function ServerCard({ s, sort, badge }: { s: CardRow; sort: string; badge: boolean }) {
   const { t, lang } = useI18n();
-  const m = metric(s, sort, t, lang);
-  const run = s.type === "mcp" ? s.kinds?.map(runLabel)[0] : null;
-  const tag = run ? (run === "Remote" ? t.catalog.remote : run) : s.category && s.category !== "other" ? t.categories[s.category] : null;
+  const m = sort === "popular" ? { text: "" } : metric(s, sort, t, lang);
   const meta = [
-    s.signalCount > 0 && (
+    s.type === "mcp" && s.signalCount > 0 && (
       <span key="r" data-tour="risk">
         <SignalBadge count={s.signalCount} level={s.signalLevel} />
       </span>
     ),
-    tag && <span key="t">{tag}</span>,
-    s.stars != null && s.type !== "skill" && <span key="s">{fmt(t.card.starsShort, { n: compact(s.stars, lang) })}</span>,
+    s.type === "skill" && s.installs != null && <span key="n" title={t.card.installsTip}>{fmt(t.card.installsShort, { n: compact(s.installs, lang) })}</span>,
+    s.type === "skill" && s.category && s.category !== "other" && <span key="c">{t.categories[s.category]}</span>,
+    s.stars != null && s.type !== "skill" && (
+      <span key="s" className="inline-flex items-center gap-0.5">
+        <Icon name="star" size={13} />
+        {fmt(t.card.starsShort, { n: compact(s.stars, lang) })}
+      </span>
+    ),
     !!s.weeklyDownloads && (
-      <span key="d" title={fmt(t.card.downloadsTitle, { n: num(s.weeklyDownloads, lang) })}>
+      <span key="d" className="inline-flex items-center gap-0.5" title={fmt(t.card.downloadsTitle, { n: num(s.weeklyDownloads, lang) })}>
+        <Icon name="download" size={13} />
         {fmt(t.card.downloadsShort, { n: compact(s.weeklyDownloads, lang) })}
       </span>
     ),
-    s.duomInstalls > 0 && <span key="i">{fmt(t.card.duomInstallsShort, { n: compact(s.duomInstalls, lang) })}</span>,
   ].filter(Boolean);
   return (
-    <div data-tour="card" className="fade-in group relative flex min-w-0 flex-col rounded-card border border-line bg-surface p-4 transition-colors duration-150 hover:border-muted/50">
-      <div className="flex min-w-0 items-center gap-3">
-        <ServerIcon icon={s.icon} name={s.name} title={s.title} size={40} />
+    <div data-tour="card" className="fade-in group relative flex min-w-0 flex-col rounded-card border border-line bg-bg p-5 transition-[border-color,box-shadow] duration-200 hover:border-fg/20 hover:shadow-[0_2px_12px_rgb(0_0_0/0.05)]">
+      <div className="flex min-w-0 items-center gap-3.5">
+        <ServerIcon icon={cardIcon(s)} name={s.name} title={s.title} size={42} />
         <div className="min-w-0 flex-1 leading-tight">
           <div className="flex min-w-0 items-center gap-1.5">
-            <Link href={itemHref(s.name, s.type)} className="truncate text-[15px] font-semibold tracking-[-0.01em] after:absolute after:inset-0 after:rounded-card">
+            <Link href={itemHref(s.name, s.type)} className="truncate text-[16px] font-semibold tracking-[-0.015em] after:absolute after:inset-0 after:rounded-card">
               {s.title}
             </Link>
-            {badge && <span className="shrink-0 rounded-[5px] bg-line px-1.5 text-[10px] font-semibold leading-[16px] text-muted">{t.card.types[s.type] ?? s.type}</span>}
+            {badge && <span className="shrink-0 rounded-[5px] bg-surface px-1.5 text-[10px] font-semibold leading-[16px] text-muted">{t.card.types[s.type] ?? s.type}</span>}
           </div>
-          <div className="mt-0.5 flex min-w-0 items-center text-[12px] text-muted">
+          <div className="mt-1 flex min-w-0 items-center text-[12.5px] text-muted">
             <Maker s={s} t={t} />
             {s.featured && s.type !== "stack" && (
               <span title={t.card.officialTip} className="ml-1.5 flex shrink-0 items-center gap-0.5 font-medium text-fg/85">
-                <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden>
-                  <path d="M8 1.2 9.6 2.5l2-.2.7 1.9 1.8 1-.4 2 1 1.8-1.5 1.4-.1 2-2 .4-1.3 1.6L8 13.8l-1.8.6-1.3-1.6-2-.4-.1-2L1.3 9 2.3 7.2l-.4-2 1.8-1 .7-1.9 2 .2Z" fill="currentColor" />
-                  <path d="m5.3 8.1 1.8 1.8 3.6-3.6" fill="none" stroke="var(--color-bg)" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
+                <Icon name="verified" size={14} className="text-fg" />
                 {t.card.official}
               </span>
             )}
           </div>
         </div>
         {m.text && (
-          <span className="relative shrink-0 self-start text-[12px] font-semibold tabular-nums text-fg/85" title={m.title} suppressHydrationWarning>
+          <span className="relative shrink-0 self-start text-[12px] tabular-nums text-muted" title={m.title} suppressHydrationWarning>
             {m.text}
           </span>
         )}
@@ -167,20 +175,17 @@ export function ServerCard({ s, sort, badge }: { s: CardRow; sort: string; badge
             download
             title={t.card.download}
             aria-label={`${t.card.download}: ${s.title}`}
-            className="relative z-10 -m-1 shrink-0 self-start rounded-md p-1 text-muted hover:bg-line hover:text-fg"
+            className="relative z-10 -m-1 shrink-0 self-start rounded-md p-1 text-muted hover:bg-surface hover:text-fg"
           >
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-              <path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14" />
-            </svg>
+            <Icon name="download" size={20} />
           </a>
         )}
       </div>
-      <p className="mt-3 line-clamp-2 min-h-[2lh] text-[13px] leading-[1.5] text-muted">{s.description}</p>
-      <div className="mt-3 flex min-w-0 items-center gap-3">
-        <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden whitespace-nowrap text-[12px] text-muted">
+      <p className="mt-3.5 line-clamp-2 min-h-[2lh] text-[14px] leading-[1.55] text-muted">{s.description}</p>
+      <div className="mt-4 flex min-w-0 items-center gap-3">
+        <div className="flex min-w-0 flex-1 items-center gap-3 overflow-hidden whitespace-nowrap text-[12.5px] text-muted">
           {meta.map((x, i) => (
-            <span key={i} className="flex items-center gap-1.5">
-              {i > 0 && <span className="text-line">·</span>}
+            <span key={i} className="flex items-center">
               {x}
             </span>
           ))}

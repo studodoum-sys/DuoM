@@ -24,14 +24,14 @@ export function setLanguage(l: Locale) {
   location.assign(stripLocale(location.pathname) + location.search);
 }
 
-export function LanguageSelect({ className = "", label }: { className?: string; label?: string }) {
+export function LanguageSelect({ className = "", label, plain = false }: { className?: string; label?: string; plain?: boolean }) {
   const { lang, t } = useI18n();
   return (
     <select
       aria-label={label ?? t.menu.language}
       value={lang}
       onChange={(e) => setLanguage(e.target.value as Locale)}
-      className={`h-9 rounded-full border border-line bg-bg px-3 text-[13px] text-fg ${className}`}
+      className={`h-9 rounded-full bg-bg px-3 text-[13px] ${plain ? "text-muted transition-colors hover:bg-surface hover:text-fg" : "border border-line text-fg"} ${className}`}
     >
       {LOCALES.map((l) => (
         <option key={l} value={l}>

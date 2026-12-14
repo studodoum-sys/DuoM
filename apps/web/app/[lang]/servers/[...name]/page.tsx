@@ -27,6 +27,7 @@ import { IconEditor } from "./icon-editor";
 import { NoteEditor } from "./note-editor";
 import { InstallPanel } from "./install-tabs";
 import { CachedReadme as Readme } from "./readme";
+import { Icon } from "@/app/material-icon";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/servers/[...name]">) {
   const p = await params;
@@ -158,9 +159,7 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
               )}
               {s.makerVerifiedAt && (
                 <span className="flex items-center gap-1 text-fg" title={t.maker.verifiedTip}>
-                  <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                    <path d="m3.5 8.5 3 3 6-7" />
-                  </svg>
+                  <Icon name="check" size={13} />
                   {t.maker.verified}
                 </span>
               )}

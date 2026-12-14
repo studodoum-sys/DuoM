@@ -16,7 +16,7 @@ export function DocsToc({ items }: { items: [id: string, label: string][] }) {
       let current = items[0][0];
       for (const [id] of items) {
         const el = document.getElementById(id);
-        if (el && el.getBoundingClientRect().top < innerHeight * 0.2) current = id;
+        if (el && el.getBoundingClientRect().top < innerHeight * 0.25) current = id;
       }
       // At the very bottom, the last short sections never reach the line: light the last one.
       if (innerHeight + scrollY >= document.body.scrollHeight - 4) current = items.at(-1)![0];
@@ -61,7 +61,7 @@ export function DocsToc({ items }: { items: [id: string, label: string][] }) {
           ))}
         </ul>
       </nav>
-      <nav aria-label={t.common.onThisPage} className="sticky top-0 z-10 -mx-6 overflow-x-auto border-b border-line bg-bg/95 px-6 py-2 backdrop-blur lg:hidden">
+      <nav aria-label={t.common.onThisPage} className="sticky top-[101px] z-10 sm:top-[65px] -mx-6 overflow-x-auto border-b border-line bg-bg/95 px-6 py-2 backdrop-blur lg:hidden">
         <ul className="flex gap-1.5 text-[13px]">
           {items.map(([id, label]) => (
             <li key={id}>

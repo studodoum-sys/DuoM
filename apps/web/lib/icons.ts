@@ -16,6 +16,9 @@ const WEEK = 7 * 86_400_000;
 const OWN = ["upload", "account"];
 // One image used by this many different makers is a template default (e.g. a framework's stock favicon), not an identity.
 const GENERIC_OWNERS = 5;
+// GitHub's stock grey picture. avatars.githubusercontent.com/<login> started answering it for every login, so 1,900
+// items (Microsoft, MongoDB, GitHub...) stored it as their icon. Never stored again; items holding it are looked up again.
+export const GITHUB_STOCK_AVATAR = "2ae73e12cb1e9989929920c4e9da0b02b6f6f8f0bd1944ac9ebfbf6b4dca746b";
 
 // Named by the hash of the image as found, so the same source image always gets the same name (generic-image
 // detection compares these), and stored shrunk.
@@ -80,10 +83,10 @@ export async function resolveIcon(s: ServerJson, websiteUrl: string | null, gene
   if (reg) return { ...(await storeIcon(reg.body, reg.type)), source: "registry" };
   // Order: registry icon → GitHub avatar of a verified io.github account → the site's favicon → the declared
   // repo owner's GitHub avatar → initials tile.
-  // The avatar CDN directly: github.com/<login>.png redirects there and rate-limits bulk runs from CI.
-  const avatar = (login: string, skip = generic) => firstImage([`https://avatars.githubusercontent.com/${encodeURIComponent(login)}?s=128`], skip);
+  // github.com/<login>.png redirects to the account's real picture; the avatar CDN by login now answers a stock image.
+  const avatar = (login: string, skip = generic) => firstImage([`https://github.com/${encodeURIComponent(login)}.png?size=128`], skip);
   // The verified account is the maker itself, so its avatar counts even when forks elsewhere reuse it.
-  const gh = src.githubLogin && (await avatar(src.githubLogin, new Set()));
+  const gh = src.githubLogin && (await avatar(src.githubLogin, new Set([GITHUB_STOCK_AVATAR])));
   if (gh) return { ...(await storeIcon(gh.body, gh.type)), source: "account" };
   for (const site of src.sites) {
     const page = await safeFetch(site, { accept: "text/html", maxBytes: 1024 * 1024 });
@@ -105,7 +108,7 @@ async function genericHashes(db: Db) {
     .having(sql`count(distinct ${items.ownerName}) >= ${GENERIC_OWNERS}`);
   // Remembered in the file store too: once their items are cleared, the DB no longer shows those images as common, and
   // without this they were fetched again, became "newly common" again, and the job never finished.
-  return new Set([...rows.map((r) => r.hash!), ...(await knownGeneric())]);
+  return new Set([...rows.map((r) => r.hash!), ...(await knownGeneric()), GITHUB_STOCK_AVATAR]);
 }
 
 const GENERIC_FILE = "generic-icons.json";
@@ -119,6 +122,8 @@ const rememberGeneric = async (hashes: string[]) =>
 // Finds icons for up to `limit` listed items, most popular first. Call until remaining is 0.
 // `retryMissing`: look again for every item that ended on the initials tile (after the lookup order changes).
 export async function refreshIcons(db: Db, limit = 200, retryMissing = false) {
+  // Items still on GitHub's stock picture go back in the queue (it is skipped now, so this runs dry by itself).
+  await db.update(items).set({ iconCheckedAt: null }).where(and(eq(items.iconHash, GITHUB_STOCK_AVATAR), isNotNull(items.iconCheckedAt)));
   if (retryMissing)
     await db.update(items).set({ iconCheckedAt: null }).where(and(eq(items.type, "mcp"), isNull(items.icon), or(isNull(items.iconSource), ne(items.iconSource, "upload"))));
   const due = and(

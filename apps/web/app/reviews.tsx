@@ -10,6 +10,7 @@ import { activeSuspension } from "@/lib/suspension";
 import { deleteReply } from "./review-actions";
 import { makerPrefix } from "@/lib/maker";
 import { Avatar, ReplyBox, ReportReview, ReviewForm, ReviewPrompt, Stars } from "./review-form";
+import { Icon } from "@/app/material-icon";
 
 // Ratings and reviews at the bottom of every item page, each with its replies. Hidden ones are left out.
 export async function Reviews({ item }: { item: string }) {
@@ -52,9 +53,7 @@ export async function Reviews({ item }: { item: string }) {
       {list.map((x) => (
         <span key={x} className={`flex items-center gap-0.5 text-[12px] ${x === t.reviews.maker ? "font-medium text-fg" : "text-muted"}`}>
           {x === t.reviews.maker && (
-            <svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-              <path d="m3.5 8.5 3 3 6-7" />
-            </svg>
+            <Icon name="check" size={13} />
           )}
           {x}
         </span>

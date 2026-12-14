@@ -25,7 +25,7 @@ export default async function MakersPage() {
   ];
   return (
     <div className="grid gap-10 pt-4 pb-10 lg:grid-cols-[220px_1fr]">
-      <div className="lg:sticky lg:top-6 lg:self-start">
+      <div className="lg:sticky lg:top-[89px] lg:self-start">
         <DocsToc items={toc} />
       </div>
       <article className="max-w-3xl space-y-12">

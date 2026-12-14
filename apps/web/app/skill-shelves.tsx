@@ -38,12 +38,14 @@ export async function SkillShelves({ popular, makers, chips, cats }: Props) {
         </ScrollRow>
       </section>
 
-      <nav aria-label={t.catalog.categoryAria} className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 sm:flex-wrap">
-        {chips.map((c) => (
-          <Link key={c.id} href={`/?type=skill&cat=${c.id}`} className="press inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-line px-3 text-[13px] hover:border-fg/30">
-            {cat(c.id)} <span className="text-muted">{c.total}</span>
-          </Link>
-        ))}
+      <nav aria-label={t.catalog.categoryAria}>
+        <ScrollRow prev={t.catalog.scrollPrev} next={t.catalog.scrollNext}>
+          {chips.map((c) => (
+            <Link key={c.id} href={`/?type=skill&cat=${c.id}`} className="press inline-flex h-9 shrink-0 snap-start items-center gap-1.5 rounded-full bg-surface px-3.5 text-[13px] text-fg/80 hover:text-fg">
+              {cat(c.id)} <span className="text-muted">{c.total}</span>
+            </Link>
+          ))}
+        </ScrollRow>
       </nav>
 
       <Shelf title={t.catalog.shelfPopular} rows={popular} phone={4} />

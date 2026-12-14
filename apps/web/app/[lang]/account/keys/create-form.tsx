@@ -9,6 +9,7 @@ import { useI18n } from "@/app/i18n";
 import { fmt } from "@/lib/i18n/config";
 import { rich } from "@/lib/i18n/rich";
 import { createKeyAction, type CreateState } from "./actions";
+import { Icon } from "@/app/material-icon";
 
 
 // Like an API platform's keys page: the title and a "Create new secret key" button on top, the keys in a table.
@@ -165,9 +166,7 @@ export function RevokeButton({ name }: { name: string }) {
         if (!confirm(fmt(t.keys.revokeConfirm, { name }))) e.preventDefault();
       }}
     >
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-        <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
-      </svg>
+      <Icon name="delete" size={18} />
     </button>
   );
 }

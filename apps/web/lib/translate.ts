@@ -156,6 +156,7 @@ export async function translateInBackground(db: Db, rows: WithText[], lang: stri
 // Job: the most popular listed items that still lack a translation, BATCH per Gemini request, for as long as `budgetMs`
 // allows. Each batch is stored as soon as it is back, so a timeout or a quota error keeps what was done. One query per
 // batch walks the popularity index and stops at BATCH (NOT EXISTS hits the translations primary key).
+// nulls last: Postgres puts NULL first in a descending sort, which sent unranked items ahead of the most used skills.
 const BATCH = 40; // bigger batches hit the free tiers' per-minute token limits
 export async function translateTop(db: Db, lang: string, budgetMs = 230_000) {
   const untranslated = and(
@@ -173,7 +174,7 @@ export async function translateTop(db: Db, lang: string, budgetMs = 230_000) {
   let badBatches = 0;
   let skip = 0;
   while (Date.now() < end && misses < 3) {
-    const todo = await db.select({ name: items.name, description: items.description }).from(items).where(untranslated).orderBy(sql`${items.type} = 'mcp'`, desc(items.popularity)).limit(BATCH).offset(skip);
+    const todo = await db.select({ name: items.name, description: items.description }).from(items).where(untranslated).orderBy(sql`${items.type} = 'mcp'`, sql`${items.installs} desc nulls last`, sql`${items.popularity} desc nulls last`).limit(BATCH).offset(skip);
     if (!todo.length) break;
     try {
       const n = await translateMissing(db, todo, lang, BATCH);

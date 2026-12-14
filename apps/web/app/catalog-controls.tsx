@@ -10,11 +10,12 @@ import { num } from "@/lib/format";
 import { CLIENTS } from "@/lib/install-config";
 import { setClient, useClient } from "./client-pref";
 import { useI18n } from "./i18n";
+import { Icon } from "@/app/material-icon";
 
 
 // makers: official skill makers for the maker filter (skills tab only).
 // shelves: the plain skills tab, where chips and the maker row already do what the two dropdowns do.
-export function CatalogControls({ params, total, makers, shelves }: { params: ListParams; total: number; makers?: { id: string; name: string; count: number }[]; shelves?: boolean }) {
+export function CatalogControls({ params, total, makers, shelves, hero = false, starter }: { params: ListParams; total: number; makers?: { id: string; name: string; count: number }[]; shelves?: boolean; hero?: boolean; starter?: React.ReactNode }) {
   const router = useRouter();
   const { t, lang } = useI18n();
   const [pending, start] = useTransition();
@@ -67,65 +68,103 @@ export function CatalogControls({ params, total, makers, shelves }: { params: Li
   const fold = open ? "flex" : "hidden sm:flex";
   const active = [shown.sort !== "popular", !!shown.run, !!shown.cat, !!shown.by, shown.all].filter(Boolean).length;
 
+  const pick = "press h-9 rounded-full border border-line bg-bg pl-3.5 pr-2 text-[13px] text-fg/80 transition-colors hover:border-fg/30";
+
+  const searchRow = (
+    <label className={`flex min-w-0 items-center gap-3 rounded-full border border-line bg-bg px-5 transition-colors focus-within:border-fg/50 ${hero ? "mx-auto h-14 w-full max-w-3xl shadow-[0_1px_3px_rgb(0_0_0/0.05)]" : "h-11 w-full sm:ml-auto sm:max-w-xs"}`}>
+      <Icon name="search" size={20} className="shrink-0 text-muted" />
+      <input
+        data-tour="search"
+        type="search"
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+        placeholder={t.catalog.placeholder[shown.type] ?? t.catalog.placeholder.other}
+        aria-label={t.catalog.searchAria}
+        className="w-full min-w-0 bg-transparent text-[15px] outline-none placeholder:text-muted"
+      />
+    </label>
+  );
+
+  // Two rows under the search: what to see (sort tabs, then the filters as plain dropdowns), and one quiet line of facts.
+  // Phones: the first row folds behind the Filters button so the first card sits in the first screen.
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {/* Thin bar at the top of the page while a new list loads. */}
       <div aria-hidden className={`fixed inset-x-0 top-0 z-50 h-0.5 origin-left bg-fg transition-transform duration-700 ${pending ? "scale-x-75" : "scale-x-0 duration-0"}`} />
-      <div className="flex flex-wrap items-center gap-3">
-        <div id="catalog-sort" className={`${fold} gap-1`} role="tablist" aria-label={t.catalog.sortAria}>
+      {hero && searchRow}
+      {hero && starter}
+      <div className={`flex flex-wrap items-center gap-x-6 gap-y-3 ${hero ? "!mt-8" : ""}`}>
+        <div id="catalog-sort" className={`${fold} gap-6`} role="tablist" aria-label={t.catalog.sortAria}>
           {SORTS.map((s) => (
             <button
               key={s.id}
               role="tab"
               aria-selected={shown.sort === s.id}
               onClick={() => go({ sort: s.id })}
-              className={`press rounded-full px-5 py-2.5 text-[17px] ${shown.sort === s.id ? "bg-surface text-fg" : "text-muted hover:text-fg"}`}
+              className={`press relative py-2 text-[15px] transition-colors after:absolute after:inset-x-0 after:-bottom-px after:h-[2px] after:bg-fg after:transition-transform ${shown.sort === s.id ? "font-semibold text-fg after:scale-x-100" : "text-muted after:scale-x-0 hover:text-fg"}`}
             >
               {t.catalog.sorts[s.id]}
             </button>
           ))}
         </div>
-        <label className={`tool-pick ml-auto ${fold} h-12 items-center gap-2 rounded-full border border-line pl-4 pr-3 text-[14px] text-muted`}>
-          {t.catalog.myTool}
-          <select value={client} onChange={(e) => pickClient(e.target.value)} className="h-full bg-transparent pr-1 font-medium text-fg outline-none">
-            {CLIENTS.map((c) => (
-              <option key={c.id} value={c.id} className="bg-surface">
-                {c.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <div className="flex w-full gap-2 sm:max-w-sm">
-        <label className="flex h-12 min-w-0 flex-1 items-center gap-3 rounded-full border border-line px-5 transition-colors focus-within:border-fg/50">
-          <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="shrink-0 text-muted">
-            <circle cx="11" cy="11" r="7" />
-            <path d="m20 20-3.5-3.5" />
-          </svg>
-          <input
-            data-tour="search"
-            type="search"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder={t.catalog.placeholder[shown.type] ?? t.catalog.placeholder.other}
-            aria-label={t.catalog.searchAria}
-            className="w-full bg-transparent text-[15px] outline-none placeholder:text-muted"
-          />
-        </label>
+        <div id="catalog-filters" className={`${fold} flex-wrap items-center gap-2`}>
+          {isMcp && (
+            <select aria-label={t.catalog.runAria} className={pick} value={shown.run} onChange={(e) => go({ run: e.target.value })}>
+              <option value="">{t.catalog.runAll}</option>
+              {RUNS.map((r) => (
+                <option key={r.id} value={r.id}>
+                  {t.catalog.runNames[r.id]}
+                </option>
+              ))}
+            </select>
+          )}
+          {(isMcp || (shown.type === "skill" && !shelves)) && (
+            <select aria-label={t.catalog.categoryAria} className={pick} value={shown.cat} onChange={(e) => go({ cat: e.target.value })}>
+              <option value="">{t.catalog.allCategories}</option>
+              {CATEGORIES.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {t.categories[c.id]}
+                </option>
+              ))}
+              <option value="other">{t.categories.other}</option>
+            </select>
+          )}
+          {makers && !shelves && (
+            <select aria-label={t.catalog.makerAria} className={pick} value={shown.by ?? ""} onChange={(e) => go({ by: e.target.value })}>
+              <option value="">{t.catalog.allMakers}</option>
+              {makers.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.name} ({m.count})
+                </option>
+              ))}
+            </select>
+          )}
+          <label className={`tool-pick flex items-center gap-1.5 ${pick}`}>
+            <span className="text-muted">{t.catalog.myTool}</span>
+            <select value={client} onChange={(e) => pickClient(e.target.value)} className="h-full bg-transparent font-medium text-fg outline-none">
+              {CLIENTS.map((c) => (
+                <option key={c.id} value={c.id} className="bg-surface">
+                  {c.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        {!hero && searchRow}
+      </div>
+
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line pb-3 text-[12.5px] text-muted">
         <button
           type="button"
           aria-expanded={open}
           aria-controls="catalog-sort catalog-filters"
           onClick={() => setOpen(!open)}
-          className={`press h-12 shrink-0 rounded-full border px-4 text-[14px] sm:hidden ${open ? "border-muted text-fg" : "border-line text-muted"}`}
+          className={`press h-8 shrink-0 rounded-full border px-3.5 text-[13px] sm:hidden ${open ? "border-muted text-fg" : "border-line text-muted"}`}
         >
           {t.catalog.filters}
           {active > 0 && <span className="ml-1.5 text-fg">{active}</span>}
         </button>
-        </div>
-      </div>
-
-      {/* While searching, the type chips stay visible on phones too: they narrow the results. */}
-      <div id="catalog-filters" className={`${open || shown.q ? "flex" : "hidden sm:flex"} flex-wrap items-center gap-2 text-muted`}>
+        {/* While searching, the type chips narrow the results (shown on phones too). */}
         {shown.q && (
           <div className="flex gap-1" role="group" aria-label={t.catalog.typeAria}>
             {[{ id: "all" }, ...TYPES].map((x) => (
@@ -135,80 +174,35 @@ export function CatalogControls({ params, total, makers, shelves }: { params: Li
             ))}
           </div>
         )}
-        {isMcp && (
-          <div className="flex gap-1" role="group" aria-label={t.catalog.runAria}>
-            {[{ id: "", label: t.catalog.all }, ...RUNS].map((r) => (
-              <button key={r.id} aria-pressed={shown.run === r.id} className={chip(shown.run === r.id)} onClick={() => go({ run: r.id })}>
-                {r.id === "remote" ? t.catalog.remote : r.label}
-              </button>
-            ))}
-          </div>
-        )}
-        {(isMcp || (shown.type === "skill" && !shelves)) && (
-          <select aria-label={t.catalog.categoryAria} className="press h-7 rounded-full border border-line bg-bg px-3 text-[13px] text-muted hover:text-fg" value={shown.cat} onChange={(e) => go({ cat: e.target.value })}>
-            <option value="">{t.catalog.allCategories}</option>
-            {CATEGORIES.map((c) => (
-              <option key={c.id} value={c.id}>
-                {t.categories[c.id]}
-              </option>
-            ))}
-            <option value="other">{t.categories.other}</option>
-          </select>
-        )}
-        {makers && !shelves && (
-          <select aria-label={t.catalog.makerAria} className="press h-7 rounded-full border border-line bg-bg px-3 text-[13px] text-muted hover:text-fg" value={shown.by ?? ""} onChange={(e) => go({ by: e.target.value })}>
-            <option value="">{t.catalog.allMakers}</option>
-            {makers.map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.name} ({m.count})
-              </option>
-            ))}
-          </select>
-        )}
-        {isMcp && (
-          <label className="press flex cursor-pointer items-center gap-2 rounded-full px-2 py-1 text-[13px] hover:text-fg" title={t.catalog.showAllTip}>
-            <input type="checkbox" checked={shown.all} onChange={(e) => go({ all: e.target.checked })} className="peer sr-only" />
-            {/* Drawn box in the same tone as the chips; the real input stays for keyboard and screen readers. */}
-            <span
-              aria-hidden
-              className="flex h-4 w-4 items-center justify-center rounded-[5px] border border-line peer-checked:border-accent peer-checked:bg-accent peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-fg"
-            >
-              {shown.all && (
-                <svg viewBox="0 0 16 16" className="h-3 w-3 text-bg" fill="none" stroke="currentColor" strokeWidth="2.5">
-                  <path d="M3.5 8.5 6.5 11.5 12.5 4.5" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              )}
-            </span>
-            {t.catalog.showAll}
-          </label>
-        )}
-        <span aria-live="polite" className={`ml-auto text-[13px] ${pending ? "opacity-50" : ""}`}>
-          {fmt(t.catalog.count[params.type] ?? t.catalog.count.all, { n: num(total, lang) })}
+        <span aria-live="polite" className={`flex items-center ${pending ? "opacity-50" : ""}`}>
+          <span className="text-fg/80">{fmt(t.catalog.count[params.type] ?? t.catalog.count.all, { n: num(total, lang) })}</span>
           {isMcp && !shown.all && (
-            <span
-              className="ml-1 cursor-help text-muted"
-              title={t.catalog.countInfo}
-            >
+            <span className="ml-1 cursor-help" title={t.catalog.countInfo}>
               ⓘ
             </span>
           )}
+          {isMcp && (
+            <label className="press ml-4 flex cursor-pointer items-center gap-1.5 hover:text-fg" title={t.catalog.showAllTip}>
+              <input type="checkbox" checked={shown.all} onChange={(e) => go({ all: e.target.checked })} className="peer sr-only" />
+              <span
+                aria-hidden
+                className="flex h-3.5 w-3.5 items-center justify-center rounded-[4px] border border-line peer-checked:border-accent peer-checked:bg-accent peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-fg"
+              >
+                {shown.all && <Icon name="check" size={12} className="text-bg" />}
+              </span>
+              {t.catalog.showAll}
+            </label>
+          )}
           {/* What a skill is, for visitors new to them: the docs explain it with a video. */}
           {params.type === "skill" && (
-            <>
-              <span className="mx-2 text-line">|</span>
-              <Link href="/docs#skills" className="text-muted hover:text-fg">
-                {t.catalog.whatSkill}
-              </Link>
-            </>
+            <Link href="/docs#skills" className="ml-4 hover:text-fg">
+              {t.catalog.whatSkill}
+            </Link>
           )}
-          {/* What the number on each card means, on the same line instead of a row of its own. */}
           {params.sort !== "updated" && params.sort !== "new" && params.type !== "stack" && params.type !== "rule" && (
-            <>
-              <span className="mx-2 text-line">|</span>
-              <Link href="/docs#popularity" className="text-muted hover:text-fg" title={t.catalog.popularityTip}>
-                {t.catalog.popularity} ⓘ
-              </Link>
-            </>
+            <Link href="/docs#popularity" className="ml-4 hidden hover:text-fg sm:inline" title={t.catalog.popularityTip}>
+              {t.catalog.popularity} ⓘ
+            </Link>
           )}
         </span>
       </div>

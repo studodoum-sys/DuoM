@@ -5,6 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import { getSession } from "@/lib/auth";
 import { hasLocale, LOCALES } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n";
@@ -16,11 +17,14 @@ import { NavTabs } from "@/app/nav-tabs";
 import { ProfileMenu } from "@/app/profile-menu";
 import { BundleTray } from "@/app/bundle-tray";
 import { BundleHint } from "@/app/bundle-hint";
+import { ThemeToggle } from "@/app/theme";
 // Pretendard, self-hosted and split by Unicode range: a Korean page only downloads the glyph chunks it uses.
 import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "@/app/globals.css";
 
 const mono = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"] });
+// Montserrat (OFL, fonts/Montserrat-OFL.txt), Latin only: Korean, Japanese and Chinese fall through to Pretendard.
+const sans = localFont({ src: "../fonts/montserrat.woff2", variable: "--font-montserrat", weight: "100 900", display: "swap" });
 
 export async function generateStaticParams() {
   return LOCALES.map((lang) => ({ lang }));
@@ -43,12 +47,12 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   if (!hasLocale(lang)) notFound();
   const t = getDict(lang);
   return (
-    <html lang={lang} className={`${mono.variable} antialiased`} suppressHydrationWarning>
+    <html lang={lang} data-theme="light" className={`${mono.variable} ${sans.variable} antialiased`} suppressHydrationWarning>
       <head>
-        {/* The saved theme, applied before the first paint so a light-mode page never flashes dark. Same rule as apply() in theme.tsx. */}
+        {/* Light by default; a saved dark choice is applied before the first paint so it never flashes light. Same rule as apply() in theme.tsx. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var t=localStorage.getItem("theme");if(t==="light"||(t==="system"&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.dataset.theme="light"}catch(e){}`,
+            __html: `try{var t=localStorage.getItem("theme");if(t==="dark"||(t==="system"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.dataset.theme="dark"}catch(e){}`,
           }}
         />
         {/* What the site is, for search engines and AI crawlers (schema.org). */}
@@ -83,9 +87,9 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
       </head>
       <body className="min-h-screen">
         <I18nProvider lang={lang} t={t}>
-          <header className="mb-6 border-b border-line">
+          <header className="sticky top-0 z-40 mb-6 border-b border-line bg-bg">
             {/* Phones: logo and account on top, the tabs in a scrolling row underneath. From sm up: one 64px row. */}
-            <nav className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-7 px-6 sm:h-16 sm:flex-nowrap">
+            <nav className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-3 px-6 sm:gap-x-7 sm:h-16 sm:flex-nowrap">
               <Suspense fallback={<LogoLink label={t.nav.home} />}>
                 <HeaderLogo label={t.nav.home} />
               </Suspense>
@@ -94,10 +98,15 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
                   <NavTabs />
                 </Suspense>
               </div>
-              <LanguageSelect className="hidden h-8 sm:block" />
-              <Suspense fallback={<span className="h-9 w-9" />}>
-                <Account />
-              </Suspense>
+              <span aria-hidden className="hidden flex-1 sm:block" />
+              {/* Theme, language and account sit close together: one group of controls, set apart from the tabs. */}
+              <div className="flex items-center gap-1 sm:gap-2">
+                <ThemeToggle />
+                <LanguageSelect plain className="hidden sm:block" />
+                <Suspense fallback={<span className="h-9 w-9" />}>
+                  <Account />
+                </Suspense>
+              </div>
             </nav>
           </header>
           <main className="mx-auto max-w-[1440px] px-6 pb-16">{children}</main>
@@ -113,6 +122,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
             {(
               [
                 ["/docs", t.footer.docs],
+                ["/changelog", t.footer.changelog],
                 // Guides are written in Korean only.
                 ...(lang === "ko" ? ([["/ko/guides", t.footer.guides]] as const) : []),
                 ["/makers", t.footer.makers],
@@ -154,7 +164,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
 async function Account() {
   const [session, t] = await Promise.all([getSession(), getT()]);
   if (!session)
-    return <SignInLink label={t.nav.signIn} className="press rounded-full border border-line px-4 py-1.5 text-[14px] font-medium text-fg transition-colors hover:border-muted hover:bg-surface" />;
+    return <SignInLink label={t.nav.signIn} className="press rounded-full bg-accent px-3.5 py-2 text-[14px] sm:px-4 font-semibold text-on-accent transition-opacity hover:opacity-85" />;
   const u = session.user;
   return <ProfileMenu name={u.name} email={u.email} image={u.image} admin={isAdmin(u)} maker={isMaker(u)} />;
 }

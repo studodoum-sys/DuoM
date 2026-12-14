@@ -45,7 +45,7 @@ export function ServerList({ params, initial, hasMore: initialMore, skip }: { pa
 
   return (
     <>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {rows.filter((r) => !skip?.includes(r.name)).map((s) => (
           <ServerCard key={s.name} s={s} sort={params.sort} badge={params.type === "all"} />
         ))}

@@ -5,14 +5,17 @@ import { Suspense } from "react";
 import { countServers, getItems, listServers, skillRows } from "@/lib/catalog";
 import { pickShelves } from "@/lib/skill-shelves";
 import { SkillShelves } from "@/app/skill-shelves";
-import { listHref, parseParams } from "@/lib/catalog-params";
+import { itemHref, listHref, parseParams } from "@/lib/catalog-params";
 import { STACKS } from "@/lib/content/stacks";
-import { StarterCard } from "@/app/starter-card";
+import { CopyButton } from "@/app/code";
+import { duomAdd } from "@/lib/item-install";
 import { getLang, getT } from "@/lib/i18n/server";
 import { langAlternates } from "@/lib/i18n/config";
 import { inLang } from "@/lib/translate-page";
 import { CatalogControls } from "@/app/catalog-controls";
 import { ServerList } from "@/app/server-list";
+import { CatalogSkeleton } from "@/app/catalog-skeleton";
+import { spreadOwners } from "@/lib/spread-owners";
 import { Tour } from "@/app/tour";
 import { getSession } from "@/lib/auth";
 
@@ -25,7 +28,7 @@ export default async function Home({ searchParams }: PageProps<"/[lang]">) {
   return (
     <div className="space-y-6 pt-4">
       <h1 className="sr-only">{t.catalog.heading}</h1>
-      <Suspense fallback={<p className="text-muted">{t.common.loading}</p>}>
+      <Suspense fallback={<CatalogSkeleton label={t.common.loading} />}>
         <Results searchParams={searchParams} />
       </Suspense>
       <Suspense fallback={null}>
@@ -51,14 +54,20 @@ async function Results({ searchParams }: Pick<PageProps<"/[lang]">, "searchParam
   await connection(); // DB rows build Date objects: render at request time
   const params = parseParams(await searchParams);
   const [{ rows: raw, hasMore }, total, lang, bot] = await Promise.all([listServers(params, 0), countServers(params), getLang(), isBot()]);
-  const rows = await inLang(raw, lang, !bot);
-  const starter = listHref(params) === "/?" ? await starterItems() : null; // the plain home page only, not after a search or filter
+  const home = listHref(params) === "/?"; // the plain home page only, not after a search or filter
+  const rows = home ? spreadOwners(await inLang(raw, lang, !bot)) : await inLang(raw, lang, !bot);
+  const starter = home ? await starterItems() : null;
   const shelves = listHref(params) === "/?type=skill" ? await skillShelves(lang, !bot) : null; // the plain skills tab only
 
   return (
     <div className="space-y-6">
-      {starter && <StarterCard {...starter} />}
-      <CatalogControls params={params} total={total} shelves={!!shelves} makers={params.type === "skill" ? pickShelves(await skillRows()).makers : undefined} />
+      {home && (
+        <div className="rise mx-auto max-w-4xl pt-4 text-center sm:pt-10">
+          <h2 className="font-display text-balance text-[30px] font-semibold leading-[1.15] tracking-[-0.035em] sm:text-[42px]">{t.catalog.heroTitle}</h2>
+          <p className="mx-auto mt-3 max-w-2xl text-pretty text-[15px] leading-relaxed text-muted sm:text-[17px]">{t.catalog.heroSub}</p>
+        </div>
+      )}
+      <CatalogControls hero={home} starter={starter ? <StarterLine name={starter.name} title={t.starter.title} more={t.starter.more} /> : undefined} params={params} total={total} shelves={!!shelves} makers={params.type === "skill" ? pickShelves(await skillRows()).makers : undefined} />
       {shelves && <SkillShelves {...shelves} />}
       {shelves && <h2 className="text-[15px] font-semibold">{t.catalog.shelfAll}</h2>}
       {rows.length === 0 ? (
@@ -79,6 +88,26 @@ async function skillShelves(lang: string, translate: boolean) {
   const byName = new Map((await inLang(shown, lang, translate)).map((r) => [r.name, r]));
   const tr = (rows: typeof shown) => rows.map((r) => byName.get(r.name) ?? r);
   return { ...picked, popular: tr(picked.popular), cats: picked.cats.map((c) => ({ ...c, rows: tr(c.rows) })) };
+}
+
+// The starter stack in one line under the home search: what it is, its install command, and a link to its page.
+function StarterLine({ name, title, more }: { name: string; title: string; more: string }) {
+  const cmd = duomAdd(name);
+  return (
+    // Phones: the line and its link on top, the command under them. From sm up: one line.
+    <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-center gap-x-3 gap-y-2 text-[13px] text-muted">
+      <span>{title}</span>
+      <span className="order-last flex basis-full justify-center sm:order-none sm:basis-auto">
+        <span className="flex items-center gap-1 rounded-full bg-surface py-1 pl-3 pr-1">
+          <code className="font-mono text-[12px] text-fg">{cmd}</code>
+          <CopyButton text={cmd} />
+        </span>
+      </span>
+      <Link href={itemHref(name, "stack")} className="font-medium text-fg hover:underline">
+        {more}
+      </Link>
+    </div>
+  );
 }
 
 const STARTER = STACKS.find((s) => s.id === "starter")!;

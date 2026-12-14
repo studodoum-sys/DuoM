@@ -7,6 +7,7 @@ import { setClient, useClient } from "@/app/client-pref";
 import { useI18n } from "@/app/i18n";
 import { fmt } from "@/lib/i18n/config";
 import { rich } from "@/lib/i18n/rich";
+import { Icon } from "@/app/material-icon";
 
 // Codex and Grok have no SSE transport: those options are not offered to them.
 const noop = () => () => {};
@@ -74,9 +75,7 @@ export function InstallPanel({ options, highSignals }: { options: InstallOption[
           className="press flex h-11 items-center gap-2 rounded-full border border-line px-4 text-[15px] hover:border-muted"
         >
           <span className="text-muted">{t.install.installIn}</span> <span className="font-semibold">{c.label}</span>
-          <svg aria-hidden viewBox="0 0 16 16" className="h-3.5 w-3.5 text-muted" fill="none" stroke="currentColor" strokeWidth="1.8">
-            <path d="m4 6 4 4 4-4" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
+          <Icon name="expandMore" size={16} className="text-muted" />
         </button>
         {open && (
           <ul role="listbox" className="pop absolute z-20 mt-2 w-64 rounded-card border border-line bg-surface p-1 shadow-lg">
@@ -229,10 +228,7 @@ const VERIFY: Record<string, { how: "verifyTerminal" | "verifyInside" | "verifyP
 };
 
 const Lock = () => (
-  <svg aria-hidden viewBox="0 0 16 16" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.6">
-    <rect x="3.5" y="7" width="9" height="6.5" rx="1.5" />
-    <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" />
-  </svg>
+  <Icon name="lock" size={13} />
 );
 
 // Publisher text: only https addresses become links, shown as host and path, marked as leaving the site.

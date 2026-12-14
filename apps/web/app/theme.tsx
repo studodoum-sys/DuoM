@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { useI18n } from "./i18n";
+import { Icon } from "./material-icon";
 
 export type Theme = "dark" | "light" | "system";
 const THEMES: Theme[] = ["dark", "light", "system"];
@@ -16,16 +17,29 @@ const subscribe = (cb: () => void) => {
   addEventListener("themechange", cb);
   return () => removeEventListener("themechange", cb);
 };
-const read = () => (localStorage.getItem("theme") as Theme | null) ?? "dark";
+const read = () => (localStorage.getItem("theme") as Theme | null) ?? "light";
 
 export function useTheme() {
-  const theme = useSyncExternalStore(subscribe, read, () => "dark" as Theme);
+  const theme = useSyncExternalStore(subscribe, read, () => "light" as Theme);
   const set = (t: Theme) => {
     localStorage.setItem("theme", t);
     apply(t);
     dispatchEvent(new Event("themechange"));
   };
   return [theme, set] as const;
+}
+
+// The header's one-click switch between light and dark (the menu's picker also offers System).
+export function ThemeToggle() {
+  const [theme, setTheme] = useTheme();
+  const { t } = useI18n();
+  const dark = theme === "dark" || (theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+  const label = `${t.menu.theme}: ${t.theme[dark ? "light" : "dark"]}`;
+  return (
+    <button type="button" onClick={() => setTheme(dark ? "light" : "dark")} aria-label={label} title={label} className="press grid size-9 place-items-center rounded-full text-muted hover:bg-surface hover:text-fg">
+      <Icon name={dark ? "lightMode" : "darkMode"} size={20} />
+    </button>
+  );
 }
 
 // Dark / Light / System, as a segmented control.

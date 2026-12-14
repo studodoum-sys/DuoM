@@ -3,21 +3,24 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-// The wordmark in the site header. Hidden on the sign-in pages, which show it large beside the form.
+// The DuoM mark in the site header. Hidden on the sign-in pages, which show the logo large beside the form.
 export function HeaderLogo({ label }: { label: string }) {
   const path = usePathname();
-  if (/^(\/(ko|ja|zh))?\/(sign-in|sign-up|forgot-password)(\/|$)/.test(path)) return <span className="mr-auto h-14 sm:h-auto" />;
+  if (/^(\/(ko|ja|zh))?\/(sign-in|sign-up|forgot-password)(\/|$)/.test(path)) return <span className="mr-auto h-14 sm:hidden" />;
   return <LogoLink label={label} />;
 }
 
-// Without the path check: the fallback while the path is not known yet (prerendered pages).
+// From sm up a thin rule after the mark separates the brand from the tabs.
 export function LogoLink({ label }: { label: string }) {
   return (
-    <Link href="/" aria-label={label} className="mr-auto flex h-14 items-center sm:h-auto">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/duom-logo-dark.png" alt="DuoM" width={480} height={145} className="logo-dark h-7 w-auto" />
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/duom-logo-light.png" alt="DuoM" width={480} height={145} className="logo-light hidden h-7 w-auto" />
-    </Link>
+    <span className="mr-auto flex items-center gap-7 sm:mr-0">
+      <Link href="/" aria-label={label} className="press flex h-14 items-center sm:h-auto">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/duom-symbol-white.png" alt="" width={106} height={120} className="logo-dark h-6 w-auto sm:h-[26px]" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/duom-symbol-black.png" alt="" width={106} height={120} className="logo-light hidden h-6 w-auto sm:h-[26px]" />
+      </Link>
+      <span aria-hidden className="hidden h-5 w-px bg-fg/20 sm:block" />
+    </span>
   );
 }

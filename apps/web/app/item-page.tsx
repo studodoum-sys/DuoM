@@ -21,6 +21,7 @@ import { byline } from "@/lib/byline";
 import { CachedReadme as Readme } from "@/app/[lang]/servers/[...name]/readme";
 import { SignalsPanel } from "./signals-panel";
 import { BundleButton } from "./bundle-button";
+import { Icon } from "@/app/material-icon";
 
 // First sentence of a description, for the skill page's lead; short descriptions come back whole.
 export function firstSentence(d: string) {
@@ -207,9 +208,7 @@ export async function ItemDetail({ name: pending }: { name: Promise<string> }) {
                 download
                 className="press flex h-9 items-center justify-center gap-2 rounded-lg border border-line text-[14px] hover:border-muted/50"
               >
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                  <path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14" />
-                </svg>
+                <Icon name="download" size={18} />
                 {t.item.downloadZip}
               </a>
               <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-[13px]">
