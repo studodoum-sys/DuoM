@@ -1,7 +1,7 @@
 // Run: pnpm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { command, configKey, deeplink, installOptions, launches, snippet, type ServerJson } from "./install-config.ts";
+import { command, configKey, deeplink, forWindows, installOptions, launches, snippet, type ServerJson } from "./install-config.ts";
 
 const s: ServerJson = {
   name: "com.githubcard/mcp",
@@ -102,4 +102,11 @@ test("optional named flags are left out, fixed and required ones kept", () => {
     ],
   });
   assert.deepEqual(l.type === "stdio" && l.args, ["-y", "p@1", "--mode", "fast", "--db", "<url>"]);
+});
+
+test("forWindows: PowerShell keeps a quoted --, Claude Code runs npx through cmd /c", () => {
+  assert.equal(forWindows("claude mcp add x -e K= -- npx -y pkg@1 mcp", "claude-code"), "claude mcp add x -e K= '--' cmd /c npx -y pkg@1 mcp");
+  assert.equal(forWindows("claude mcp add x -- uvx pkg", "claude-code"), "claude mcp add x '--' uvx pkg");
+  assert.equal(forWindows("codex mcp add x -- npx -y pkg", "codex"), "codex mcp add x '--' npx -y pkg");
+  assert.equal(forWindows("claude mcp add --transport http x https://a", "claude-code"), "claude mcp add --transport http x https://a");
 });

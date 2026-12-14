@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import type { InstallOption, KeyVar } from "@/lib/install-config";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { forWindows, type InstallOption, type KeyVar } from "@/lib/install-config";
 import { Code } from "@/app/code";
 import { setClient, useClient } from "@/app/client-pref";
 import { useI18n } from "@/app/i18n";
@@ -9,6 +9,9 @@ import { fmt } from "@/lib/i18n/config";
 import { rich } from "@/lib/i18n/rich";
 
 // Codex and Grok have no SSE transport: those options are not offered to them.
+const noop = () => () => {};
+const onWindows = () => /Windows/.test(navigator.userAgent);
+
 const supports = (client: string, o: InstallOption) => !(o.launch.type === "sse" && (client === "codex" || client === "grok"));
 
 // Pick the tool first, then how the server runs (only the ways that tool supports; the easiest, remote, first),
@@ -21,6 +24,7 @@ export function InstallPanel({ options, highSignals }: { options: InstallOption[
   const usable = options.map((o, i) => ({ o, i })).filter(({ o }) => supports(clientId, o));
   const easiest = usable.find(({ o }) => o.launch.type !== "stdio") ?? usable[0];
   const [picked, setPicked] = useState<number | null>(null);
+  const win = useSyncExternalStore(noop, onWindows, () => false);
   const cur = usable.find((x) => x.i === picked) ?? easiest;
 
   useEffect(() => {
@@ -182,7 +186,7 @@ export function InstallPanel({ options, highSignals }: { options: InstallOption[
           </div>
         ) : (
           <>
-            {c.command && <Code text={c.command} beforeCopy={confirmHigh} label={t.install.runInTerminal} />}
+            {c.command && <Code text={win ? forWindows(c.command, c.id) : c.command} beforeCopy={confirmHigh} label={t.install.runInTerminal} />}
             {!c.command && <Code text={c.snippet} beforeCopy={confirmHigh} label={fmt(t.install.addToFile, { file: c.file.path.default })} />}
             <Summary />
           </>

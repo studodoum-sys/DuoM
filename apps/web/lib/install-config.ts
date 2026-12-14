@@ -154,6 +154,15 @@ export function command(client: ClientId, name: string, l: Launch): string | nul
   }
 }
 
+// Windows PowerShell 5.1 drops a bare `--` before a native program, so the tool reads the server's own flags (npx -y)
+// as its own; quoted, it survives (and bash reads '--' as --). Claude Code on native Windows also needs npx in cmd /c.
+export function forWindows(cmd: string, client: ClientId): string {
+  const i = cmd.indexOf(" -- ");
+  if (i < 0) return cmd;
+  const rest = cmd.slice(i + 4);
+  return `${cmd.slice(0, i)} '--' ${client === "claude-code" && rest.startsWith("npx ") ? "cmd /c " : ""}${rest}`;
+}
+
 export function deeplink(client: ClientId, name: string, l: Launch): string | null {
   const e = entry(client, l);
   switch (client) {
