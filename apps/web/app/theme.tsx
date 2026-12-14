@@ -17,10 +17,10 @@ const subscribe = (cb: () => void) => {
   addEventListener("themechange", cb);
   return () => removeEventListener("themechange", cb);
 };
-const read = () => (localStorage.getItem("theme") as Theme | null) ?? "light";
+const read = () => (localStorage.getItem("theme") as Theme | null) ?? "dark";
 
 export function useTheme() {
-  const theme = useSyncExternalStore(subscribe, read, () => "light" as Theme);
+  const theme = useSyncExternalStore(subscribe, read, () => "dark" as Theme);
   const set = (t: Theme) => {
     localStorage.setItem("theme", t);
     apply(t);

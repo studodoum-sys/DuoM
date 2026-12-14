@@ -47,12 +47,12 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   if (!hasLocale(lang)) notFound();
   const t = getDict(lang);
   return (
-    <html lang={lang} data-theme="light" className={`${mono.variable} ${sans.variable} antialiased`} suppressHydrationWarning>
+    <html lang={lang} data-theme="dark" className={`${mono.variable} ${sans.variable} antialiased`} suppressHydrationWarning>
       <head>
         {/* Light by default; a saved dark choice is applied before the first paint so it never flashes light. Same rule as apply() in theme.tsx. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var t=localStorage.getItem("theme");if(t==="dark"||(t==="system"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.dataset.theme="dark"}catch(e){}`,
+            __html: `try{var t=localStorage.getItem("theme");if(t==="light"||(t==="system"&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.dataset.theme="light"}catch(e){}`,
           }}
         />
         {/* What the site is, for search engines and AI crawlers (schema.org). */}
