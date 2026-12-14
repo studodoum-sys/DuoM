@@ -87,6 +87,15 @@ export function ItemInstall({ name, type, highSignals, ruleBody, sourceUrl }: Pr
             {type === "rule" && <> {tr.install.ruleBlock}</>}
             {highSignals.length > 0 && <span className="ml-2 text-sev-high">{tr.install.highConfirm}</span>}
           </p>
+          <p className="text-[13px] text-muted">
+            {rich(tr.bundle.keyNote, {
+              link: (
+                <a href="/account/keys" className="text-fg underline underline-offset-2">
+                  {tr.bundle.keyLink}
+                </a>
+              ),
+            })}
+          </p>
         </>
       )}
 
