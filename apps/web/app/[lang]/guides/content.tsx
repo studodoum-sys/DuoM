@@ -60,6 +60,10 @@ const claudeCode: Guide = {
       <p>
         예시는 짧게 쓰려고 버전을 뺐어요. DuoM 서버 페이지의 명령은 DuoM이 확인한 버전을 붙여 줘요. <code>--</code>(대시 두 개)는 Claude Code의 옵션과 서버를 실행하는 명령을 나누는 표시예요. 이게 없으면 서버 명령에 붙은 옵션을 Claude Code가 자기 옵션으로 읽어요.
       </p>
+      <p>
+        Windows PowerShell은 <code>--</code>를 지우고 넘겨서 <code>unknown option &apos;-y&apos;</code> 오류가 나요. 따옴표로 감싸고, npx는 <code>cmd /c</code>로 실행하세요. DuoM 서버 페이지는 Windows에서 이 형태로 보여줘요.
+      </p>
+      <Block>{"claude mcp add playwright '--' cmd /c npx -y @playwright/mcp"}</Block>
       <h3>API 키가 필요한 서버</h3>
       <p>
         키는 <code>-e 이름=값</code>(긴 형식은 <code>--env</code>)으로 넣어요. 여러 개를 넣을 수 있어요.
