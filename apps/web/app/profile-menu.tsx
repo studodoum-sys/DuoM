@@ -80,7 +80,7 @@ export function ProfileMenu({ name, email, image, admin, maker = false }: { name
             <Icon name="key" />
             {t.menu.apiKeys}
           </Link>
-          <Link role="menuitem" href="/submit" onClick={close} className={item}>
+          <Link role="menuitem" href="/submit" onClick={close} className={`${row} text-muted hover:bg-surface`}>
             <Icon name="add" />
             {t.submit.h1}
           </Link>
