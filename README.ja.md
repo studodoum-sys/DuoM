@@ -106,6 +106,30 @@ npx @duom/cli@1.4 undo
 ```
 CLI はリスクシグナルをもう一度確認し、変更するファイルをすべてバックアップします。`remove` は自分が追加したものだけを取り除きます。
 
+### プルリクエストのチェック (GitHub Action)
+DuoM Check は、プルリクエストがリポジトリの MCP 設定ファイルを変更したときに、そのファイルを読みます。リスクシグナル、固定されたバージョンの既知の脆弱性、平文で書かれたキーを該当する行に表示し、高いリスクシグナルがあれば失敗にします。アカウントもトークンも不要です。
+```yaml
+# .github/workflows/duom-check.yml
+name: DuoM Check
+on:
+  pull_request:
+    paths:
+      - "**/.mcp.json"
+      - "**/.cursor/mcp.json"
+      - "**/.vscode/mcp.json"
+      - "**/.gemini/settings.json"
+      - "**/.codex/config.toml"
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: studodoum-sys/DuoM@v1
+```
+失敗の基準を変えるには `with: { fail-on: medium }` を追加します。`never` にすると報告だけになります。DuoM に送るのはパッケージ名、固定されたバージョン、サーバーのアドレスだけです。DuoM に接続できないときは警告を出し、調べられなかったサーバーを理由に失敗にはしません。
+
 ### AI エージェント向け
 DuoM を MCP でつなぐと、エージェントがカタログを検索し、アイテムのリスクシグナルを読み、あなたの承認を得てインストールし、承認済みの MCP サーバーを起動してそのツールを呼び出せます。サーバーの API キーは手元のキーファイルにだけあり、エージェントを通りません。
 

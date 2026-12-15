@@ -106,6 +106,30 @@ npx @duom/cli@1.4 undo
 ```
 CLI는 설치 전에 위험 신호를 다시 확인하고, 바꾸는 파일을 모두 백업하고, `remove`는 자기가 추가한 것만 정확히 지워요.
 
+### 풀 리퀘스트 검사 (GitHub Action)
+DuoM Check는 풀 리퀘스트가 저장소의 MCP 설정 파일을 바꿀 때 그 파일을 읽어요. 위험 신호, 고정된 버전의 알려진 취약점, 그대로 적힌 키를 해당 줄에 표시하고, 높은 위험 신호가 있으면 실패로 처리해요. 계정이나 토큰은 필요 없어요.
+```yaml
+# .github/workflows/duom-check.yml
+name: DuoM Check
+on:
+  pull_request:
+    paths:
+      - "**/.mcp.json"
+      - "**/.cursor/mcp.json"
+      - "**/.vscode/mcp.json"
+      - "**/.gemini/settings.json"
+      - "**/.codex/config.toml"
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: studodoum-sys/DuoM@v1
+```
+실패 기준을 바꾸려면 `with: { fail-on: medium }`을 추가하세요. `never`로 하면 알리기만 해요. DuoM에는 패키지 이름, 고정된 버전, 서버 주소만 보내요. DuoM에 연결할 수 없으면 경고를 남기고, 조회하지 못한 서버 때문에 실패시키지는 않아요.
+
 ### AI 에이전트용
 DuoM을 MCP로 연결하면 에이전트가 카탈로그를 검색하고, 항목의 위험 신호를 읽고, 사용자의 승인을 받아 설치하고, 승인된 MCP 서버를 실행해서 그 도구를 쓸 수 있어요. 서버 API 키는 내 컴퓨터의 키 파일에만 있고 에이전트를 거치지 않아요.
 

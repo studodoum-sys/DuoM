@@ -20,6 +20,7 @@ export function configFiles({ home = homedir(), cwd = process.cwd(), platform = 
     { tool: "Gemini CLI", file: join(cwd, ".gemini", "settings.json"), format: "json", key: "mcpServers", scope: "project" },
     { tool: "LM Studio", file: join(home, ".lmstudio", "mcp.json"), format: "json", key: "mcpServers", scope: "user" },
     { tool: "Codex", file: join(home, ".codex", "config.toml"), format: "toml", scope: "user" },
+    { tool: "Codex", file: join(cwd, ".codex", "config.toml"), format: "toml", scope: "project" },
     { tool: "Grok Build", file: join(home, ".grok", "config.toml"), format: "toml", scope: "user" },
   ];
 }
@@ -246,10 +247,8 @@ export function report(found, results, problems = []) {
   return { text: lines.join("\n"), high: counts.high.length };
 }
 
-// Finds, asks DuoM once for everything, and returns the report. Sent: lookup keys and pinned versions only.
-export async function audit(api, ctx = {}) {
-  const { found, problems } = collect(ctx);
-  if (!found.length) return { text: ["No MCP servers found in the usual config files of Claude Code, Claude Desktop, Cursor, VS Code, Windsurf, Gemini CLI, LM Studio, Codex or Grok Build.", ...problems.map((p) => `Skipped ${p}`)].join("\n"), high: 0 };
+// Asks DuoM about every server found: {results (same order, null when it did not answer), offline (why)}.
+export async function lookup(api, found) {
   // One question per server, plus one for the mcp-remote version a remote server is reached through.
   const queries = found.flatMap((f) => [...(f.id.key ? [{ f, q: { key: f.id.key, version: f.id.version } }] : []), ...(f.id.via?.version ? [{ f, via: true, q: f.id.via }] : [])]);
   let answers = [];
@@ -262,7 +261,15 @@ export async function audit(api, ctx = {}) {
   }
   const byFound = new Map();
   queries.forEach((x, i) => (x.via ? (x.f.viaAnswer = answers[i] ?? null) : byFound.set(x.f, answers[i] ?? null)));
-  const out = report(found, found.map((f) => byFound.get(f) ?? null), problems);
+  return { results: found.map((f) => byFound.get(f) ?? null), offline };
+}
+
+// Finds, asks DuoM once for everything, and returns the report. Sent: lookup keys and pinned versions only.
+export async function audit(api, ctx = {}) {
+  const { found, problems } = collect(ctx);
+  if (!found.length) return { text: ["No MCP servers found in the usual config files of Claude Code, Claude Desktop, Cursor, VS Code, Windsurf, Gemini CLI, LM Studio, Codex or Grok Build.", ...problems.map((p) => `Skipped ${p}`)].join("\n"), high: 0 };
+  const { results, offline } = await lookup(api, found);
+  const out = report(found, results, problems);
   if (offline) out.text += `\n\nCould not reach DuoM (${offline}), so only the local checks ran.`;
   out.text += "\nSent to DuoM to look these up: package names, pinned versions and server addresses (no keys, paths or settings).";
   return out;

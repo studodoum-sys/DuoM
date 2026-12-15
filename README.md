@@ -106,6 +106,30 @@ npx @duom/cli@1.4 undo
 ```
 The CLI checks the risk signals again, backs up every file it changes, and `remove` takes out exactly what it added.
 
+### Check pull requests (GitHub Action)
+DuoM Check reads the MCP config files in your repository when a pull request changes them. It marks risk signals, known vulnerabilities in the pinned versions and keys written in plain text on the lines they come from, and fails on a high signal. It needs no account or token.
+```yaml
+# .github/workflows/duom-check.yml
+name: DuoM Check
+on:
+  pull_request:
+    paths:
+      - "**/.mcp.json"
+      - "**/.cursor/mcp.json"
+      - "**/.vscode/mcp.json"
+      - "**/.gemini/settings.json"
+      - "**/.codex/config.toml"
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: studodoum-sys/DuoM@v1
+```
+To change when it fails, add `with: { fail-on: medium }`, or `never` to only report. Only package names, pinned versions and server addresses are sent to DuoM. If DuoM can't be reached, the check warns and does not fail for servers it could not look up.
+
 ### For AI agents
 Connect DuoM over MCP and your agent can search the catalog, read an item's risk signals, install it with your approval, and start an approved MCP server to call its tools. Server API keys stay in your local key file and never pass through the agent.
 

@@ -1,0 +1,6 @@
+{
+  "mcpServers": {
+    "playwright": { "command": "npx", "args": ["-y", "@playwright/mcp@latest"] },
+    "old-remote": { "command": "npx", "args": ["-y", "mcp-remote@0.1.15", "https://mcp.context7.com/mcp"] }
+  }
+}

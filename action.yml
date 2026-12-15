@@ -1,0 +1,16 @@
+name: DuoM Check
+description: Checks the MCP servers in a repository for risk signals, known vulnerabilities and leaked keys.
+author: DuoM
+branding:
+  icon: shield
+  color: gray-dark
+inputs:
+  fail-on:
+    description: "Fail the check at this level or above: high, medium or never."
+    default: high
+  path:
+    description: Folder to check. Files in its subfolders are found too.
+    default: .
+runs:
+  using: node24
+  main: action/main.mjs

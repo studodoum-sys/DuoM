@@ -1,0 +1,6 @@
+{
+  // A key in a committed file: not a real one.
+  "mcpServers": {
+    "weather": { "command": "node", "args": ["./weather.js"], "env": { "WEATHER_API_KEY": "not-a-real-key-0000" } }
+  }
+}

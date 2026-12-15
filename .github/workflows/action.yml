@@ -1,0 +1,29 @@
+# Runs DuoM Check (action.yml) on a real runner, against the example configs.
+name: action
+on:
+  push:
+    branches: [main]
+    paths: [action.yml, "action/**", "packages/cli/src/**", .github/workflows/action.yml]
+  pull_request:
+    paths: [action.yml, "action/**", "packages/cli/src/**", .github/workflows/action.yml]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - run: node --test action/check.test.mjs
+      - name: Only reports
+        uses: ./
+        with:
+          path: action/example
+          fail-on: never
+      - name: Fails on a known vulnerability
+        id: strict
+        uses: ./
+        continue-on-error: true
+        with:
+          path: action/example
+      - run: test "${{ steps.strict.outcome }}" = failure

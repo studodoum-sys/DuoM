@@ -106,6 +106,30 @@ npx @duom/cli@1.4 undo
 ```
 CLI 会再次检查风险信号,备份它修改的每个文件,`remove` 只会删除它自己添加的内容。
 
+### 检查拉取请求 (GitHub Action)
+当拉取请求修改仓库中的 MCP 配置文件时,DuoM Check 会读取这些文件,在对应的行上标出风险信号、固定版本的已知漏洞和明文写入的密钥,出现高风险信号时检查失败。不需要账号或令牌。
+```yaml
+# .github/workflows/duom-check.yml
+name: DuoM Check
+on:
+  pull_request:
+    paths:
+      - "**/.mcp.json"
+      - "**/.cursor/mcp.json"
+      - "**/.vscode/mcp.json"
+      - "**/.gemini/settings.json"
+      - "**/.codex/config.toml"
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: studodoum-sys/DuoM@v1
+```
+要更改失败标准,请添加 `with: { fail-on: medium }`;设为 `never` 则只报告。只会向 DuoM 发送包名、固定的版本和服务器地址。无法连接 DuoM 时会给出警告,不会因为未能查询的服务器而失败。
+
 ### 面向 AI 智能体
 通过 MCP 连接 DuoM 后,智能体可以搜索目录、读取条目的风险信号、经你批准后安装,并启动已批准的 MCP 服务器来调用其工具。服务器的 API 密钥只保存在本机的密钥文件中,不会经过智能体。
 
