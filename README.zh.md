@@ -154,13 +154,24 @@ flowchart LR
 npx @duom/cli@1.4 add stack/nextjs-supabase --client claude-code
 ```
 
+**添加插件**(Claude Code 或 Codex,无需账户或密钥),然后问智能体“这个项目的 MCP 服务器安全吗？”或“帮我找一个 PostgreSQL 的 MCP 服务器”:
+```bash
+# Claude Code
+claude plugin marketplace add studodoum-sys/DuoM
+claude plugin install duom@duom
+
+# Codex
+codex plugin marketplace add studodoum-sys/DuoM
+codex plugin add duom@duom
+```
+
 **把 DuoM 连接到智能体(本地 MCP)**,让它自己查找、安装和使用工具:
 ```bash
 claude mcp add duom-local -- npx -y --prefer-online @duom/cli@1.4 mcp
 ```
 没有 API 密钥时,智能体只能看到 MCP 服务器;用 `-e DUOM_API_KEY=duom_live_...` 添加免费的 [API 密钥](https://duom.cloud/zh/account/keys)后,它也能查找并使用技能、组合和规则。每次安装和每次启动服务器都会请求你的批准。若想对没有高风险信号的条目跳过确认,添加 `-e DUOM_AUTO_APPROVE=1`。
 
-**远程 MCP(只读):** `https://duom.cloud/mcp`,工具为 `search_catalog`、`get_item` 和 `get_install_plan`。[API 密钥](https://duom.cloud/zh/account/keys)可选,使用后速率上限从每分钟 30 次提高到 300 次。
+**远程 MCP(只读):** `https://duom.cloud/mcp`,工具为 `search_catalog`、`get_item`、`get_install_plan` 和 `check_servers`。[API 密钥](https://duom.cloud/zh/account/keys)可选,使用后速率上限从每分钟 30 次提高到 300 次。
 
 <details>
 <summary>支持的工具</summary>

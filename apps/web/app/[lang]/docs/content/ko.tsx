@@ -433,10 +433,14 @@ export const ko: DocsContent = {
 
       <Section id="agents" title="AI 에이전트에서 DuoM 쓰기">
         <Muted>MCP 서버가 두 개 있어요. 에이전트가 검색하고 계획만 하게 하려면 원격 서버를, 내 승인을 받아 설치까지 하게 하려면 로컬 서버를 쓰세요.</Muted>
+        <H3>Claude Code·Codex 플러그인</H3>
+        <Muted>가장 빨리 시작하는 방법이에요. 아래의 읽기 전용 원격 서버와 스킬 두 개를 넣어 줘요. 하나는 프로젝트에 있는 MCP 서버의 위험 신호와 알려진 취약점을 검사하고, 하나는 추가하기 전에 서버를 비교해 줘요. 계정이나 키는 필요 없어요. 설치한 뒤 새 세션을 열고 “이 프로젝트의 MCP 서버 안전해?”라고 물어보세요.</Muted>
+        <Block label="Claude Code">{SAMPLES.pluginClaude}</Block>
+        <Block label="Codex">{SAMPLES.pluginCodex}</Block>
         <H3>원격 MCP 서버 (읽기 전용)</H3>
         <Muted>
           도구: <C>search_catalog</C>(모든 종류 또는 하나), <C>get_item</C>(상세 정보와 위험 신호), <C>get_install_plan</C>(내 도구에 설치하면 정확히
-          무엇이 바뀌는지). 내 컴퓨터는 건드리지 않아요. 키 헤더는 선택 사항이에요.
+          무엇이 바뀌는지), <C>check_servers</C>(이미 쓰는 서버의 위험 신호와 알려진 취약점). 내 컴퓨터는 건드리지 않아요. 키 헤더는 선택 사항이에요.
         </Muted>
         <Block label="Claude Code">{SAMPLES.remoteClaude}</Block>
         <Block label="Cursor (~/.cursor/mcp.json) 및 기타 JSON 클라이언트">{SAMPLES.remoteJson}</Block>

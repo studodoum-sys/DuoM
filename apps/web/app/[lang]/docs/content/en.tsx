@@ -431,10 +431,14 @@ export const en: DocsContent = {
 
       <Section id="agents" title="Use DuoM from an AI agent">
         <Muted>There are two MCP servers. Use the remote one to let the agent search and plan; use the local one to let it install, with your approval.</Muted>
+        <H3>Plugin for Claude Code and Codex</H3>
+        <Muted>The quickest way to start. It adds the read-only remote server below and two skills: one checks the MCP servers in your project for risk signals and known vulnerabilities, the other compares servers for a job before you add one. No account or key. Start a new session after installing, then ask “Are the MCP servers in this project safe?”</Muted>
+        <Block label="Claude Code">{SAMPLES.pluginClaude}</Block>
+        <Block label="Codex">{SAMPLES.pluginCodex}</Block>
         <H3>Remote MCP server (read-only)</H3>
         <Muted>
           Tools: <C>search_catalog</C> (every type, or one), <C>get_item</C> (details and risk signals), <C>get_install_plan</C> (exactly what an install
-          would change for your tool). It never touches your machine. The key header is optional.
+          would change for your tool), <C>check_servers</C> (risk signals and known vulnerabilities of servers you already use). It never touches your machine. The key header is optional.
         </Muted>
         <Block label="Claude Code">{SAMPLES.remoteClaude}</Block>
         <Block label="Cursor (~/.cursor/mcp.json) and other JSON clients">{SAMPLES.remoteJson}</Block>

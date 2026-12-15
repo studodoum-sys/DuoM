@@ -1,0 +1,41 @@
+{
+  "name": "duom",
+  "version": "1.0.0",
+  "description": "Check the MCP servers in a project for risk signals and known vulnerabilities, and find new ones with their risks shown before you install.",
+  "author": {
+    "name": "DuoM",
+    "email": "studio.mcp.duom@gmail.com",
+    "url": "https://duom.cloud"
+  },
+  "homepage": "https://duom.cloud",
+  "repository": "https://github.com/studodoum-sys/DuoM",
+  "license": "AGPL-3.0-only",
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "security",
+    "audit",
+    "vulnerabilities",
+    "catalog"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "DuoM",
+    "shortDescription": "Check MCP servers for risks and find new ones",
+    "longDescription": "Check the MCP servers in a project for risk signals and known vulnerabilities, and find new ones with their risks shown before you install.",
+    "developerName": "DuoM",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Interactive",
+      "Read"
+    ],
+    "defaultPrompt": [
+      "Check the MCP servers in this project for risks.",
+      "Find an MCP server for PostgreSQL and show its risk signals."
+    ],
+    "websiteURL": "https://duom.cloud",
+    "privacyPolicyURL": "https://duom.cloud/privacy",
+    "termsOfServiceURL": "https://duom.cloud/terms"
+  }
+}

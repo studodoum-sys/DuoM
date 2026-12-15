@@ -5,17 +5,21 @@ import { z } from "zod";
 import { guard, KEY_REQUIRED } from "@/lib/api-guard";
 import { countServers, getItem, installPlan, listServers, publicItem } from "@/lib/catalog";
 import { parseParams, RUNS, SORTS, TYPES } from "@/lib/catalog-params";
+import { auditServers } from "@/lib/audit";
 import { CATEGORIES } from "@/lib/categories";
-import { count } from "@/lib/count";
+import { count as add } from "@/lib/count";
 import { CLIENTS, isClient } from "@/lib/install-config";
+import { urlKey } from "../../../../packages/cli/src/mcp-config.mjs";
 
 // Remote MCP server (plan §1): agents search DuoM and get install plans. Read-only: it never touches the caller's machine.
 // Stateless Streamable HTTP: a fresh server per request, JSON responses.
 const text = (v: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(v) }] });
 const fail = (error: string) => ({ ...text({ error }), isError: true });
 
-function build(keyed: boolean) {
-  const server = new McpServer({ name: "duom", version: "0.3.0" });
+function build(keyed: boolean, plugin: boolean) {
+  const server = new McpServer({ name: "duom", version: "0.4.0" });
+  // Calls from the DuoM plugin (plugin/.mcp.json) are counted apart, to see whether the plugin is used.
+  const count = (tool: string) => add(plugin ? "plugin" : tool);
 
   server.registerTool(
     "search_catalog",
@@ -101,15 +105,51 @@ function build(keyed: boolean) {
       return text(await installPlan(s, client));
     },
   );
+
+  server.registerTool(
+    "check_servers",
+    {
+      title: "Check MCP servers for risks",
+      description:
+        "Risk signals and known vulnerabilities of MCP servers someone already uses, looked up by package or address. " +
+        "Send only the keys and versions: never environment values, headers, query strings, other arguments or an address with a token in it.",
+      inputSchema: {
+        servers: z
+          .array(
+            z.object({
+              key: z.string().max(310).describe("npm:<package>, pypi:<package>, oci:<image without tag> or url:<host/path>"),
+              version: z.string().max(60).optional().describe("Exact version, if the config pins one"),
+            }),
+          )
+          .min(1)
+          .max(50),
+      },
+      annotations: { title: "Check MCP servers for risks", readOnlyHint: true },
+    },
+    async ({ servers }) => {
+      count("check_servers");
+      const results = await auditServers(servers.map((s) => ({ ...s, key: agentKey(s.key) })));
+      return text({
+        results: results.map(({ item, ...r }) => ({ ...r, inCatalog: !!item, ...(item && { name: item.name, title: item.title, page: item.url, highestSignal: item.level, signals: item.signals }) })),
+        note: "vulns: null means not checked (no exact version, not npm or PyPI, or the vulnerability database did not answer). No signals does not mean safe.",
+      });
+    },
+  );
   return server;
 }
+
+// An agent writes keys by hand: the catalog's form is lower case, and an address loses its scheme, query and end slash.
+const agentKey = (k: string) => {
+  const key = k.trim();
+  return /^url:/i.test(key) ? urlKey(key.slice(4)) : /^pypi:/i.test(key) ? key.toLowerCase().replaceAll("_", "-") : key.toLowerCase();
+};
 
 async function handle(req: Request) {
   await connection();
   const g = await guard(req);
   if (g instanceof Response) return g;
   const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
-  await build(!!g.userId).connect(transport);
+  await build(!!g.userId, new URL(req.url).searchParams.get("from") === "plugin").connect(transport);
   return transport.handleRequest(req);
 }
 

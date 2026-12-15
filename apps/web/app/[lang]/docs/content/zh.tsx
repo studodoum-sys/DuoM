@@ -407,9 +407,13 @@ export const zh: DocsContent = {
 
       <Section id="agents" title="在 AI 智能体中使用 DuoM">
         <Muted>有两个 MCP 服务器。只让智能体搜索和规划时用远程服务器;让它在你批准后安装时用本地服务器。</Muted>
+        <H3>Claude Code 和 Codex 插件</H3>
+        <Muted>最快的开始方式。它会添加下面的只读远程服务器和两个技能：一个检查项目中 MCP 服务器的风险信号和已知漏洞，另一个在添加之前比较服务器。无需账户或密钥。安装后打开新会话，问一句“这个项目的 MCP 服务器安全吗？”</Muted>
+        <Block label="Claude Code">{SAMPLES.pluginClaude}</Block>
+        <Block label="Codex">{SAMPLES.pluginCodex}</Block>
         <H3>远程 MCP 服务器(只读)</H3>
         <Muted>
-          工具:<C>search_catalog</C>(所有类型或某一类型)、<C>get_item</C>(详情和风险信号)、<C>get_install_plan</C>(安装到你的工具时具体会改变什么)。
+          工具:<C>search_catalog</C>(所有类型或某一类型)、<C>get_item</C>(详情和风险信号)、<C>get_install_plan</C>(安装到你的工具时具体会改变什么)、<C>check_servers</C>(正在使用的服务器的风险信号和已知漏洞)。
           它从不接触你的机器。密钥请求头是可选的。
         </Muted>
         <Block label="Claude Code">{SAMPLES.remoteClaude}</Block>

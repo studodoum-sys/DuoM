@@ -1,0 +1,16 @@
+{
+  "name": "duom",
+  "description": "DuoM plugins for coding agents",
+  "owner": {
+    "name": "DuoM",
+    "email": "studio.mcp.duom@gmail.com"
+  },
+  "plugins": [
+    {
+      "name": "duom",
+      "source": "./plugin",
+      "description": "Check the MCP servers in a project for risk signals and known vulnerabilities, and find new ones with their risks shown before you install.",
+      "category": "security"
+    }
+  ]
+}

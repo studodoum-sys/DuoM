@@ -154,13 +154,24 @@ flowchart LR
 npx @duom/cli@1.4 add stack/nextjs-supabase --client claude-code
 ```
 
+**플러그인 추가하기** (Claude Code, Codex. 계정과 키가 필요 없어요). 추가한 뒤 에이전트에게 "이 프로젝트의 MCP 서버 안전해?"나 "PostgreSQL용 MCP 서버 찾아 줘"라고 물어보세요.
+```bash
+# Claude Code
+claude plugin marketplace add studodoum-sys/DuoM
+claude plugin install duom@duom
+
+# Codex
+codex plugin marketplace add studodoum-sys/DuoM
+codex plugin add duom@duom
+```
+
 **DuoM을 에이전트에 연결하기 (로컬 MCP).** 에이전트가 도구를 직접 찾고, 설치하고, 쓸 수 있어요.
 ```bash
 claude mcp add duom-local -- npx -y --prefer-online @duom/cli@1.4 mcp
 ```
 API 키가 없으면 에이전트는 MCP 서버만 볼 수 있어요. 무료 [API 키](https://duom.cloud/ko/account/keys)를 `-e DUOM_API_KEY=duom_live_...`로 넣으면 스킬, 스택, 규칙도 찾아서 쓸 수 있어요. 설치와 서버 실행은 매번 승인을 물어요. 높은 위험 신호가 없는 항목은 묻지 않게 하려면 `-e DUOM_AUTO_APPROVE=1`을 추가하세요.
 
-**원격 MCP (읽기 전용):** `https://duom.cloud/mcp`. 도구는 `search_catalog`, `get_item`, `get_install_plan`이에요. [API 키](https://duom.cloud/ko/account/keys)는 선택이고, 넣으면 한도가 분당 30회에서 300회로 늘어나요.
+**원격 MCP (읽기 전용):** `https://duom.cloud/mcp`. 도구는 `search_catalog`, `get_item`, `get_install_plan`, `check_servers`예요. [API 키](https://duom.cloud/ko/account/keys)는 선택이고, 넣으면 한도가 분당 30회에서 300회로 늘어나요.
 
 <details>
 <summary>지원하는 도구</summary>

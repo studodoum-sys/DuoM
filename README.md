@@ -154,13 +154,24 @@ flowchart LR
 npx @duom/cli@1.4 add stack/nextjs-supabase --client claude-code
 ```
 
+**Add the plugin** (Claude Code or Codex, no account or key), then ask your agent "Are the MCP servers in this project safe?" or "Find an MCP server for PostgreSQL":
+```bash
+# Claude Code
+claude plugin marketplace add studodoum-sys/DuoM
+claude plugin install duom@duom
+
+# Codex
+codex plugin marketplace add studodoum-sys/DuoM
+codex plugin add duom@duom
+```
+
 **Connect DuoM to your agent (local MCP)**, so it can find, install and use tools itself:
 ```bash
 claude mcp add duom-local -- npx -y --prefer-online @duom/cli@1.4 mcp
 ```
 Without an API key the agent sees MCP servers only; add a free [API key](https://duom.cloud/account/keys) with `-e DUOM_API_KEY=duom_live_...` to let it find and use skills, stacks and rules too. Every install and every server start asks for your approval. To skip the prompt for items without high risk signals, add `-e DUOM_AUTO_APPROVE=1`.
 
-**Remote MCP (read-only):** `https://duom.cloud/mcp` with the tools `search_catalog`, `get_item` and `get_install_plan`. An [API key](https://duom.cloud/account/keys) is optional and raises the rate limit from 30 to 300 requests a minute.
+**Remote MCP (read-only):** `https://duom.cloud/mcp` with the tools `search_catalog`, `get_item`, `get_install_plan` and `check_servers`. An [API key](https://duom.cloud/account/keys) is optional and raises the rate limit from 30 to 300 requests a minute.
 
 <details>
 <summary>Supported clients</summary>

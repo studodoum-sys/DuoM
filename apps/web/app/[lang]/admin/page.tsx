@@ -76,7 +76,7 @@ async function Inbox() {
     <div className="max-w-4xl space-y-10 pt-6">
       <h1 className="text-2xl font-semibold">{t.admin.h1}</h1>
       <Daily title={t.admin.checkUsage} none={t.admin.checkNone} t={t} calls={calls} cols={CHECK_FROM.map((x) => [`check:${x}`, t.admin.checkFrom[x]])} />
-      <Daily title={t.admin.mcpUsage} none={t.admin.mcpNone} t={t} calls={calls} cols={["search_catalog", "get_item", "get_install_plan"].map((x) => [x, x])} />
+      <Daily title={t.admin.mcpUsage} none={t.admin.mcpNone} t={t} calls={calls} cols={["search_catalog", "get_item", "get_install_plan", "check_servers", "plugin"].map((x) => [x, x])} />
       <section className="space-y-3">
         <h2 className="text-[17px] font-semibold">{fmt(t.submit.adminTitle, { n: added.length })}</h2>
         {added.length === 0 && <p className="text-muted">{t.submit.adminNone}</p>}

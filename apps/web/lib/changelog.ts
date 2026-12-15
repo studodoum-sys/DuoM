@@ -12,6 +12,61 @@ export type Entry = { id: string; date: string; areas: Area[]; image?: string; d
 
 export const CHANGELOG: Entry[] = [
   {
+    id: "claude-code-codex-plugin",
+    date: "2026-12-15",
+    areas: ["safety"],
+    doc: {
+      en: {
+        title: "DuoM plugin for Claude Code and Codex",
+        summary: "Ask your agent whether your MCP servers are safe, or to find a new one. No account or key.",
+        changes: [
+          "The check skill reads your project's MCP config and reports risk signals, known vulnerabilities, unpinned versions and keys written in plain text.",
+          "The find skill compares servers for a job and shows the exact change before anything is added.",
+          "The remote MCP server has a new tool, check_servers. Only package names, versions and server addresses are sent.",
+        ],
+        steps: [{ text: "Add the plugin in Claude Code. The docs have the Codex commands.", code: "claude plugin marketplace add studodoum-sys/DuoM\nclaude plugin install duom@duom" }, { text: "Open a new session and ask “Are the MCP servers in this project safe?”" }],
+        why: "People add MCP servers while working in their agent, so the check belongs there too.",
+        links: [["/docs#agents", "Use DuoM from an AI agent"]],
+      },
+      ko: {
+        title: "Claude Code·Codex용 DuoM 플러그인",
+        summary: "에이전트에게 내 MCP 서버가 안전한지 묻거나, 새 서버를 찾아 달라고 하세요. 계정이나 키는 필요 없어요.",
+        changes: [
+          "검사 스킬은 프로젝트의 MCP 설정을 읽고 위험 신호, 알려진 취약점, 고정되지 않은 버전, 그대로 적힌 키를 알려 줘요.",
+          "찾기 스킬은 필요한 일에 맞는 서버를 비교하고, 추가하기 전에 바뀔 내용을 그대로 보여 줘요.",
+          "원격 MCP 서버에 check_servers 도구가 생겼어요. 패키지 이름, 버전, 서버 주소만 보내요.",
+        ],
+        steps: [{ text: "Claude Code에 플러그인을 추가하세요. Codex 명령은 문서에 있어요.", code: "claude plugin marketplace add studodoum-sys/DuoM\nclaude plugin install duom@duom" }, { text: "새 세션을 열고 “이 프로젝트의 MCP 서버 안전해?”라고 물어보세요." }],
+        why: "MCP 서버는 보통 에이전트와 일하다가 추가해요. 그래서 검사도 그 자리에서 할 수 있게 했어요.",
+        links: [["/docs#agents", "AI 에이전트에서 DuoM 쓰기"]],
+      },
+      ja: {
+        title: "Claude Code と Codex 用の DuoM プラグイン",
+        summary: "使用中の MCP サーバーが安全かをエージェントに聞いたり、新しいサーバーを探してもらえます。アカウントもキーも不要です。",
+        changes: [
+          "チェックのスキルは、プロジェクトの MCP 設定を読み、リスクシグナル、既知の脆弱性、固定されていないバージョン、そのまま書かれたキーを知らせます。",
+          "検索のスキルは、目的に合うサーバーを比較し、追加する前に変更内容をそのまま見せます。",
+          "リモート MCP サーバーに check_servers ツールを追加しました。送るのはパッケージ名、バージョン、サーバーのアドレスだけです。",
+        ],
+        steps: [{ text: "Claude Code にプラグインを追加してください。Codex のコマンドはドキュメントにあります。", code: "claude plugin marketplace add studodoum-sys/DuoM\nclaude plugin install duom@duom" }, { text: "新しいセッションを開いて「このプロジェクトの MCP サーバーは安全？」と聞いてください。" }],
+        why: "MCP サーバーはエージェントとの作業中に追加することが多いので、チェックもその場でできるようにしました。",
+        links: [["/docs#agents", "AI エージェントから DuoM を使う"]],
+      },
+      zh: {
+        title: "适用于 Claude Code 和 Codex 的 DuoM 插件",
+        summary: "直接问智能体你的 MCP 服务器是否安全，或让它帮你找新的服务器。无需账户或密钥。",
+        changes: [
+          "检查技能会读取项目的 MCP 配置，报告风险信号、已知漏洞、未固定的版本和明文密钥。",
+          "查找技能会比较适合任务的服务器，并在添加之前显示确切的改动。",
+          "远程 MCP 服务器新增 check_servers 工具。只发送包名、版本和服务器地址。",
+        ],
+        steps: [{ text: "在 Claude Code 中添加插件。Codex 的命令见文档。", code: "claude plugin marketplace add studodoum-sys/DuoM\nclaude plugin install duom@duom" }, { text: "打开新会话，问一句“这个项目的 MCP 服务器安全吗？”" }],
+        why: "大家通常在使用智能体时添加 MCP 服务器，所以检查也应该在那里完成。",
+        links: [["/docs#agents", "在 AI 智能体中使用 DuoM"]],
+      },
+    },
+  },
+  {
     id: "servers-by-topic",
     date: "2026-12-15",
     areas: ["website"],

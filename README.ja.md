@@ -154,13 +154,24 @@ flowchart LR
 npx @duom/cli@1.4 add stack/nextjs-supabase --client claude-code
 ```
 
+**プラグインを追加する**(Claude Code、Codex。アカウントもキーも不要)。追加したら、エージェントに「このプロジェクトの MCP サーバーは安全？」や「PostgreSQL 用の MCP サーバーを探して」と聞いてください:
+```bash
+# Claude Code
+claude plugin marketplace add studodoum-sys/DuoM
+claude plugin install duom@duom
+
+# Codex
+codex plugin marketplace add studodoum-sys/DuoM
+codex plugin add duom@duom
+```
+
 **DuoM をエージェントにつなぐ(ローカル MCP)**。エージェントが自分でツールを探し、インストールし、使えるようになります:
 ```bash
 claude mcp add duom-local -- npx -y --prefer-online @duom/cli@1.4 mcp
 ```
 API キーがない場合、エージェントが見られるのは MCP サーバーだけです。無料の [API キー](https://duom.cloud/ja/account/keys)を `-e DUOM_API_KEY=duom_live_...` で渡すと、スキル、スタック、ルールも探して使えます。インストールとサーバー起動のたびに承認を求めます。高いリスクシグナルのないアイテムで確認を省くには `-e DUOM_AUTO_APPROVE=1` を追加します。
 
-**リモート MCP(読み取り専用):** `https://duom.cloud/mcp`。ツールは `search_catalog`、`get_item`、`get_install_plan` です。[API キー](https://duom.cloud/ja/account/keys)は任意で、使うと上限が毎分 30 回から 300 回に上がります。
+**リモート MCP(読み取り専用):** `https://duom.cloud/mcp`。ツールは `search_catalog`、`get_item`、`get_install_plan`、`check_servers` です。[API キー](https://duom.cloud/ja/account/keys)は任意で、使うと上限が毎分 30 回から 300 回に上がります。
 
 <details>
 <summary>対応ツール</summary>

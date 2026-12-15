@@ -179,6 +179,10 @@ jobs:
   keys: `curl -H "Authorization: Bearer duom_live_..." "${SITE}/api/v1/items?q=postgres"
 export DUOM_API_KEY=duom_live_...   # macOS / Linux
 setx DUOM_API_KEY duom_live_...     # Windows`,
+  pluginClaude: `claude plugin marketplace add studodoum-sys/DuoM
+claude plugin install duom@duom`,
+  pluginCodex: `codex plugin marketplace add studodoum-sys/DuoM
+codex plugin add duom@duom`,
   remoteClaude: `claude mcp add --transport http duom ${SITE}/mcp --header "Authorization: Bearer duom_live_..."`,
   remoteJson: `{
   "mcpServers": {

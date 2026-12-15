@@ -426,10 +426,14 @@ export const ja: DocsContent = {
 
       <Section id="agents" title="AI エージェントから DuoM を使う">
         <Muted>MCP サーバーは 2 つあります。エージェントに検索と計画だけさせるならリモートを、あなたの承認付きでインストールまでさせるならローカルを使います。</Muted>
+        <H3>Claude Code と Codex のプラグイン</H3>
+        <Muted>いちばん早く始められる方法です。下の読み取り専用リモートサーバーと、スキルを 2 つ追加します。1 つはプロジェクトの MCP サーバーのリスクシグナルと既知の脆弱性をチェックし、もう 1 つは追加する前にサーバーを比較します。アカウントもキーも不要です。インストール後に新しいセッションを開き、「このプロジェクトの MCP サーバーは安全？」と聞いてください。</Muted>
+        <Block label="Claude Code">{SAMPLES.pluginClaude}</Block>
+        <Block label="Codex">{SAMPLES.pluginCodex}</Block>
         <H3>リモート MCP サーバー(読み取り専用)</H3>
         <Muted>
           ツール: <C>search_catalog</C>(すべての種類または 1 つ)、<C>get_item</C>(詳細とリスクシグナル)、<C>get_install_plan</C>(あなたのツールに
-          インストールすると正確に何が変わるか)。あなたのマシンには触れません。キーのヘッダーは任意です。
+          インストールすると正確に何が変わるか)、<C>check_servers</C>(使用中のサーバーのリスクシグナルと既知の脆弱性)。あなたのマシンには触れません。キーのヘッダーは任意です。
         </Muted>
         <Block label="Claude Code">{SAMPLES.remoteClaude}</Block>
         <Block label="Cursor (~/.cursor/mcp.json) とその他の JSON クライアント">{SAMPLES.remoteJson}</Block>

@@ -1,0 +1,25 @@
+{
+  "name": "duom",
+  "displayName": "DuoM",
+  "version": "1.0.0",
+  "description": "Check the MCP servers in a project for risk signals and known vulnerabilities, and find new ones with their risks shown before you install.",
+  "author": {
+    "name": "DuoM",
+    "email": "studio.mcp.duom@gmail.com"
+  },
+  "homepage": "https://duom.cloud",
+  "repository": "https://github.com/studodoum-sys/DuoM",
+  "license": "AGPL-3.0-only",
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "security",
+    "audit",
+    "vulnerabilities",
+    "catalog"
+  ],
+  "documentationUrl": "https://duom.cloud/docs#agents",
+  "supportUrl": "https://github.com/studodoum-sys/DuoM/issues",
+  "privacyPolicyUrl": "https://duom.cloud/privacy",
+  "termsOfServiceUrl": "https://duom.cloud/terms"
+}
