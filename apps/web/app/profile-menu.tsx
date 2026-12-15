@@ -43,7 +43,7 @@ export function ProfileMenu({ name, email, image, admin, maker = false }: { name
   }, [open]);
 
   const row = "press flex items-center gap-2.5 rounded-lg px-3 py-2 text-[14px]";
-  const item = `${row} text-fg hover:bg-surface`;
+  const item = `${row} text-muted hover:bg-surface hover:text-fg`;
   const close = () => setOpen(false);
 
   return (
@@ -80,7 +80,7 @@ export function ProfileMenu({ name, email, image, admin, maker = false }: { name
             <Icon name="key" />
             {t.menu.apiKeys}
           </Link>
-          <Link role="menuitem" href="/submit" onClick={close} className={`${row} text-muted hover:bg-surface`}>
+          <Link role="menuitem" href="/submit" onClick={close} className={item}>
             <Icon name="add" />
             {t.submit.h1}
           </Link>
