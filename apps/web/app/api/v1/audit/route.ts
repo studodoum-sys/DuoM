@@ -38,19 +38,19 @@ export async function POST(req: Request) {
   if (!Array.isArray(body?.servers)) return badRequest("Send {servers: [{key, version?}]}");
   const asked = (body.servers as { key?: unknown; version?: unknown }[])
     .slice(0, MAX)
-    .map((x) => ({ key: String(x?.key ?? ""), version: typeof x?.version === "string" && PINNED.test(x.version) ? x.version : undefined }))
-    .filter((x) => KEY.test(x.key));
-  if (!asked.length) return ok({ results: [] });
+    .map((x) => ({ key: String(x?.key ?? ""), version: typeof x?.version === "string" && PINNED.test(x.version) ? x.version : undefined }));
+  const keys = [...new Set(asked.map((x) => x.key).filter((k) => KEY.test(k)))];
 
   const db = await getDb();
-  const rows = ((await db.execute(match([...new Set(asked.map((x) => x.key))]))) as unknown as { rows: Row[] }).rows;
+  // Answers match questions by position, so a key DuoM can't read gets an empty answer instead of being left out.
+  const rows = keys.length ? ((await db.execute(match(keys))) as unknown as { rows: Row[] }).rows : [];
   // A package listed by several registry entries: the most popular one stands for it.
   const best = new Map<string, Row>();
   // A test entry pointing at the same package or address ("Enrich Probe (test entry)" on example.com) never stands for it.
   for (const r of rows) if (looksTest(r.name, r.title)) continue; else if (!best.has(r.k) || r.popularity > best.get(r.k)!.popularity) best.set(r.k, r);
 
   // The exact version someone runs can differ from the one DuoM checked, so pinned npm and PyPI versions go to OSV as well.
-  const pinned = asked.flatMap((x, i) => (x.version && /^(npm|pypi):/.test(x.key) ? [{ i, q: { package: { name: x.key.slice(x.key.indexOf(":") + 1), ecosystem: x.key.startsWith("npm:") ? ("npm" as const) : ("PyPI" as const) }, version: x.version } }] : []));
+  const pinned = asked.flatMap((x, i) => (x.version && KEY.test(x.key) && /^(npm|pypi):/.test(x.key) ? [{ i, q: { package: { name: x.key.slice(x.key.indexOf(":") + 1), ecosystem: x.key.startsWith("npm:") ? ("npm" as const) : ("PyPI" as const) }, version: x.version } }] : []));
   const vulns = await osvBatch(pinned.map((p) => p.q)).catch(() => pinned.map(() => null));
   const vulnOf = new Map(pinned.map((p, j) => [p.i, vulns[j]]));
 

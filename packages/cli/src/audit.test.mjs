@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { collect, identify, localSignals, parseTomlServers, serversIn, stripJsonc } from "./audit.mjs";
+import { collect, identify, localSignals, parseTomlServers, report, serversIn, stripJsonc } from "./audit.mjs";
 
 test("identify: npx, uvx, docker, remote, mcp-remote, Windows cmd /c, local scripts", () => {
   assert.deepEqual(identify({ command: "npx", args: ["-y", "@playwright/mcp@0.0.40"] }), { key: "npm:@playwright/mcp", version: "0.0.40", runs: "npx -y @playwright/mcp@0.0.40" });
@@ -70,7 +70,7 @@ test("report: OSV answer for the version run replaces the catalog's version sign
   assert.ok(!text.includes("OLD"), "the catalog's signal is about another version");
   assert.match(text, /DuoM checked 0\.18\.0, you run 0\.18\.1/);
   assert.equal((text.match(/Not found in DuoM's catalog/g) ?? []).length, 1, "only the server DuoM said it does not know");
-  assert.match(text, /Summary: 1 with high risk signals, 0 with other signals, 1 not in DuoM.s catalog, 1 with nothing found, 1 not looked up/);
+  assert.match(text, /Summary: 1 with high risk signals, 0 with other signals, 1 not in DuoM.s catalog, 1 with nothing found, 1 that could not be looked up/);
 });
 
 test("printed command lines hide key values", async () => {
@@ -108,4 +108,10 @@ test("mcp-remote: the address is looked up, and its own version is checked too",
   assert.deepEqual(id.via, { key: "npm:mcp-remote", version: "0.1.15" });
   const sig = signalsFor({ server, id, scope: "user", viaAnswer: { version: "0.1.15", vulns: ["GHSA-6xpm-ggf7-wc3p"] } }, { item: { signals: [] }, vulns: null });
   assert.match(sig[0].message, /mcp-remote, which connects to this server/);
+});
+
+test("the summary never counts a server nobody looked up as one with nothing found", () => {
+  const found = [{ command: "node", args: ["a.js"] }, { command: "npx", args: ["pkg@1.0.0"] }].map((server, i) => ({ tool: "T", file: "f", where: "", scope: "user", name: `s${i}`, server, id: identify(server) }));
+  const { text } = report(found, [null, { version: "1.0.0", vulns: [], item: { title: "P", url: "u", version: "1.0.0", signals: [] } }]);
+  assert.match(text, /1 with nothing found, 1 that could not be looked up\./);
 });

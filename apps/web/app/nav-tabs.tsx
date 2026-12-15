@@ -18,7 +18,7 @@ export function NavTabs() {
   const sp = useSearchParams();
   const { t } = useI18n();
   const current = path === "/" ? (sp.get("type") ?? (sp.get("q") ? "all" : "mcp")) : path.split("/")[1] === "servers" ? "mcp" : path.split("/")[1];
-  const tabs = [...TYPES.map((x) => [x.id, x.id === "mcp" ? "/" : `/?type=${x.id}`, t.nav.types[x.id]] as const), ["docs", "/docs", t.nav.docs] as const];
+  const tabs = [...TYPES.map((x) => [x.id, x.id === "mcp" ? "/" : `/?type=${x.id}`, t.nav.types[x.id]] as const), ["check", "/check", t.check.nav] as const, ["docs", "/docs", t.nav.docs] as const];
   // The active tab's underline sits on the header's bottom line: the one place, with the install buttons, that uses the accent.
   return (
     <>

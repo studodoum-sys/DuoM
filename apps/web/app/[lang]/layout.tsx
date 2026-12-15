@@ -88,17 +88,17 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
       <body className="min-h-screen">
         <I18nProvider lang={lang} t={t}>
           <header className="sticky top-0 z-40 mb-6 border-b border-line bg-bg">
-            {/* Phones: logo and account on top, the tabs in a scrolling row underneath. From sm up: one 64px row. */}
-            <nav className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-3 px-6 sm:gap-x-7 sm:h-16 sm:flex-nowrap">
+            {/* Phones: logo and account on top, the tabs in a scrolling row underneath. From md up: one 64px row. */}
+            <nav className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-3 px-6 md:gap-x-4 md:h-16 lg:gap-x-7 md:flex-nowrap">
               <Suspense fallback={<LogoLink label={t.nav.home} />}>
                 <HeaderLogo label={t.nav.home} />
               </Suspense>
-              <div className="order-last -mx-6 flex h-11 w-[calc(100%+3rem)] gap-6 overflow-x-auto whitespace-nowrap px-6 sm:order-none sm:mx-0 sm:h-full sm:w-auto sm:gap-7 sm:overflow-visible sm:px-0">
+              <div className="order-last -mx-6 flex h-11 w-[calc(100%+3rem)] gap-6 overflow-x-auto whitespace-nowrap px-6 md:order-none md:mx-0 md:h-full md:w-auto md:gap-5 lg:gap-7 md:overflow-visible md:px-0">
                 <Suspense fallback={null}>
                   <NavTabs />
                 </Suspense>
               </div>
-              <span aria-hidden className="hidden flex-1 sm:block" />
+              <span aria-hidden className="hidden flex-1 md:block" />
               {/* Theme, language and account sit close together: one group of controls, set apart from the tabs. */}
               <div className="flex items-center gap-1 sm:gap-2">
                 <ThemeToggle />

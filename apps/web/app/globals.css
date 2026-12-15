@@ -46,7 +46,7 @@ html[data-theme="light"] .logo-light { display: block; }
 html { color-scheme: dark; scrollbar-color: var(--color-line) transparent; }
 .tile { background: oklch(0.95 0.03 var(--tile-h)); color: oklch(0.44 0.09 var(--tile-h)); }
 html[data-theme="dark"] .tile { background: oklch(0.3 0.04 var(--tile-h)); color: oklch(0.86 0.07 var(--tile-h)); }
-html { scroll-padding-top: 116px; } @media (min-width: 40rem) { html { scroll-padding-top: 80px; } }
+html { scroll-padding-top: 116px; } @media (min-width: 48rem) { html { scroll-padding-top: 80px; } }
 * { scrollbar-width: thin; }
 
 /* Motion: calm and quick. Feedback on touch, a short fade for new content, nothing that delays a click. */

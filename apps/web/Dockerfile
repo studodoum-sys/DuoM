@@ -11,6 +11,8 @@ COPY apps/web/package.json apps/web/
 COPY packages/cli/package.json packages/cli/
 RUN pnpm install --frozen-lockfile --filter @duom/web...
 COPY apps/web apps/web
+# The /check page runs the CLI's config reader.
+COPY packages/cli/src packages/cli/src
 # One id per deploy: a tab left open from the previous deploy reloads on its next click instead of mixing old page code
 # with the new server (the old settings page showing, then failing). Cloud Build passes the commit.
 ARG DEPLOY_ID

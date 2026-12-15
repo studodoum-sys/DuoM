@@ -12,6 +12,65 @@ export type Entry = { id: string; date: string; areas: Area[]; image?: string; d
 
 export const CHANGELOG: Entry[] = [
   {
+    id: "config-checker",
+    date: "2026-12-15",
+    areas: ["website", "safety"],
+    doc: {
+      en: {
+        title: "Check your MCP config on the website",
+        summary: "Paste an MCP config to see each server's risk signals and known vulnerabilities, with no sign-in or install.",
+        changes: [
+          "It reads the configs of Claude Code, Claude Desktop, Cursor, VS Code, Codex, Gemini CLI and more, or a piece copied from a README.",
+          "Servers with high risk signals come first, with a link to their DuoM page.",
+          "Your config and keys stay in the browser. Only package names, pinned versions and server addresses are sent to DuoM.",
+          "Fixed: in the CLI audit and DuoM Check, one entry DuoM could not read could shift the results of the servers after it.",
+        ],
+        steps: [{ text: "Open the Check page and paste your config, or press the example button." }],
+        why: "Checking used to need a terminal or a GitHub workflow. Now anyone can do it in a browser.",
+        links: [["/check", "Check"]],
+      },
+      ko: {
+        title: "웹사이트에서 MCP 설정을 검사해요",
+        summary: "MCP 설정을 붙여 넣으면 서버마다 위험 신호와 알려진 취약점을 보여 줘요. 로그인이나 설치는 필요 없어요.",
+        changes: [
+          "Claude Code, Claude Desktop, Cursor, VS Code, Codex, Gemini CLI 등의 설정을 읽어요. README에서 복사한 일부분도 돼요.",
+          "높은 위험 신호가 있는 서버를 먼저 보여 주고, DuoM 페이지로 연결해요.",
+          "설정과 키는 브라우저 밖으로 나가지 않아요. DuoM에는 패키지 이름, 고정된 버전, 서버 주소만 보내요.",
+          "고친 문제: CLI의 audit과 DuoM Check에서 DuoM이 읽지 못하는 항목이 있으면, 그 뒤 서버들의 결과가 밀릴 수 있었어요.",
+        ],
+        steps: [{ text: "검사 페이지를 열고 설정을 붙여 넣거나, 예시 버튼을 눌러 보세요." }],
+        why: "지금까지 검사하려면 터미널이나 GitHub 설정이 필요했어요. 이제 브라우저만 있으면 누구나 할 수 있어요.",
+        links: [["/check", "검사"]],
+      },
+      ja: {
+        title: "サイトで MCP 設定をチェック",
+        summary: "MCP 設定を貼り付けると、サーバーごとのリスクシグナルと既知の脆弱性がわかります。ログインもインストールも不要です。",
+        changes: [
+          "Claude Code、Claude Desktop、Cursor、VS Code、Codex、Gemini CLI などの設定を読み取ります。README からコピーした一部分でも使えます。",
+          "高いリスクシグナルがあるサーバーを先に表示し、DuoM のページにリンクします。",
+          "設定とキーはブラウザーの外に出ません。DuoM に送るのはパッケージ名、固定されたバージョン、サーバーのアドレスだけです。",
+          "修正: CLI の audit と DuoM Check で、DuoM が読み取れない項目があると、その後のサーバーの結果がずれることがありました。",
+        ],
+        steps: [{ text: "チェックのページを開いて設定を貼り付けるか、例のボタンを押してください。" }],
+        why: "これまでチェックにはターミナルか GitHub の設定が必要でした。これからはブラウザーだけで誰でもできます。",
+        links: [["/check", "チェック"]],
+      },
+      zh: {
+        title: "在网站上检查 MCP 配置",
+        summary: "粘贴 MCP 配置，查看每个服务器的风险信号和已知漏洞，无需登录或安装。",
+        changes: [
+          "可读取 Claude Code、Claude Desktop、Cursor、VS Code、Codex、Gemini CLI 等工具的配置，也支持从 README 复制的片段。",
+          "优先显示有高风险信号的服务器，并链接到其 DuoM 页面。",
+          "配置和密钥不会离开浏览器。只会向 DuoM 发送包名、固定的版本和服务器地址。",
+          "修复：在 CLI 的 audit 和 DuoM Check 中，如果有 DuoM 无法识别的条目，其后服务器的结果可能会错位。",
+        ],
+        steps: [{ text: "打开检查页面并粘贴配置，或点击示例按钮。" }],
+        why: "以前检查需要终端或 GitHub 工作流，现在任何人都可以在浏览器中完成。",
+        links: [["/check", "检查"]],
+      },
+    },
+  },
+  {
     id: "duom-check-github-action",
     date: "2026-12-15",
     areas: ["safety"],
