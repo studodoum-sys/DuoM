@@ -12,6 +12,61 @@ export type Entry = { id: string; date: string; areas: Area[]; image?: string; d
 
 export const CHANGELOG: Entry[] = [
   {
+    id: "cli-1-4-1",
+    date: "2026-12-15",
+    areas: ["cli", "safety"],
+    doc: {
+      en: {
+        title: "DuoM CLI 1.4.1: audit never sends a password in an address",
+        summary: "If an MCP server's address has a password in it, duom audit now keeps that address on your computer.",
+        changes: [
+          "Addresses written like https://name:password@host are no longer sent to DuoM, and the password shows as ***. Version 1.4.0 sent them with the lookup. DuoM did not store them.",
+          "audit also reads a project's .codex/config.toml.",
+          "The summary counts servers that could not be looked up on their own, not under “nothing found”.",
+        ],
+        steps: [{ text: "Run the new version in any folder:", code: "npx @duom/cli@1.4.1 audit" }],
+        why: "An audit tool should not send the secrets it is there to find.",
+        links: [["/check", "Check the MCP servers you use"]],
+      },
+      ko: {
+        title: "DuoM CLI 1.4.1: 주소에 든 비밀번호를 보내지 않아요",
+        summary: "MCP 서버 주소에 비밀번호가 들어 있으면, 이제 duom audit이 그 주소를 내 컴퓨터 밖으로 보내지 않아요.",
+        changes: [
+          "https://아이디:비밀번호@주소처럼 적힌 주소는 DuoM으로 보내지 않고, 비밀번호는 ***로 가려요. 1.4.0은 조회할 때 이 주소를 그대로 보냈어요. DuoM은 저장하지 않았어요.",
+          "프로젝트 폴더의 .codex/config.toml도 검사해요.",
+          "조회하지 못한 서버는 ‘문제없음’에 넣지 않고 요약에서 따로 세요.",
+        ],
+        steps: [{ text: "아무 폴더에서나 새 버전을 실행하세요.", code: "npx @duom/cli@1.4.1 audit" }],
+        why: "비밀 값을 찾아 주는 검사 도구가 비밀 값을 보내면 안 돼요.",
+        links: [["/check", "내가 쓰는 MCP 서버 검사하기"]],
+      },
+      ja: {
+        title: "DuoM CLI 1.4.1: アドレス内のパスワードを送信しません",
+        summary: "MCP サーバーのアドレスにパスワードが含まれる場合、duom audit はそのアドレスをパソコンの外に送りません。",
+        changes: [
+          "https://名前:パスワード@ホスト の形のアドレスは DuoM に送らず、パスワードは *** と表示します。1.4.0 は照会時にそのまま送っていました。DuoM は保存していません。",
+          "プロジェクトの .codex/config.toml も読み取ります。",
+          "照会できなかったサーバーは「問題なし」に含めず、要約で別に数えます。",
+        ],
+        steps: [{ text: "どのフォルダーでも新しいバージョンを実行できます。", code: "npx @duom/cli@1.4.1 audit" }],
+        why: "秘密の値を見つけるためのツールが、それを送ってはいけません。",
+        links: [["/check", "使っている MCP サーバーをチェックする"]],
+      },
+      zh: {
+        title: "DuoM CLI 1.4.1：不再发送地址中的密码",
+        summary: "如果 MCP 服务器的地址里含有密码，duom audit 现在不会把该地址发送出你的电脑。",
+        changes: [
+          "形如 https://用户名:密码@主机 的地址不再发送给 DuoM，密码显示为 ***。1.4.0 在查询时会原样发送。DuoM 没有保存这些地址。",
+          "audit 现在也会读取项目中的 .codex/config.toml。",
+          "无法查询的服务器在摘要中单独计数，不再算作“未发现问题”。",
+        ],
+        steps: [{ text: "在任意文件夹运行新版本：", code: "npx @duom/cli@1.4.1 audit" }],
+        why: "用来发现密钥的检查工具，不应该把密钥发送出去。",
+        links: [["/check", "检查你使用的 MCP 服务器"]],
+      },
+    },
+  },
+  {
     id: "claude-code-codex-plugin",
     date: "2026-12-15",
     areas: ["safety"],
