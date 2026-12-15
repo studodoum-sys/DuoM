@@ -1,6 +1,7 @@
 // Local MCP server (stdio): lets an agent search DuoM and install an item (MCP server, skill, rule, stack) on this machine.
 // Every install needs the user's approval through MCP elicitation; without it the tool refuses and hands back the CLI command.
 // use_server/call_tool: the agent can also run a catalog server right away; the user approves each server once per session.
+import { createRequire } from "node:module";
 import { homedir } from "node:os";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
@@ -39,7 +40,7 @@ export const brief = ({ total, hasMore, items }) => ({
 const path = (name) => name.split("/").map(encodeURIComponent).join("/");
 
 export async function serve() {
-  const server = new McpServer({ name: "duom-local", version: "1.3.1" });
+  const server = new McpServer({ name: "duom-local", version: createRequire(import.meta.url)("../package.json").version });
 
   server.registerTool(
     "search_catalog",
