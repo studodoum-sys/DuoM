@@ -92,6 +92,8 @@ test("addresses with a token in the path are neither sent nor shown", async () =
   assert.equal(z.key, undefined);
   assert.equal(z.privateUrl, true);
   assert.equal(z.runs, "https://actions.zapier.com/mcp/***/sse");
+  const p = identify({ url: "https://me:hunter2@mcp.example.com/mcp" });
+  assert.deepEqual([p.key, p.privateUrl, p.runs], [undefined, true, "https://***@mcp.example.com/mcp"]);
   const a = identify({ command: "npx", args: ["mcp-remote", "https://api.arcade.dev/mcp/gw_3nhj1smjds7wvrnwlqwsezknil"] });
   assert.equal(a.key, undefined);
   assert.ok(!a.runs.includes("gw_3nhj"));

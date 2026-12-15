@@ -77,10 +77,11 @@ const pySpec = (s) => {
   return m && { name: m[1].toLowerCase().replace(/_/g, "-"), version: m[2] };
 };
 const VALUE_FLAGS = new Set("-e --env -v --volume --name --network --net -p --publish --env-file -w --workdir -u --user --mount --entrypoint --platform -l --label -m --memory --cpus --add-host --pull --hostname -h --dns --restart --cap-add --cap-drop --device --tmpfs --ulimit --shm-size --gpus --runtime --security-opt --ipc --pid --log-driver --stop-signal".split(" "));
-// A path part that looks like a personal token or id (Zapier, Arcade gateways ...): such an address is never sent, and shown as ***.
+// A path part that looks like a personal token or id (Zapier, Arcade gateways ...), or a user:password@ before the host:
+// such an address is never sent, and shown as ***.
 const TOKENISH = /^((sk|pk|gw|key|tok)[-_]|[A-Za-z0-9_-]{24,}$)|(?=.*\d)(?=.*[a-z])[A-Za-z0-9_-]{16,}$/;
-const hidePath = (u) => u.replace(/[?#].*$/, "").replace(/(https?:\/\/[^/]+)(\/.*)?$/i, (m, host, path = "") => host + path.split("/").map((p) => (TOKENISH.test(p) ? "***" : p)).join("/"));
-export const urlKey = (u) => "url:" + u.toLowerCase().replace(/^https?:\/\//, "").replace(/[?#].*$/, "").replace(/\/+$/, "");
+const hidePath = (u) => u.replace(/[?#].*$/, "").replace(/^(https?:\/\/)[^/]*@/i, "$1***@").replace(/(https?:\/\/[^/]+)(\/.*)?$/i, (m, host, path = "") => host + path.split("/").map((p) => (TOKENISH.test(p) ? "***" : p)).join("/"));
+export const urlKey = (u) => "url:" + u.toLowerCase().replace(/^(https?:\/\/)?([^/]*@)?/, "").replace(/[?#].*$/, "").replace(/\/+$/, "");
 export const ociKey = (img) => "oci:" + img.toLowerCase().replace(/@sha256:.*$/, "").replace(/:[^/:]*$/, "").replace(/^(index\.)?docker\.io\//, "").replace(/^library\//, "");
 
 const remote = (url) => (hidePath(url) !== url.replace(/[?#].*$/, "") ? { runs: hidePath(url), privateUrl: true } : { key: urlKey(url), runs: hidePath(url) });
