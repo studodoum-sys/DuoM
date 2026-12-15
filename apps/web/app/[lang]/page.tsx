@@ -18,9 +18,15 @@ import { CatalogSkeleton } from "@/app/catalog-skeleton";
 import { spreadOwners } from "@/lib/spread-owners";
 import { Tour } from "@/app/tour";
 import { getSession } from "@/lib/auth";
+import { OG_IMAGE } from "@/lib/site";
 
-export async function generateMetadata() {
-  return { alternates: langAlternates("/", await getLang()) };
+// Each tab is its own page to a search engine. A filter or search points at its tab, so the copies don't compete.
+export async function generateMetadata({ searchParams }: PageProps<"/[lang]">) {
+  const [{ type }, lang, t] = await Promise.all([searchParams.then(parseParams), getLang(), getT()]);
+  if (type !== "skill" && type !== "stack" && type !== "rule") return { alternates: langAlternates("/", lang) };
+  const { description, ...tab } = t.meta.tabs[type];
+  const title = `${tab.title} · DuoM`; // the layout adds the name only to pages below this one
+  return { title, description, openGraph: { title, description, images: [OG_IMAGE] }, alternates: langAlternates(`/?type=${type}`, lang) };
 }
 
 export default async function Home({ searchParams }: PageProps<"/[lang]">) {

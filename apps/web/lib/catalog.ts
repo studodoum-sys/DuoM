@@ -10,6 +10,7 @@ import { items, type ItemType } from "@/db/schema";
 import { itemHref, RUNS, type ListParams } from "./catalog-params";
 import { installOptions } from "./install-config";
 import { TESTY_SQL } from "./derive";
+import { pickTopic, TOPICS, wordPattern } from "./topics";
 import { ruleInstall, skillInstall } from "./item-install";
 
 export const PAGE_SIZE = 30;
@@ -117,6 +118,24 @@ export async function skillRows() {
     .from(items)
     .where(where({ q: "", type: "skill", run: "", cat: "", sort: "popular", all: false }))
     .orderBy(...ORDER.popular);
+}
+
+// A topic page (/topics/<slug>): the listed MCP servers whose title or short name has the topic's words, official ones
+// first, then by popularity. Counts are of every match; the rows are the first few, one per maker.
+export async function topicServers(slug: string) {
+  "use cache";
+  cacheTag(CATALOG_TAG);
+  cacheLife("days");
+  const topic = TOPICS.find((t) => t.slug === slug);
+  if (!topic) return { rows: [], total: 0, official: 0, high: 0 };
+  const text = sql`lower(${items.title} || ' / ' || translate(regexp_replace(${items.name}, '^.*/', ''), '._-', '   '))`;
+  const db = await getDb();
+  const rows = await db
+    .select(CARD)
+    .from(items)
+    .where(and(where({ q: "", type: "mcp", run: "", cat: "", sort: "popular", all: false }), sql`${text} ~ ${wordPattern(topic.words)}`, topic.not ? sql`not ${text} ~ ${topic.not}` : undefined))
+    .orderBy(desc(items.featured), ...ORDER.popular);
+  return { rows: pickTopic(rows), total: rows.length, official: rows.filter((r) => r.featured).length, high: rows.filter((r) => r.signalLevel === "high").length };
 }
 
 // Other skills by the same maker, most popular first, for the skill page.

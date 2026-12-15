@@ -12,6 +12,61 @@ export type Entry = { id: string; date: string; areas: Area[]; image?: string; d
 
 export const CHANGELOG: Entry[] = [
   {
+    id: "servers-by-topic",
+    date: "2026-12-15",
+    areas: ["website"],
+    doc: {
+      en: {
+        title: "Find MCP servers by topic",
+        summary: "Pages for GitHub, PostgreSQL, Slack, browser automation and more, with official servers first.",
+        changes: [
+          "Each topic page shows up to 12 servers, one per maker, with how it runs, whether it needs a key and its risk signals.",
+          "Server pages link to the topics they belong to.",
+          "The Skills, Stacks and Rules tabs now have their own titles in search results and link previews.",
+        ],
+        steps: [{ text: "Open Servers by topic from the footer and pick a tool." }],
+        why: "A search for “github” returns dozens of servers. A topic page shows which are official and how the popular ones differ.",
+        links: [["/topics", "Servers by topic"]],
+      },
+      ko: {
+        title: "주제별로 MCP 서버를 찾아요",
+        summary: "GitHub, PostgreSQL, Slack, 브라우저 자동화 같은 주제마다 페이지가 생겼어요. 공식 서버가 먼저 나와요.",
+        changes: [
+          "주제마다 서버를 최대 12개, 제작자별로 하나씩 보여 줘요. 실행 방식, 키가 필요한지, 위험 신호를 함께 볼 수 있어요.",
+          "서버 페이지에서 그 서버가 속한 주제로 갈 수 있어요.",
+          "스킬, 스택, 규칙 탭이 검색 결과와 링크 미리보기에서 각자의 제목으로 나와요.",
+        ],
+        steps: [{ text: "페이지 아래쪽의 ‘주제별 서버’를 열고 도구를 고르세요." }],
+        why: "“github”로 검색하면 서버가 수십 개 나와요. 주제 페이지에서는 어떤 것이 공식인지, 인기 서버끼리 무엇이 다른지 바로 볼 수 있어요.",
+        links: [["/topics", "주제별 서버"]],
+      },
+      ja: {
+        title: "トピック別に MCP サーバーを探す",
+        summary: "GitHub、PostgreSQL、Slack、ブラウザー自動化などのページができました。公式サーバーが先に表示されます。",
+        changes: [
+          "各トピックのページに、作者ごとに1件、最大12件のサーバーを表示します。実行方法、キーの要否、リスクシグナルがわかります。",
+          "サーバーのページから、そのサーバーのトピックに移動できます。",
+          "スキル、スタック、ルールのタブが、検索結果とリンクのプレビューでそれぞれのタイトルで表示されます。",
+        ],
+        steps: [{ text: "ページ下部の「トピック別サーバー」を開いて、ツールを選んでください。" }],
+        why: "「github」で検索すると数十件のサーバーが出ます。トピックのページでは、どれが公式か、人気のサーバーがどう違うかがすぐわかります。",
+        links: [["/topics", "トピック別サーバー"]],
+      },
+      zh: {
+        title: "按主题查找 MCP 服务器",
+        summary: "新增 GitHub、PostgreSQL、Slack、浏览器自动化等主题页面，官方服务器排在前面。",
+        changes: [
+          "每个主题页面最多显示 12 个服务器，每位作者一个，并显示运行方式、是否需要密钥和风险信号。",
+          "服务器页面会链接到它所属的主题。",
+          "技能、组合和规则标签页在搜索结果和链接预览中有了各自的标题。",
+        ],
+        steps: [{ text: "打开页面底部的“按主题查看服务器”，选择一个工具。" }],
+        why: "搜索“github”会得到几十个服务器。主题页面能直接看出哪些是官方的，以及热门服务器有什么不同。",
+        links: [["/topics", "按主题查看服务器"]],
+      },
+    },
+  },
+  {
     id: "config-checker",
     date: "2026-12-15",
     areas: ["website", "safety"],

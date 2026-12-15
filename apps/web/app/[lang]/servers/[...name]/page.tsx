@@ -17,6 +17,7 @@ import { TranslatedDoc } from "@/app/translated-doc";
 import { Description } from "@/app/description";
 import { ServerIcon } from "@/app/server-card";
 import { Crumbs } from "@/app/crumbs";
+import { topicLabel, topicsOf } from "@/lib/topics";
 import { SignalsPanel } from "@/app/signals-panel";
 import { getSession } from "@/lib/auth";
 import { isBot } from "@/lib/bot";
@@ -98,8 +99,12 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
       <p className="whitespace-pre-line break-words text-[13px] text-muted">{s.makerNote}</p>
     </div>
   );
+  const topics = topicsOf(s.name, s.title);
   const meta: [string, React.ReactNode][] = [
     [t.item.metaCategory, t.categories[s.category]],
+    ...(topics.length
+      ? [[t.topics.metaTopic, <span key="t" className="flex flex-wrap gap-x-2">{topics.map((x) => <Link key={x.slug} href={`/topics/${x.slug}`} className="underline decoration-line underline-offset-2 hover:decoration-fg">{topicLabel(x, lang)}</Link>)}</span>] as [string, React.ReactNode]]
+      : []),
     [t.item.metaRuns, s.kinds.map(runLabel).join(", ")],
     [t.item.metaInstalls, fmt(t.item.installsValue, { n: num(s.duomInstalls, lang) })],
     ...(json.packages?.length

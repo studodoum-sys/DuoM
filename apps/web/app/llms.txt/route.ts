@@ -10,6 +10,7 @@ const body = `# DuoM
 - [Remote MCP server](${SITE}/mcp): Streamable HTTP, read-only. Tools: search_catalog, get_item, get_install_plan.
 - Local MCP gateway: \`npx -y --prefer-online @duom/cli@1.4 mcp\`. Lets an agent search, install items, and start a catalog server and call its tools after the user approves it.
 - [Config checker](${SITE}/check): a person pastes an MCP config and sees each server's risk signals and known vulnerabilities. No sign-in.
+- [Servers by topic](${SITE}/topics): MCP servers for GitHub, PostgreSQL, Slack, browsers and more, official ones first, with risk signals.
 - [DuoM Check](https://github.com/marketplace/actions/duom-check): GitHub Action that checks MCP config files in pull requests, \`uses: studodoum-sys/DuoM@v1\`.
 - [CLI on npm](https://www.npmjs.com/package/@duom/cli): \`npx @duom/cli add <name> --client <claude-code|cursor|codex|gemini|vscode|lmstudio|grok>\`, \`npx @duom/cli undo\`.
 

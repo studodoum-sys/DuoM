@@ -121,6 +121,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
             <span className="flex-1" />
             {(
               [
+                ["/topics", t.topics.nav],
                 ["/docs", t.footer.docs],
                 ["/changelog", t.footer.changelog],
                 // Guides are written in Korean only.
