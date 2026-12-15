@@ -759,7 +759,7 @@ export const ja: Dict = {
     signInPrompt: "プロフィール、ログイン方法、API キーを管理するにはログインしてください。下の環境設定はログインなしでも使えます。",
     profileDesc: "DuoM での表示内容です。",
     displayName: "表示名",
-    displayNameHint: "アカウントメニューに表示されます。60 文字まで。",
+    displayNameHint: "レビューと返信に表示されます。空欄にすると「DuoM ユーザー」と表示されます。60 文字まで。",
     email: "メールアドレス",
     emailHint: "ログインに使います。現在は変更できません。",
     securityDesc: "ログイン方法、パスワード、ログイン中の端末を管理します。",

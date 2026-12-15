@@ -759,7 +759,7 @@ export const zh: Dict = {
     signInPrompt: "登录后可管理个人资料、登录方式和 API 密钥。下方的偏好设置无需登录也能使用。",
     profileDesc: "你在 DuoM 中显示的信息。",
     displayName: "显示名称",
-    displayNameHint: "显示在账户菜单中,最多 60 个字符。",
+    displayNameHint: "会显示在你的评价和回复旁。留空则显示为“DuoM 用户”。最多 60 个字符。",
     email: "邮箱",
     emailHint: "用于登录,暂时无法更改。",
     securityDesc: "登录方式、密码和已登录的设备。",

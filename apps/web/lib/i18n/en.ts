@@ -733,7 +733,7 @@ export const en = {
     signInPrompt: "Sign in to manage your profile, sign-in methods and API keys. Preferences below work without an account.",
     profileDesc: "How you appear in DuoM.",
     displayName: "Display name",
-    displayNameHint: "Shown in the account menu. Up to 60 characters.",
+    displayNameHint: "Shown with your reviews and replies. Leave it empty to appear as “DuoM user”. Up to 60 characters.",
     email: "Email",
     emailHint: "Used to sign in. It can't be changed yet.",
     securityDesc: "The ways you sign in, your password and where you are signed in.",

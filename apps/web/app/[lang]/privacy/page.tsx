@@ -88,7 +88,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
         <Table
           head={["경로", "항목", "필수/선택"]}
           rows={[
-            ["이메일로 가입", "이메일, 비밀번호(복원할 수 없는 해시로만 저장), 이름(이메일의 @ 앞부분으로 채워지고 설정에서 바꿀 수 있어요), 제품 소식 메일 동의 여부", "이메일·비밀번호 필수, 제품 소식 동의 선택"],
+            ["이메일로 가입", "이메일, 비밀번호(복원할 수 없는 해시로만 저장), 이름(설정에서 직접 입력), 제품 소식 메일 동의 여부", "이메일·비밀번호 필수, 이름과 제품 소식 동의 선택"],
             ["Google로 로그인", "이름, 이메일, 프로필 사진, Google 계정 식별자, Google이 발급한 로그인 토큰", "필수"],
             ["GitHub로 로그인", "이름, 이메일, 프로필 사진, GitHub 아이디, GitHub 숫자 id, GitHub가 발급한 로그인 토큰", "필수"],
             ["로그인할 때마다", "세션 토큰, IP 주소, 브라우저 정보(User-Agent), 만료 시각", "필수"],
@@ -275,7 +275,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
         <Table
           head={["Where", "Data", "Required?"]}
           rows={[
-            ["Email sign-up", "Email, password (stored only as a one-way hash), name (filled with the part of your email before the @; change it in Settings), whether you want product news", "Email and password required, product news optional"],
+            ["Email sign-up", "Email, password (stored only as a one-way hash), name (if you enter one in Settings), whether you want product news", "Email and password required, name and product news optional"],
             ["Google sign-in", "Name, email, profile picture, Google account id, sign-in tokens issued by Google", "Required"],
             ["GitHub sign-in", "Name, email, profile picture, GitHub username, GitHub numeric id, sign-in tokens issued by GitHub", "Required"],
             ["Every sign-in", "Session token, IP address, browser (User-Agent), expiry", "Required"],

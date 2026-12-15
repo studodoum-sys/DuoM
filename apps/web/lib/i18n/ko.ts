@@ -759,7 +759,7 @@ export const ko: Dict = {
     signInPrompt: "프로필, 로그인 방법, API 키를 관리하려면 로그인하세요. 아래 환경설정은 로그인 없이도 쓸 수 있어요.",
     profileDesc: "DuoM에서 보이는 내 정보예요.",
     displayName: "표시 이름",
-    displayNameHint: "계정 메뉴에 보여요. 60자까지 쓸 수 있어요.",
+    displayNameHint: "후기와 답글에 함께 보여요. 비워 두면 ‘DuoM 사용자’로 나와요. 60자까지 쓸 수 있어요.",
     email: "이메일",
     emailHint: "로그인할 때 써요. 아직은 바꿀 수 없어요.",
     securityDesc: "로그인 방법, 비밀번호, 로그인된 기기를 관리해요.",

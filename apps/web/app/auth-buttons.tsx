@@ -123,8 +123,9 @@ export function SignInForm({ github, google, mail, next, kind, turnstile }: { gi
     if (up && !required) return setError(s.needAgree);
     if (up && turnstile && !human) return setError(s.humanWait);
     setBusy(true);
+    // No name yet: it shows next to reviews, so it is never taken from the email address. Settings has the field.
     const res = up
-      ? await authClient.signUp.email({ email: addr, password, name: addr.split("@")[0], marketingOptIn: agree.marketing, fetchOptions: { headers: { "x-captcha-response": human } } } as Parameters<typeof authClient.signUp.email>[0])
+      ? await authClient.signUp.email({ email: addr, password, name: "", marketingOptIn: agree.marketing, fetchOptions: { headers: { "x-captcha-response": human } } } as Parameters<typeof authClient.signUp.email>[0])
       : await authClient.signIn.email({ email: addr, password });
     if (res.error) {
       setBusy(false);

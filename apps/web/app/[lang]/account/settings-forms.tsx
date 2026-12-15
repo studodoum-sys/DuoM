@@ -48,8 +48,8 @@ export function NameForm({ name }: { name: string }) {
       }}
     >
       <div className="flex gap-2">
-        <input aria-label={t.settings.displayName} required maxLength={60} value={value} onChange={(e) => setValue(e.target.value)} className={input} />
-        <button disabled={busy || !value.trim() || value.trim() === name} className={button}>
+        <input aria-label={t.settings.displayName} placeholder={t.reviews.anonymous} maxLength={60} value={value} onChange={(e) => setValue(e.target.value)} className={input} />
+        <button disabled={busy || value.trim() === name} className={button}>
           {t.common.save}
         </button>
       </div>
