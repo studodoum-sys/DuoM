@@ -3,7 +3,7 @@ import { after, connection } from "next/server";
 import { getDb } from "@/db/client";
 import { items } from "@/db/schema";
 import { clientIp } from "@/lib/client-ip";
-import { badRequest, guard, hit, keyRequired, notFound, ok } from "@/lib/api-guard";
+import { badRequest, guard, hit, notFound, ok, overDailyInstalls } from "@/lib/api-guard";
 import { getItem, installPlan } from "@/lib/catalog";
 import { CLIENTS, isClient } from "@/lib/install-config";
 
@@ -16,12 +16,12 @@ export async function GET(req: Request, { params }: RouteContext<"/api/v1/instal
   const client = new URL(req.url).searchParams.get("client") ?? "";
   const s = await getItem((await params).name.map(decodeURIComponent).join("/"));
   if (!s || s.status !== "active") return notFound();
-  // A stack's answer is only its member names, so it is open like MCP servers (the home page's one-line starter
-  // install has no key); skill and rule members still ask for a key when the CLI fetches them.
-  if (s.type !== "mcp" && s.type !== "stack" && !g.userId) return keyRequired();
   if ((s.type === "mcp" || client) && !isClient(client)) return badRequest(`client must be one of: ${CLIENTS.map((c) => c.id).join(", ")}`);
-  // Counted without who: the address only keeps one machine from counting the same item twice an hour, in memory.
   const ip = clientIp(req.headers);
+  // A stack's answer is only its member names; its skills and rules are counted when the CLI fetches each one.
+  const over = (s.type === "skill" || s.type === "rule") && !g.userId ? overDailyInstalls(ip) : null;
+  if (over) return over;
+  // Counted without who: the address only keeps one machine from counting the same item twice an hour, in memory.
   if (hit(`inst:${ip}:${s.name}`, 1, 3_600_000))
     after(async () => (await getDb()).update(items).set({ duomInstalls: sql`${items.duomInstalls} + 1` }).where(eq(items.name, s.name)).catch(() => {}));
   return ok(await installPlan(s, client));

@@ -254,7 +254,7 @@ export const zh: Dict = {
     highCount: "高风险 {n} 项",
     high: "高风险信号：{list}。安装前请在各自页面查看。",
     how: "DuoM 会先显示每一项的风险信号，只询问一次。npx @duom/cli@1.4 undo 可撤销整个组合。",
-    keyNote: "技能、规则和技术栈需要在 DUOM_API_KEY 中设置免费 API 密钥：{link}。",
+    keyNote: "技能和规则每天可免登录安装 50 个。需要更多时，请在 DUOM_API_KEY 中设置免费 API 密钥：{link}。",
     keyLink: "在此获取",
     skipNote: "{client} 没有放置技能或规则的官方位置，以下项目将被跳过：{list}",
   },

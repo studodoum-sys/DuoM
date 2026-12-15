@@ -386,7 +386,7 @@ export const en: DocsContent = {
 
       <Section id="api-keys" title="API keys">
         <Muted>
-          You do not need a key to read DuoM: without one you get 30 requests a minute per IP address. A key raises that to 300 a minute and ties the
+          You do not need a key to read DuoM: without one you get 30 requests a minute per IP address and can install 50 skills and rules a day. Searching skills, stacks and rules through the API needs a key. A key raises that to 300 a minute and ties the
           traffic to your account. Keys only read the catalog; they cannot change anything.
         </Muted>
         <ol className="list-decimal space-y-2 pl-5">

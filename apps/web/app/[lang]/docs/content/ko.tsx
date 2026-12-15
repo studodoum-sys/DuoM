@@ -388,7 +388,7 @@ export const ko: DocsContent = {
 
       <Section id="api-keys" title="API 키">
         <Muted>
-          DuoM을 읽는 데 키는 필요 없어요. 키 없이는 IP 주소당 1분에 30회까지 요청할 수 있어요. 키가 있으면 1분에 300회로 늘고 요청이 내 계정에
+          DuoM을 읽는 데 키는 필요 없어요. 키 없이는 IP 주소당 1분에 30회까지 요청하고, 스킬과 규칙은 하루 50개까지 설치할 수 있어요. 스킬, 스택, 규칙을 API로 검색하려면 키가 필요해요. 키가 있으면 1분에 300회로 늘고 요청이 내 계정에
           연결돼요. 키는 카탈로그를 읽기만 하고 아무것도 바꿀 수 없어요.
         </Muted>
         <ol className="list-decimal space-y-2 pl-5">

@@ -37,10 +37,17 @@ export async function guard(req: Request): Promise<Response | { userId: string |
 }
 
 export const ok = (body: unknown) => json(body, 200);
-// Without a key, agents and scripts get MCP servers only; skills, stacks and rules need a free key (the website stays open to all).
+// Installing skills and rules needs no key up to this many a day per address: enough to try stacks, too few to copy the catalog.
+// shortcut: counted in memory like the limits above, so a restart starts over; move with them.
+const DAILY_INSTALLS = 50;
+export const overDailyInstalls = (ip: string) =>
+  hit(`day:${ip}`, DAILY_INSTALLS, 86_400_000)
+    ? null
+    : json({ error: "daily_limit", message: `${DAILY_INSTALLS} skills and rules a day without an API key. Try again tomorrow, or get a free key at https://duom.cloud/account/keys and set DUOM_API_KEY.` }, 429);
+// Without a key, searching and listing through the API covers MCP servers only (the website stays open to all).
 export const KEY_REQUIRED = {
   error: "api_key_required",
-  message: "Skills, stacks and rules need a free DuoM API key: sign in at https://duom.cloud/account/keys and send it as Authorization: Bearer <key> (CLI and local MCP: set DUOM_API_KEY).",
+  message: "Searching skills, stacks and rules through the API needs a free DuoM API key (installing them does not): sign in at https://duom.cloud/account/keys and send it as Authorization: Bearer <key> (CLI and local MCP: set DUOM_API_KEY).",
 };
 export const keyRequired = () => json(KEY_REQUIRED, 401);
 export const notFound = () => json({ error: "not_found" }, 404);

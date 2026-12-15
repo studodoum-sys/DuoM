@@ -364,7 +364,7 @@ export const zh: DocsContent = {
 
       <Section id="api-keys" title="API 密钥">
         <Muted>
-          读取 DuoM 不需要密钥:没有密钥时,每个 IP 地址每分钟可请求 30 次。有密钥时提高到每分钟 300 次,并把请求关联到你的账户。密钥只能读取目录,无法修改任何内容。
+          读取 DuoM 不需要密钥:没有密钥时,每个 IP 地址每分钟可请求 30 次,每天可安装 50 个技能和规则。通过 API 搜索技能、技术栈和规则需要密钥。有密钥时提高到每分钟 300 次,并把请求关联到你的账户。密钥只能读取目录,无法修改任何内容。
         </Muted>
         <ol className="list-decimal space-y-2 pl-5">
           <li>
