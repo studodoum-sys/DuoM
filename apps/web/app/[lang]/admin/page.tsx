@@ -2,6 +2,8 @@ import { desc, eq, gte, inArray, sql } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getAccountsDb, getDb } from "@/db/client";
+import type { Dict } from "@/lib/i18n";
+import { CHECK_FROM } from "@/lib/count";
 import { items, mcpCalls, requests, reviewReplies, reviews, user } from "@/db/schema";
 import Link from "next/link";
 import { getSession } from "@/lib/auth";
@@ -70,47 +72,11 @@ async function Inbox() {
     .limit(100);
   const since = new Date(Date.now() - 29 * 864e5).toISOString().slice(0, 10);
   const calls = await catalog.select().from(mcpCalls).where(gte(mcpCalls.day, since)).orderBy(desc(mcpCalls.day));
-  const tools = ["search_catalog", "get_item", "get_install_plan"];
-  const days = [...new Set(calls.map((c) => c.day))];
-  const n = (day: string, tool: string) => calls.find((c) => c.day === day && c.tool === tool)?.calls ?? 0;
   return (
     <div className="max-w-4xl space-y-10 pt-6">
       <h1 className="text-2xl font-semibold">{t.admin.h1}</h1>
-      <section className="space-y-3">
-        <h2 className="text-[17px] font-semibold">{t.admin.mcpUsage}</h2>
-        {days.length === 0 ? (
-          <p className="text-muted">{t.admin.mcpNone}</p>
-        ) : (
-          <div className="overflow-x-auto rounded-card border border-line">
-            <table className="w-full text-[14px] tabular-nums">
-              <thead className="text-left text-muted">
-                <tr>
-                  <th className="px-4 py-2 font-normal">{t.admin.mcpDay}</th>
-                  {tools.map((x) => (
-                    <th key={x} className="px-4 py-2 text-right font-mono font-normal">
-                      {x}
-                    </th>
-                  ))}
-                  <th className="px-4 py-2 text-right font-normal">{t.admin.mcpTotal}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line border-t border-line">
-                {days.map((d) => (
-                  <tr key={d}>
-                    <td className="px-4 py-2 font-mono">{d}</td>
-                    {tools.map((x) => (
-                      <td key={x} className="px-4 py-2 text-right">
-                        {n(d, x)}
-                      </td>
-                    ))}
-                    <td className="px-4 py-2 text-right font-semibold">{tools.reduce((a, x) => a + n(d, x), 0)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
+      <Daily title={t.admin.checkUsage} none={t.admin.checkNone} t={t} calls={calls} cols={CHECK_FROM.map((x) => [`check:${x}`, t.admin.checkFrom[x]])} />
+      <Daily title={t.admin.mcpUsage} none={t.admin.mcpNone} t={t} calls={calls} cols={["search_catalog", "get_item", "get_install_plan"].map((x) => [x, x])} />
       <section className="space-y-3">
         <h2 className="text-[17px] font-semibold">{fmt(t.submit.adminTitle, { n: added.length })}</h2>
         {added.length === 0 && <p className="text-muted">{t.submit.adminNone}</p>}
@@ -257,3 +223,45 @@ function MakerButton({ a, t }: { a: { id: string; role: string }; t: Awaited<Ret
   );
 }
 
+// Daily counts, newest day first: one column per counter. Days with none of them are left out.
+function Daily({ title, none, t, calls, cols }: { title: string; none: string; t: Dict; calls: (typeof mcpCalls.$inferSelect)[]; cols: [tool: string, label: string][] }) {
+  const days = [...new Set(calls.filter((c) => cols.some(([x]) => x === c.tool)).map((c) => c.day))];
+  const n = (day: string, tool: string) => calls.find((c) => c.day === day && c.tool === tool)?.calls ?? 0;
+  return (
+    <section className="space-y-3">
+      <h2 className="text-[17px] font-semibold">{title}</h2>
+      {days.length === 0 ? (
+        <p className="text-muted">{none}</p>
+      ) : (
+        <div className="overflow-x-auto rounded-card border border-line">
+          <table className="w-full whitespace-nowrap text-[14px] tabular-nums">
+            <thead className="text-left text-muted">
+              <tr>
+                <th className="px-4 py-2 font-normal">{t.admin.mcpDay}</th>
+                {cols.map(([x, label]) => (
+                  <th key={x} className={`px-4 py-2 text-right font-normal ${label === x ? "font-mono" : ""}`}>
+                    {label}
+                  </th>
+                ))}
+                <th className="px-4 py-2 text-right font-normal">{t.admin.mcpTotal}</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-line border-t border-line">
+              {days.map((d) => (
+                <tr key={d}>
+                  <td className="px-4 py-2 font-mono">{d}</td>
+                  {cols.map(([x]) => (
+                    <td key={x} className="px-4 py-2 text-right">
+                      {n(d, x)}
+                    </td>
+                  ))}
+                  <td className="px-4 py-2 text-right font-semibold">{cols.reduce((a, [x]) => a + n(d, x), 0)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  );
+}

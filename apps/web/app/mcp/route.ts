@@ -1,33 +1,18 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
-import { sql } from "drizzle-orm";
-import { after, connection } from "next/server";
+import { connection } from "next/server";
 import { z } from "zod";
-import { getDb } from "@/db/client";
-import { mcpCalls } from "@/db/schema";
 import { guard, KEY_REQUIRED } from "@/lib/api-guard";
 import { countServers, getItem, installPlan, listServers, publicItem } from "@/lib/catalog";
 import { parseParams, RUNS, SORTS, TYPES } from "@/lib/catalog-params";
 import { CATEGORIES } from "@/lib/categories";
+import { count } from "@/lib/count";
 import { CLIENTS, isClient } from "@/lib/install-config";
 
 // Remote MCP server (plan §1): agents search DuoM and get install plans. Read-only: it never touches the caller's machine.
 // Stateless Streamable HTTP: a fresh server per request, JSON responses.
 const text = (v: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(v) }] });
 const fail = (error: string) => ({ ...text({ error }), isError: true });
-
-// One counter per tool per day, written after the response; best-effort, a failed write only loses one count.
-function count(tool: string) {
-  after(async () => {
-    const day = new Date().toISOString().slice(0, 10);
-    const db = await getDb();
-    await db
-      .insert(mcpCalls)
-      .values({ day, tool, calls: 1 })
-      .onConflictDoUpdate({ target: [mcpCalls.day, mcpCalls.tool], set: { calls: sql`${mcpCalls.calls} + 1` } })
-      .catch(() => {});
-  });
-}
 
 function build(keyed: boolean) {
   const server = new McpServer({ name: "duom", version: "0.3.0" });

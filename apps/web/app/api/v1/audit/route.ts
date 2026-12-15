@@ -4,6 +4,7 @@ import { getDb } from "@/db/client";
 import { badRequest, guard, ok } from "@/lib/api-guard";
 import { itemPath } from "@/lib/catalog";
 import { osvBatch } from "@/lib/code-scan";
+import { CHECK_FROM, count } from "@/lib/count";
 import { SITE } from "@/lib/site";
 import { looksTest } from "@/lib/derive";
 import type { Signal } from "@/lib/signals";
@@ -54,6 +55,7 @@ export async function POST(req: Request) {
   const vulns = await osvBatch(pinned.map((p) => p.q)).catch(() => pinned.map(() => null));
   const vulnOf = new Map(pinned.map((p, j) => [p.i, vulns[j]]));
 
+  if (asked.length) count(`check:${CHECK_FROM.find((f) => f === body.from) ?? "cli"}`);
   return ok({
     results: asked.map((x, i) => {
       const r = best.get(x.key);

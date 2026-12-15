@@ -41,10 +41,10 @@ const Answer = z.object({
 // "unlisted": DuoM answered that it doesn't know it. "failed": DuoM did not answer. "local": nothing to look up.
 export type Checked = { name: string; runs: string; title?: string; href?: string; state: "listed" | "unlisted" | "failed" | "local"; signals: Pick<Signal, "severity" | "message" | "evidence">[] };
 
-export async function checkServers(servers: Pasted, ask: typeof fetch = fetch): Promise<Checked[]> {
+export async function checkServers(servers: Pasted, from: "web" | "example", ask: typeof fetch = fetch): Promise<Checked[]> {
   const found = servers.map((s) => ({ ...s, scope: "user", id: identify(s.server) }));
-  const { results } = await lookup(async (path: string, body: unknown) => {
-    const r = await ask(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  const { results } = await lookup(async (path: string, body: object) => {
+    const r = await ask(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...body, from }) });
     if (!r.ok) throw new Error(String(r.status));
     return Answer.parse(await r.json());
   }, found);

@@ -6,7 +6,7 @@ import { check } from "./check.mjs";
 try {
   const failOn = (process.env["INPUT_FAIL-ON"] || "high").trim().toLowerCase();
   if (!["high", "medium", "never"].includes(failOn)) throw new Error("fail-on must be high, medium or never.");
-  const { out, summary, failed } = await check(api, resolve(process.env.GITHUB_WORKSPACE ?? ".", process.env.INPUT_PATH || "."), failOn);
+  const { out, summary, failed } = await check((path, send) => api(path, { ...send, from: "action" }), resolve(process.env.GITHUB_WORKSPACE ?? ".", process.env.INPUT_PATH || "."), failOn);
   console.log(out.join("\n"));
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary);
   if (failed) process.exitCode = 1;

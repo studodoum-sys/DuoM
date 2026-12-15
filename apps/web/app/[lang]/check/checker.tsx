@@ -43,7 +43,7 @@ export function Checker() {
     }
     if (!servers.length) return setError(c.none);
     setBusy(true);
-    const checked = await checkServers(servers).finally(() => setBusy(false));
+    const checked = await checkServers(servers, pasted === EXAMPLE ? "example" : "web").finally(() => setBusy(false));
     setResults(checked.sort((a, b) => worst(b) - worst(a)));
     requestAnimationFrame(() => heading.current?.focus());
   }

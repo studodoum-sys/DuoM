@@ -32,17 +32,17 @@ const config = readPasted('{"mcpServers":{"old":{"command":"npx","args":["mcp-re
 
 test("sends names, versions and addresses only, and puts each answer on its own server", async () => {
   let sent = "";
-  const out = await checkServers(config, async (_, init) => {
+  const out = await checkServers(config, "web", async (_, init) => {
     sent = String(init?.body);
     return Response.json({ results: [{ version: null, vulns: null, item: { title: "X", version: "1.0.0", url: "https://duom.cloud/servers/a/x", signals: [] } }, { version: "0.1.15", vulns: ["GHSA-1"], item: null }] });
   });
-  assert.deepEqual(JSON.parse(sent), { servers: [{ key: "url:x.dev/mcp" }, { key: "npm:mcp-remote", version: "0.1.15" }] });
+  assert.deepEqual(JSON.parse(sent), { servers: [{ key: "url:x.dev/mcp" }, { key: "npm:mcp-remote", version: "0.1.15" }], from: "web" });
   assert.deepEqual([out[0].state, out[0].href, out[0].signals[0].severity], ["listed", "/servers/a/x", "high"]);
   assert.equal(out[1].state, "local");
   assert.ok(!JSON.stringify(out).includes("abcd1234") && !JSON.stringify(out).includes("hunter2"));
 });
 
 test("no answer from DuoM is shown as not checked, not as clean", async () => {
-  const out = await checkServers(config, async () => new Response("{}", { status: 429 }));
+  const out = await checkServers(config, "web", async () => new Response("{}", { status: 429 }));
   assert.equal(out[0].state, "failed");
 });
