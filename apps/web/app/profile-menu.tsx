@@ -72,10 +72,6 @@ export function ProfileMenu({ name, email, image, admin, maker = false }: { name
             </div>
           </div>
           <hr className="border-line" />
-          <Link role="menuitem" href="/submit" onClick={close} className={item}>
-            <Icon name="add" />
-            {t.submit.h1}
-          </Link>
           <Link role="menuitem" href="/account" onClick={close} className={item}>
             <Icon name="settings" />
             {t.menu.settings}
@@ -83,6 +79,10 @@ export function ProfileMenu({ name, email, image, admin, maker = false }: { name
           <Link role="menuitem" href="/account/keys" onClick={close} className={item}>
             <Icon name="key" />
             {t.menu.apiKeys}
+          </Link>
+          <Link role="menuitem" href="/submit" onClick={close} className={item}>
+            <Icon name="add" />
+            {t.submit.h1}
           </Link>
           {admin && (
             <Link role="menuitem" href="/admin" onClick={close} className={item}>
