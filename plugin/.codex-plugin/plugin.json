@@ -1,7 +1,7 @@
 {
   "name": "duom",
-  "version": "1.0.1",
-  "description": "Check the MCP servers in a project for risk signals and known vulnerabilities, and find new ones with their risks shown before you install.",
+  "version": "1.0.2",
+  "description": "Check the MCP servers in a project for risk signals and known vulnerabilities, and find new ones with their risks shown before you add them.",
   "author": {
     "name": "DuoM",
     "email": "studio.mcp.duom@gmail.com",
@@ -19,11 +19,10 @@
     "catalog"
   ],
   "skills": "./skills/",
-  "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "DuoM",
     "shortDescription": "Check MCP servers for risks and find new ones",
-    "longDescription": "Check the MCP servers in a project for risk signals and known vulnerabilities, and find new ones with their risks shown before you install.",
+    "longDescription": "Check the MCP servers in a project for risk signals and known vulnerabilities, and find new ones with their risks shown before you add them.",
     "developerName": "DuoM",
     "category": "Developer Tools",
     "capabilities": [

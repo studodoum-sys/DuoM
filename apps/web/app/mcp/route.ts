@@ -115,8 +115,11 @@ function build(keyed: boolean) {
         servers: z
           .array(
             z.object({
-              key: z.string().max(310).describe("npm:<package>, pypi:<package>, oci:<image without tag> or url:<host/path>"),
-              version: z.string().max(60).optional().describe("Exact version, if the config pins one"),
+              key: z.string().max(310).describe(
+                  "What the config runs. npx, bunx or pnpm dlx: npm:<package>. uvx or pipx run: pypi:<package>. docker run: oci:<image without tag>. " +
+                    "A remote address: url:<host/path>. npx mcp-remote <address>: send two, npm:mcp-remote with its version and url:<host/path>",
+                ),
+              version: z.string().max(60).optional().describe("Exact version, if the config pins one (after the last @, or == for PyPI)"),
             }),
           )
           .min(1)
