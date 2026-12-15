@@ -262,8 +262,9 @@ export async function refreshVulns(db: Db) {
 }
 
 // One batch: the most popular MCP servers whose current version was not checked yet. Call until `remaining` is 0.
-export async function refreshCodeSignals(db: Db, limit = 300) {
-  const due = and(eq(items.type, "mcp"), isNull(items.hiddenAt), sql`not ${items.kinds} <@ array['remote']::text[]`,
+// `only`: just this server, right after its maker adds it.
+export async function refreshCodeSignals(db: Db, limit = 300, only?: string) {
+  const due = and(eq(items.type, "mcp"), only ? eq(items.name, only) : undefined, isNull(items.hiddenAt), sql`not ${items.kinds} <@ array['remote']::text[]`,
     or(isNull(items.codeCheckedVersion), ne(items.codeCheckedVersion, items.version)));
   const rows = await db.select({ name: items.name, version: items.version, serverJson: items.serverJson }).from(items).where(due).orderBy(desc(items.popularity)).limit(limit);
   const pkgs = rows.map((r) => (r.serverJson?.packages ?? []).filter((p) => p.registryType === "npm" || p.registryType === "pypi"));

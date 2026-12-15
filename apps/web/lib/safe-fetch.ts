@@ -11,7 +11,7 @@ const PRIVATE = [
 ];
 export const isPrivateIp = (ip: string) => PRIVATE.some((r) => r.test(ip));
 
-async function publicHost(u: URL) {
+export async function publicHost(u: URL) {
   if (u.protocol !== "https:") return false;
   const host = u.hostname.replace(/^\[|\]$/g, "");
   if (isIP(host)) return !isPrivateIp(host);

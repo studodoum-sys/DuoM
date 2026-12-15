@@ -69,7 +69,7 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
   const hasPkg = !!json.packages?.some((p) => p.registryType === "npm" || p.registryType === "pypi");
   const checked = s.codeCheckedVersion === s.version && s.codeCheckedAt ? fmt(t.item.checkDone, { version: s.version, date: dateLong(s.codeCheckedAt, lang) }) : null;
   const checks: [string, string][] = [
-    [t.item.checkRegistry, t.item.checkOk],
+    [s.source === "user" ? t.item.checkAdded : t.item.checkRegistry, t.item.checkOk],
     [t.item.checkVulns, remoteOnly ? t.item.checkRemote : !hasPkg ? t.item.checkNoPkg : (checked ?? t.item.checkPending)],
     [t.item.checkCode, remoteOnly ? t.item.checkRemote : !checked ? t.item.checkPending : s.codeRead ? checked : t.item.checkUnread],
   ];
@@ -135,7 +135,7 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
           {t.item.sourceVendor}
         </a>
       ) : (
-        t.item.sourceRegistry
+        s.source === "user" ? t.item.sourceUser : t.item.sourceRegistry
       ),
     ],
   ];
@@ -175,8 +175,20 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
           </div>
         </div>
         <Description s={s} t={t} />
-        {canEdit && <IconEditor name={s.name} uploaded={s.iconSource === "upload"} />}
-        {canEdit && <NoteEditor name={s.name} note={s.makerNote} />}
+        {canEdit && (
+          <details className="text-[13px]">
+            <summary className="w-fit cursor-pointer text-muted hover:text-fg">{t.maker.tools}</summary>
+            <div className="mt-3 space-y-3">
+              {s.source === "user" && s.repoUrl && (
+                <Link href={`/submit?repo=${encodeURIComponent(s.repoUrl)}`} className="block w-fit text-muted underline underline-offset-2 hover:text-fg">
+                  {t.maker.editItem}
+                </Link>
+              )}
+              <IconEditor name={s.name} uploaded={s.iconSource === "upload"} />
+              <NoteEditor name={s.name} note={s.makerNote} />
+            </div>
+          </details>
+        )}
       </header>
 
       <div className="grid gap-8 md:grid-cols-[1fr_300px]">

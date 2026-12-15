@@ -28,8 +28,8 @@ export const items = pgTable(
     repoUrl: text(),
     websiteUrl: text(),
     kinds: text().array().notNull(), // raw registry types: npm, pypi, oci, mcpb, remote ...
-    status: text().notNull(), // registry status: active, deprecated, deleted
-    source: text().notNull().default("official"),
+    status: text().notNull(), // registry status: active, deprecated, deleted; pending = added by a maker, hidden until an admin approves its name
+    source: text().notNull().default("official"), // official (MCP Registry) | vendor (lib/vendors.ts) | user (added by its maker, lib/submit.ts) | duom content
     featured: boolean().notNull().default(false),
     serverJson: jsonb().$type<ServerJson>(), // MCP only
     content: jsonb().$type<ItemContent>(), // other types

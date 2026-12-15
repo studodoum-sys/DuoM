@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { getSession } from "@/lib/auth";
 import { getLang, getT } from "@/lib/i18n/server";
@@ -24,7 +25,7 @@ export default async function MakersPage() {
     ["join", c.joinTitle],
   ];
   return (
-    <div className="grid gap-10 pt-4 pb-10 lg:grid-cols-[220px_1fr]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-10 pt-4 pb-10 lg:grid-cols-[220px_minmax(0,1fr)]">
       <div className="lg:sticky lg:top-[89px] lg:self-start">
         <DocsToc items={toc} />
       </div>
@@ -32,6 +33,12 @@ export default async function MakersPage() {
         <header className="space-y-3">
           <h1 className="text-3xl font-semibold tracking-[-0.02em]">{t.makers.h1}</h1>
           <p className="text-[16px] leading-7 text-muted">{c.lead}</p>
+          <p className="flex flex-wrap items-center gap-x-4 gap-y-3 py-2 text-[14px] text-muted">
+            <Link href="/submit" className="press inline-flex h-10 items-center rounded-full bg-accent px-5 text-[14px] font-semibold text-on-accent hover:opacity-90">
+              {t.submit.h1}
+            </Link>
+            {t.submit.cta}
+          </p>
           <p className="text-[13px] text-muted">{c.pathsTitle}: {mcp.tag} · {skill.tag}</p>
         </header>
 

@@ -12,6 +12,69 @@ export type Entry = { id: string; date: string; areas: Area[]; image?: string; d
 
 export const CHANGELOG: Entry[] = [
   {
+    id: "add-your-mcp",
+    date: "2026-12-15",
+    areas: ["website"],
+    doc: {
+      en: {
+        title: "Add your own MCP server",
+        summary: "Sign in and put the MCP server you made in the list, starting from its GitHub repository.",
+        changes: [
+          "A new page, Add your MCP: pick your GitHub repository and DuoM fills in the name, description and package.",
+          "npm and PyPI packages and remote servers are accepted.",
+          "DuoM checks that the repository is yours and that the package or the remote server names it, so nobody can add someone else's server. New package versions are picked up once a day.",
+          "Signed up with Google or email? Connect GitHub on the same page.",
+          "MCP cards show the maker's picture again, the same one as on the item's page.",
+        ],
+        steps: [{ text: "Sign in, open Add your MCP and pick your repository." }],
+        why: "Publishing to the official registry takes a separate tool and a config file. A maker with a working package should be able to list it in a minute, without making it easier to list something that is not theirs.",
+        links: [["/submit", "Add your MCP"]],
+      },
+      ko: {
+        title: "내 MCP를 직접 올릴 수 있어요",
+        summary: "로그인하고 GitHub 저장소를 고르면 직접 만든 MCP 서버가 목록에 올라가요.",
+        changes: [
+          "'내 MCP 올리기' 페이지가 생겼어요. GitHub 저장소를 고르면 이름, 설명, 패키지를 채워 드려요.",
+          "npm, PyPI 패키지와 원격 서버를 올릴 수 있어요.",
+          "내 저장소가 맞는지, 패키지나 원격 서버가 그 저장소를 가리키는지 확인해요. 그래서 남의 서버는 올릴 수 없어요. 패키지의 새 버전은 하루에 한 번 반영해요.",
+          "Google이나 이메일로 가입했다면 같은 페이지에서 GitHub를 연결하면 돼요.",
+          "MCP 카드에 제작자 사진이 다시 나와요. 상세 페이지와 같은 사진이에요.",
+        ],
+        steps: [{ text: "로그인한 뒤 '내 MCP 올리기'를 열고 저장소를 고르세요." }],
+        why: "공식 레지스트리에 올리려면 따로 도구와 설정 파일이 필요해요. 이미 동작하는 패키지가 있다면 1분 안에 올릴 수 있어야 하고, 그렇다고 남의 것을 올리기 쉬워지면 안 된다고 생각했어요.",
+        links: [["/submit", "내 MCP 올리기"]],
+      },
+      ja: {
+        title: "自分の MCP サーバーを登録できます",
+        summary: "ログインして GitHub リポジトリを選ぶと、自作の MCP サーバーが一覧に載ります。",
+        changes: [
+          "「MCP を登録」ページを追加しました。GitHub リポジトリを選ぶと、名前、説明、パッケージが自動で入ります。",
+          "npm と PyPI のパッケージ、リモートサーバーに対応しています。",
+          "自分のリポジトリか、パッケージやリモートサーバーがそのリポジトリを示しているかを確認します。他人のサーバーは登録できません。パッケージの新しいバージョンは 1 日 1 回反映します。",
+          "Google やメールで登録した方は、同じページで GitHub を連携できます。",
+          "MCP カードに作者の画像が戻りました。詳細ページと同じ画像です。",
+        ],
+        steps: [{ text: "ログインして「MCP を登録」を開き、リポジトリを選びます。" }],
+        why: "公式レジストリへの公開には専用ツールと設定ファイルが必要です。動くパッケージがあるなら 1 分で載せられるべきで、同時に他人のものを登録しやすくしてはいけないと考えました。",
+        links: [["/submit", "MCP を登録"]],
+      },
+      zh: {
+        title: "可以添加自己的 MCP 服务器了",
+        summary: "登录并选择 GitHub 仓库，你做的 MCP 服务器就会进入列表。",
+        changes: [
+          "新增“添加我的 MCP”页面：选择 GitHub 仓库后，名称、描述和包会自动填好。",
+          "支持 npm、PyPI 包和远程服务器。",
+          "DuoM 会确认仓库属于你，且包或远程服务器指向该仓库，因此无法添加别人的服务器。包的新版本每天更新一次。",
+          "用 Google 或邮箱注册的用户可在同一页面关联 GitHub。",
+          "MCP 卡片重新显示开发者头像，与详情页一致。",
+        ],
+        steps: [{ text: "登录后打开“添加我的 MCP”，选择仓库。" }],
+        why: "发布到官方注册表需要单独的工具和配置文件。已有可用包的开发者应该一分钟就能收录，同时不能让人更容易添加不属于自己的东西。",
+        links: [["/submit", "添加我的 MCP"]],
+      },
+    },
+  },
+  {
     id: "light-theme",
     date: "2026-12-14",
     areas: ["website"],

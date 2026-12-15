@@ -2,11 +2,13 @@
 
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { getAccountsDb, getDb } from "@/db/client";
 import { and, inArray } from "drizzle-orm";
 import { items, reviewReplies, reviews, suspensions, user } from "@/db/schema";
 import { getSession } from "@/lib/auth";
 import { revalidateCatalog } from "@/lib/catalog";
+import { refreshCodeSignals } from "@/lib/code-scan";
 import { isAdmin } from "@/lib/permissions";
 
 // Hide an item now (from a report), or bring it back. Hidden items leave lists, pages and the API; sync keeps the flag.
@@ -16,7 +18,14 @@ export async function setHidden(f: FormData) {
   const name = String(f.get("name") ?? "");
   const hide = f.get("hide") === "1";
   const db = await getDb();
-  await db.update(items).set({ hiddenAt: hide ? new Date() : null }).where(eq(items.name, name));
+  const [was] = await db.select({ status: items.status }).from(items).where(eq(items.name, name));
+  const approve = !hide && was?.status === "pending"; // a server its maker added under a company's name (lib/submit-guard.ts)
+  await db.update(items).set({ hiddenAt: hide ? new Date() : null, ...(approve && { status: "active" }) }).where(eq(items.name, name));
+  if (approve)
+    after(async () => {
+      await refreshCodeSignals(db, 1, name).catch((e) => console.error("code check failed", name, e));
+      revalidateCatalog();
+    });
   revalidateCatalog();
   revalidatePath("/admin");
 }

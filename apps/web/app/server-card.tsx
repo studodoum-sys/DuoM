@@ -111,10 +111,6 @@ function Maker({ s, t }: { s: CardRow; t: Dict }) {
   );
 }
 
-// A GitHub account picture is a logo for companies but often a face for one person; on MCP cards only official makers keep it
-// (skills come from a curated list of repos, mostly companies), so the grid reads as one set: real logos or the same quiet tile.
-const cardIcon = (s: CardRow) => s.type === "mcp" && (s.iconSource === "account" || s.iconSource === "github") && !s.featured ? null : s.icon;
-
 // Card: icon + name + maker on top, two lines of description, then one quiet line: risk signals first when there are
 // some (the point of DuoM; "no signals" on nearly every card read as boilerplate), then stars and weekly downloads. The sort number shows only for the time sorts, where it is the order itself.
 // The whole card is a link (stretched from the title); installing happens on the item's page.
@@ -145,7 +141,7 @@ export function ServerCard({ s, sort, badge }: { s: CardRow; sort: string; badge
   return (
     <div data-tour="card" className="fade-in group relative flex min-w-0 flex-col rounded-card border border-line bg-bg p-5 transition-[border-color,box-shadow] duration-200 hover:border-fg/20 hover:shadow-[0_2px_12px_rgb(0_0_0/0.05)]">
       <div className="flex min-w-0 items-center gap-3.5">
-        <ServerIcon icon={cardIcon(s)} name={s.name} title={s.title} size={42} />
+        <ServerIcon icon={s.icon} name={s.name} title={s.title} size={42} />
         <div className="min-w-0 flex-1 leading-tight">
           <div className="flex min-w-0 items-center gap-1.5">
             <Link href={itemHref(s.name, s.type)} className="truncate text-[16px] font-semibold tracking-[-0.015em] after:absolute after:inset-0 after:rounded-card">

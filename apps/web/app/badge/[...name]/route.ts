@@ -14,7 +14,8 @@ export async function GET(_: Request, { params }: RouteContext<"/badge/[...name]
   return new Response(badgeSvg(badgeText(item)), {
     headers: {
       "content-type": "image/svg+xml",
-      "cache-control": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400",
+      // Not checked or not listed yet changes within minutes (a server just added): never kept for a day.
+      "cache-control": item && !pending ? "public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400" : "public, max-age=60, s-maxage=300",
       "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; sandbox",
     },
   });

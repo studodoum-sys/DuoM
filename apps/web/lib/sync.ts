@@ -1,32 +1,35 @@
-import { mergeCodeSignals } from "./code-scan.ts";
+import { mergeCodeSignals, refreshCodeSignals } from "./code-scan.ts";
 import { domainVerified, popularityScore } from "./popularity-score.ts";
 import { desc, eq, isNotNull, sql } from "drizzle-orm";
 import type { Db } from "@/db/client";
 import { items, syncRuns } from "@/db/schema";
 import type { ServerJson } from "./install-config";
 import { derive } from "./derive";
+import { repoKey } from "./popularity";
+import { lookUpPackage } from "./submit";
 import { VENDOR_SERVERS } from "./vendors";
 
 const API = "https://registry.modelcontextprotocol.io/v0/servers";
 const META = "io.modelcontextprotocol.registry/official";
 type Entry = { server: ServerJson; _meta: Record<string, { status: string; updatedAt: string; publishedAt: string }> };
 
-const toRow = ({ server: s, _meta }: Entry) => ({
+export const toRow = (s: ServerJson, status: string, updatedAt: Date, publishedAt: Date) => ({
   name: s.name,
   description: s.description ?? "",
   version: s.version,
   repoUrl: s.repository?.url ?? null,
   websiteUrl: s.websiteUrl ?? null,
   kinds: [...new Set([...(s.packages ?? []).map((p) => p.registryType), ...(s.remotes?.length ? ["remote"] : [])])],
-  status: _meta[META].status,
+  status,
   serverJson: s,
-  registryUpdatedAt: new Date(_meta[META].updatedAt),
+  registryUpdatedAt: updatedAt,
   // Only used on first insert; the upsert below never overwrites it.
-  firstSeenAt: new Date(_meta[META].publishedAt),
+  firstSeenAt: publishedAt,
   // Until the popularity job adds stars and downloads: freshness and a verified domain, so no server shows 0.
-  popularity: popularityScore({ stars: null, downloads: null, updatedAt: new Date(_meta[META].updatedAt), domainVerified: domainVerified(s.name) }),
+  popularity: popularityScore({ stars: null, downloads: null, updatedAt, domainVerified: domainVerified(s.name) }),
   ...derive(s),
 });
+const entryRow = ({ server, _meta: { [META]: m } }: Entry) => toRow(server, m.status, new Date(m.updatedAt), new Date(m.publishedAt));
 
 // Pulls the latest version of every server changed since the last finished run (all of them on the first run,
 // or with `full`, which also re-derives titles and signals after those rules change).
@@ -47,7 +50,7 @@ export async function syncRegistry(db: Db, full = false) {
       if (!res.ok) throw new Error(`registry responded ${res.status}`);
       const page: { servers: Entry[]; metadata: { nextCursor?: string } } = await res.json();
       // One row per name: Postgres refuses to upsert the same row twice in one statement.
-      const rows = [...new Map(page.servers.map((e) => [e.server.name, toRow(e)])).values()];
+      const rows = [...new Map(page.servers.map((e) => [e.server.name, entryRow(e)])).values()];
       if (rows.length)
         await db
           .insert(items)
@@ -62,6 +65,8 @@ export async function syncRegistry(db: Db, full = false) {
               websiteUrl: sql`excluded.website_url`,
               kinds: sql`excluded.kinds`,
               status: sql`excluded.status`,
+              // Was waiting here for its name to be approved; now it is in the official registry.
+              hiddenAt: sql`case when ${items.status} = 'pending' then null else ${items.hiddenAt} end`,
               serverJson: sql`excluded.server_json`,
               registryUpdatedAt: sql`excluded.registry_updated_at`,
               popularity: sql`case when ${items.popularityCheckedAt} is null then excluded.popularity else ${items.popularity} end`,
@@ -81,20 +86,39 @@ export async function syncRegistry(db: Db, full = false) {
       cursor = page.metadata.nextCursor;
     } while (cursor);
     await syncVendors(db);
+    const added = await refreshAdded(db);
     await mergeCodeSignals(db); // the upsert rewrote signals from metadata alone
     await db.update(syncRuns).set({ finishedAt: new Date(), count }).where(eq(syncRuns.id, run.id));
-    return { incremental: !!last, count };
+    return { incremental: !!last, count, added };
   } catch (e) {
     await db.update(syncRuns).set({ count, error: String(e) }).where(eq(syncRuns.id, run.id));
     throw e;
   }
 }
 
+// New releases of the servers makers added here: the registry knows nothing of them, so npm and PyPI are asked once a day.
+// A package that stopped naming the repository, or did not answer, keeps its last version.
+export async function refreshAdded(db: Db) {
+  const rows = await db.select({ name: items.name, version: items.version, repoUrl: items.repoUrl, status: items.status, json: items.serverJson }).from(items).where(eq(items.source, "user"));
+  const updated: string[] = [];
+  for (const r of rows) {
+    const p = r.json?.packages?.[0];
+    if (!r.json || !p || (p.registryType !== "npm" && p.registryType !== "pypi")) continue;
+    const now = await lookUpPackage(p.registryType, p.identifier);
+    if (!now || now.version === r.version || !now.repos.includes(repoKey(r.repoUrl))) continue;
+    const { firstSeenAt: _f, category: _c, popularity: _p, ...row } = toRow({ ...r.json, version: now.version, packages: [{ ...p, version: now.version }] }, r.status, new Date(), new Date());
+    await db.update(items).set(row).where(eq(items.name, r.name));
+    await refreshCodeSignals(db, 1, r.name).catch((e) => console.error("code check failed", r.name, e));
+    updated.push(r.name);
+  }
+  return { checked: rows.length, updated };
+}
+
 // Official servers the registry lacks (lib/vendors.ts). Never overwrites a registry row of the same name.
 const ADDED = new Date("2026-12-06T00:00:00Z");
 async function syncVendors(db: Db) {
   const rows = VENDOR_SERVERS.map((s) => ({
-    ...toRow({ server: s, _meta: { [META]: { status: "active", updatedAt: ADDED.toISOString(), publishedAt: ADDED.toISOString() } } }),
+    ...toRow(s, "active", ADDED, ADDED),
     source: "vendor",
   }));
   await db

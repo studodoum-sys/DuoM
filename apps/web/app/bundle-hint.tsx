@@ -46,7 +46,7 @@ export function BundleHint() {
     // After the list has settled; shown while the first card's + is on screen (on phones that can be after a scroll).
     const id = setTimeout(() => {
       if (document.querySelector("[data-tour-dialog]")) return;
-      el = document.querySelector<HTMLElement>('[data-tour="bundle"]');
+      el = document.querySelector<HTMLElement>('[data-tour="bundle"]:not([inert] *)');
       if (!el) return;
       io = new IntersectionObserver(([e]) => ((visible = e.isIntersecting), place()), { rootMargin: "-80px 0px -90px 0px" });
       io.observe(el);

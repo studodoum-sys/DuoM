@@ -3,7 +3,7 @@ import { APIError, createAuthMiddleware } from "better-auth/api";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 import { captcha, emailOTP } from "better-auth/plugins";
-import { and, eq, isNull, sql } from "drizzle-orm";
+import { and, eq, isNull, or, sql } from "drizzle-orm";
 import { headers } from "next/headers";
 import { accountsDbNow, getAccountsDb, getDb } from "@/db/client";
 import * as schema from "@/db/schema";
@@ -41,6 +41,8 @@ function create() {
       } }),
     },
     session: { expiresIn: 30 * 24 * 3600 },
+    // Connecting GitHub from the submit page: people often use another email there. Only someone already signed in can do it.
+    account: { accountLinking: { allowDifferentEmails: true } },
     user: {
       // Self-serve from Settings. Needs the password, or for Google/GitHub-only users a sign-in within the last day.
       // Deleting the account takes its maker marks and answers off the servers (lib/maker.ts).
@@ -68,12 +70,8 @@ function create() {
         create: {
           after: async (sess) => {
             const mark = async () => {
-              const db = accountsDbNow();
-              const [gh] = await db.select({ id: schema.account.accountId }).from(schema.account).where(and(eq(schema.account.userId, sess.userId), eq(schema.account.providerId, "github")));
-              const login = gh && (await githubLoginOf(gh.id));
-              if (!login) return;
-              await db.update(schema.user).set({ githubLogin: login }).where(eq(schema.user.id, sess.userId));
-              await setMaker(login, true);
+              const [gh] = await accountsDbNow().select({ id: schema.account.accountId }).from(schema.account).where(and(eq(schema.account.userId, sess.userId), eq(schema.account.providerId, "github")));
+              if (gh) await markMaker(sess.userId, gh.id);
             };
             await mark().catch((e) => console.error("maker mark failed", e));
           },
@@ -95,6 +93,8 @@ function create() {
           after: async (acc) => {
             const promote = () => accountsDbNow().update(schema.user).set({ role: "super_admin" }).where(eq(schema.user.id, acc.userId));
             if (acc.providerId === "github" && superAdmins.includes(acc.accountId)) await promote();
+            // GitHub connected to an account that is already signed in (app/[lang]/submit): no new session, so mark it here.
+            if (acc.providerId === "github") await markMaker(acc.userId, acc.accountId).catch((e) => console.error("maker mark failed", e));
             if (acc.providerId === "google" && adminEmails.length) {
               const db = accountsDbNow();
               const [u] = await db.select().from(schema.user).where(eq(schema.user.id, acc.userId));
@@ -150,15 +150,26 @@ async function githubLoginOf(id: string) {
   return typeof login === "string" ? login : null;
 }
 
+// Stores the GitHub account's current login on the DuoM account and marks its servers.
+async function markMaker(userId: string, githubId: string) {
+  const login = await githubLoginOf(githubId);
+  if (!login) return;
+  await accountsDbNow().update(schema.user).set({ githubLogin: login }).where(eq(schema.user.id, userId));
+  await setMaker(login, true);
+}
+
 // Sign-in marks every io.github.<login>/ server of that GitHub account maker verified; deleting the account takes the
-// mark and the answers away.
+// mark and the answers away, and the servers it added here itself (lib/submit.ts).
 async function setMaker(login: string | null | undefined, on: boolean) {
   const prefix = makerPrefix(login);
   if (!prefix) return;
   const db = await getDb();
   const mine = sql`lower(${schema.items.name}) like ${prefix + "%"}`;
   if (on) await db.update(schema.items).set({ makerVerifiedAt: new Date() }).where(and(mine, isNull(schema.items.makerVerifiedAt)));
-  else await db.update(schema.items).set({ makerVerifiedAt: null, makerNote: null }).where(mine);
+  else {
+    await db.delete(schema.items).where(and(mine, eq(schema.items.source, "user"), or(isNull(schema.items.hiddenAt), eq(schema.items.status, "pending"))));
+    await db.update(schema.items).set({ makerVerifiedAt: null, makerNote: null }).where(mine);
+  }
 }
 
 let auth: ReturnType<typeof create> | undefined;

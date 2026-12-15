@@ -74,7 +74,6 @@ const CARD = {
     description: items.description,
     ownerName: items.ownerName,
     icon: items.icon,
-    iconSource: items.iconSource,
     kinds: items.kinds,
     auth: items.auth,
     signalCount: items.signalCount,

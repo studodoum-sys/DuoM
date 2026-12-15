@@ -1,10 +1,11 @@
-import { desc, eq, gte, inArray } from "drizzle-orm";
+import { desc, eq, gte, inArray, sql } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getAccountsDb, getDb } from "@/db/client";
 import { items, mcpCalls, requests, reviewReplies, reviews, user } from "@/db/schema";
 import Link from "next/link";
 import { getSession } from "@/lib/auth";
+import { ServerIcon } from "@/app/server-card";
 import { ago } from "@/lib/format";
 import { fmt } from "@/lib/i18n/config";
 import { getLang, getT } from "@/lib/i18n/server";
@@ -61,6 +62,12 @@ async function Inbox() {
   const state = new Map(
     names.length ? (await catalog.select({ name: items.name, hiddenAt: items.hiddenAt }).from(items).where(inArray(items.name, names))).map((x) => [x.name, x.hiddenAt]) : [],
   );
+  const added = await catalog
+    .select({ name: items.name, description: items.description, hiddenAt: items.hiddenAt, at: items.firstSeenAt, title: items.title, icon: items.icon, status: items.status })
+    .from(items)
+    .where(eq(items.source, "user"))
+    .orderBy(sql`${items.status} = 'pending' desc`, desc(items.firstSeenAt)) // waiting for approval first
+    .limit(100);
   const since = new Date(Date.now() - 29 * 864e5).toISOString().slice(0, 10);
   const calls = await catalog.select().from(mcpCalls).where(gte(mcpCalls.day, since)).orderBy(desc(mcpCalls.day));
   const tools = ["search_catalog", "get_item", "get_install_plan"];
@@ -103,6 +110,33 @@ async function Inbox() {
             </table>
           </div>
         )}
+      </section>
+      <section className="space-y-3">
+        <h2 className="text-[17px] font-semibold">{fmt(t.submit.adminTitle, { n: added.length })}</h2>
+        {added.length === 0 && <p className="text-muted">{t.submit.adminNone}</p>}
+        <ul className="divide-y divide-line">
+          {added.map((m) => (
+            <li key={m.name} className="flex items-center gap-4 py-2.5 text-[14px]">
+              <ServerIcon icon={m.icon} name={m.name} title={m.title} size={40} />
+              <div className="min-w-0 flex-1">
+                <p className="truncate font-medium">{m.title}</p>
+                {/* A hidden one has no page: its repository instead. */}
+                <a href={m.hiddenAt ? `https://github.com/${m.name.replace(/^io\.github\./, "")}` : `/servers/${m.name}`} target="_blank" rel="noreferrer" className="font-mono text-[13px] text-muted underline">
+                  {m.name}
+                </a>
+                <p className="truncate text-muted">{m.description}</p>
+              </div>
+              <span className="text-muted" suppressHydrationWarning>
+                {ago(m.at, lang)}
+              </span>
+              <form action={setHidden}>
+                <input type="hidden" name="name" value={m.name} />
+                <input type="hidden" name="hide" value={m.hiddenAt ? "0" : "1"} />
+                <button className={`press rounded-lg px-3 py-1 text-[13px] ${m.hiddenAt ? "bg-surface" : "bg-sev-high/10 text-sev-high"}`}>{m.status === "pending" ? t.submit.approve : m.hiddenAt ? t.admin.unhide : t.admin.hideNow}</button>
+              </form>
+            </li>
+          ))}
+        </ul>
       </section>
       <section className="space-y-3">
         <h2 className="text-[17px] font-semibold">{fmt(t.admin.reports, { n: reports.length })}</h2>
