@@ -19,6 +19,7 @@ export const en: DocsContent = {
     ["install-rule", "Install a rule"],
     ["install-stack", "Install a stack"],
     ["cli", "DuoM CLI reference"],
+    ["pull-requests", "Check pull requests"],
     ["risk", "Risk signals"],
     ["sign-in", "Accounts and sign-in"],
     ["api-keys", "API keys"],
@@ -337,6 +338,17 @@ export const en: DocsContent = {
           <C>remove</C> and <C>undo</C> don&apos;t restore those copies over your file: they take out only DuoM&apos;s entry (one MCP server entry, one
           rule block, one skill folder), so your own later edits stay.
         </Muted>
+      </Section>
+
+      <Section id="pull-requests" title="Check pull requests">
+        <Muted>DuoM Check is a GitHub Action. When a pull request changes an MCP config file, it marks risk signals, known vulnerabilities in the pinned versions and keys written in plain text on the lines they come from. It needs no account or API key.</Muted>
+        <Block label=".github/workflows/duom-check.yml">{SAMPLES.check}</Block>
+        <Muted>It fails on a high signal. Add <C>with: {"{ fail-on: medium }"}</C> to be stricter, or <C>never</C> to only report. Only package names, pinned versions and server addresses are sent to DuoM. Skills in the repository are not checked. If DuoM can&apos;t be reached, it warns, and servers it could not look up don&apos;t fail the check.</Muted>
+        <p>
+          <a href="https://github.com/marketplace/actions/duom-check" target="_blank" rel="noopener noreferrer" className="underline">
+            DuoM Check on GitHub Marketplace
+          </a>
+        </p>
       </Section>
 
       <Section id="risk" title="Risk signals">

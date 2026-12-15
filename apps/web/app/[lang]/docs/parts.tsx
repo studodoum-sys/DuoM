@@ -159,6 +159,23 @@ ${NPX} add rule/supabase --client claude-code  # CLAUDE.md`,
 ${NPX} remove <name>
 ${NPX} undo
 ${NPX} mcp`,
+  check: `name: DuoM Check
+on:
+  pull_request:
+    paths:
+      - "**/.mcp.json"
+      - "**/.cursor/mcp.json"
+      - "**/.vscode/mcp.json"
+      - "**/.gemini/settings.json"
+      - "**/.codex/config.toml"
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: studodoum-sys/DuoM@v1`,
   keys: `curl -H "Authorization: Bearer duom_live_..." "${SITE}/api/v1/items?q=postgres"
 export DUOM_API_KEY=duom_live_...   # macOS / Linux
 setx DUOM_API_KEY duom_live_...     # Windows`,

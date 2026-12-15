@@ -12,6 +12,65 @@ export type Entry = { id: string; date: string; areas: Area[]; image?: string; d
 
 export const CHANGELOG: Entry[] = [
   {
+    id: "duom-check-github-action",
+    date: "2026-12-15",
+    areas: ["safety"],
+    doc: {
+      en: {
+        title: "Check MCP servers in pull requests",
+        summary: "DuoM Check, a free GitHub Action, checks the MCP config files in your repository when a pull request changes them.",
+        changes: [
+          "It marks risk signals and known vulnerabilities in the versions you pinned, on the line they come from.",
+          "It warns about keys written in plain text, without printing them.",
+          "A high risk signal fails the check. You can make it stricter, or have it only report.",
+          "It reads the project files of Claude Code, Cursor, VS Code, Gemini CLI and Codex. It needs no account or API key.",
+        ],
+        steps: [{ text: "Create this file in your repository and paste the example from the docs:", code: ".github/workflows/duom-check.yml" }, { text: "Open a pull request that changes an MCP config file. The result appears on the pull request." }],
+        why: "DuoM showed risk signals to the person installing a server. Teams share MCP settings through their repository, where a new server can arrive in a pull request without anyone checking it.",
+        links: [["/docs#pull-requests", "Docs"]],
+      },
+      ko: {
+        title: "풀 리퀘스트에서 MCP 서버를 검사해요",
+        summary: "무료 GitHub Action인 DuoM Check가, 풀 리퀘스트가 저장소의 MCP 설정 파일을 바꿀 때 그 파일을 검사해요.",
+        changes: [
+          "위험 신호와 고정한 버전의 알려진 취약점을 해당 줄에 표시해요.",
+          "파일에 그대로 적힌 키가 있으면 알려 줘요. 키 값은 출력하지 않아요.",
+          "높은 위험 신호가 있으면 실패로 처리해요. 더 엄격하게 하거나 알리기만 하게 바꿀 수 있어요.",
+          "Claude Code, Cursor, VS Code, Gemini CLI, Codex의 프로젝트 파일을 읽어요. 계정이나 API 키는 필요 없어요.",
+        ],
+        steps: [{ text: "저장소에 아래 파일을 만들고, 문서의 예시를 붙여 넣으세요.", code: ".github/workflows/duom-check.yml" }, { text: "MCP 설정 파일을 바꾸는 풀 리퀘스트를 열면 결과가 풀 리퀘스트에 나와요." }],
+        why: "지금까지 위험 신호는 서버를 설치하는 사람만 볼 수 있었어요. 팀은 MCP 설정을 저장소로 함께 쓰기 때문에, 아무도 확인하지 않은 서버가 풀 리퀘스트로 들어올 수 있어요.",
+        links: [["/docs#pull-requests", "문서"]],
+      },
+      ja: {
+        title: "プルリクエストで MCP サーバーをチェック",
+        summary: "無料の GitHub Action「DuoM Check」が、プルリクエストでリポジトリの MCP 設定ファイルが変わったときに、そのファイルをチェックします。",
+        changes: [
+          "リスクシグナルと、固定したバージョンの既知の脆弱性を該当する行に表示します。",
+          "平文で書かれたキーがあれば知らせます。キーの値は出力しません。",
+          "高いリスクシグナルがあれば失敗にします。より厳しくすることも、報告だけにすることもできます。",
+          "Claude Code、Cursor、VS Code、Gemini CLI、Codex のプロジェクトファイルを読みます。アカウントも API キーも不要です。",
+        ],
+        steps: [{ text: "リポジトリに次のファイルを作り、ドキュメントの例を貼り付けます。", code: ".github/workflows/duom-check.yml" }, { text: "MCP 設定ファイルを変更するプルリクエストを開くと、結果がプルリクエストに表示されます。" }],
+        why: "これまでリスクシグナルを見られるのは、サーバーを入れる本人だけでした。チームは MCP の設定をリポジトリで共有するので、誰も確認していないサーバーがプルリクエストで入ることがあります。",
+        links: [["/docs#pull-requests", "ドキュメント"]],
+      },
+      zh: {
+        title: "在拉取请求中检查 MCP 服务器",
+        summary: "免费的 GitHub Action“DuoM Check”会在拉取请求修改仓库中的 MCP 配置文件时检查这些文件。",
+        changes: [
+          "在对应的行上标出风险信号，以及所固定版本的已知漏洞。",
+          "发现明文写入的密钥时会提醒，但不会输出密钥内容。",
+          "出现高风险信号时检查失败。可以设得更严格，也可以只报告。",
+          "读取 Claude Code、Cursor、VS Code、Gemini CLI 和 Codex 的项目文件。不需要账号或 API 密钥。",
+        ],
+        steps: [{ text: "在仓库中创建以下文件，并粘贴文档中的示例：", code: ".github/workflows/duom-check.yml" }, { text: "打开一个修改 MCP 配置文件的拉取请求，结果会显示在该拉取请求上。" }],
+        why: "以前只有安装服务器的人能看到风险信号。团队通过仓库共享 MCP 配置，未经检查的服务器可能随拉取请求进入仓库。",
+        links: [["/docs#pull-requests", "文档"]],
+      },
+    },
+  },
+  {
     id: "more-skills-stacks-rules",
     date: "2026-12-15",
     areas: ["website"],

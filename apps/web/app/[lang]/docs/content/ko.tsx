@@ -19,6 +19,7 @@ export const ko: DocsContent = {
     ["install-rule", "규칙 설치"],
     ["install-stack", "스택 설치"],
     ["cli", "DuoM CLI 레퍼런스"],
+    ["pull-requests", "풀 리퀘스트 검사"],
     ["risk", "위험 신호"],
     ["sign-in", "계정과 로그인"],
     ["api-keys", "API 키"],
@@ -340,6 +341,17 @@ export const ko: DocsContent = {
           <C>undo</C>는 사본으로 파일을 덮어쓰지 않고 DuoM이 넣은 것(MCP 서버 항목 하나, 규칙 블록 하나, 스킬 폴더 하나)만 빼서, 그 뒤에 내가 고친
           내용은 남아요.
         </Muted>
+      </Section>
+
+      <Section id="pull-requests" title="풀 리퀘스트 검사">
+        <Muted>DuoM Check는 GitHub Action이에요. 풀 리퀘스트가 MCP 설정 파일을 바꾸면 위험 신호, 고정된 버전의 알려진 취약점, 그대로 적힌 키를 해당 줄에 표시해요. 계정이나 API 키는 필요 없어요.</Muted>
+        <Block label=".github/workflows/duom-check.yml">{SAMPLES.check}</Block>
+        <Muted>높은 위험 신호가 있으면 실패로 처리해요. 더 엄격하게 하려면 <C>with: {"{ fail-on: medium }"}</C>을 추가하고, 알리기만 하려면 <C>never</C>로 하세요. DuoM에는 패키지 이름, 고정된 버전, 서버 주소만 보내요. 저장소에 든 스킬은 검사하지 않아요. DuoM에 연결할 수 없으면 경고를 남기고, 조회하지 못한 서버 때문에 실패시키지는 않아요.</Muted>
+        <p>
+          <a href="https://github.com/marketplace/actions/duom-check" target="_blank" rel="noopener noreferrer" className="underline">
+            GitHub Marketplace에서 DuoM Check 보기
+          </a>
+        </p>
       </Section>
 
       <Section id="risk" title="위험 신호">

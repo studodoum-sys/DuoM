@@ -19,6 +19,7 @@ export const ja: DocsContent = {
     ["install-rule", "ルールのインストール"],
     ["install-stack", "スタックのインストール"],
     ["cli", "DuoM CLI リファレンス"],
+    ["pull-requests", "プルリクエストのチェック"],
     ["risk", "リスクシグナル"],
     ["sign-in", "アカウントとログイン"],
     ["api-keys", "API キー"],
@@ -332,6 +333,17 @@ export const ja: DocsContent = {
           <C>remove</C> と <C>undo</C> はコピーでファイルを上書きせず、DuoM が入れたもの(MCP サーバーのエントリ 1 つ、ルールのブロック 1 つ、スキルの
           フォルダー 1 つ)だけを取り除くので、その後のあなたの編集は残ります。
         </Muted>
+      </Section>
+
+      <Section id="pull-requests" title="プルリクエストのチェック">
+        <Muted>DuoM Check は GitHub Action です。プルリクエストが MCP 設定ファイルを変更すると、リスクシグナル、固定されたバージョンの既知の脆弱性、平文で書かれたキーを該当する行に表示します。アカウントも API キーも不要です。</Muted>
+        <Block label=".github/workflows/duom-check.yml">{SAMPLES.check}</Block>
+        <Muted>高いリスクシグナルがあれば失敗にします。より厳しくするには <C>with: {"{ fail-on: medium }"}</C> を追加し、報告だけにするには <C>never</C> にします。DuoM に送るのはパッケージ名、固定されたバージョン、サーバーのアドレスだけです。リポジトリ内のスキルはチェックしません。DuoM に接続できないときは警告を出し、調べられなかったサーバーを理由に失敗にはしません。</Muted>
+        <p>
+          <a href="https://github.com/marketplace/actions/duom-check" target="_blank" rel="noopener noreferrer" className="underline">
+            GitHub Marketplace の DuoM Check
+          </a>
+        </p>
       </Section>
 
       <Section id="risk" title="リスクシグナル">
