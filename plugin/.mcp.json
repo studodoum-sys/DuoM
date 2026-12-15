@@ -2,7 +2,7 @@
   "mcpServers": {
     "duom": {
       "type": "http",
-      "url": "https://duom.cloud/mcp?from=plugin"
+      "url": "https://duom.cloud/mcp"
     }
   }
 }

@@ -7,7 +7,7 @@ import { countServers, getItem, installPlan, listServers, publicItem } from "@/l
 import { parseParams, RUNS, SORTS, TYPES } from "@/lib/catalog-params";
 import { auditServers } from "@/lib/audit";
 import { CATEGORIES } from "@/lib/categories";
-import { count as add } from "@/lib/count";
+import { count } from "@/lib/count";
 import { CLIENTS, isClient } from "@/lib/install-config";
 import { urlKey } from "../../../../packages/cli/src/mcp-config.mjs";
 
@@ -16,10 +16,8 @@ import { urlKey } from "../../../../packages/cli/src/mcp-config.mjs";
 const text = (v: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(v) }] });
 const fail = (error: string) => ({ ...text({ error }), isError: true });
 
-function build(keyed: boolean, plugin: boolean) {
+function build(keyed: boolean) {
   const server = new McpServer({ name: "duom", version: "0.4.0" });
-  // Calls from the DuoM plugin (plugin/.mcp.json) are counted apart, to see whether the plugin is used.
-  const count = (tool: string) => add(plugin ? "plugin" : tool);
 
   server.registerTool(
     "search_catalog",
@@ -149,7 +147,7 @@ async function handle(req: Request) {
   const g = await guard(req);
   if (g instanceof Response) return g;
   const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
-  await build(!!g.userId, new URL(req.url).searchParams.get("from") === "plugin").connect(transport);
+  await build(!!g.userId).connect(transport);
   return transport.handleRequest(req);
 }
 
