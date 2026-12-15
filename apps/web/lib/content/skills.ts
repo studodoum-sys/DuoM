@@ -14,7 +14,8 @@ import { frontmatter, scanSkill } from "./skill-scan";
 import { untar, type TarFile } from "./tar";
 
 // community: a collection gathered from many authors, so not marked as the company's own.
-export type SkillSource = { repo: string; person?: boolean; icon?: string; community?: boolean; big?: boolean };
+// only: skill folders to take, for repos that also hold skills meant for their own team, tests or old versions.
+export type SkillSource = { repo: string; person?: boolean; icon?: string; community?: boolean; big?: boolean; only?: RegExp };
 
 const MAX_FILES = 150;
 const MAX_SKILL_BYTES = 5 * 1024 * 1024;
@@ -69,7 +70,7 @@ export async function importSkillRepo(db: Db, src: SkillSource, oidc?: string) {
   const skipped: Record<string, number> = {};
   const skip = (why: string) => (skipped[why] = (skipped[why] ?? 0) + 1);
 
-  for (const dir of skillDirs) {
+  for (const dir of skillDirs.filter((d) => src.only?.test(d) ?? true)) {
     if (/(^|\/)templates?\/$/i.test(dir)) {
       skip("template");
       continue;

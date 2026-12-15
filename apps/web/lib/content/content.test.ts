@@ -2,6 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { gzipSync } from "node:zlib";
 import { allowed, licenseFromField, licenseFromText } from "./license.ts";
+import { RULES } from "./rules.ts";
+import { SKILL_SOURCES } from "./skill-sources.ts";
+import { STACKS } from "./stacks.ts";
 import { frontmatter, scanSkill } from "./skill-scan.ts";
 import { untar } from "./tar.ts";
 
@@ -72,4 +75,15 @@ test("frontmatter: YAML escapes inside quotes are undone", () => {
   const fm = frontmatter('---\nname: a\ndescription: "Analyze. WHEN: \\"AKS NAP readiness\\", path C:\\\\x"\nnote: \'it\'\'s\'\n---\n');
   assert.equal(fm.description, 'Analyze. WHEN: "AKS NAP readiness", path C:\\x');
   assert.equal(fm.note, "it's");
+});
+
+test("stacks: members exist as rules or come from an imported repo, and ids are unique", () => {
+  for (const list of [RULES, STACKS]) assert.equal(new Set(list.map((x) => x.id)).size, list.length);
+  const rules = new Set(RULES.map((r) => `rule/${r.id}`));
+  const repos = new Set(SKILL_SOURCES.map((s) => s.repo.toLowerCase()));
+  for (const s of STACKS)
+    for (const m of s.members) {
+      if (m.startsWith("rule/")) assert.ok(rules.has(m), `${s.id}: ${m}`);
+      if (m.startsWith("skill/")) assert.ok(repos.has(m.split("/").slice(1, 3).join("/")), `${s.id}: ${m}`);
+    }
 });

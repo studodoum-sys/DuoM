@@ -17,6 +17,10 @@ const LOGOS: Record<string, string> = {
   "stripe-payments": "stripe", "cloudflare-workers": "cloudflare", "sentry-debugging": "getsentry", mongodb: "mongodb",
   "firebase-app": "firebase", "design-to-code": "figma", "office-documents": "anthropics", "mcp-builder": "modelcontextprotocol",
   "hugging-face-ml": "huggingface", "gemini-api": "google-gemini", "notion-workspace": "makenotion",
+  tailwind: "tailwindlabs", git: "git", postgres: "postgres", docker: "docker", vue: "vuejs", svelte: "sveltejs", angular: "angular", django: "django",
+  "spring-boot": "spring-projects", laravel: "laravel", dotnet: "dotnet", rust: "rust-lang", flutter: "flutter", terraform: "hashicorp",
+  "tailwind-shadcn": "shadcn-ui", "vue-nuxt": "nuxt", sveltekit: "sveltejs", "dotnet-web": "dotnet", "nextjs-prisma-clerk": "prisma",
+  "ai-agents": "langchain-ai", "fast-website": "GoogleChrome",
 };
 
 async function logos(ids: string[]) {

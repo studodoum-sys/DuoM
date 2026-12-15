@@ -7,6 +7,11 @@ const MAKER_NAMES: Record<string, string> = {
   anthropics: "Anthropic", openai: "OpenAI", microsoft: "Microsoft", trailofbits: "Trail of Bits", getsentry: "Sentry",
   expo: "Expo", cloudflare: "Cloudflare", huggingface: "Hugging Face", firebase: "Firebase", callstackincubator: "Callstack",
   github: "GitHub", ComposioHQ: "Composio", stripe: "Stripe", mongodb: "MongoDB", neondatabase: "Neon", "google-gemini": "Google Gemini", supabase: "Supabase", "vercel-labs": "Vercel",
+  "shadcn-ui": "shadcn/ui", angular: "Angular", sveltejs: "Svelte", laravel: "Laravel", dotnet: ".NET", flutter: "Flutter", hashicorp: "HashiCorp", docker: "Docker",
+  pulumi: "Pulumi", grafana: "Grafana", prisma: "Prisma", planetscale: "PlanetScale", redis: "Redis", clickhouse: "ClickHouse", duckdb: "DuckDB", timescale: "Timescale",
+  convex: "Convex", clerk: "Clerk", resend: "Resend", twilio: "Twilio", "sanity-io": "Sanity", algolia: "Algolia", netlify: "Netlify", "render-oss": "Render",
+  railwayapp: "Railway", "langchain-ai": "LangChain", livekit: "LiveKit", elevenlabs: "ElevenLabs", "tavily-ai": "Tavily", temporalio: "Temporal", "cypress-io": "Cypress",
+  "google-labs-code": "Google Labs",
 };
 export const makerName = (login: string) => MAKER_NAMES[login] ?? login;
 

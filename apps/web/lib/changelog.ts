@@ -12,6 +12,65 @@ export type Entry = { id: string; date: string; areas: Area[]; image?: string; d
 
 export const CHANGELOG: Entry[] = [
   {
+    id: "more-skills-stacks-rules",
+    date: "2026-12-15",
+    areas: ["website"],
+    doc: {
+      en: {
+        title: "More skills, stacks and rules",
+        summary: "Over 600 new skills, 14 stacks and 17 rules, from Vue and Flutter to Docker, Terraform and Postgres.",
+        changes: [
+          "New skills made by the teams behind shadcn/ui, Angular, Svelte, Laravel, .NET, Flutter, HashiCorp, Docker, Grafana, Prisma, Redis, Clerk and more. Some come from well-known developers.",
+          "New stacks: Tailwind + shadcn/ui, Vue + Nuxt, SvelteKit, Angular, Laravel, ASP.NET Core, Flutter, Next.js + Prisma + Clerk, PostgreSQL, Docker, Terraform, AI agents, fast websites and launch marketing.",
+          "New rules: Tailwind, accessibility, testing, secure coding, Git, PostgreSQL, Docker, Vue, Svelte, Angular, Django, Spring Boot, Laravel, C#, Rust, Flutter and Terraform.",
+          "Every new skill has an open license and was checked for risk signals like the others. Skills a company wrote only for its own team were left out.",
+        ],
+        steps: [{ text: "Install a stack with one command. It needs a free API key. This one sets up Vue + Nuxt:", code: "npx @duom/cli@1.4 add stack/vue-nuxt" }],
+        why: "Stacks and rules covered mostly Next.js, React and Python. People who work with other frameworks found little to use.",
+        links: [["/?type=stack", "Stacks"], ["/?type=rule", "Rules"], ["/account/keys", "Get a free API key"]],
+      },
+      ko: {
+        title: "스킬, 스택, 규칙이 늘었어요",
+        summary: "Vue, Flutter부터 Docker, Terraform, Postgres까지 스킬 600여 개, 스택 14개, 규칙 17개를 추가했어요.",
+        changes: [
+          "shadcn/ui, Angular, Svelte, Laravel, .NET, Flutter, HashiCorp, Docker, Grafana, Prisma, Redis, Clerk 등을 만드는 팀이 직접 쓴 스킬이 들어왔어요. 잘 알려진 개발자의 스킬도 있어요.",
+          "새 스택: Tailwind + shadcn/ui, Vue + Nuxt, SvelteKit, Angular, Laravel, ASP.NET Core, Flutter, Next.js + Prisma + Clerk, PostgreSQL, Docker, Terraform, AI 에이전트, 빠른 웹사이트, 출시와 첫 사용자.",
+          "새 규칙: Tailwind, 웹 접근성, 테스트, 보안, Git, PostgreSQL, Docker, Vue, Svelte, Angular, Django, Spring Boot, Laravel, C#, Rust, Flutter, Terraform.",
+          "새 스킬은 모두 오픈 라이선스이고, 다른 스킬처럼 위험 신호를 검사했어요. 회사가 자기 팀에서만 쓰려고 만든 스킬은 뺐어요.",
+        ],
+        steps: [{ text: "스택은 명령 하나로 설치해요. 무료 API 키가 필요해요. 아래는 Vue + Nuxt 스택이에요.", code: "npx @duom/cli@1.4 add stack/vue-nuxt" }],
+        why: "스택과 규칙이 Next.js, React, Python에 몰려 있어서 다른 프레임워크를 쓰는 분은 쓸 것이 별로 없었어요.",
+        links: [["/?type=stack", "스택"], ["/?type=rule", "규칙"], ["/account/keys", "무료 API 키 받기"]],
+      },
+      ja: {
+        title: "スキル、スタック、ルールを追加しました",
+        summary: "Vue や Flutter から Docker、Terraform、Postgres まで、スキル 600 以上、スタック 14、ルール 17 を追加しました。",
+        changes: [
+          "shadcn/ui、Angular、Svelte、Laravel、.NET、Flutter、HashiCorp、Docker、Grafana、Prisma、Redis、Clerk などの開発チームが書いたスキルを追加しました。著名な開発者のスキルもあります。",
+          "新しいスタック: Tailwind + shadcn/ui、Vue + Nuxt、SvelteKit、Angular、Laravel、ASP.NET Core、Flutter、Next.js + Prisma + Clerk、PostgreSQL、Docker、Terraform、AI エージェント、速いサイト、公開と集客。",
+          "新しいルール: Tailwind、アクセシビリティ、テスト、セキュリティ、Git、PostgreSQL、Docker、Vue、Svelte、Angular、Django、Spring Boot、Laravel、C#、Rust、Flutter、Terraform。",
+          "新しいスキルはすべてオープンライセンスで、ほかのスキルと同じくリスクの兆候を確認しています。企業が自社チーム専用に書いたスキルは除きました。",
+        ],
+        steps: [{ text: "スタックはコマンド 1 つで入ります。無料の API キーが必要です。次は Vue + Nuxt の例です。", code: "npx @duom/cli@1.4 add stack/vue-nuxt" }],
+        why: "スタックとルールが Next.js、React、Python に偏っていて、ほかのフレームワークを使う方には選べるものが少ない状態でした。",
+        links: [["/?type=stack", "スタック"], ["/?type=rule", "ルール"], ["/account/keys", "無料の API キーを取得"]],
+      },
+      zh: {
+        title: "新增更多技能、技术栈和规则",
+        summary: "从 Vue、Flutter 到 Docker、Terraform 和 Postgres，新增 600 多个技能、14 个技术栈和 17 条规则。",
+        changes: [
+          "新增由 shadcn/ui、Angular、Svelte、Laravel、.NET、Flutter、HashiCorp、Docker、Grafana、Prisma、Redis、Clerk 等团队编写的技能，也有知名开发者的技能。",
+          "新技术栈：Tailwind + shadcn/ui、Vue + Nuxt、SvelteKit、Angular、Laravel、ASP.NET Core、Flutter、Next.js + Prisma + Clerk、PostgreSQL、Docker、Terraform、AI 智能体、快速网站、发布与推广。",
+          "新规则：Tailwind、无障碍、测试、安全编码、Git、PostgreSQL、Docker、Vue、Svelte、Angular、Django、Spring Boot、Laravel、C#、Rust、Flutter 和 Terraform。",
+          "新技能全部采用开放许可证，并和其他技能一样检查了风险信号。公司仅供内部团队使用的技能没有收录。",
+        ],
+        steps: [{ text: "一条命令即可安装技术栈（需要免费 API 密钥），以 Vue + Nuxt 为例：", code: "npx @duom/cli@1.4 add stack/vue-nuxt" }],
+        why: "以前的技术栈和规则主要面向 Next.js、React 和 Python，使用其他框架的人可选的很少。",
+        links: [["/?type=stack", "技术栈"], ["/?type=rule", "规则"], ["/account/keys", "获取免费 API 密钥"]],
+      },
+    },
+  },
+  {
     id: "add-your-mcp",
     date: "2026-12-15",
     areas: ["website"],

@@ -2,6 +2,7 @@
 // `big: true`: an archive over 60 MB, imported by the GitHub Actions runner (scripts/job.ts skills-big), not by a Vercel function.
 // `person: true` marks a personal account: its avatar is someone's photo, so no icon is taken from it.
 // `icon`: the project's own logo, used instead of the account avatar.
+// `only`: the folders to take, when the repo also holds skills for its own team, tests or old versions.
 // shortcut: hand-picked list; replace with maker registration (v0.3) plus a GitHub code search for SKILL.md.
 import type { SkillSource } from "./skills";
 
@@ -28,4 +29,47 @@ export const SKILL_SOURCES: SkillSource[] = [
   { repo: "stripe/ai" },
   { repo: "github/awesome-copilot", community: true, big: true },
   { repo: "ComposioHQ/awesome-claude-skills", community: true },
+  // Added 2026-12-15: official skills of widely used frameworks and services, then community and well-known authors.
+  { repo: "shadcn-ui/ui", only: /^skills\// },
+  { repo: "vercel-labs/agent-browser", only: /^skills\// },
+  { repo: "vercel-labs/skills", only: /^skills\// },
+  { repo: "angular/skills" },
+  { repo: "sveltejs/ai-tools", only: /^tools\/skills\// },
+  { repo: "laravel/boost" },
+  { repo: "dotnet/skills", only: /^plugins\/(?!dotnet-experimental\/)/ },
+  { repo: "flutter/agent-plugins", only: /^skills\// },
+  { repo: "hashicorp/agent-skills" },
+  { repo: "docker/skills" },
+  { repo: "pulumi/agent-skills", only: /^(pulumi|migration)\// },
+  { repo: "grafana/skills" },
+  { repo: "getsentry/sentry-for-ai", only: /^src\/skills\// },
+  { repo: "prisma/skills" },
+  { repo: "planetscale/database-skills" },
+  { repo: "redis/agent-skills" },
+  { repo: "clickhouse/agent-skills", only: /^skills\/(?!infra-)/ },
+  { repo: "duckdb/duckdb-skills" },
+  { repo: "timescale/pg-aiguide" },
+  { repo: "convex/agent-skills" },
+  { repo: "clerk/skills", only: /^skills\// },
+  { repo: "resend/resend-skills" },
+  { repo: "twilio/ai", only: /^skills\// },
+  { repo: "sanity-io/agent-toolkit" },
+  { repo: "algolia/skills" },
+  { repo: "netlify/context-and-tools" },
+  { repo: "render-oss/skills" },
+  { repo: "railwayapp/railway-skills" },
+  { repo: "langchain-ai/langchain-skills", only: /^skills\/[^.]/ },
+  { repo: "livekit/agent-skills" },
+  { repo: "elevenlabs/skills", only: /^[^.]/ },
+  { repo: "tavily-ai/skills" },
+  { repo: "temporalio/skill-temporal-developer" },
+  { repo: "microsoft/playwright-cli", only: /^skills\// },
+  { repo: "cypress-io/ai-toolkit" },
+  { repo: "google-labs-code/stitch-skills" },
+  { repo: "vuejs-ai/skills", community: true },
+  { repo: "antfu/skills", person: true },
+  { repo: "addyosmani/agent-skills", person: true },
+  { repo: "addyosmani/web-quality-skills", person: true },
+  { repo: "mattpocock/skills", person: true, only: /^skills\/(engineering|productivity|misc)\// },
+  { repo: "coreyhaines31/marketingskills", person: true },
 ];
