@@ -12,6 +12,73 @@ export type Entry = { id: string; date: string; areas: Area[]; image?: string; d
 
 export const CHANGELOG: Entry[] = [
   {
+    id: "settings-and-reviews-fixes",
+    date: "2026-12-16",
+    areas: ["website"],
+    doc: {
+      en: {
+        title: "Settings open again, and reviews can be deleted",
+        summary: "Settings failed to open if you had signed in more than a day earlier. That and several related problems are fixed.",
+        changes: [
+          "Settings now open no matter how long ago you signed in. Before, the page showed an error once a sign-in was more than a day old.",
+          "Deleting your own review works. Before, the button did nothing.",
+          "Posting, editing or deleting a review or reply can no longer make the changelog, guide and topic pages fail to open.",
+          "The section menu in Settings, Docs, the makers page and the legal pages takes you to the section you pick and highlights its heading. On phones the menu stays at the top while you scroll.",
+          "The default tool in Settings now matches the install steps, and LM Studio is in the list.",
+          "README badges say “low” for a low risk signal instead of “info”.",
+        ],
+        steps: [{ text: "If Settings was already open, reload the page." }],
+        why: "Settings would not open while we were using the site ourselves. We then checked the other signed-in pages and fixed what we found.",
+        links: [["/account", "Settings"]],
+      },
+      ko: {
+        title: "설정이 다시 열리고, 후기를 지울 수 있어요",
+        summary: "로그인한 지 하루가 지나면 설정이 열리지 않던 문제와, 함께 찾은 문제들을 고쳤어요.",
+        changes: [
+          "로그인한 지 오래됐어도 설정이 열려요. 전에는 하루가 지나면 오류가 났어요.",
+          "내가 쓴 후기를 지울 수 있어요. 전에는 삭제를 눌러도 지워지지 않았어요.",
+          "후기나 답글을 쓰거나 고치거나 지울 때 변경 로그, 가이드, 주제별 페이지가 열리지 않을 수 있던 문제를 고쳤어요.",
+          "설정, 문서, 제작자용, 약관 페이지의 메뉴를 누르면 그 위치로 이동하고 제목이 잠깐 밝아져요. 휴대폰에서는 화면을 내려도 메뉴가 위에 남아 있어요.",
+          "설정의 기본 도구가 설치 화면과 같은 목록을 써요. LM Studio도 고를 수 있어요.",
+          "README 배지에서 낮은 위험 신호를 ‘info’가 아니라 ‘low’로 표시해요.",
+        ],
+        steps: [{ text: "설정을 열어 둔 상태였다면 페이지를 새로고침하세요." }],
+        why: "사이트를 직접 쓰다가 설정이 열리지 않는 것을 알았어요. 로그인한 뒤에 보이는 다른 화면도 확인해서 찾은 문제를 함께 고쳤어요.",
+        links: [["/account", "설정"]],
+      },
+      ja: {
+        title: "設定が再び開き、レビューも削除できます",
+        summary: "ログインから 1 日を過ぎると設定が開かなかった問題と、あわせて見つかった問題を直しました。",
+        changes: [
+          "ログインから時間がたっていても設定が開きます。以前は 1 日を過ぎるとエラーになっていました。",
+          "自分のレビューを削除できます。以前は削除を押しても消えませんでした。",
+          "レビューや返信を投稿、編集、削除したときに、変更履歴、ガイド、トピックのページが開かなくなることがある問題を直しました。",
+          "設定、ドキュメント、作者向けページ、規約ページのメニューを押すと、その場所へ移動し、見出しが少しの間明るくなります。スマートフォンでは、スクロールしてもメニューが上に残ります。",
+          "設定の既定のツールが、インストール画面と同じ一覧になりました。LM Studio も選べます。",
+          "README バッジで、低いリスクシグナルを「info」ではなく「low」と表示します。",
+        ],
+        steps: [{ text: "設定を開いたままの場合は、ページを再読み込みしてください。" }],
+        why: "自分たちでサイトを使っていて、設定が開かないことに気づきました。ログイン後のほかの画面も確認し、見つかった問題を直しました。",
+        links: [["/account", "設定"]],
+      },
+      zh: {
+        title: "设置可以正常打开，评价也能删除了",
+        summary: "修复了登录超过一天后无法打开设置的问题，以及同时发现的其他问题。",
+        changes: [
+          "无论登录了多久，设置都能打开。以前登录超过一天就会出错。",
+          "可以删除自己的评价了。以前点击删除没有效果。",
+          "修复了发布、修改或删除评价和回复时，更新日志、指南和主题页面可能无法打开的问题。",
+          "在设置、文档、开发者专区和条款页面中点击菜单，会跳到对应位置，标题会短暂高亮。在手机上向下滚动时，菜单会留在顶部。",
+          "设置中的默认工具与安装界面使用同一份列表，也可以选择 LM Studio。",
+          "README 徽章会把低风险信号显示为“low”，而不是“info”。",
+        ],
+        steps: [{ text: "如果设置页面一直开着，请刷新页面。" }],
+        why: "我们自己使用网站时发现设置打不开，于是又检查了登录后的其他页面，并一并修复了发现的问题。",
+        links: [["/account", "设置"]],
+      },
+    },
+  },
+  {
     id: "new-home-and-search",
     date: "2026-12-16",
     areas: ["website"],
