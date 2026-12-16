@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { authClient } from "@/lib/auth-client";
-import { LanguageSelect, useI18n } from "./i18n";
+import { useI18n } from "./i18n";
 import { ThemePicker } from "./theme";
 import { Icon as MIcon } from "@/app/material-icon";
 
@@ -54,10 +54,9 @@ export function ProfileMenu({ name, email, image, admin, maker = false }: { name
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
-        className={`press flex items-center gap-1.5 rounded-btn py-1 pl-1 pr-1.5 transition-colors hover:bg-surface ${open ? "bg-surface" : ""}`}
+        className={`press flex rounded-full ring-line transition-shadow hover:ring-4 ${open ? "ring-4" : ""}`}
       >
-        <Avatar name={name || email} image={image} size={28} />
-        <MIcon name="expandMore" size={18} className={`text-muted transition-transform ${open ? "rotate-180" : ""}`} />
+        <Avatar name={name || email} image={image} size={32} />
       </button>
       {open && (
         <div role="menu" className="fade-in absolute right-0 top-11 z-50 w-72 space-y-1 rounded-card border border-line bg-bg p-1.5 shadow-xl shadow-black/20">
@@ -92,15 +91,9 @@ export function ProfileMenu({ name, email, image, admin, maker = false }: { name
           )}
           <hr className="border-line" />
           {/* Label on the left, choice on the right, like the rows above: no outlined boxes inside the menu. */}
-          <div className="py-1 pl-3 pr-1.5 text-[14px] text-muted">
-            <div className="flex h-10 items-center justify-between gap-3">
-              {t.menu.theme}
-              <ThemePicker />
-            </div>
-            <div className="flex h-10 items-center justify-between gap-3">
-              {t.menu.language}
-              <LanguageSelect plain />
-            </div>
+          <div className="flex h-12 items-center justify-between gap-3 pl-3 pr-1.5 text-[14px] text-muted">
+            {t.menu.theme}
+            <ThemePicker />
           </div>
           <hr className="border-line" />
           <button
