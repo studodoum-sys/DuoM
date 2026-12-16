@@ -11,10 +11,18 @@ test("a person's browser is counted by address, 100 pages an hour", () => {
   assert.equal(tooManyPages(CHROME, "document", "2.2.2.2"), false);
 });
 
-test("programs share one count whatever address they use, and do not use up anyone else's", () => {
-  for (let i = 0; i < 100; i++) assert.equal(tooManyPages(i % 2 ? CHROME : "python-requests/2.32", null, `10.0.0.${i}`), false);
+test("programs under a browser's name share one count whatever address they use", () => {
+  for (let i = 0; i < 100; i++) assert.equal(tooManyPages(CHROME, null, `10.0.0.${i}`), false);
   assert.equal(tooManyPages(CHROME, null, "10.0.1.1"), true);
   assert.equal(tooManyPages(CHROME, "document", "10.0.0.1"), false);
   assert.equal(tooManyPages(OLD_SAFARI, null, "10.0.1.2"), false); // Safari before 16.4 sends no Sec-Fetch-Dest
-  assert.equal(tooManyPages("Mozilla/5.0 (compatible; Google-InspectionTool/1.0;) Chrome/158.0.0.0", null, "10.0.1.3"), false);
+});
+
+test("each named crawler has its own count; search engines and Claude have none", () => {
+  const some = "Mozilla/5.0 (compatible; SomeBot/1.0; +https://some.test/bot)";
+  for (let i = 0; i < 100; i++) assert.equal(tooManyPages(some, null, `10.1.0.${i}`), false);
+  assert.equal(tooManyPages(some, null, "10.1.1.1"), true);
+  assert.equal(tooManyPages("Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)", null, "10.1.1.1"), false);
+  for (const ua of ["Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)", "Mozilla/5.0 (compatible; Yeti/1.1; +https://naver.me/spd)", "Mozilla/5.0 (compatible; ClaudeBot/1.0; +claudebot@anthropic.com)", "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)"])
+    for (let i = 0; i < 150; i++) assert.equal(tooManyPages(ua, null, "10.1.2.1"), false);
 });

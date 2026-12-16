@@ -13,12 +13,15 @@ export function hit(id: string, limit: number, windowMs = 60_000) {
 }
 
 // Programs that walk the server pages one by one kept both free databases awake (2026-12-16: ~30 pages a minute under a
-// two-year-old Chrome's name). Counted per address; far above what a person opens in an hour. Every Chrome sends
-// Sec-Fetch-Dest, so a "Chrome" without it, or a script's own name, is a program: those share one count, whatever address
-// they come from. Crawlers that say who they are ("compatible; GoogleOther") are counted per address like people.
-// Search engines (lib/bot.ts) are let through before this.
+// two-year-old Chrome's name, and as many from a crawler nobody here asked for). 100 an hour is far above what a person
+// opens. Search engines and Claude are never limited: being found there is what the pages are for.
 const PAGES_PER_HOUR = 100;
+const WELCOME = /googlebot|googleother|google-|bingbot|yeti|daum|duckduckbot|applebot|claude/i;
 export function tooManyPages(ua: string, dest: string | null, ip: string) {
-  const program = dest === null && !ua.includes("compatible;") && (/\bChrome\//.test(ua) || !ua.startsWith("Mozilla/"));
-  return !hit(program ? "pages:programs" : `pages:${ip}`, PAGES_PER_HOUR, 3_600_000);
+  if (WELCOME.test(ua)) return false;
+  // A crawler or script that says its name: one count per name, whatever addresses it uses (link previews keep their own).
+  const named = /compatible;|bot|crawl|spider|\+https?:/i.test(ua) || !ua.startsWith("Mozilla/");
+  // Every real Chrome sends Sec-Fetch-Dest: a "Chrome" without it is a program, and all of those share one count.
+  const fake = dest === null && /\bChrome\//.test(ua);
+  return !hit(named ? `pages:ua:${ua.slice(0, 200)}` : fake ? "pages:programs" : `pages:${ip}`, PAGES_PER_HOUR, 3_600_000);
 }
