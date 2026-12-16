@@ -134,14 +134,15 @@ h1 { font-family: var(--font-display); }
 .full-bleed { margin-inline: calc(50% - 50vw); }
 html, body { overflow-x: clip; }
 :root { --header: 101px; } @media (min-width: 48rem) { :root { --header: 65px; } }
-/* The demo on the first screen (app/home-demo.tsx): steps set by script, movement by these transitions. */
-.demo-stage { height: calc(100svh - var(--header)); min-height: 720px; --row: 88px; --near: 1.02; --ease-cam: cubic-bezier(0.3, 0.8, 0.2, 1); }
+/* The demo on the first screen (app/home-demo.tsx): steps set by script, movement by these transitions.
+   --drop puts the card and its results together in the middle: half of (2.55 rows - 6px - the results' height). */
+.demo-stage { height: calc(100svh - var(--header)); min-height: 720px; --row: 88px; --drop: 24px; --near: 1.02; --ease-cam: cubic-bezier(0.3, 0.8, 0.2, 1); }
 .demo-view { bottom: 72px; }
 .demo-view[data-list="true"] { mask-image: linear-gradient(transparent 12px, #000 88px); } /* the four steps sit below */
-@media (min-width: 40rem) { .demo-stage { --row: 116px; } }
+@media (min-width: 40rem) { .demo-stage { --row: 116px; --drop: 30px; } }
 @media (min-width: 64rem) { .demo-stage { min-height: 620px; --near: 1.14; } }
-@media (min-width: 64rem) and (max-height: 720px) { .demo-stage { --row: 84px; --near: 1.05; } .demo-checks, .demo-wide { zoom: 0.8; } }
-@media (min-width: 64rem) and (min-height: 800px) { .demo-stage { --row: 138px; --near: 1.2; } }
+@media (min-width: 64rem) and (max-height: 720px), (min-width: 64rem) and (max-width: 80rem) and (max-height: 800px) { .demo-stage { --row: 84px; --drop: 12px; --near: 1.05; } .demo-checks, .demo-wide, .demo-card > * { zoom: 0.8; } }
+@media (min-width: 64rem) and (min-height: 860px) { .demo-stage { --row: 138px; --drop: 58px; --near: 1.2; } }
 .demo-scene { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; transition: opacity 450ms; }
 .demo-scene[data-show="true"] { opacity: 1; transition-delay: 200ms; }
 .demo-scene > * { grid-area: 1 / 1; }
@@ -149,7 +150,7 @@ html, body { overflow-x: clip; }
 .demo-card[data-chosen="true"] { border-color: rgb(255 255 255 / 0.55); }
 .demo-card[data-reading="true"]::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.2) 48%, #fff 50%, transparent 50.4%); animation: demo-sweep 1.3s linear infinite; }
 @keyframes demo-sweep { from { transform: translateX(-55%); } to { transform: translateX(55%); } }
-.demo-checks { width: min(840px, 100% - 80px); top: calc(50% - var(--row) * 0.7); }
+.demo-checks { width: min(840px, 100% - 80px); top: calc(50% - var(--row) * 0.7 + var(--drop)); }
 .demo-wide { width: min(900px, 100% - 48px); }
 .demo-cursor { filter: drop-shadow(0 4px 10px rgb(0 0 0 / 0.6)); }
 .demo-caret { display: inline-block; width: 0.55em; height: 1.1em; margin-left: 2px; vertical-align: -0.18em; background: var(--color-fg); }

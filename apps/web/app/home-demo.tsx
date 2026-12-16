@@ -60,7 +60,7 @@ export function HomeDemo({ text: d, findings, rows, pick }: { text: HomeText["de
                 data-reading={chosen && scene === 1 && beat < 4}
                 style={{
                   opacity: scene > 0 ? Number(chosen) : ([1, 0.4, 0.12][Math.abs(off)] ?? 0),
-                  transform: scene > 0 ? "translateY(calc(var(--row) * -1.35))" : `translateY(calc(var(--row) * ${off})) scale(${chosen ? (beat === 4 ? 1.01 : 1.05) : 1 - Math.abs(off) * 0.04})`,
+                  transform: scene > 0 ? "translateY(calc(var(--row) * -1.35 + var(--drop)))" : `translateY(calc(var(--row) * ${off})) scale(${chosen ? (beat === 4 ? 1.01 : 1.05) : 1 - Math.abs(off) * 0.04})`,
                 }}
               >
                 <ServerIcon icon={r.icon} name={r.name} title={r.title} size={64} />
@@ -102,7 +102,7 @@ export function HomeDemo({ text: d, findings, rows, pick }: { text: HomeText["de
 
         {/* 4: the servers already in a config file, checked one by one. */}
         <div className="demo-scene" {...show(scene === 3)}>
-          <div className="demo-wide demo-move origin-top-left" style={{ transform: on(3, 4) ? "scale(var(--near))" : "scale(1)" }}>
+          <div className="demo-wide demo-move" style={{ transform: on(3, 4) ? "scale(1.04)" : "scale(1)" }}>
             <p className="pb-4 font-mono text-[14px] text-muted sm:pb-6 sm:text-[18px]">~/.cursor/mcp.json</p>
             <ul>
               {FOUND.map(([name, what, level, shape], i) => (
