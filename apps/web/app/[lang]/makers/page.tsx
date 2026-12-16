@@ -25,8 +25,8 @@ export default async function MakersPage() {
     ["join", c.joinTitle],
   ];
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-10 pt-4 pb-10 lg:grid-cols-[220px_minmax(0,1fr)]">
-      <div className="lg:sticky lg:top-[89px] lg:self-start">
+    <div className="flex flex-col gap-10 pt-4 pb-10 lg:grid lg:grid-cols-[220px_minmax(0,1fr)]">
+      <div className="contents lg:block lg:sticky lg:top-[89px] lg:self-start">
         <DocsToc items={toc} />
       </div>
       <article className="max-w-3xl space-y-12">

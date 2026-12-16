@@ -54,7 +54,7 @@ function Row({ label, hint, children }: { label: string; hint?: string; children
 export default async function SettingsPage() {
   const t = await getT();
   return (
-    <div className="mx-auto grid max-w-[880px] grid-cols-[minmax(0,1fr)] gap-10 pt-4 lg:grid-cols-[200px_minmax(0,1fr)]">
+    <div className="mx-auto flex max-w-[880px] flex-col gap-10 pt-4 lg:grid lg:grid-cols-[200px_minmax(0,1fr)]">
       <h1 className="text-2xl font-semibold lg:col-span-2">{t.settings.h1}</h1>
       <Suspense fallback={<div className="h-96 lg:col-start-2" />}>
         <Body t={t} />
@@ -95,7 +95,7 @@ async function Body({ t }: { t: T }) {
   if (!session)
     return (
       <>
-        <div className="lg:sticky lg:top-[89px] lg:self-start">
+        <div className="contents lg:block lg:sticky lg:top-[89px] lg:self-start">
           <DocsToc items={[["preferences", t.settings.nav.preferences]]} />
         </div>
         <div className="space-y-12">
@@ -137,7 +137,7 @@ async function Body({ t }: { t: T }) {
 
   return (
     <>
-      <div className="lg:sticky lg:top-[89px] lg:self-start">
+      <div className="contents lg:block lg:sticky lg:top-[89px] lg:self-start">
         <DocsToc items={toc} />
       </div>
       <div className="min-w-0 space-y-12">

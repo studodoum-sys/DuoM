@@ -17,8 +17,8 @@ export async function generateMetadata() {
 export default async function Docs() {
   const d = CONTENT[await getLang()];
   return (
-    <div className="grid grid-cols-1 gap-10 pt-4 lg:grid-cols-[200px_1fr]">
-      <div className="lg:sticky lg:top-[89px] lg:self-start">
+    <div className="flex flex-col gap-10 pt-4 lg:grid lg:grid-cols-[200px_1fr]">
+      <div className="contents lg:block lg:sticky lg:top-[89px] lg:self-start">
         <DocsToc items={d.toc} />
       </div>
 
