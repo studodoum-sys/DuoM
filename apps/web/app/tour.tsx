@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Icon } from "@/app/material-icon";
 import { useEffect, useLayoutEffect, useState } from "react";
 import { useI18n } from "@/app/i18n";
 import { finishTour } from "./tour-actions";
@@ -62,7 +63,7 @@ export function Tour() {
                 setClient(c.id);
                 setAsking(false);
               }}
-              className="press h-10 rounded-lg bg-bg px-3 text-left text-[14px] hover:bg-line"
+              className="press btn btn-soft"
             >
               {c.label}
             </button>
@@ -96,8 +97,8 @@ export function Tour() {
       <div role="dialog" data-tour-dialog aria-label={steps[step].title} style={{ width: W, ...style }} className="fade-in fixed z-[61] rounded-xl border border-line bg-surface p-4 shadow-2xl">
         <div className="flex items-start justify-between gap-3">
           <h2 className="text-[15px] font-semibold">{steps[step].title}</h2>
-          <button onClick={done} aria-label={t.tour.close} className="text-[18px] leading-none text-muted hover:text-fg">
-            ×
+          <button onClick={done} aria-label={t.tour.close} className="-m-1 p-1 text-muted hover:text-fg">
+            <Icon name="close" size={18} />
           </button>
         </div>
         <p className="mt-2 text-[14px] leading-relaxed text-muted">{steps[step].body}</p>
@@ -106,16 +107,16 @@ export function Tour() {
             {step + 1}/{steps.length}
           </span>
           {step > 0 && (
-            <button onClick={() => setStep(step - 1)} className="press ml-auto h-8 rounded-lg border border-line px-3 text-[13px] text-muted hover:text-fg">
+            <button onClick={() => setStep(step - 1)} className="press btn btn-sm btn-quiet ml-auto">
               {t.tour.back}
             </button>
           )}
           {last ? (
-            <Link href="/account/keys" onClick={done} className={`press h-8 rounded-lg bg-accent px-3 text-[13px] font-medium leading-8 text-on-accent hover:opacity-90 ${step > 0 ? "" : "ml-auto"}`}>
+            <Link href="/account/keys" onClick={done} className={`press btn btn-sm btn-main ${step > 0 ? "" : "ml-auto"}`}>
               {t.tour.makeKey}
             </Link>
           ) : (
-            <button onClick={() => setStep(step + 1)} className={`press h-8 rounded-lg bg-accent px-3 text-[13px] font-medium text-on-accent hover:opacity-90 ${step > 0 ? "" : "ml-auto"}`}>
+            <button onClick={() => setStep(step + 1)} className={`press btn btn-sm btn-main ${step > 0 ? "" : "ml-auto"}`}>
               {t.tour.next}
             </button>
           )}

@@ -38,7 +38,7 @@ async function Keys() {
     return (
       <div className="rounded-card border border-line p-6">
         <p className="mb-4 text-muted">{t.keys.signInPrompt}</p>
-        <SignInLink next="/account/keys" label={t.nav.signIn} className="press inline-flex h-10 items-center rounded-full bg-accent px-5 font-semibold text-on-accent hover:opacity-90" />
+        <SignInLink next="/account/keys" label={t.nav.signIn} className="press btn btn-main" />
       </div>
     );
   const db = await getAccountsDb();

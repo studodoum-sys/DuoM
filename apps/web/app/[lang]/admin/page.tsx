@@ -98,7 +98,7 @@ async function Inbox() {
               <form action={setHidden}>
                 <input type="hidden" name="name" value={m.name} />
                 <input type="hidden" name="hide" value={m.hiddenAt ? "0" : "1"} />
-                <button className={`press rounded-lg px-3 py-1 text-[13px] ${m.hiddenAt ? "bg-surface" : "bg-sev-high/10 text-sev-high"}`}>{m.status === "pending" ? t.submit.approve : m.hiddenAt ? t.admin.unhide : t.admin.hideNow}</button>
+                <button className={`press btn btn-sm ${m.hiddenAt ? "btn-soft" : "btn-danger"}`}>{m.status === "pending" ? t.submit.approve : m.hiddenAt ? t.admin.unhide : t.admin.hideNow}</button>
               </form>
             </li>
           ))}
@@ -124,7 +124,7 @@ async function Inbox() {
                 <form action={setHidden}>
                   <input type="hidden" name="name" value={r.item} />
                   <input type="hidden" name="hide" value={state.get(r.item) ? "0" : "1"} />
-                  <button className={`press mt-1 rounded-full border px-3 py-1 text-[12px] ${state.get(r.item) ? "border-line text-muted hover:text-fg" : "border-sev-high/50 text-sev-high hover:bg-sev-high/10"}`}>
+                  <button className={`press btn btn-sm mt-1 ${state.get(r.item) ? "btn-soft" : "btn-danger"}`}>
                     {state.get(r.item) ? t.admin.unhide : t.admin.hideNow}
                   </button>
                 </form>
@@ -216,7 +216,7 @@ function MakerButton({ a, t }: { a: { id: string; role: string }; t: Awaited<Ret
     <form action={setMaker}>
       <input type="hidden" name="id" value={a.id} />
       <input type="hidden" name="maker" value={maker ? "0" : "1"} />
-      <button className={`press rounded-full border px-3 py-1 text-[12px] ${maker ? "border-line text-muted hover:text-fg" : "border-accent/50 text-accent hover:bg-accent/10"}`}>
+      <button className={"press btn btn-sm btn-soft"}>
         {maker ? t.admin.unmakeMaker : t.admin.makeMaker}
       </button>
     </form>

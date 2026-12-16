@@ -20,7 +20,7 @@ export function ScrollRow({ children, prev, next }: { children: ReactNode; prev:
   const btn = "absolute top-1/2 z-10 hidden size-9 -translate-y-1/2 place-items-center rounded-full border border-line bg-bg text-fg shadow-lg hover:bg-surface sm:grid";
   return (
     <div className="relative">
-      <div ref={ref} onScroll={measure} className="-mx-1 flex snap-x gap-3 overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div ref={ref} onScroll={measure} className="-mx-1 flex snap-x scroll-px-1 gap-3 overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {children}
       </div>
       {!edge.start && (

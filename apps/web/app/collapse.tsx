@@ -28,7 +28,7 @@ export function Collapse({ max = 600, children }: { max?: number; children: Reac
         {children}
       </div>
       {tall && (
-        <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="press mt-3 rounded-full border border-line px-4 py-1.5 text-[13px] hover:border-muted">
+        <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="press btn btn-sm btn-soft mt-3">
           {open ? t.item.readLess : t.item.readMore}
         </button>
       )}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { CLIENTS, isClient } from "@/lib/install-config";
+import { isClient } from "@/lib/install-config";
 
 // "My tool": the client the person installs into. Kept in localStorage so every page (list, card, detail) agrees,
 // and mirrored into the list URL (?client=) so a shared link opens with the same tool.
@@ -19,7 +19,7 @@ const subscribe = (cb: () => void) => {
 
 export function useClient(): string {
   const saved = useSyncExternalStore(subscribe, () => localStorage.getItem(KEY), () => null);
-  return saved && isClient(saved) ? saved : CLIENTS[0].id;
+  return saved && isClient(saved) ? saved : "claude-code";
 }
 
 export function setClient(id: string) {

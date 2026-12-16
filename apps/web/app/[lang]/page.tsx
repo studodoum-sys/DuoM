@@ -2,13 +2,12 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { isBot } from "@/lib/bot";
 import { Suspense } from "react";
-import { countServers, getItems, listServers, skillRows } from "@/lib/catalog";
+import { countServers, listServers, skillRows } from "@/lib/catalog";
 import { pickShelves } from "@/lib/skill-shelves";
 import { SkillShelves } from "@/app/skill-shelves";
-import { itemHref, listHref, parseParams } from "@/lib/catalog-params";
-import { STACKS } from "@/lib/content/stacks";
-import { CopyButton } from "@/app/code";
-import { duomAdd } from "@/lib/item-install";
+import { isLanding, listHref, parseParams } from "@/lib/catalog-params";
+import { Landing } from "@/app/home";
+import type { Dict } from "@/lib/i18n";
 import { getLang, getT } from "@/lib/i18n/server";
 import { langAlternates } from "@/lib/i18n/config";
 import { inLang } from "@/lib/translate-page";
@@ -22,8 +21,13 @@ import { OG_IMAGE } from "@/lib/site";
 
 // Each tab is its own page to a search engine. A filter or search points at its tab, so the copies don't compete.
 export async function generateMetadata({ searchParams }: PageProps<"/[lang]">) {
-  const [{ type }, lang, t] = await Promise.all([searchParams.then(parseParams), getLang(), getT()]);
-  if (type !== "skill" && type !== "stack" && type !== "rule") return { alternates: langAlternates("/", lang) };
+  const [sp, lang, t] = await Promise.all([searchParams, getLang(), getT()]);
+  if (isLanding(Object.keys(sp))) {
+    const { title, description } = t.meta;
+    return { title: { absolute: title }, description, openGraph: { title, description, images: [OG_IMAGE] }, alternates: langAlternates("/", lang) };
+  }
+  const { type } = parseParams(sp);
+  if (type !== "mcp" && type !== "skill" && type !== "stack" && type !== "rule") return { alternates: { canonical: "/" } };
   const { description, ...tab } = t.meta.tabs[type];
   const title = `${tab.title} · DuoM`; // the layout adds the name only to pages below this one
   return { title, description, openGraph: { title, description, images: [OG_IMAGE] }, alternates: langAlternates(`/?type=${type}`, lang) };
@@ -33,25 +37,46 @@ export default async function Home({ searchParams }: PageProps<"/[lang]">) {
   const t = await getT();
   return (
     <div className="space-y-6 pt-4">
-      <h1 className="sr-only">{t.catalog.heading}</h1>
       <Suspense fallback={<CatalogSkeleton label={t.common.loading} />}>
-        <Results searchParams={searchParams} />
+        <LandingOrList searchParams={searchParams} />
       </Suspense>
+      {/* Plain text as the fallback so it is in the first HTML: Google's OAuth brand review reads the home page for the app's purpose. */}
+      <Suspense fallback={<About t={t} />}>
+        <HomeAbout searchParams={searchParams} />
+      </Suspense>
+    </div>
+  );
+}
+
+// Under the home page only: below a list it read as one more search result.
+async function HomeAbout({ searchParams }: Pick<PageProps<"/[lang]">, "searchParams">) {
+  return isLanding(Object.keys(await searchParams)) ? <About t={await getT()} /> : null;
+}
+
+function About({ t }: { t: Dict }) {
+  return (
+    <section className="max-w-3xl space-y-2 border-t border-line pt-8 text-[14px] leading-relaxed text-muted">
+      <h2 className="text-[15px] font-semibold text-fg">{t.catalog.aboutTitle}</h2>
+      <p>{t.catalog.about}</p>
+      <p>
+        {t.catalog.aboutSignIn}{" "}
+        <Link href="/privacy" className="underline hover:text-fg">
+          {t.catalog.aboutPrivacy}
+        </Link>
+      </p>
+    </section>
+  );
+}
+
+async function LandingOrList({ searchParams }: Pick<PageProps<"/[lang]">, "searchParams">) {
+  if (isLanding(Object.keys(await searchParams))) return <Landing />;
+  return (
+    <>
+      <Results searchParams={searchParams} />
       <Suspense fallback={null}>
         <FirstVisit />
       </Suspense>
-      {/* Plain text outside Suspense so it is in the first HTML: Google's OAuth brand review reads the home page for the app's purpose. */}
-      <section className="max-w-3xl space-y-2 border-t border-line pt-8 text-[14px] leading-relaxed text-muted">
-        <h2 className="text-[15px] font-semibold text-fg">{t.catalog.aboutTitle}</h2>
-        <p>{t.catalog.about}</p>
-        <p>
-          {t.catalog.aboutSignIn}{" "}
-          <Link href="/privacy" className="underline hover:text-fg">
-            {t.catalog.aboutPrivacy}
-          </Link>
-        </p>
-      </section>
-    </div>
+    </>
   );
 }
 
@@ -60,20 +85,15 @@ async function Results({ searchParams }: Pick<PageProps<"/[lang]">, "searchParam
   await connection(); // DB rows build Date objects: render at request time
   const params = parseParams(await searchParams);
   const [{ rows: raw, hasMore }, total, lang, bot] = await Promise.all([listServers(params, 0), countServers(params), getLang(), isBot()]);
-  const home = listHref(params) === "/?"; // the plain home page only, not after a search or filter
-  const rows = home ? spreadOwners(await inLang(raw, lang, !bot)) : await inLang(raw, lang, !bot);
-  const starter = home ? await starterItems() : null;
+  const plain = listHref(params) === "/?type=mcp"; // the plain MCP tab only, not after a search or filter
+  const rows = plain ? spreadOwners(await inLang(raw, lang, !bot)) : await inLang(raw, lang, !bot);
   const shelves = listHref(params) === "/?type=skill" ? await skillShelves(lang, !bot) : null; // the plain skills tab only
+
+  const skills = params.type === "skill" ? pickShelves(await skillRows()) : null;
 
   return (
     <div className="space-y-6">
-      {home && (
-        <div className="rise mx-auto max-w-4xl pt-4 text-center sm:pt-10">
-          <h2 className="font-display text-balance text-[30px] font-semibold leading-[1.15] tracking-[-0.035em] sm:text-[42px]">{t.catalog.heroTitle}</h2>
-          <p className="mx-auto mt-3 max-w-2xl text-pretty text-[15px] leading-relaxed text-muted sm:text-[17px]">{t.catalog.heroSub}</p>
-        </div>
-      )}
-      <CatalogControls hero={home} starter={starter ? <StarterLine name={starter.name} title={t.starter.title} more={t.starter.more} /> : undefined} params={params} total={total} shelves={!!shelves} makers={params.type === "skill" ? pickShelves(await skillRows()).makers : undefined} />
+      <CatalogControls params={params} total={total} shelves={!!shelves} makers={skills?.makers} cats={skills?.chips.map((c) => c.id)} />
       {shelves && <SkillShelves {...shelves} />}
       {shelves && <h2 className="text-[15px] font-semibold">{t.catalog.shelfAll}</h2>}
       {rows.length === 0 ? (
@@ -96,35 +116,7 @@ async function skillShelves(lang: string, translate: boolean) {
   return { ...picked, popular: tr(picked.popular), cats: picked.cats.map((c) => ({ ...c, rows: tr(c.rows) })) };
 }
 
-// The starter stack in one line under the home search: what it is, its install command, and a link to its page.
-function StarterLine({ name, title, more }: { name: string; title: string; more: string }) {
-  const cmd = duomAdd(name);
-  return (
-    // Phones: the line and its link on top, the command under them. From sm up: one line.
-    <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-center gap-x-3 gap-y-2 text-[13px] text-muted">
-      <span>{title}</span>
-      <span className="order-last flex basis-full justify-center sm:order-none sm:basis-auto">
-        <span className="flex items-center gap-1 rounded-full bg-surface py-1 pl-3 pr-1">
-          <code className="font-mono text-[12px] text-fg">{cmd}</code>
-          <CopyButton text={cmd} />
-        </span>
-      </span>
-      <Link href={itemHref(name, "stack")} className="font-medium text-fg hover:underline">
-        {more}
-      </Link>
-    </div>
-  );
-}
-
-const STARTER = STACKS.find((s) => s.id === "starter")!;
-async function starterItems() {
-  const found = await getItems(["stack/starter", ...STARTER.members]);
-  if (!found.has("stack/starter")) return null; // content not seeded yet
-  const pick = (names: string[]) => names.flatMap((n) => (found.get(n) ? [found.get(n)!] : [])).map((r) => ({ name: r.name, title: r.title, icon: r.icon, type: r.type }));
-  return { name: "stack/starter", members: pick(STARTER.members) };
-}
-
-// The tour, once per account: right after signing up or the first sign-in with Google or GitHub.
+// The tour, once per account: on the first catalog page a new account opens (its steps point at the list).
 async function FirstVisit() {
   const session = await getSession();
   return session && !(session.user as { onboardedAt?: Date | null }).onboardedAt ? <Tour /> : null;

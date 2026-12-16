@@ -156,7 +156,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
         <ul>
           <li>열람·정정: {to("/account", "설정")}에서 이름을 바꾸고 로그인 기록을 볼 수 있어요.</li>
           <li>삭제(탈퇴): {to("/account", "설정")}에서 직접 계정을 삭제할 수 있어요.</li>
-          <li>제품 소식 메일 동의 철회: studio.mcp.duom@gmail.com 으로 알려 주세요.</li>
+          <li>제품 소식 메일 동의 철회: {to("/account", "설정")}에서 바로 끌 수 있어요.</li>
           <li>
             그 밖의 열람, 정정, 삭제, 처리 정지 요청: {to("/report", "신고 페이지")}에서 &quot;개인정보 요청&quot;을 골라
             보내 주세요. 10일 안에 답해요.
@@ -344,7 +344,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
         <ul>
           <li>See and correct: change your name and see your sessions in {to("/account", "Settings")}.</li>
           <li>Delete: delete your account yourself in {to("/account", "Settings")}.</li>
-          <li>Stop product news emails: write to studio.mcp.duom@gmail.com.</li>
+          <li>Stop product news emails: turn them off in {to("/account", "Settings")}.</li>
           <li>
             Anything else (a copy, corrections, deletion, stopping processing): choose &quot;Personal data request&quot; on the {to("/report", "report page")}. We reply within 10 days.
           </li>

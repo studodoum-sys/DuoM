@@ -29,14 +29,14 @@ export function useTheme() {
   return [theme, set] as const;
 }
 
-// The header's one-click switch between light and dark (the menu's picker also offers System).
+// The footer's one-click switch between light and dark (the menu's picker also offers System).
 export function ThemeToggle() {
   const [theme, setTheme] = useTheme();
   const { t } = useI18n();
   const dark = theme === "dark" || (theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
   const label = `${t.menu.theme}: ${t.theme[dark ? "light" : "dark"]}`;
   return (
-    <button type="button" onClick={() => setTheme(dark ? "light" : "dark")} aria-label={label} title={label} className="press grid size-9 place-items-center rounded-full text-muted hover:bg-surface hover:text-fg">
+    <button type="button" onClick={() => setTheme(dark ? "light" : "dark")} aria-label={label} title={label} className="press grid size-9 place-items-center rounded-btn text-muted hover:bg-surface hover:text-fg">
       <Icon name={dark ? "lightMode" : "darkMode"} size={20} />
     </button>
   );
@@ -47,7 +47,7 @@ export function ThemePicker({ className = "" }: { className?: string }) {
   const [theme, setTheme] = useTheme();
   const { t } = useI18n();
   return (
-    <div role="radiogroup" aria-label={t.menu.theme} className={`flex rounded-full border border-line p-0.5 ${className}`}>
+    <div role="radiogroup" aria-label={t.menu.theme} className={`flex rounded-btn bg-surface p-0.5 ${className}`}>
       {THEMES.map((id) => (
         <button
           key={id}
@@ -55,7 +55,7 @@ export function ThemePicker({ className = "" }: { className?: string }) {
           role="radio"
           aria-checked={theme === id}
           onClick={() => setTheme(id)}
-          className={`press flex-1 rounded-full px-3 py-1 text-[13px] ${theme === id ? "bg-surface text-fg" : "text-muted hover:text-fg"}`}
+          className={`press flex-1 whitespace-nowrap rounded-sm px-2.5 py-1 text-[13px] ${theme === id ? "bg-line text-fg" : "text-muted hover:text-fg"}`}
         >
           {t.theme[id]}
         </button>

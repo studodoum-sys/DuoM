@@ -9,7 +9,7 @@ export function Crumbs({ type, title, t }: { type: string; title: string; t: Dic
         DuoM
       </Link>
       <span aria-hidden>›</span>
-      <Link href={type === "mcp" ? "/" : `/?type=${type}`} className="hover:text-fg">
+      <Link href={`/?type=${type}`} className="hover:text-fg">
         {t.nav.types[type as keyof typeof t.nav.types] ?? type}
       </Link>
       <span aria-hidden>›</span>

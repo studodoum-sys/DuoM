@@ -12,6 +12,7 @@ import type { Dict } from "@/lib/i18n";
 import { domainVerified, popularityParts } from "@/lib/popularity-score";
 import { BundleButton } from "./bundle-button";
 import { useI18n } from "./i18n";
+import { Official } from "./official";
 import { Icon } from "@/app/material-icon";
 
 // GitHub's stock grey picture, stored for many makers by mistake (lib/icons.ts GITHUB_STOCK_AVATAR): shown as no icon.
@@ -27,7 +28,16 @@ export function ServerIcon({ icon, name, title, size = 40 }: { icon: string | nu
   if (icon && !broken && !icon.startsWith(STOCK))
     return (
       // eslint-disable-next-line @next/next/no-img-element
-      <img src={icon} alt="" style={box} loading="lazy" onError={() => setBroken(true)} className="shrink-0 rounded-[10px] border border-line bg-white object-contain" />
+      <img
+        src={icon}
+        alt=""
+        style={box}
+        loading="lazy"
+        // An image that failed before the page became interactive never calls onError.
+        ref={(el) => void (el?.complete && !el.naturalWidth && setBroken(true))}
+        onError={() => setBroken(true)}
+        className="shrink-0 rounded-[10px] border border-line bg-white object-contain"
+      />
     );
   let h = 0;
   for (const c of name) h = (h * 31 + c.charCodeAt(0)) >>> 0;
@@ -62,7 +72,7 @@ export function SignalBadge({ count, level, type = "mcp", kinds, codeRead }: { c
       </span>
     );
   const [color, shape, word] =
-    level === "high" ? ["text-sev-high", "⬣", t.card.high] : level === "medium" ? ["text-sev-medium", "▲", t.card.caution] : ["text-sev-low", "●", t.card.info];
+    level === "high" ? ["text-sev-high", "⬣", t.card.high] : level === "medium" ? ["text-sev-medium", "▲", t.card.caution] : ["text-sev-low", "●", level === "low" ? t.signals.severity.low : t.card.info];
   return (
     <span className={`font-medium ${color}`} title={fmt(t.card.riskTip, { n: count, level: t.signals.severity[level ?? "info"] ?? level ?? "" })}>
       {shape} {word} {count}
@@ -151,12 +161,7 @@ export function ServerCard({ s, sort, badge }: { s: CardRow; sort: string; badge
           </div>
           <div className="mt-1 flex min-w-0 items-center text-[12.5px] text-muted">
             <Maker s={s} t={t} />
-            {s.featured && s.type !== "stack" && (
-              <span title={t.card.officialTip} className="ml-1.5 flex shrink-0 items-center gap-0.5 font-medium text-fg/85">
-                <Icon name="verified" size={14} className="text-fg" />
-                {t.card.official}
-              </span>
-            )}
+            {s.featured && s.type !== "stack" && <Official t={t} className="ml-1.5 text-fg/85" />}
           </div>
         </div>
         {m.text && (

@@ -14,7 +14,7 @@ import { LanguageSelect } from "@/app/i18n";
 import { Avatar } from "@/app/profile-menu";
 import { ThemePicker } from "@/app/theme";
 import { DocsToc } from "../docs/toc";
-import { DefaultTool, DeleteAccount, NameForm, OtherSessions, PasswordForm } from "./settings-forms";
+import { DefaultTool, DeleteAccount, NameForm, NewsSwitch, OtherSessions, PasswordForm } from "./settings-forms";
 import { Icon } from "@/app/material-icon";
 
 export async function generateMetadata() {
@@ -25,7 +25,7 @@ export async function generateMetadata() {
 type T = Awaited<ReturnType<typeof getT>>;
 const TOOLS = Object.entries(CLIENT_TARGETS).map(([id, t]) => [id, t.label] as [string, string]);
 // Secondary action: the surface tone, no outline (AGENTS.md, Borders).
-const soft = "press inline-flex h-10 items-center rounded-lg bg-surface px-4 text-[14px] transition-colors hover:bg-line";
+const soft = "press btn btn-soft";
 
 // A settings group: a heading over one hairline, then rows held apart by space alone (no box around it).
 function Card({ id, title, desc, danger, children }: { id: string; title: string; desc?: string; danger?: boolean; children: ReactNode }) {
@@ -69,7 +69,7 @@ function Preferences({ t }: { t: T }) {
   return (
     <Card id="preferences" title={t.settings.nav.preferences} desc={t.settings.preferencesDesc}>
       <Row label={t.settings.language} hint={t.settings.languageHint}>
-        <LanguageSelect className="h-10 w-full max-w-xs rounded-lg px-3 text-[14px]" />
+        <LanguageSelect className="h-10 w-full max-w-xs rounded-field px-3 text-[14px]" />
       </Row>
       <Row label={t.settings.theme} hint={t.settings.themeHint}>
         <ThemePicker className="max-w-xs" />
@@ -103,7 +103,7 @@ async function Body({ t }: { t: T }) {
         <div className="space-y-12">
           <section className="flex flex-wrap items-center justify-between gap-4 rounded-card bg-surface px-5 py-4">
             <p className="text-muted">{t.settings.signInPrompt}</p>
-            <SignInLink next="/account" label={t.nav.signIn} className="press inline-flex h-10 items-center rounded-lg bg-accent px-4 text-[14px] font-medium text-on-accent hover:opacity-90" />
+            <SignInLink next="/account" label={t.nav.signIn} className="press btn btn-main" />
           </section>
           <Preferences t={t} />
         </div>
@@ -154,6 +154,9 @@ async function Body({ t }: { t: T }) {
           <Row label={t.settings.email} hint={t.settings.emailHint}>
             <p className="break-all py-2 text-[14px]">{u.email}</p>
           </Row>
+          <Row label={t.settings.news} hint={t.settings.newsHint}>
+            <NewsSwitch on={!!(u as { marketingOptIn?: boolean | null }).marketingOptIn} />
+          </Row>
           {mine.length > 0 && (
             <Row label={t.settings.myServers} hint={t.settings.myServersHint}>
               <ul className="space-y-1.5 py-2 text-[14px]">
@@ -199,7 +202,8 @@ async function Body({ t }: { t: T }) {
           <div className="flex flex-wrap items-center justify-between gap-3 py-4">
             <p>{fmt(t.settings.keysActive, { n: keyCount })}</p>
             <Link href="/account/keys" className={soft}>
-              {t.settings.manageKeys} →
+              {t.settings.manageKeys}
+              <Icon name="arrowForward" size={16} />
             </Link>
           </div>
         </Card>

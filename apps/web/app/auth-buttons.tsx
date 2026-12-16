@@ -33,9 +33,9 @@ async function guarded(run: () => Promise<unknown>, fail: () => void) {
   }
 }
 
-const input = "h-11 w-full rounded-xl border border-line bg-bg px-4 text-[15px] text-fg placeholder:text-muted focus:border-fg/60 focus:outline-none";
-const primary = "press h-11 w-full rounded-full bg-fg text-[15px] font-medium text-bg hover:bg-fg/90 disabled:opacity-50";
-const secondary = "press h-11 w-full rounded-full border border-line text-[15px] hover:bg-surface disabled:opacity-50";
+const input = "h-11 w-full rounded-field border border-line bg-bg px-4 text-[15px] text-fg placeholder:text-muted focus:border-fg/60 focus:outline-none";
+const primary = "press btn btn-lg btn-main w-full";
+const secondary = "press h-11 w-full rounded-btn border border-line text-[15px] hover:bg-surface disabled:opacity-50";
 
 // Sign-in (/sign-in) and sign-up (/sign-up), one column: the email first, then the next step. Sign-in asks for the
 // password; sign-up asks for a password, the consents and Cloudflare's human check, then the 6-digit code mailed to the
@@ -55,9 +55,9 @@ function Eye({ open }: { open: boolean }) {
   );
 }
 
-const field = "h-11 w-full rounded-lg border border-line bg-bg px-3.5 text-[15px] text-fg placeholder:text-muted/70 focus:border-accent focus:outline-none aria-[invalid=true]:border-sev-high";
-const go = "press h-11 w-full rounded-lg bg-accent text-[15px] font-medium text-on-accent hover:opacity-90 disabled:opacity-50";
-const tile = "press flex h-[88px] flex-col items-center justify-center gap-2 rounded-lg border border-line text-[15px] hover:bg-surface disabled:opacity-50";
+const field = "h-11 w-full rounded-field border border-line bg-bg px-3.5 text-[15px] text-fg placeholder:text-muted/70 focus:border-accent focus:outline-none aria-[invalid=true]:border-sev-high";
+const go = "press btn btn-lg btn-main w-full";
+const tile = "press btn btn-lg btn-soft gap-2.5";
 
 export function SignInForm({ github, google, mail, next, kind, turnstile }: { github: boolean; google: boolean; mail: boolean; next: string; kind: "in" | "up"; turnstile?: string }) {
   const router = useRouter();

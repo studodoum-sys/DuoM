@@ -45,7 +45,10 @@ export function Checker() {
     setBusy(true);
     const checked = await checkServers(servers, pasted === EXAMPLE ? "example" : "web").finally(() => setBusy(false));
     setResults(checked.sort((a, b) => worst(b) - worst(a)));
-    requestAnimationFrame(() => heading.current?.focus());
+    requestAnimationFrame(() => {
+      heading.current?.focus({ preventScroll: true });
+      heading.current?.scrollIntoView({ block: "start" }); // the results open under a tall form: without this, nothing seems to happen
+    });
   }
 
   const high = results?.filter((r) => worst(r) === RANK.high).length ?? 0;
@@ -78,7 +81,7 @@ export function Checker() {
           {error || c.privacy}
         </p>
         <div className="mt-5 flex flex-wrap items-center gap-2">
-          <button disabled={busy} className="press inline-flex h-11 items-center rounded-full bg-accent px-6 text-[15px] font-semibold text-on-accent hover:opacity-90 disabled:opacity-60">
+          <button disabled={busy} className="press btn btn-lg btn-main">
             {busy ? c.busy : c.go}
           </button>
           <button
@@ -88,7 +91,7 @@ export function Checker() {
               setText(EXAMPLE);
               void run(EXAMPLE);
             }}
-            className="press h-11 rounded-full px-4 text-[14px] text-muted hover:bg-surface hover:text-fg"
+            className="press btn btn-lg btn-quiet"
           >
             {c.example}
           </button>
@@ -97,7 +100,7 @@ export function Checker() {
 
       {results && (
         <section className="fade-in mt-14">
-          <h2 ref={heading} tabIndex={-1} className="text-xl font-semibold outline-none">
+          <h2 ref={heading} tabIndex={-1} className="scroll-mt-32 text-xl font-semibold outline-none">
             {high ? fmt(c.foundHigh, { n: results.length, high }) : fmt(c.foundNone, { n: results.length })}
           </h2>
           {notLooked > 0 && <p className="mt-1 text-[14px] text-muted">{fmt(c.notLooked, { n: notLooked })}</p>}

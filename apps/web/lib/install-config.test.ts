@@ -35,13 +35,22 @@ test("skips non-stdio packages, pins versions, leaves out optional env", () => {
 
 test("commands per client", () => {
   const k = configKey(s);
-  assert.equal(k, "mcp");
-  assert.equal(command("claude-code", k, npm), "claude mcp add mcp -e GHCARD_API_KEY= -- npx -y @ghcardhq/ghcard@0.2.0 mcp");
-  assert.equal(command("claude-code", k, remote), "claude mcp add --transport http mcp https://githubcard.com/mcp --header 'Authorization: '");
-  assert.equal(command("grok", k, npm), "grok mcp add mcp -e GHCARD_API_KEY= -- npx -y @ghcardhq/ghcard@0.2.0 mcp");
-  assert.equal(command("codex", k, npm), "codex mcp add mcp --env GHCARD_API_KEY= -- npx -y @ghcardhq/ghcard@0.2.0 mcp");
+  assert.equal(k, "githubcard");
+  assert.equal(command("claude-code", k, npm), "claude mcp add githubcard -e GHCARD_API_KEY= -- npx -y @ghcardhq/ghcard@0.2.0 mcp");
+  assert.equal(command("claude-code", k, remote), "claude mcp add --transport http githubcard https://githubcard.com/mcp --header 'Authorization: '");
+  assert.equal(command("grok", k, npm), "grok mcp add githubcard -e GHCARD_API_KEY= -- npx -y @ghcardhq/ghcard@0.2.0 mcp");
+  assert.equal(command("codex", k, npm), "codex mcp add githubcard --env GHCARD_API_KEY= -- npx -y @ghcardhq/ghcard@0.2.0 mcp");
   assert.equal(command("codex", k, remote), null, "codex CLI cannot set headers");
   assert.equal(command("cursor", k, npm), null);
+});
+
+test("a server called just mcp takes its maker's name", () => {
+  const key = (name: string) => configKey({ ...s, name });
+  assert.equal(key("com.notion/mcp"), "notion");
+  assert.equal(key("com.slack/mcp"), "slack");
+  assert.equal(key("com.figma.mcp/mcp"), "figma");
+  assert.equal(key("io.github.someone/mcp-server"), "someone");
+  assert.equal(key("io.github.microsoft/playwright-mcp"), "playwright-mcp");
 });
 
 test("snippets per client", () => {

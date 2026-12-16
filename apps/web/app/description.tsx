@@ -4,7 +4,7 @@ import type { Dict } from "@/lib/i18n";
 export function Description({ s, t }: { s: { description: string; original?: string }; t: Dict }) {
   return (
     <div className="max-w-3xl space-y-1">
-      <p className="text-[15px]">{s.description}</p>
+      <p className="text-pretty text-[17px] leading-relaxed">{s.description}</p>
       {s.original && (
         <details className="text-[12px] text-muted">
           <summary className="cursor-pointer select-none hover:text-fg">{t.item.machineTranslated}</summary>

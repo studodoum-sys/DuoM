@@ -24,13 +24,7 @@ export default async function Docs() {
 
       <article className="max-w-3xl space-y-12 text-[15px] leading-7">
         <header className="space-y-2">
-          <h1>
-            <span className="sr-only">{d.title}</span>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/duom-docs-white.png" alt="" width={879} height={120} className="logo-dark h-8 w-auto sm:h-10" />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/duom-docs-black.png" alt="" width={879} height={120} className="logo-light hidden h-8 w-auto sm:h-10" />
-          </h1>
+          <h1 className="text-[32px] font-semibold leading-tight tracking-[-0.04em] sm:text-[40px]">Docs</h1>
           <Muted>{d.intro}</Muted>
         </header>
         {d.body}

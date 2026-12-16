@@ -3,7 +3,6 @@ import { Block, C, CLIENT_IDS, H3, McpClientsTable, Muted, NPX, RuleFilesTable, 
 import { Video } from "../video";
 
 export const ko: DocsContent = {
-  title: "DuoM 문서",
   intro:
     "DuoM은 코딩 에이전트용 MCP 서버, 스킬, 규칙, 미리 구성된 스택을 찾아 위험 요소를 검사하고, 쓰는 도구에 명령 한 줄로 설치해 줘요. 웹사이트, CLI, REST API, MCP 어디서 쓰든 똑같이 동작해요.",
   toc: [
@@ -112,7 +111,7 @@ export const ko: DocsContent = {
           <li>다른 사람이 쓴 글(이슈, 웹페이지, 메일)을 읽는 도구와 쓰기 도구가 함께 있으면, 그 글 속 지시를 에이전트가 따를 위험(프롬프트 인젝션)이 있어요. DuoM은 이런 조합을 <a href="#risk" className="underline">위험 신호</a>로 보여 줘요.</li>
         </ul>
         <Muted>
-          <Link href="/" className="text-fg underline">MCP 서버 목록 보기 →</Link>
+          <Link href="/?type=mcp" className="text-fg underline">MCP 서버 목록 보기 →</Link>
         </Muted>
       </Section>
 

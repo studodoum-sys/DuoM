@@ -25,7 +25,7 @@ export function NoteEditor({ name, note }: { name: string; note: string | null }
         />
         <p>{fmt(t.maker.noteHint, { n: NOTE_MAX })}</p>
         <div className="flex items-center gap-3">
-          <button className="rounded-full border border-line px-3 py-1 hover:border-muted hover:text-fg">{saving ? t.maker.saving : t.maker.save}</button>
+          <button className="press btn btn-sm btn-soft">{saving ? t.maker.saving : t.maker.save}</button>
           {(st.error ?? st.ok) && <span className={st.error ? "text-sev-high" : "text-fg"}>{st.error ?? st.ok}</span>}
         </div>
       </form>

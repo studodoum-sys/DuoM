@@ -13,7 +13,7 @@ export function IconEditor({ name, uploaded }: { name: string; uploaded: boolean
     <div className="flex flex-wrap items-center gap-3 text-[13px] text-muted">
       <form action={upload} className="flex items-center gap-2">
         <input type="hidden" name="name" value={name} />
-        <label className="cursor-pointer rounded-full border border-line px-3 py-1 hover:border-muted hover:text-fg">
+        <label className="cursor-pointer rounded-btn border border-line px-3 py-1 hover:border-muted hover:text-fg">
           {uploading ? t.icon.uploading : t.icon.upload}
           <input
             type="file"

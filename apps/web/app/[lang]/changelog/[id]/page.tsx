@@ -56,7 +56,7 @@ export default async function ChangelogEntry({ params }: PageProps<"/[lang]/chan
           <ul className="flex flex-wrap gap-1.5">
             {e.areas.map((a) => (
               <li key={a}>
-                <Link href={`/changelog?area=${a}`} className="rounded-full border border-line px-2.5 py-0.5 text-[12px] transition-colors hover:border-muted hover:text-fg">
+                <Link href={`/changelog?area=${a}`} className="press chip h-6 px-2.5 text-[12px]">
                   {c.areas[a]}
                 </Link>
               </li>
@@ -117,7 +117,7 @@ export default async function ChangelogEntry({ params }: PageProps<"/[lang]/chan
           <ul className="mt-4 flex flex-wrap gap-2">
             {d.links.map(([href, label]) => (
               <li key={href}>
-                <Link href={href} className="press inline-flex h-10 items-center gap-1.5 rounded-full border border-line px-4 text-[14px] font-medium transition-colors hover:border-fg">
+                <Link href={href} className="press btn btn-soft">
                   {label}
                   <Icon name="arrowForward" size={16} />
                 </Link>
@@ -129,7 +129,7 @@ export default async function ChangelogEntry({ params }: PageProps<"/[lang]/chan
 
       <nav className="mt-16 grid gap-3 border-t border-line pt-8 sm:grid-cols-2">
         {newer ? (
-          <Link href={`/changelog/${newer.id}`} className="group rounded-card border border-line p-4 transition-colors hover:border-muted">
+          <Link href={`/changelog/${newer.id}`} className="group rounded-card bg-surface p-4 transition-colors hover:bg-line">
             <span className="flex items-center gap-1 text-[12px] text-muted">
               <Icon name="arrowBack" size={14} />
               {c.newer}
@@ -140,7 +140,7 @@ export default async function ChangelogEntry({ params }: PageProps<"/[lang]/chan
           <span className="hidden sm:block" />
         )}
         {older && (
-          <Link href={`/changelog/${older.id}`} className="group rounded-card border border-line p-4 text-right transition-colors hover:border-muted">
+          <Link href={`/changelog/${older.id}`} className="group rounded-card bg-surface p-4 text-right transition-colors hover:bg-line">
             <span className="flex items-center justify-end gap-1 text-[12px] text-muted">
               {c.older}
               <Icon name="arrowForward" size={14} />

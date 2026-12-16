@@ -42,7 +42,7 @@ export function Code({ text, label, beforeCopy, wrap = false }: { text: string; 
   // No label: no header bar, the copy button sits in the corner and long lines keep clear of it.
   if (!label)
     return (
-      <div className="relative rounded-card border border-line bg-bg">
+      <div className="code-box relative rounded-card border border-line bg-bg">
         <pre ref={ref} className={`${pre} pr-24`}>
           {text}
         </pre>
@@ -50,7 +50,7 @@ export function Code({ text, label, beforeCopy, wrap = false }: { text: string; 
       </div>
     );
   return (
-    <div className="overflow-hidden rounded-card border border-line bg-bg">
+    <div className="code-box overflow-hidden rounded-card border border-line bg-bg">
       <div className="flex items-center justify-between gap-3 border-b border-line py-1 pl-3 pr-1 text-[12px] text-muted">
         <span className="truncate">{label}</span>
         <CopyButton text={text} target={ref} beforeCopy={beforeCopy} />

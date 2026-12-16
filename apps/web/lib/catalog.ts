@@ -6,10 +6,11 @@ import { OG_IMAGE } from "./site";
 import { DEFAULT_LOCALE, fmt, hasLocale, localePath } from "./i18n/config";
 import { getDict } from "./i18n";
 import { inLang } from "./translate-page";
-import { items, type ItemType } from "@/db/schema";
+import { items, translations, type ItemType } from "@/db/schema";
 import { itemHref, RUNS, type ListParams } from "./catalog-params";
 import { installOptions } from "./install-config";
 import { TESTY_SQL } from "./derive";
+import { searchPhrase, searchWords } from "./search-words";
 import { pickTopic, TOPICS, wordPattern } from "./topics";
 import { ruleInstall, skillInstall } from "./item-install";
 
@@ -21,8 +22,21 @@ const searchName = sql`regexp_replace(${items.name}, '^io[.]github[.]', '')`;
 const searchText = sql`(${items.title} || ' ' || ${searchName} || ' ' || ${items.description})`;
 const likeOf = (q: string) => `%${q.replace(/[\\%_]/g, "\\$&")}%`;
 
+// Every word must be there, in any order. A word not in Latin letters is also looked for in the translated descriptions
+// (documents, stored as "doc:...", are left out).
+const matches = (q: string) =>
+  and(
+    ...searchWords(q).map(({ text, english }) =>
+      or(
+        sql`${searchText} ILIKE ${likeOf(english ?? text)}`,
+        /[^\x00-\x7f]/.test(text)
+          ? sql`${items.name} in (select ${translations.name} from ${translations} where ${translations.name} not like 'doc:%' and ${translations.text} ILIKE ${likeOf(text)})`
+          : undefined,
+      ),
+    ),
+  );
+
 function where(p: ListParams) {
-  const like = likeOf(p.q);
   const run = RUNS.find((r) => r.id === p.run);
   return and(
     eq(items.status, "active"),
@@ -31,7 +45,7 @@ function where(p: ListParams) {
     // The quality bar keeps browsing clean; a search looks through everything (a remote server with no public repo is still findable).
     // A search still hides test-looking entries ("Enrich Probe (test entry)") unless "show all" is on.
     p.all ? undefined : p.q ? sql`not (lower(${items.name} || ' ' || coalesce(${items.title}, '')) ~ ${TESTY_SQL})` : eq(items.listed, true),
-    p.q ? sql`${searchText} ILIKE ${like}` : undefined,
+    p.q ? matches(p.q) : undefined,
     run ? arrayContains(items.kinds, [run.raw]) : undefined,
     p.cat ? eq(items.category, p.cat) : undefined,
     p.by ? eq(items.ownerName, p.by) : undefined,
@@ -51,17 +65,19 @@ const ORDER: Record<string, SQL[]> = {
   new: [desc(items.firstSeenAt), asc(items.name)],
 };
 
-// With a query: the exact title, then titles that start with it, then it anywhere in the title or name, then description-only
+// With a query: the company's own MCP server ("notion" listed a stranger's server with 6 stars first), the exact title, then titles that start with it, then it anywhere in the title or name, then description-only
 // matches. Without the "starts with" step, "postgres" listed a dozen "Oracle To Postgres ..." skills before any Postgres server.
-const order = (p: ListParams) =>
-  p.q
-    ? [
-        sql`case when lower(${items.title}) = lower(${p.q}) then 0
-          when ${items.title} ILIKE ${likeOf(p.q).slice(1)} then 1
-          when ${items.title} ILIKE ${likeOf(p.q)} or ${searchName} ILIKE ${likeOf(p.q)} then 2 else 3 end`,
-        ...ORDER[p.sort],
-      ]
-    : ORDER[p.sort];
+const order = (p: ListParams) => {
+  if (!p.q) return ORDER[p.sort];
+  const q = searchPhrase(p.q);
+  return [
+    sql`case when ${items.featured} and ${items.type} = 'mcp' and ${items.title} ILIKE ${likeOf(q).slice(1)} then 0
+      when lower(${items.title}) = lower(${q}) then 1
+      when ${items.title} ILIKE ${likeOf(q).slice(1)} then 2
+      when ${items.title} ILIKE ${likeOf(q)} or ${searchName} ILIKE ${likeOf(q)} then 3 else 4 end`,
+    ...ORDER[p.sort],
+  ];
+};
 
 // List and count change only when a job runs (sync, icons, popularity, content import), and counting tens of
 // thousands of rows is the slow part of a click, so both are cached. Jobs call revalidateCatalog().
@@ -266,6 +282,32 @@ export async function getItems(names: string[]) {
   const db = await getDb();
   const rows = await db.select().from(items).where(and(inArray(items.name, names), isNull(items.hiddenAt)));
   return new Map(rows.map((r) => [r.name, r]));
+}
+
+// What the home page draws besides the list: the servers in its example, one real stack, one real rule, and how many
+// listed servers carry each risk level.
+const HOME_TOOLS = ["io.github.getsentry/sentry-mcp", "io.github.github/github-mcp-server", "app.linear/linear", "com.slack/mcp"];
+export async function homePicks() {
+  "use cache";
+  cacheTag(CATALOG_TAG);
+  cacheLife("days");
+  const db = await getDb();
+  const [picked, risk] = await Promise.all([
+    getItems([...HOME_TOOLS, "stack/nextjs-vercel", "rule/react"]),
+    db.select({ level: items.signalLevel, n: count() }).from(items).where(where({ q: "", type: "mcp", run: "", cat: "", sort: "popular", all: false })).groupBy(items.signalLevel),
+  ]);
+  const stack = picked.get("stack/nextjs-vercel");
+  const rule = picked.get("rule/react")?.content;
+  const names = stack?.content?.kind === "stack" ? stack.content.members : [];
+  const found = await getItems(names);
+  const small = (from: typeof picked, list: string[]) => list.flatMap((n) => from.get(n) ?? []).map((r) => ({ name: r.name, type: r.type, title: r.title, icon: r.icon }));
+  const level = (l: string) => risk.find((r) => r.level === l)?.n ?? 0;
+  return {
+    tools: small(picked, HOME_TOOLS),
+    stack: { title: stack?.title ?? "", members: small(found, names) },
+    rule: rule?.kind === "rule" ? rule.body : "",
+    risk: { total: risk.reduce((a, r) => a + r.n, 0), high: level("high"), medium: level("medium"), low: level("low") },
+  };
 }
 
 // Everything needed to install one item for one client: the REST install endpoint, the MCP tool and the CLI all use this.

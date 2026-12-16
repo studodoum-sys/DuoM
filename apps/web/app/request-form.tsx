@@ -78,7 +78,7 @@ export function RequestForm({ kind, item, email, placeholder, done }: { kind: "w
           {r.privacyLink}
         </Link>
       </p>
-      <button disabled={pending} className="press h-11 rounded-full bg-accent px-6 text-[15px] font-semibold text-on-accent hover:opacity-90 disabled:opacity-50">
+      <button disabled={pending} className="press btn btn-lg btn-main">
         {pending ? r.sending : r.send}
       </button>
     </form>

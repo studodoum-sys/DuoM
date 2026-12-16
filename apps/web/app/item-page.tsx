@@ -15,6 +15,8 @@ import { docInLang, inLang } from "@/lib/translate-page";
 import { TranslatedDoc } from "./translated-doc";
 import { Description } from "@/app/description";
 import { ItemInstall } from "./item-install";
+import { Official } from "./official";
+import { RiskLine } from "./risk-line";
 import { ServerIcon, SignalBadge } from "./server-card";
 import { STARTER_SERVICES } from "@/lib/content/stacks";
 import { byline } from "@/lib/byline";
@@ -60,28 +62,52 @@ export async function ItemDetail({ name: pending }: { name: Promise<string> }) {
   return (
     <article className="fade-in space-y-6 pt-4">
       <Crumbs type={s.type} title={s.title} t={t} />
-      {c?.kind !== "skill" && (
-      <header className="space-y-3 border-b border-line pb-6">
-        <div className="flex items-start gap-4">
-          <ServerIcon icon={s.icon} name={s.name} title={s.title} size={64} />
-          <div className="min-w-0 flex-1 space-y-1">
+      {c?.kind === "skill" ? (
+        <header className="space-y-5 pb-4">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-4">
+            <ServerIcon icon={s.icon} name={s.name} title={s.title} size={72} />
+            <div className="min-w-0 flex-1 space-y-1.5">
+              <h1 className="text-balance text-[26px] font-semibold leading-tight sm:text-[34px]">{s.title}</h1>
+              <p className="flex flex-wrap items-center gap-x-3 text-muted">
+                {byline(t, s)}
+                {s.featured && <Official t={t} className="text-fg" />}
+              </p>
+            </div>
+          </div>
+          {lead === s.description ? (
+            <Description s={s} t={t} />
+          ) : (
+            <div className="max-w-3xl space-y-2">
+              <p className="text-pretty text-[17px] leading-relaxed">{lead}</p>
+              {/* SKILL.md descriptions are written for the agent ("Use when ..."): the full text stays one click away. */}
+              <details className="text-[13px] text-muted">
+                <summary className="cursor-pointer select-none hover:text-fg">{t.item.agentDesc}</summary>
+                <div className="mt-2 text-fg">
+                  <Description s={s} t={t} />
+                </div>
+              </details>
+            </div>
+          )}
+        </header>
+      ) : (
+      <header className="space-y-5 pb-4">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-4">
+          <ServerIcon icon={s.icon} name={s.name} title={s.title} size={72} />
+          <div className="min-w-0 flex-1 space-y-1.5">
             <div className="flex items-baseline justify-between gap-4">
-              <h1 className="flex items-center gap-2 text-2xl font-semibold">
+              <h1 className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[26px] font-semibold leading-tight sm:text-[34px]">
                 {s.title}
                 <span className="rounded border border-line px-1.5 text-[12px] font-normal leading-5 text-muted">{t.card.types[s.type]}</span>
               </h1>
             </div>
             <div className="flex flex-wrap items-center gap-x-3 text-muted">
               <span>{byline(t, s)}</span>
-              <span>{fmt(t.item.installsValue, { n: num(s.duomInstalls, lang) })}</span>
+              {s.duomInstalls > 0 && <span>{fmt(t.item.installsValue, { n: num(s.duomInstalls, lang) })}</span>}
               {repo && (
                 <a href={repo} {...ext} className="hover:text-fg">
                   {t.item.repository}
                 </a>
               )}
-              <a href={`/report?item=${encodeURIComponent(s.name)}`} className="hover:text-fg">
-                {t.item.report}
-              </a>
             </div>
           </div>
         </div>
@@ -94,41 +120,21 @@ export async function ItemDetail({ name: pending }: { name: Promise<string> }) {
           {c?.kind === "stack" && <span>{fmt(t.item.items, { n: c.members.length })}</span>}
           <span>{fmt(t.item.updated, { ago: ago(s.registryUpdatedAt, lang) })}</span>
           <span className="font-mono">{s.name}</span>
+          <a href={`/report?item=${encodeURIComponent(s.name)}`} className="hover:text-fg">
+            {t.item.report}
+          </a>
         </div>
       </header>
       )}
 
-      <div className="grid gap-6 md:grid-cols-[1fr_280px]">
+      <div className="grid gap-x-14 gap-y-10 md:grid-cols-[minmax(0,1fr)_280px] md:grid-rows-[auto_1fr] lg:grid-cols-[minmax(0,1fr)_344px]">
         <section className="min-w-0 space-y-3">
-          {c?.kind === "skill" && (
-            <header className="space-y-3 pb-6">
-              <div className="flex items-center gap-4">
-                <ServerIcon icon={s.icon} name={s.name} title={s.title} size={64} />
-                <div className="min-w-0 space-y-1">
-                  <h1 className="text-2xl font-semibold">{s.title}</h1>
-                  <p className="text-muted">{byline(t, s)}</p>
-                </div>
-              </div>
-              {lead === s.description ? (
-                <Description s={s} t={t} />
-              ) : (
-                <>
-                  <p className="max-w-3xl text-[15px]">{lead}</p>
-                  {/* SKILL.md descriptions are written for the agent ("Use when ..."): the full text stays one click away. */}
-                  <details className="max-w-3xl text-[13px] text-muted">
-                    <summary className="cursor-pointer select-none hover:text-fg">{t.item.agentDesc}</summary>
-                    <div className="mt-2 text-fg">
-                      <Description s={s} t={t} />
-                    </div>
-                  </details>
-                </>
-              )}
-            </header>
-          )}
-          {/* Phones: signals before install, as on server pages. */}
-          <div className="pb-5 md:hidden [&>div:first-child]:border-t-0 [&>div:first-child]:pt-0"><SignalsPanel signals={s.signals} count={s.signalCount} level={s.signalLevel} type={type} note={NOTE[type]} /></div>
-          <h2 className="text-[15px] font-semibold">{t.item.install}</h2>
+          {/* Phones: one line of risk before install, the details right after it, as on server pages. */}
+          <RiskLine count={s.signalCount} level={s.signalLevel} type={type} label={t.signals.title} />
+          <h2 className="text-[20px] font-semibold">{t.item.install}</h2>
           <ItemInstall name={s.name} type={type} highSignals={highSignals} ruleBody={c?.kind === "rule" ? c.body : undefined} sourceUrl={source} />
+          <BundleButton item={{ name: s.name, title: s.title, type: s.type, level: s.signalLevel }} />
+          <div id="risk" className="scroll-mt-32 pt-10 md:hidden [&>div:first-child]:border-t-0 [&>div:first-child]:pt-0"><SignalsPanel signals={s.signals} count={s.signalCount} level={s.signalLevel} type={type} note={NOTE[type]} /></div>
 
           {c?.kind === "stack" && (
             <>
@@ -138,7 +144,7 @@ export async function ItemDetail({ name: pending }: { name: Promise<string> }) {
               ].map(({ heading, list }) =>
                 list.length ? (
                   <div key={heading} className="space-y-3">
-                    <h2 className="pt-6 text-[15px] font-semibold">{heading}</h2>
+                    <h2 className="pt-10 text-[20px] font-semibold">{heading}</h2>
                     <ul className="divide-y divide-line rounded-card border border-line">
                       {list.map((m) => {
                         const r = members.get(m);
@@ -189,7 +195,7 @@ export async function ItemDetail({ name: pending }: { name: Promise<string> }) {
           )}
           {s.readmeMd && (
             <>
-              <h2 className="pt-6 text-[15px] font-semibold">{c?.kind === "skill" ? "SKILL.md" : t.item.theRule}</h2>
+              <h2 className="pt-10 text-[20px] font-semibold">{c?.kind === "skill" ? "SKILL.md" : t.item.theRule}</h2>
               <TranslatedDoc
                 original={<Readme md={s.readmeMd} base={base} />}
                 translated={doc?.translated ? <Readme md={doc.md} base={base} /> : undefined}
@@ -199,14 +205,13 @@ export async function ItemDetail({ name: pending }: { name: Promise<string> }) {
           )}
         </section>
 
-        <aside className="min-w-0 space-y-4">
-          <BundleButton item={{ name: s.name, title: s.title, type: s.type, level: s.signalLevel }} />
+        <aside className="min-w-0 space-y-7 md:row-span-2 [&>div:first-child]:border-t-0 [&>div:first-child]:pt-0 [&>div:first-child>div]:border-t-0 [&>div:first-child>div]:pt-0">
           {c?.kind === "skill" && (
             <div className="space-y-3 border-t border-line pt-4">
               <a
                 href={`/api/download/${s.name.split("/").map(encodeURIComponent).join("/")}`}
                 download
-                className="press flex h-9 items-center justify-center gap-2 rounded-lg border border-line text-[14px] hover:border-muted/50"
+                className="press btn btn-soft w-full"
               >
                 <Icon name="download" size={18} />
                 {t.item.downloadZip}
@@ -248,7 +253,7 @@ export async function ItemDetail({ name: pending }: { name: Promise<string> }) {
           </div>
           {more.length > 0 && (
             <section className="space-y-2 border-t border-line pt-4">
-              <h2 className="text-[14px] font-semibold">
+              <h2 className="text-[15px] font-semibold">
                 <Link href={`/?type=skill&by=${encodeURIComponent(s.ownerName)}`} className="hover:underline">
                   {fmt(t.item.moreFrom, { maker })}
                 </Link>
@@ -256,7 +261,7 @@ export async function ItemDetail({ name: pending }: { name: Promise<string> }) {
               <ul className="space-y-2">
                 {more.map((m) => (
                   <li key={m.name}>
-                    <Link href={itemHref(m.name, m.type)} className="flex gap-3 rounded-card border border-line p-3 hover:border-muted/50">
+                    <Link href={itemHref(m.name, m.type)} className="flex gap-3 rounded-card bg-surface p-3 hover:bg-line">
                       <ServerIcon icon={m.icon} name={m.name} title={m.title} size={32} />
                       <span className="min-w-0">
                         <span className="block truncate text-[14px] font-medium">{m.title}</span>
@@ -269,10 +274,12 @@ export async function ItemDetail({ name: pending }: { name: Promise<string> }) {
             </section>
           )}
         </aside>
+        <div className="min-w-0 md:col-start-1">
+          <Suspense fallback={null}>
+            <Reviews item={s.name} />
+          </Suspense>
+        </div>
       </div>
-      <Suspense fallback={null}>
-        <Reviews item={s.name} />
-      </Suspense>
     </article>
   );
 }

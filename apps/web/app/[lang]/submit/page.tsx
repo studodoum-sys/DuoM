@@ -145,7 +145,7 @@ async function Body({ searchParams }: { searchParams: PageProps<"/[lang]/submit"
                       <form action={removeMcp} className="absolute right-0 top-11 z-10 w-60 space-y-3 rounded-card border border-line bg-bg p-4 shadow-xl shadow-black/20">
                         <input type="hidden" name="name" value={m.name} />
                         <p className="text-[13px] leading-5">{s.removeAsk}</p>
-                        <button className="press rounded-lg bg-sev-high/10 px-3 py-1.5 text-[13px] text-sev-high hover:bg-sev-high/20">{s.remove}</button>
+                        <button className="press btn btn-sm btn-danger">{s.remove}</button>
                       </form>
                     </details>
                   </>

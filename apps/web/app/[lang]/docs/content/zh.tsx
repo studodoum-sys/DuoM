@@ -3,7 +3,6 @@ import { Block, C, CLIENT_IDS, H3, McpClientsTable, Muted, NPX, RuleFilesTable, 
 import { Video } from "../video";
 
 export const zh: DocsContent = {
-  title: "DuoM 文档",
   intro:
     "DuoM 为你的编程智能体查找 MCP 服务器、技能、规则和现成的组合,检查风险,并用一条命令安装到你使用的工具中。无论通过网站、CLI、REST API 还是 MCP,用法都一样。",
   toc: [
@@ -101,7 +100,7 @@ export const zh: DocsContent = {
           <li>如果一个服务器既有读取他人所写内容(issue、网页、邮件)的工具,又有写入的工具,代理可能会照着那些内容里藏的指令去做(提示注入)。DuoM 会把这种组合显示为 <a href="#risk" className="underline">风险信号</a>。</li>
         </ul>
         <Muted>
-          <Link href="/" className="text-fg underline">浏览 MCP 服务器 →</Link>
+          <Link href="/?type=mcp" className="text-fg underline">浏览 MCP 服务器 →</Link>
         </Muted>
       </Section>
 

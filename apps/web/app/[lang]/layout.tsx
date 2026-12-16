@@ -18,6 +18,7 @@ import { ProfileMenu } from "@/app/profile-menu";
 import { BundleTray } from "@/app/bundle-tray";
 import { BundleHint } from "@/app/bundle-hint";
 import { ThemeToggle } from "@/app/theme";
+import { Icon } from "@/app/material-icon";
 // Pretendard, self-hosted and split by Unicode range: a Korean page only downloads the glyph chunks it uses.
 import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "@/app/globals.css";
@@ -89,7 +90,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         <I18nProvider lang={lang} t={t}>
           <header className="sticky top-0 z-40 mb-6 border-b border-line bg-bg">
             {/* Phones: logo and account on top, the tabs in a scrolling row underneath. From md up: one 64px row. */}
-            <nav className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-3 px-6 md:gap-x-4 md:h-16 lg:gap-x-7 md:flex-nowrap">
+            <nav className="mx-auto flex max-w-page flex-wrap items-center gap-x-3 px-6 md:gap-x-4 md:h-16 lg:gap-x-7 md:flex-nowrap">
               <Suspense fallback={<LogoLink label={t.nav.home} />}>
                 <HeaderLogo label={t.nav.home} />
               </Suspense>
@@ -99,25 +100,15 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
                 </Suspense>
               </div>
               <span aria-hidden className="hidden flex-1 md:block" />
-              {/* Theme, language and account sit close together: one group of controls, set apart from the tabs. */}
-              <div className="flex items-center gap-1 sm:gap-2">
-                <ThemeToggle />
-                <LanguageSelect plain className="hidden sm:block" />
-                <Suspense fallback={<span className="h-9 w-9" />}>
-                  <Account />
-                </Suspense>
-              </div>
+              <Suspense fallback={<span className="h-9 w-9" />}>
+                <Account />
+              </Suspense>
             </nav>
           </header>
-          <main className="mx-auto max-w-[1440px] px-6 pb-16">{children}</main>
-          <footer className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-5 gap-y-2 border-t border-line px-6 py-8 text-[13px] text-muted">
+          <main className="mx-auto max-w-page px-6 pb-16">{children}</main>
+          <footer className="mx-auto max-w-page px-6 text-[13px] text-muted">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line py-8">
             <span>{t.footer.tagline}</span>
-            <span>
-              {t.footer.contact}:{" "}
-              <a href={`mailto:${CONTACT_EMAIL}`} className="text-fg hover:underline">
-                {CONTACT_EMAIL}
-              </a>
-            </span>
             <span className="flex-1" />
             {(
               [
@@ -137,23 +128,35 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
                 {label}
               </Link>
             ))}
-            <a href="https://github.com/studodoum-sys/DuoM" target="_blank" rel="noopener noreferrer" aria-label="DuoM on GitHub (open source)" title="GitHub" className="hover:text-fg">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
-                <path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57L9 21.07c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.08-.74.09-.73.09-.73 1.2.09 1.83 1.24 1.83 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22l-.01 3.29c0 .31.2.69.82.57A12 12 0 0 0 12 .3" />
-              </svg>
-            </a>
-            <a href="https://www.npmjs.com/package/@duom/cli" target="_blank" rel="noopener noreferrer" aria-label="@duom/cli on npm" title="npm" className="hover:text-fg">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
-                <path d="M1.763 0C.786 0 0 .786 0 1.763v20.474C0 23.214.786 24 1.763 24h20.474c.977 0 1.763-.786 1.763-1.763V1.763C24 .786 23.214 0 22.237 0zM5.13 5.323l13.837.019-.009 13.836h-3.464l.01-10.382h-3.456L12.04 19.17H5.113z" />
-              </svg>
-            </a>
-            <a href="https://x.com/official_duom" target="_blank" rel="noopener noreferrer" aria-label="DuoM on X" title="X" className="hover:text-fg">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
-                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-              </svg>
-            </a>
-            {/* Anyone can switch language here, signed in or not. */}
-            <LanguageSelect className="sm:hidden" />
+            {/* Second line: where DuoM lives and how to reach us on the left, language and theme for everyone on the right. */}
+            <div className="flex w-full flex-wrap items-center gap-x-5 gap-y-2">
+              <a href="https://github.com/studodoum-sys/DuoM" target="_blank" rel="noopener noreferrer" aria-label="DuoM on GitHub (open source)" title="GitHub" className="hover:text-fg">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+                  <path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57L9 21.07c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.08-.74.09-.73.09-.73 1.2.09 1.83 1.24 1.83 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22l-.01 3.29c0 .31.2.69.82.57A12 12 0 0 0 12 .3" />
+                </svg>
+              </a>
+              <a href="https://www.npmjs.com/package/@duom/cli" target="_blank" rel="noopener noreferrer" aria-label="@duom/cli on npm" title="npm" className="hover:text-fg">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+                  <path d="M1.763 0C.786 0 0 .786 0 1.763v20.474C0 23.214.786 24 1.763 24h20.474c.977 0 1.763-.786 1.763-1.763V1.763C24 .786 23.214 0 22.237 0zM5.13 5.323l13.837.019-.009 13.836h-3.464l.01-10.382h-3.456L12.04 19.17H5.113z" />
+                </svg>
+              </a>
+              <a href="https://x.com/official_duom" target="_blank" rel="noopener noreferrer" aria-label="DuoM on X" title="X" className="hover:text-fg">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                </svg>
+              </a>
+              <span>
+                {t.footer.contact}:{" "}
+                <a href={`mailto:${CONTACT_EMAIL}`} className="text-fg hover:underline">
+                  {CONTACT_EMAIL}
+                </a>
+              </span>
+              <span className="-mr-2 ml-auto flex items-center gap-1">
+                <LanguageSelect plain />
+                <ThemeToggle />
+              </span>
+            </div>
+            </div>
           </footer>
           <BundleTray />
           <BundleHint />
@@ -166,7 +169,16 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
 async function Account() {
   const [session, t] = await Promise.all([getSession(), getT()]);
   if (!session)
-    return <SignInLink label={t.nav.signIn} className="press rounded-full bg-accent px-3.5 py-2 text-[14px] sm:px-4 font-semibold text-on-accent transition-opacity hover:opacity-85" />;
+    // Signed in, the language is in the account menu.
+    return (
+      <div className="flex items-center gap-2">
+        <span className="relative flex items-center text-muted">
+          <Icon name="language" size={18} className="pointer-events-none absolute left-2.5" />
+          <LanguageSelect plain className="pl-8" />
+        </span>
+        <SignInLink label={t.nav.signIn} className="press btn btn-soft h-9 px-4" />
+      </div>
+    );
   const u = session.user;
   return <ProfileMenu name={u.name} email={u.email} image={u.image} admin={isAdmin(u)} maker={isMaker(u)} />;
 }

@@ -9,7 +9,7 @@ import { SITE } from "@/lib/site";
 export { SITE };
 export const NPX = "npx @duom/cli@1.4"; // pinned minor: npx may reuse a cached older 1.x otherwise; bump everywhere (grep "@duom/cli@1.") on each CLI minor release
 
-export type DocsContent = { title: string; intro: ReactNode; toc: [string, string][]; body: ReactNode };
+export type DocsContent = { intro: ReactNode; toc: [string, string][]; body: ReactNode };
 
 // Wraps instead of scrolling sideways, with a copy button.
 export const Block = ({ children, label }: { children: string; label?: string }) => <Code text={children} label={label} wrap />;

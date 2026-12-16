@@ -115,7 +115,7 @@ export function ReviewForm({ item, mine, empty }: { item: string; mine: { id: nu
         <button type="button" onClick={() => setOpen(false)} className="text-[13px] text-muted hover:text-fg">
           {t.common.cancel}
         </button>
-        <button disabled={pending || !rating} className="press h-8 rounded-lg bg-accent px-4 text-[13px] font-medium text-on-accent hover:opacity-90 disabled:opacity-40">
+        <button disabled={pending || !rating} className="press btn btn-sm btn-main">
           {mine ? t.reviews.update : t.reviews.post}
         </button>
       </div>
@@ -191,7 +191,7 @@ export function ReplyBox({ reviewId, signedIn }: { reviewId: number; signedIn: b
         <button type="button" onClick={() => setOpen(false)} className="text-[13px] hover:text-fg">
           {t.common.cancel}
         </button>
-        <button disabled={pending} className="press h-7 rounded-md bg-accent px-3 text-[12px] font-medium text-on-accent hover:opacity-90 disabled:opacity-40">
+        <button disabled={pending} className="press btn btn-sm btn-main">
           {t.reviews.post}
         </button>
       </div>

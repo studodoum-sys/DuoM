@@ -16,11 +16,11 @@ import { SITE } from "@/lib/site";
 import type { RepoChoice } from "@/lib/submit";
 import { SUBMIT_KINDS } from "@/lib/submit-kinds";
 
-const primary = "press inline-flex h-12 items-center justify-center gap-2.5 rounded-full bg-accent px-7 text-[15px] font-semibold text-on-accent hover:opacity-90 disabled:opacity-50";
+const primary = "press btn btn-lg btn-main gap-2.5";
 const quiet = "inline-flex min-h-11 shrink-0 items-center px-3 text-[14px] text-muted hover:text-fg"; // tall enough for a finger
 const column = "fade-in mx-auto mt-10 max-w-[640px]";
 // Every field on this page: a filled surface, so it reads as something to type in without a box around it.
-const field = "block w-full rounded-xl bg-surface px-4 outline-none placeholder:text-muted/70 hover:bg-line focus:bg-surface focus:ring-1 focus:ring-fg/60 aria-[invalid=true]:ring-1 aria-[invalid=true]:ring-sev-high";
+const field = "block w-full rounded-field bg-surface px-4 outline-none placeholder:text-muted/70 hover:bg-line focus:bg-surface focus:ring-1 focus:ring-fg/60 aria-[invalid=true]:ring-1 aria-[invalid=true]:ring-sev-high";
 
 // One question per step, set like the home page's headline.
 export function Heading({ title, sub }: { title: string; sub?: string }) {

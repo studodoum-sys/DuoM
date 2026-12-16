@@ -93,7 +93,13 @@ export const CLIENTS = [
 export type ClientId = (typeof CLIENTS)[number]["id"];
 export const isClient = (id: string): id is ClientId => CLIENTS.some((c) => c.id === id);
 
-export const configKey = (s: ServerJson) => s.name.split("/").pop()!.replace(/[^\w-]/g, "-");
+// The server's name in the user's config. Most companies publish theirs as "com.notion/mcp": called "mcp", Notion and Slack
+// would take each other's place, so a last part that says nothing is replaced by the maker's.
+export const configKey = (s: ServerJson) => {
+  const [space = "", last = space] = s.name.split("/");
+  const maker = /^(mcp|server|mcp[-_]?server|remote)$/i.test(last) ? space.split(".").filter((x) => !/^(mcp|api|www)$/i.test(x)).pop() : undefined;
+  return (maker || last).replace(/[^\w-]/g, "-");
+};
 
 const shq = (a: string) => (/^[\w@%+=:,./-]+$/.test(a) ? a : `'${a.replace(/'/g, `'\\''`)}'`);
 // Secrets never go into links or snippets: every value is left blank for the user to fill in.

@@ -61,13 +61,13 @@ async function UserDetail({ id: pending }: { id: Promise<string> }) {
         {!isAdmin(u) && (
           <form action={suspendUser} className="flex flex-wrap items-center gap-2 rounded-card border border-line p-3">
             <input type="hidden" name="id" value={u.id} />
-            <select name="days" className="h-9 rounded-lg border border-line bg-bg px-2 text-[14px]">
+            <select name="days" className="h-10 rounded-field border border-line bg-bg px-2 text-[14px]">
               <option value="7">{t.admin.days7}</option>
               <option value="30">{t.admin.days30}</option>
               <option value="forever">{t.admin.forever}</option>
             </select>
-            <input name="reason" required maxLength={500} placeholder={t.admin.suspendReason} className="h-9 min-w-[240px] flex-1 rounded-lg border border-line bg-bg px-2 text-[14px]" />
-            <button className="press h-9 rounded-lg border border-sev-high/50 px-3 text-[14px] text-sev-high hover:bg-sev-high/10">{t.admin.suspend}</button>
+            <input name="reason" required maxLength={500} placeholder={t.admin.suspendReason} className="h-10 min-w-[240px] flex-1 rounded-field border border-line bg-bg px-2 text-[14px]" />
+            <button className="press btn btn-danger">{t.admin.suspend}</button>
           </form>
         )}
         {bans.length === 0 ? (
@@ -84,7 +84,7 @@ async function UserDetail({ id: pending }: { id: Promise<string> }) {
                 {active(b) && (
                   <form action={liftSuspension} className="ml-auto">
                     <input type="hidden" name="id" value={b.id} />
-                    <button className="press rounded-full border border-line px-3 py-1 text-[12px] text-muted hover:text-fg">{t.admin.lift}</button>
+                    <button className="press btn btn-sm btn-soft">{t.admin.lift}</button>
                   </form>
                 )}
               </li>

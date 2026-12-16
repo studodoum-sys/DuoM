@@ -35,9 +35,9 @@ export function KeysWorkspace({ site, list, canCreate }: { site: string; list: R
         <button
           disabled={!canCreate}
           onClick={() => dialog.current?.showModal()}
-          className="press inline-flex h-10 items-center gap-2 rounded-lg bg-accent px-4 text-[14px] font-medium text-on-accent hover:opacity-90 disabled:opacity-40"
+          className="press btn btn-main"
         >
-          <span aria-hidden className="text-[18px] leading-none">+</span> {t.keys.createSecret}
+          <Icon name="add" size={18} /> {t.keys.createSecret}
         </button>
       </div>
       {list}
@@ -56,7 +56,7 @@ export function KeysWorkspace({ site, list, canCreate }: { site: string; list: R
               <p className="mt-1 text-[14px] text-muted">{t.keys.createBody}</p>
             </div>
             <Field label={t.keys.name} marks={{ required: t.request.required, optional: t.request.optional }} hint={t.keys.autoNameHint}>
-              {(p) => <input {...p} name="name" maxLength={60} placeholder={t.keys.namePlaceholder} className="h-10 w-full rounded-lg border border-line bg-bg px-3 text-[14px] text-fg placeholder:text-muted/70 focus:border-accent focus:outline-none" />}
+              {(p) => <input {...p} name="name" maxLength={60} placeholder={t.keys.namePlaceholder} className="h-10 w-full rounded-field border border-line bg-bg px-3 text-[14px] text-fg placeholder:text-muted/70 focus:border-accent focus:outline-none" />}
             </Field>
             <fieldset className="space-y-1.5">
               <legend className="text-[13px] font-medium">{t.keys.expiresAfter}</legend>
@@ -64,7 +64,7 @@ export function KeysWorkspace({ site, list, canCreate }: { site: string; list: R
                 {EXPIRY.map(([v, label]) => (
                   <label key={v} className="cursor-pointer">
                     <input type="radio" name="expires" value={v} defaultChecked={v === "90"} className="peer sr-only" />
-                    <span className="press block rounded-full border border-line px-4 py-1.5 text-[13px] text-muted peer-checked:border-fg peer-checked:text-fg peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-accent">
+                    <span className="press block rounded-btn border border-line px-4 py-1.5 text-[13px] text-muted peer-checked:border-fg peer-checked:text-fg peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-accent">
                       {label}
                     </span>
                   </label>
@@ -78,10 +78,10 @@ export function KeysWorkspace({ site, list, canCreate }: { site: string; list: R
               </p>
             )}
             <div className="flex justify-end gap-2">
-              <button type="button" onClick={close} className="press h-10 rounded-lg border border-line px-4 text-[14px] hover:bg-surface">
+              <button type="button" onClick={close} className="press btn btn-quiet">
                 {t.common.cancel}
               </button>
-              <button disabled={pending} className="press h-10 rounded-lg bg-accent px-4 text-[14px] font-medium text-on-accent hover:opacity-90 disabled:opacity-50">
+              <button disabled={pending} className="press btn btn-main">
                 {pending ? t.keys.creating : t.keys.createSecret}
               </button>
             </div>
@@ -109,7 +109,7 @@ function NewKey({ keyText, onDone }: { keyText: string; onDone: () => void }) {
         <span aria-hidden>▲</span>
         {t.keys.copyNow}
       </p>
-      <button onClick={onDone} className="press h-10 rounded-lg bg-accent px-5 text-[14px] font-medium text-on-accent hover:opacity-90">
+      <button onClick={onDone} className="press btn btn-main">
         {t.keys.savedIt}
       </button>
     </div>
@@ -132,7 +132,7 @@ function UsePanel({ site, keyText }: { site: string; keyText: string }) {
             role="tab"
             aria-selected={tab === x.id}
             onClick={() => setTab(x.id)}
-            className={`press rounded-full border px-3 py-1 text-[13px] ${tab === x.id ? "border-fg text-fg" : "border-line text-muted hover:text-fg"}`}
+            className="press chip"
           >
             {x.label}
           </button>
@@ -161,7 +161,7 @@ export function RevokeButton({ name }: { name: string }) {
     <button
       aria-label={`${t.keys.revoke}: ${name}`}
       title={t.keys.revoke}
-      className="press grid size-8 place-items-center rounded-md text-sev-high hover:bg-sev-high/10"
+      className="press grid size-8 place-items-center rounded-btn text-sev-high hover:bg-sev-high/10"
       onClick={(e) => {
         if (!confirm(fmt(t.keys.revokeConfirm, { name }))) e.preventDefault();
       }}

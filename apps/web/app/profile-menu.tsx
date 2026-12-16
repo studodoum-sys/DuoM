@@ -54,21 +54,21 @@ export function ProfileMenu({ name, email, image, admin, maker = false }: { name
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
-        className={`press flex items-center gap-1.5 rounded-full border py-1 pl-1 pr-2 transition-colors hover:border-muted hover:bg-surface ${open ? "border-muted bg-surface" : "border-line"}`}
+        className={`press flex items-center gap-1.5 rounded-btn py-1 pl-1 pr-1.5 transition-colors hover:bg-surface ${open ? "bg-surface" : ""}`}
       >
         <Avatar name={name || email} image={image} size={28} />
         <MIcon name="expandMore" size={18} className={`text-muted transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
-        <div role="menu" className="fade-in absolute right-0 top-11 z-50 w-64 space-y-1 rounded-card border border-line bg-bg p-1.5 shadow-xl shadow-black/20">
+        <div role="menu" className="fade-in absolute right-0 top-11 z-50 w-72 space-y-1 rounded-card border border-line bg-bg p-1.5 shadow-xl shadow-black/20">
           <div className="flex items-center gap-3 px-3 py-2">
             <Avatar name={name || email} image={image} size={36} />
             <div className="min-w-0">
               <p className="flex items-center gap-1.5 truncate text-[14px] font-medium">
                 {name || email}
-                {maker && <span className="shrink-0 rounded-full border border-accent/50 px-1.5 text-[11px] font-medium leading-4 text-accent">{t.menu.maker}</span>}
+                {maker && <span className="shrink-0 text-[12px] font-normal text-muted">{t.menu.maker}</span>}
               </p>
-              <p className="truncate text-[12px] text-muted">{email}</p>
+              {name && <p className="truncate text-[12px] text-muted">{email}</p>}
             </div>
           </div>
           <hr className="border-line" />
@@ -91,20 +91,21 @@ export function ProfileMenu({ name, email, image, admin, maker = false }: { name
             </Link>
           )}
           <hr className="border-line" />
-          <div className="space-y-3 px-3 py-2">
-            <div>
-              <p className="mb-2 text-[12px] text-muted">{t.menu.theme}</p>
+          {/* Label on the left, choice on the right, like the rows above: no outlined boxes inside the menu. */}
+          <div className="py-1 pl-3 pr-1.5 text-[14px] text-muted">
+            <div className="flex h-10 items-center justify-between gap-3">
+              {t.menu.theme}
               <ThemePicker />
             </div>
-            <div>
-              <p className="mb-2 text-[12px] text-muted">{t.menu.language}</p>
-              <LanguageSelect className="w-full" />
+            <div className="flex h-10 items-center justify-between gap-3">
+              {t.menu.language}
+              <LanguageSelect plain />
             </div>
           </div>
           <hr className="border-line" />
           <button
             role="menuitem"
-            className={`${row} w-full text-left text-sev-high hover:bg-sev-high/10`}
+            className={`${item} w-full text-left`}
             onClick={async () => {
               await authClient.signOut();
               close();

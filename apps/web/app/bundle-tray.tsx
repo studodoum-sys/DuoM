@@ -57,8 +57,8 @@ export function BundleTray() {
     <>
       {/* Room at the end of the page so the bar never covers the last row or the footer. */}
       <div className="h-20" aria-hidden />
-      <div className="fixed inset-x-0 bottom-0 z-40 flex justify-center px-3 pb-[max(12px,env(safe-area-inset-bottom))]">
-        <div className="tray-in w-full max-w-2xl overflow-hidden rounded-[18px] border border-line bg-surface shadow-[0_12px_40px_rgba(0,0,0,0.4)]">
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-3 pb-[max(12px,env(safe-area-inset-bottom))]">
+        <div className={`tray-in pointer-events-auto w-full ${open ? "max-w-2xl" : "max-w-md"} overflow-hidden rounded-[18px] border border-line bg-surface shadow-[0_12px_40px_rgba(0,0,0,0.4)]`}>
           {/* Slides open and shut (globals.css .tray-rows); closed, the panel is inert. */}
           <div className="tray-rows" data-open={open}>
             <div id={panel} inert={!open}>

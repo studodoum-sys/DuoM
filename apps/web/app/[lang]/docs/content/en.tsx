@@ -3,7 +3,6 @@ import { Block, C, CLIENT_IDS, H3, McpClientsTable, Muted, NPX, RuleFilesTable, 
 import { Video } from "../video";
 
 export const en: DocsContent = {
-  title: "DuoM docs",
   intro:
     "DuoM finds MCP servers, skills, rules and ready-made stacks for your coding agent, checks them for risk, and installs them into the tool you use with one command. Everything here works the same from the website, the CLI, the REST API and over MCP.",
   toc: [
@@ -111,7 +110,7 @@ export const en: DocsContent = {
           <li>If a server has tools that read text other people wrote (issues, web pages, mail) and tools that write, the agent may follow instructions hidden in that text (prompt injection). DuoM shows such combinations as <a href="#risk" className="underline">risk signals</a>.</li>
         </ul>
         <Muted>
-          <Link href="/" className="text-fg underline">Browse MCP servers →</Link>
+          <Link href="/?type=mcp" className="text-fg underline">Browse MCP servers →</Link>
         </Muted>
       </Section>
 

@@ -41,8 +41,12 @@ export const listHref = (p: ListParams) => {
   if (p.cat) u.set("cat", p.cat);
   if (p.sort !== "popular") u.set("sort", p.sort);
   if (p.type === "mcp" && p.all) u.set("all", "1");
-  return `/?${u}`;
+  return `/?${u.size ? u : "type=mcp"}`;
 };
+
+// "/" with nothing about the catalog in its address is the home page (tracking tags such as utm_source don't count).
+const CATALOG_KEYS = ["q", "type", "run", "cat", "by", "sort", "all", "client"];
+export const isLanding = (keys: Iterable<string>) => ![...keys].some((k) => CATALOG_KEYS.includes(k));
 
 // Also the server action's input check: everything here may come from the client.
 export function parseParams(sp: Record<string, string | string[] | undefined | boolean>): ListParams {

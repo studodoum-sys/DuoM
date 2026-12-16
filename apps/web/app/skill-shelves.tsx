@@ -8,13 +8,12 @@ import { ScrollRow } from "./scroll-row";
 type Props = {
   popular: CardRow[];
   makers: { id: string; name: string; icon: string | null; count: number }[];
-  chips: { id: string; total: number }[];
   cats: { id: string; total: number; rows: CardRow[] }[];
 };
 
-// The plain skills tab: official makers, category chips, popular skills (two rows), then a row for each large
+// The plain skills tab: official makers, popular skills (two rows), then a row for each large
 // category. The full list follows.
-export async function SkillShelves({ popular, makers, chips, cats }: Props) {
+export async function SkillShelves({ popular, makers, cats }: Props) {
   const t = await getT();
   const cat = (id: string) => t.categories[id as keyof typeof t.categories] ?? id;
   return (
@@ -37,16 +36,6 @@ export async function SkillShelves({ popular, makers, chips, cats }: Props) {
           ))}
         </ScrollRow>
       </section>
-
-      <nav aria-label={t.catalog.categoryAria}>
-        <ScrollRow prev={t.catalog.scrollPrev} next={t.catalog.scrollNext}>
-          {chips.map((c) => (
-            <Link key={c.id} href={`/?type=skill&cat=${c.id}`} className="press inline-flex h-9 shrink-0 snap-start items-center gap-1.5 rounded-full bg-surface px-3.5 text-[13px] text-fg/80 hover:text-fg">
-              {cat(c.id)} <span className="text-muted">{c.total}</span>
-            </Link>
-          ))}
-        </ScrollRow>
-      </nav>
 
       <Shelf title={t.catalog.shelfPopular} rows={popular} phone={4} />
       {cats.map((c) => (

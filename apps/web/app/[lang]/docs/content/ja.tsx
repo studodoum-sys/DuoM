@@ -3,7 +3,6 @@ import { Block, C, CLIENT_IDS, H3, McpClientsTable, Muted, NPX, RuleFilesTable, 
 import { Video } from "../video";
 
 export const ja: DocsContent = {
-  title: "DuoM ドキュメント",
   intro:
     "DuoM はコーディングエージェント向けの MCP サーバー、スキル、ルール、構成済みスタックを見つけ、リスクをチェックし、使っているツールにコマンド 1 つでインストールします。Web サイト、CLI、REST API、MCP のどこから使っても同じように動きます。",
   toc: [
@@ -107,7 +106,7 @@ export const ja: DocsContent = {
           <li>他人が書いた文章(issue、Web ページ、メール)を読むツールと書き込むツールが両方あると、その文章に隠れた指示にエージェントが従う危険(プロンプトインジェクション)があります。DuoM はこの組み合わせを <a href="#risk" className="underline">リスクシグナル</a> として表示します。</li>
         </ul>
         <Muted>
-          <Link href="/" className="text-fg underline">MCP サーバー一覧を見る →</Link>
+          <Link href="/?type=mcp" className="text-fg underline">MCP サーバー一覧を見る →</Link>
         </Muted>
       </Section>
 

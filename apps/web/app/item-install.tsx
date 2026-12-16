@@ -1,18 +1,13 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
 import { CLIENTS } from "@/lib/install-config";
 import { CLIENT_TARGETS, duomAdd, ruleBlock } from "@/lib/item-install";
 import { fmt } from "@/lib/i18n/config";
 import { rich } from "@/lib/i18n/rich";
+import { setClient, useClient } from "./client-pref";
 import { Code } from "./code";
 import { useI18n } from "./i18n";
 
-const STORE = "duom.client"; // shared with the MCP install panel: one remembered client for everything
-const subscribe = (cb: () => void) => {
-  window.addEventListener("storage", cb);
-  return () => window.removeEventListener("storage", cb);
-};
 // LM Studio reads MCP servers only: no skills or rules.
 const TARGETS = CLIENTS.filter((c) => c.id !== "lmstudio");
 
@@ -20,10 +15,9 @@ type Props = { name: string; type: "skill" | "rule" | "stack"; highSignals: stri
 
 // Install box for skills, rules and stacks: one DUOM CLI command per client, plus the manual way.
 export function ItemInstall({ name, type, highSignals, ruleBody, sourceUrl }: Props) {
-  const saved = useSyncExternalStore(subscribe, () => localStorage.getItem(STORE), () => null);
-  const [chosen, setChosen] = useState<string | null>(null);
+  const saved = useClient();
   const { t: tr } = useI18n();
-  const client = TARGETS.find((c) => c.id === (chosen ?? saved)) ?? TARGETS.find((c) => c.id === "claude-code")!;
+  const client = TARGETS.find((c) => c.id === saved) ?? TARGETS.find((c) => c.id === "claude-code")!;
   const slug = name.split("/").pop()!;
   const confirmHigh = () =>
     !highSignals.length || window.confirm(fmt(tr.install.confirm, { list: highSignals.map((m) => tr.signals.messages[m] ?? m).join("\n- ") }));
@@ -35,16 +29,13 @@ export function ItemInstall({ name, type, highSignals, ruleBody, sourceUrl }: Pr
     type === "skill" ? fmt(tr.install.inProject, { path: `${skillDir}/${slug}/` }) : type === "rule" ? fmt(tr.install.inProject, { path: ruleFile! }) : tr.install.eachMember;
 
   return (
-    <div className="space-y-4">
-      <label className="flex flex-wrap items-center gap-2 text-[14px]">
+    <div className="space-y-5 rounded-card bg-surface p-5 sm:p-6">
+      <label className="grid items-center gap-x-4 gap-y-2 text-[14px] sm:grid-cols-[104px_minmax(0,1fr)]">
         <span className="text-muted">{tr.install.installFor}</span>
         <select
           value={client.id}
-          onChange={(e) => {
-            setChosen(e.target.value);
-            localStorage.setItem(STORE, e.target.value);
-          }}
-          className="h-10 rounded-full border border-line bg-bg px-4 text-[15px] text-fg"
+          onChange={(e) => setClient(e.target.value)}
+          className="h-10 w-fit rounded-btn bg-bg px-4 text-[14px] font-medium text-fg"
         >
           {TARGETS.map((c) => (
             <option key={c.id} value={c.id}>
@@ -54,9 +45,9 @@ export function ItemInstall({ name, type, highSignals, ruleBody, sourceUrl }: Pr
         </select>
       </label>
 
-      {!chosen && saved === "lmstudio" && <p className="text-[13px] text-muted">{fmt(tr.install.lmstudioNote, { client: client.label })}</p>}
+      {saved === "lmstudio" && <p className="text-[13px] text-muted">{fmt(tr.install.lmstudioNote, { client: client.label })}</p>}
       {!ok ? (
-        <p className="rounded-xl border border-line px-4 py-3 text-[14px] text-muted">
+        <p className="text-[14px] text-muted">
           {fmt(type === "skill" ? tr.install.noPlaceSkills : tr.install.noPlaceRules, { client: client.label })}
         </p>
       ) : (

@@ -7,10 +7,10 @@ import { useI18n } from "@/app/i18n";
 import { authClient } from "@/lib/auth-client";
 import { fmt } from "@/lib/i18n/config";
 
-const input = "h-10 w-full rounded-lg border border-line bg-bg px-3 text-[14px] text-fg placeholder:text-muted focus:border-fg/50 focus:outline-none disabled:opacity-60";
+const input = "h-10 w-full rounded-field border border-line bg-bg px-3 text-[14px] text-fg placeholder:text-muted focus:border-fg/50 focus:outline-none disabled:opacity-60";
 // Filled for the form's own action (faint until there is something to save), surface tone for the rest: no outlines.
-const button = "press h-10 shrink-0 rounded-lg bg-accent px-4 text-[14px] font-medium text-on-accent hover:opacity-90 disabled:opacity-30";
-const soft = "press h-10 shrink-0 rounded-lg bg-surface px-4 text-[14px] transition-colors hover:bg-line disabled:opacity-50";
+const button = "press btn btn-main";
+const soft = "press btn btn-soft";
 
 // A form's busy flag and the line under it ("Saved." or the error).
 function useSubmit() {
@@ -55,6 +55,33 @@ export function NameForm({ name }: { name: string }) {
       </div>
       {line}
     </form>
+  );
+}
+
+// Product news by email: saved the moment it is switched.
+export function NewsSwitch({ on }: { on: boolean }) {
+  const { t } = useI18n();
+  const { busy, run, line } = useSubmit();
+  const [value, setValue] = useState(on);
+  return (
+    <div className="space-y-2 py-2">
+      <button
+        type="button"
+        role="switch"
+        aria-checked={value}
+        aria-label={t.settings.news}
+        disabled={busy}
+        onClick={async () => {
+          const next = !value;
+          setValue(next);
+          if (!(await run(() => authClient.updateUser({ marketingOptIn: next } as Parameters<typeof authClient.updateUser>[0]), next ? t.settings.newsOn : t.settings.newsOff))) setValue(!next);
+        }}
+        className={`press flex h-7 w-12 items-center rounded-full p-1 ${value ? "bg-accent" : "bg-line"}`}
+      >
+        <span aria-hidden className={`h-5 w-5 rounded-full transition-transform ${value ? "translate-x-5 bg-on-accent" : "bg-fg"}`} />
+      </button>
+      {line}
+    </div>
   );
 }
 
@@ -152,7 +179,7 @@ export function DeleteAccount({ email, hasPassword }: { email: string; hasPasswo
   const { busy, run, line } = useSubmit();
   if (!open)
     return (
-      <button onClick={() => setOpen(true)} className="press h-10 rounded-lg bg-sev-high/10 px-4 text-[14px] text-sev-high hover:bg-sev-high/20">
+      <button onClick={() => setOpen(true)} className="press btn btn-danger">
         {t.settings.deleteButton}
       </button>
     );
@@ -174,7 +201,7 @@ export function DeleteAccount({ email, hasPassword }: { email: string; hasPasswo
       <div className="flex flex-wrap gap-2">
         <button
           disabled={busy || typed.trim().toLowerCase() !== email.toLowerCase()}
-          className="press h-10 rounded-lg bg-sev-high px-4 text-[14px] font-medium text-white disabled:opacity-40"
+          className="press btn bg-sev-high text-bg"
         >
           {t.settings.deleteFinal}
         </button>

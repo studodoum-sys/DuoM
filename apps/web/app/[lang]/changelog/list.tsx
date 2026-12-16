@@ -51,7 +51,7 @@ export function ChangelogList({ entries }: { entries: Item[] }) {
           <h1 className="text-[36px] font-extrabold leading-[1.1] tracking-[-0.03em] sm:text-[44px]">{c.title}</h1>
           <p className="mt-3 text-[15px] leading-relaxed text-muted">{c.lead}</p>
         </div>
-        <label className="flex h-11 items-center gap-2.5 rounded-full border border-line bg-bg px-4 transition-colors focus-within:border-fg/50">
+        <label className="flex h-11 items-center gap-2.5 rounded-field border border-line bg-bg px-4 transition-colors focus-within:border-fg/50">
           <Icon name="search" size={18} className="text-muted" />
           <input
             type="search"
@@ -73,7 +73,7 @@ export function ChangelogList({ entries }: { entries: Item[] }) {
                   type="button"
                   aria-pressed={on}
                   onClick={() => toggle(a)}
-                  className={`press flex h-8 items-center gap-1.5 rounded-full border px-3 text-[13px] transition-colors ${on ? "border-fg bg-fg text-bg" : "border-line text-muted hover:border-muted hover:text-fg"}`}
+                  className="press chip"
                 >
                   {on && <Icon name="check" size={14} />}
                   {c.areas[a]}
@@ -98,7 +98,7 @@ export function ChangelogList({ entries }: { entries: Item[] }) {
       {shown.length === 0 ? (
         <div className="self-start rounded-card border border-dashed border-line px-6 py-10 text-center text-[14px] text-muted">
           <p>{c.empty}</p>
-          <button type="button" onClick={clear} className="press mt-4 rounded-full bg-accent px-4 py-2 text-[13px] font-semibold text-on-accent">
+          <button type="button" onClick={clear} className="press btn btn-sm btn-soft mt-4">
             {c.reset}
           </button>
         </div>
@@ -130,7 +130,7 @@ export function ChangelogList({ entries }: { entries: Item[] }) {
                       <button
                         type="button"
                         onClick={() => !areas.includes(a) && toggle(a)}
-                        className="press rounded-full border border-line px-2.5 py-0.5 text-[12px] text-muted hover:border-muted hover:text-fg"
+                        className="press chip h-6 px-2.5 text-[12px]"
                       >
                         {c.areas[a]}
                       </button>

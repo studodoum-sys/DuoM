@@ -67,9 +67,9 @@ export async function Reviews({ item }: { item: string }) {
 
   return (
     <section id="reviews" className="border-t border-line pt-8">
-      <div className="max-w-3xl space-y-5">
+      <div className="space-y-5">
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-        <h2 className="text-[18px] font-semibold">{t.reviews.title}</h2>
+        <h2 className="text-[20px] font-semibold">{t.reviews.title}</h2>
         {rows.length > 0 && (
           <div className="flex items-center gap-2.5 text-[13px] text-muted">
             <span className="text-[20px] font-semibold leading-none text-fg">{avg.toFixed(1)}</span>

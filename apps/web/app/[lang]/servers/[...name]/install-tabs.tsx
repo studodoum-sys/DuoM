@@ -9,6 +9,10 @@ import { fmt } from "@/lib/i18n/config";
 import { rich } from "@/lib/i18n/rich";
 import { Icon } from "@/app/material-icon";
 
+// Every choice in the panel is one row: its name on the left, the choice on the right. Phones stack them.
+const row = "grid gap-x-4 gap-y-2 sm:grid-cols-[104px_minmax(0,1fr)]";
+const rowLabel = "text-[14px] text-muted sm:pt-2.5";
+
 // Codex and Grok have no SSE transport: those options are not offered to them.
 const noop = () => () => {};
 const onWindows = () => /Windows/.test(navigator.userAgent);
@@ -66,15 +70,18 @@ export function InstallPanel({ options, highSignals }: { options: InstallOption[
   const verify = VERIFY[c.id];
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6 rounded-card bg-surface p-5 sm:p-6">
+      <div className={row}>
+      <span className={rowLabel}>{t.install.installIn}</span>
       <div className="relative w-fit" ref={menu}>
         <button
           aria-haspopup="listbox"
           aria-expanded={open}
           onClick={() => setOpen(!open)}
-          className="press flex h-11 items-center gap-2 rounded-full border border-line px-4 text-[15px] hover:border-muted"
+          aria-label={`${t.install.installIn} ${c.label}`}
+          className="press flex h-10 items-center gap-2 rounded-btn bg-bg px-4 text-[14px]"
         >
-          <span className="text-muted">{t.install.installIn}</span> <span className="font-semibold">{c.label}</span>
+          <span className="font-medium">{c.label}</span>
           <Icon name="expandMore" size={16} className="text-muted" />
         </button>
         {open && (
@@ -92,7 +99,7 @@ export function InstallPanel({ options, highSignals }: { options: InstallOption[
                   className="flex w-full items-center gap-2 rounded-sm px-3 py-2 text-left text-[14px] hover:bg-line"
                 >
                   <span className="w-4 text-accent" aria-hidden>
-                    {x.id === clientId ? "✓" : ""}
+                    {x.id === clientId && <Icon name="check" size={16} />}
                   </span>
                   <span className="flex-1">{x.label}</span>
                   <span className="text-[12px] text-muted">{x.deeplink ? t.install.oneClick : x.command ? t.install.command : t.install.config}</span>
@@ -102,13 +109,14 @@ export function InstallPanel({ options, highSignals }: { options: InstallOption[
           </ul>
         )}
       </div>
+      </div>
 
-      {/* Where it runs, in plain words; the technical name (npx, Remote (HTTP)) is in the tooltip. Underlined like the top tabs. */}
-      <div className="space-y-2">
-        <div className="flex flex-wrap items-end gap-x-5 gap-y-1">
-          <span className="pb-1.5 text-[13px] text-muted">{t.install.method}</span>
+      {/* Where it runs, in plain words; the technical name (npx, Remote (HTTP)) is in the tooltip. */}
+      <div className={row}>
+        <span className={rowLabel}>{t.install.method}</span>
+        <div className="space-y-2">
           {usable.length > 1 ? (
-            <div role="tablist" aria-label={t.install.method} className="flex flex-wrap gap-x-5">
+            <div role="tablist" aria-label={t.install.method} className="flex w-fit max-w-full flex-wrap rounded-btn bg-bg p-1">
               {usable.map(({ o: x, i }) => (
                 <button
                   key={i}
@@ -116,25 +124,26 @@ export function InstallPanel({ options, highSignals }: { options: InstallOption[
                   aria-selected={i === cur.i}
                   title={x.label}
                   onClick={() => setPicked(i)}
-                  className={`border-b-2 pb-1 text-[14px] ${i === cur.i ? "border-fg font-semibold text-fg" : "border-transparent text-muted hover:text-fg"}`}
+                  className={`press h-8 rounded-sm px-3 text-[14px] ${i === cur.i ? "bg-line font-medium text-fg" : "text-muted hover:text-fg"}`}
                 >
                   {tabLabel(x)}
                 </button>
               ))}
             </div>
           ) : (
-            <span className="pb-1.5 text-[14px] font-semibold" title={o.label}>
+            <p className="text-[14px] font-medium sm:pt-2.5" title={o.label}>
               {tabLabel(o)}
-            </span>
+            </p>
           )}
+          <p className="text-[13px] text-muted">{local ? t.install.aboutLocal : t.install.aboutRemote}</p>
         </div>
-        <p className="text-[13px] text-muted">{local ? t.install.aboutLocal : t.install.aboutRemote}</p>
       </div>
 
       {/* What to have ready, before the button: a program the launch needs, then the keys. */}
       {prepare && (
-        <div className="space-y-3 border-t border-line pt-4">
-          <h3 className="text-[13px] font-semibold">{t.install.prepare}</h3>
+        <div className={row}>
+          <h3 className={rowLabel}>{t.install.prepare}</h3>
+          <div className="min-w-0 space-y-3 sm:pt-2.5">
           {tool && (
             <div className="text-[13px]">
               {fmt(t.install.toolNeeded, { tool: tool.name })} ·{" "}
@@ -146,7 +155,7 @@ export function InstallPanel({ options, highSignals }: { options: InstallOption[
           {needed.length > 0 && (
             <>
               <KeyList keys={needed} secret={t.item.secret} />
-              <p className="text-[12px] text-muted">{fmt(t.install.fillAfter, { client: c.label })}</p>
+              <p className="text-[12px] text-muted">{c.command && !c.deeplink ? fmt(t.install.fillInCommand, { mark: local ? "=" : ":" }) : fmt(t.install.fillAfter, { client: c.label })}</p>
             </>
           )}
           {optional.length > 0 && (
@@ -157,12 +166,14 @@ export function InstallPanel({ options, highSignals }: { options: InstallOption[
               </div>
             </details>
           )}
+          </div>
         </div>
       )}
 
       {/* The other ways sit right above the main action, so they are seen before it rather than after. */}
+      <div className="space-y-5 border-t border-line pt-5">
       <details className="text-[13px] text-muted">
-        <summary className="cursor-pointer">{t.install.otherWays}</summary>
+        <summary className="cursor-pointer hover:text-fg">{t.install.otherWays}</summary>
         <div className="mt-3 space-y-3">
           {(c.deeplink || c.command) && <Code text={c.snippet} label={fmt(t.install.manualConfig, { file: c.file.path.default })} />}
           <Code text={c.duom} label={t.install.cliBackup} />
@@ -177,7 +188,7 @@ export function InstallPanel({ options, highSignals }: { options: InstallOption[
             <a
               href={c.deeplink}
               onClick={(e) => !confirmHigh() && e.preventDefault()}
-              className="press flex h-11 items-center rounded-full bg-accent px-5 text-[15px] font-semibold text-on-accent hover:opacity-90"
+              className="press btn btn-main"
             >
               {fmt(t.install.addTo, { client: c.label })}
             </a>
@@ -196,13 +207,13 @@ export function InstallPanel({ options, highSignals }: { options: InstallOption[
           </p>
         )}
       </div>
-
+      </div>
     </div>
   );
 
   // One quiet line next to the action: nothing to prepare, and whether the package version is pinned (remote servers have none).
   function Summary() {
-    const parts = [!prepare && t.install.readyNoKey, local && t.install.pinnedShort].filter(Boolean);
+    const parts = [!prepare && (local ? t.install.readyNoKey : t.install.remoteNoKey), local && t.install.pinnedShort].filter(Boolean);
     return parts.length ? (
       <span className="text-[13px] text-muted" title={local ? t.install.pinnedOnly : undefined}>
         {parts.join(" · ")}

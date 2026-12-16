@@ -34,7 +34,7 @@ export default async function MakersPage() {
           <h1 className="text-3xl font-semibold tracking-[-0.02em]">{t.makers.h1}</h1>
           <p className="text-[16px] leading-7 text-muted">{c.lead}</p>
           <p className="flex flex-wrap items-center gap-x-4 gap-y-3 py-2 text-[14px] text-muted">
-            <Link href="/submit" className="press inline-flex h-10 items-center rounded-full bg-accent px-5 text-[14px] font-semibold text-on-accent hover:opacity-90">
+            <Link href="/submit" className="press btn btn-main">
               {t.submit.h1}
             </Link>
             {t.submit.cta}

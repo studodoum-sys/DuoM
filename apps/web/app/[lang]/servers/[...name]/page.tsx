@@ -15,6 +15,8 @@ import { getLang, getT } from "@/lib/i18n/server";
 import { docInLang, inLang } from "@/lib/translate-page";
 import { TranslatedDoc } from "@/app/translated-doc";
 import { Description } from "@/app/description";
+import { Official } from "@/app/official";
+import { RiskLine } from "@/app/risk-line";
 import { ServerIcon } from "@/app/server-card";
 import { Crumbs } from "@/app/crumbs";
 import { topicLabel, topicsOf } from "@/lib/topics";
@@ -79,7 +81,7 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
   // Same shape as the details: a heading over a hairline, label and value in two columns. On phones it sits right under the signals.
   const checksBlock = (
     <div className="border-t border-line pt-5">
-      <h2 className="mb-3 text-[13px] font-semibold">{t.item.checksTitle}</h2>
+      <h2 className="mb-3 text-[15px] font-semibold">{t.item.checksTitle}</h2>
       <dl className="space-y-2.5 text-[13px]">
         {checks.map(([k, v]) => (
           <div key={k} className="grid grid-cols-[104px_1fr] gap-3">
@@ -106,7 +108,7 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
       ? [[t.topics.metaTopic, <span key="t" className="flex flex-wrap gap-x-2">{topics.map((x) => <Link key={x.slug} href={`/topics/${x.slug}`} className="underline decoration-line underline-offset-2 hover:decoration-fg">{topicLabel(x, lang)}</Link>)}</span>] as [string, React.ReactNode]]
       : []),
     [t.item.metaRuns, s.kinds.map(runLabel).join(", ")],
-    [t.item.metaInstalls, fmt(t.item.installsValue, { n: num(s.duomInstalls, lang) })],
+    ...(s.duomInstalls ? [[t.item.metaInstalls, fmt(t.item.installsValue, { n: num(s.duomInstalls, lang) })] as [string, React.ReactNode]] : []),
     ...(json.packages?.length
       ? [[t.item.metaPackage, <span key="p" className="font-mono text-[12px]">{json.packages.map((p) => `${source(p.registryType)} ${p.identifier}`).join(", ")}</span>] as [string, React.ReactNode]]
       : []),
@@ -148,11 +150,11 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
   return (
     <article className="fade-in space-y-6 pt-4">
       <Crumbs type="mcp" title={s.title} t={t} />
-      <header className="space-y-3 border-b border-line pb-6">
-        <div className="flex items-start gap-4">
-          <ServerIcon icon={s.icon} name={s.name} title={s.title} size={64} />
-          <div className="min-w-0 flex-1 space-y-1">
-            <h1 className="text-2xl font-semibold">{s.title}</h1>
+      <header className="space-y-5 pb-4">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-4">
+          <ServerIcon icon={s.icon} name={s.name} title={s.title} size={72} />
+          <div className="min-w-0 flex-1 space-y-1.5">
+            <h1 className="text-balance text-[26px] font-semibold leading-tight sm:text-[34px]">{s.title}</h1>
             <div className="flex flex-wrap items-center gap-x-3 text-muted">
               {/* One link for the maker: their site if they list one, else the repository's owner. */}
               {owner ? (
@@ -162,6 +164,7 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
               ) : (
                 <span>{s.ownerName}</span>
               )}
+              {s.featured && <Official t={t} className="text-fg" />}
               {s.makerVerifiedAt && (
                 <span className="flex items-center gap-1 text-fg" title={t.maker.verifiedTip}>
                   <Icon name="check" size={13} />
@@ -173,9 +176,6 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
                   {t.item.repository}
                 </a>
               )}
-              <a href={`/report?item=${encodeURIComponent(s.name)}`} className="hover:text-fg">
-                {t.item.report}
-              </a>
             </div>
           </div>
         </div>
@@ -196,11 +196,18 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
         )}
       </header>
 
-      <div className="grid gap-8 md:grid-cols-[1fr_300px]">
+      <div className="grid gap-x-14 gap-y-10 md:grid-cols-[minmax(0,1fr)_280px] md:grid-rows-[auto_1fr] lg:grid-cols-[minmax(0,1fr)_344px]">
         <section className="min-w-0 space-y-3">
-          {/* Phones: the aside comes after a long README, so the signals are shown before install here instead. */}
-          {/* The header already ends in a hairline. */}
-          <div className="space-y-4 pb-5 md:hidden [&>div:first-child]:border-t-0 [&>div:first-child]:pt-0">
+          {/* Phones: one line of risk before install, the details right after it. */}
+          <RiskLine count={s.signalCount} level={s.signalLevel} kinds={s.kinds} codeRead={s.codeRead} label={t.signals.title} />
+          <h2 className="text-[20px] font-semibold">{t.item.install}</h2>
+          {options.length ? (
+            <InstallPanel options={options} highSignals={highSignals} />
+          ) : (
+            <p className="text-muted">{fmt(t.item.noInstall, { kinds: s.kinds.join(", ") })}</p>
+          )}
+          {options.length > 0 && <BundleButton item={{ name: s.name, title: s.title, type: s.type, level: s.signalLevel }} />}
+          <div id="risk" className="scroll-mt-32 space-y-4 pt-10 md:hidden [&>div:first-child]:border-t-0 [&>div:first-child]:pt-0">
   <SignalsPanel
               signals={s.signals}
               count={s.signalCount}
@@ -213,13 +220,7 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
             {checksBlock}
             {makerNote}
           </div>
-          <h2 className="text-[17px] font-semibold">{t.item.install}</h2>
-          {options.length ? (
-            <InstallPanel options={options} highSignals={highSignals} />
-          ) : (
-            <p className="text-muted">{fmt(t.item.noInstall, { kinds: s.kinds.join(", ") })}</p>
-          )}
-          <h2 className="pt-8 text-[17px] font-semibold">{t.item.about}</h2>
+          <h2 className="pt-10 text-[20px] font-semibold">{t.item.about}</h2>
           {readme && base ? (
             <TranslatedDoc
               original={<Readme md={readme} base={base} />}
@@ -228,14 +229,13 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
             />
           ) : (
             <p className="text-muted">
-              {base ? t.item.noReadme : t.item.githubOnly} {s.description}
+              {base ? t.item.noReadme : t.item.githubOnly}
             </p>
           )}
         </section>
 
-        <aside className="min-w-0 space-y-6">
-          <BundleButton item={{ name: s.name, title: s.title, type: s.type, level: s.signalLevel }} />
-          <div className="hidden space-y-4 md:block">
+        <aside className="min-w-0 space-y-7 md:row-span-2">
+          <div className="hidden space-y-4 md:block [&>div:first-child]:border-t-0 [&>div:first-child]:pt-0">
   <SignalsPanel
               signals={s.signals}
               count={s.signalCount}
@@ -250,7 +250,7 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
           {/* The sidebar is headings over a hairline, the risk signals included (AGENTS.md, Borders). */}
           <div className="hidden md:block">{checksBlock}</div>
           <div className="border-t border-line pt-5">
-            <h2 className="mb-3 text-[13px] font-semibold">{t.item.details}</h2>
+            <h2 className="mb-3 text-[15px] font-semibold">{t.item.details}</h2>
             <dl className="space-y-2.5 text-[13px]">
               {meta.map(([k, v]) => (
                 <div key={k} className="grid grid-cols-[104px_1fr] gap-3">
@@ -259,13 +259,18 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
                 </div>
               ))}
             </dl>
+            <p className="mt-4 text-[13px] text-muted">
+              <a href={`/report?item=${encodeURIComponent(s.name)}`} className="underline decoration-line underline-offset-2 hover:text-fg">
+                {t.item.report}
+              </a>
+            </p>
           </div>
           {/* Only the owner gets the badge code: the badge does not name its server, so a copy on someone else's README
               would pass off this server's result as theirs. shortcut: the image URL stays public (READMEs need it), so this
               only removes the easy path; naming the server inside the badge would close it. */}
           {canEdit ? (
             <div className="border-t border-line pt-5">
-              <h2 className="mb-1 text-[13px] font-semibold">{t.item.badge}</h2>
+              <h2 className="mb-1 text-[15px] font-semibold">{t.item.badge}</h2>
               <p className="mb-3 text-[13px] text-muted">{t.item.badgeNote}</p>
               <details>
                 <summary className="w-fit cursor-pointer list-none rounded-sm [&::-webkit-details-marker]:hidden">
@@ -280,16 +285,18 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
           ) : (
             s.name.startsWith("io.github.") && (
               <div className="border-t border-line pt-5">
-                <h2 className="mb-1 text-[13px] font-semibold">{t.item.badge}</h2>
+                <h2 className="mb-1 text-[15px] font-semibold">{t.item.badge}</h2>
                 <p className="text-[13px] text-muted">{t.item.badgeOwnerOnly}</p>
               </div>
             )
           )}
         </aside>
+        <div className="min-w-0 md:col-start-1">
+          <Suspense fallback={null}>
+            <Reviews item={s.name} />
+          </Suspense>
+        </div>
       </div>
-      <Suspense fallback={null}>
-        <Reviews item={s.name} />
-      </Suspense>
     </article>
   );
 }
