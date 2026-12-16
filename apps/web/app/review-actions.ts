@@ -1,7 +1,7 @@
 "use server";
 
 import { and, eq } from "drizzle-orm";
-import { revalidatePath } from "next/cache";
+import { refresh } from "next/cache";
 import { after } from "next/server";
 import { getAccountsDb } from "@/db/client";
 import { requests, reviewReplies, reviews } from "@/db/schema";
@@ -17,8 +17,8 @@ import { activeSuspension } from "@/lib/suspension";
 
 export type ReviewState = { ok?: boolean; error?: string; values?: { rating: string; body: string } };
 
-// Item pages exist once per language and type.
-const refresh = () => revalidatePath("/[lang]", "layout");
+// refresh() and not revalidatePath: reviews are read on every request, so no cached page holds them. Rebuilding every
+// page here left the prerendered ones with a slug (topics, guides, changelog entries) answering 500 until a restart.
 
 // Signed in, email confirmed, not suspended, clean text, not too fast: what both reviews and replies need.
 async function gate(t: Awaited<ReturnType<typeof actionT>>, body: string, key: string) {

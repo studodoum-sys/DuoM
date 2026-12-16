@@ -1,7 +1,7 @@
 "use server";
 
 import { eq } from "drizzle-orm";
-import { revalidatePath } from "next/cache";
+import { refresh, revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { getAccountsDb, getDb } from "@/db/client";
 import { and, inArray } from "drizzle-orm";
@@ -59,8 +59,7 @@ export async function setReviewHidden(f: FormData) {
     .update(reviews)
     .set({ hiddenAt: hide ? new Date() : null, hiddenReason: hide ? String(f.get("reason") ?? "").slice(0, 300) || null : null })
     .where(eq(reviews.id, Number(f.get("id"))));
-  refreshAdmin();
-  revalidatePath("/[lang]", "layout");
+  refresh(); // not a site-wide revalidatePath: see app/review-actions.ts
 }
 
 // Suspend an account for 7 or 30 days or for good, with a reason the user sees. Admin accounts can't be suspended here.
@@ -92,6 +91,5 @@ export async function setReplyHidden(f: FormData) {
     .update(reviewReplies)
     .set({ hiddenAt: hide ? new Date() : null, hiddenReason: hide ? String(f.get("reason") ?? "").slice(0, 300) || null : null })
     .where(eq(reviewReplies.id, Number(f.get("id"))));
-  refreshAdmin();
-  revalidatePath("/[lang]", "layout");
+  refresh(); // not a site-wide revalidatePath: see app/review-actions.ts
 }

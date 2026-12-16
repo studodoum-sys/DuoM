@@ -61,6 +61,11 @@ export function ReviewForm({ item, mine, empty }: { item: string; mine: { id: nu
   }, {});
   const [rating, setRating] = useState(Number(state.values?.rating) || mine?.rating || 0);
   const pick = (n: number) => (setRating(n), setOpen(true));
+  const remove = async (f: FormData) => {
+    await deleteReview(f);
+    setRating(0);
+    setOpen(false);
+  };
 
   if (!open)
     return (
@@ -85,6 +90,8 @@ export function ReviewForm({ item, mine, empty }: { item: string; mine: { id: nu
     <form action={action} className={`${BLOCK} fade-in px-4 pb-3 pt-3.5 focus-within:ring-1 focus-within:ring-line`}>
       <input type="hidden" name="item" value={item} />
       <input type="hidden" name="rating" value={rating || ""} />
+      {/* A field, not the delete button's own name/value: React does not send those along with formAction. */}
+      {mine && <input type="hidden" name="id" value={mine.id} />}
       <div className="flex items-center justify-between gap-4">
         <span className="text-[14px] font-medium">{mine ? t.reviews.yours : t.reviews.write}</span>
         <StarPicker value={rating} onPick={setRating} />
@@ -108,7 +115,7 @@ export function ReviewForm({ item, mine, empty }: { item: string; mine: { id: nu
       <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
         <span className="mr-auto text-[12px] text-muted">{t.reviews.rules}</span>
         {mine && (
-          <button formAction={deleteReview} name="id" value={mine.id} formNoValidate className="text-[13px] text-muted hover:text-sev-high">
+          <button formAction={remove} formNoValidate className="text-[13px] text-muted hover:text-sev-high">
             {t.reviews.remove}
           </button>
         )}

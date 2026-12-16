@@ -75,7 +75,7 @@ async function Keys() {
                     {k.expired ? (
                       <span className="rounded-md bg-sev-medium/15 px-2 py-0.5 text-[12px] font-medium text-sev-medium">{t.keys.expired}</span>
                     ) : (
-                      <span className="rounded-md bg-emerald-500/15 px-2 py-0.5 text-[12px] font-medium text-emerald-500">{t.keys.active}</span>
+                      <span className="rounded-md bg-surface px-2 py-0.5 text-[12px] font-medium text-fg">{t.keys.active}</span>
                     )}
                   </td>
                   <td className="px-4 py-3 font-mono text-[13px] text-muted">{k.prefix}…</td>
