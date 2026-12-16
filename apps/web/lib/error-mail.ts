@@ -1,7 +1,7 @@
 import { sql } from "drizzle-orm";
 import { getDb } from "@/db/client";
 import { mcpCalls } from "@/db/schema";
-import { hit } from "./api-guard";
+import { hit } from "./limit";
 import { describeError, type ErrorContext } from "./error-report";
 import { mailConfigured, sendMail } from "./mail";
 import { CONTACT_EMAIL } from "./site";

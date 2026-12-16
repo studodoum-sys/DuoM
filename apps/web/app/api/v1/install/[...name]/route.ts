@@ -3,7 +3,8 @@ import { after, connection } from "next/server";
 import { getDb } from "@/db/client";
 import { items } from "@/db/schema";
 import { clientIp } from "@/lib/client-ip";
-import { badRequest, guard, hit, notFound, ok, overDailyInstalls } from "@/lib/api-guard";
+import { badRequest, guard, notFound, ok, overDailyInstalls } from "@/lib/api-guard";
+import { hit } from "@/lib/limit";
 import { getItem, installPlan } from "@/lib/catalog";
 import { CLIENTS, isClient } from "@/lib/install-config";
 

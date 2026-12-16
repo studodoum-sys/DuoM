@@ -3,8 +3,7 @@
 # Repository secrets:
 #   DUOM_URL, SYNC_SECRET: the site (e.g. https://duom.vercel.app) and the same SYNC_SECRET as on Vercel. Required.
 #   DATABASE_URL: the catalog database. Without it every job runs on Vercel as before.
-#   README_DATABASE_URL: the second Neon project holding server READMEs (readme job). Same value as on Vercel.
-#   R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET: icon storage (icons job here).
+#   R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET: icon and README storage (icons and readme jobs).
 #   GEMINI_API_KEY and/or GROQ_API_KEY (Gemini first, Groq when its quota runs out): descriptions translation.
 name: catalog jobs
 on:
@@ -28,7 +27,6 @@ jobs:
       URL: ${{ secrets.DUOM_URL }}
       SECRET: ${{ secrets.SYNC_SECRET }}
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
-      README_DATABASE_URL: ${{ secrets.README_DATABASE_URL }}
       R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
       R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
       R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
@@ -94,7 +92,7 @@ jobs:
           # Descriptions are translated into Korean only (about 30 minutes a day); the site's interface stays in four languages.
           if [ -n "$ai" ]; then here translate-ko 6; else drain "translate?lang=ko" 1; fi
           # READMEs for the pages in the sitemap: crawlers never fetch one, so without this they index a single line. Daily, ~30 s a round.
-          if [ -n "$db" ]; then here readme 30; fi
+          if [ -n "$r2" ]; then here readme 30; else bad "readme (R2 secrets missing)"; fi
           # Jobs run here changed the database behind the site's cache: clear it (and keep the accounts database awake).
           site revalidate
           [ -z "$fail" ] || { echo "failed:$fail"; exit 1; }

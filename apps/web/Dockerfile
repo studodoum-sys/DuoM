@@ -19,8 +19,8 @@ ARG DEPLOY_ID
 ENV NEXT_DEPLOYMENT_ID=$DEPLOY_ID
 ENV STANDALONE=1 NEXT_TELEMETRY_DISABLED=1 NEXT_PUBLIC_SITE_URL=https://duom.cloud
 # Secrets arrive as files in /run/secrets (Cloud Build's Docker has no env= secret mounts).
-RUN --mount=type=secret,id=DATABASE_URL --mount=type=secret,id=README_DATABASE_URL --mount=type=secret,id=ACCOUNTS_DATABASE_URL \
-    DATABASE_URL="$(cat /run/secrets/DATABASE_URL)" README_DATABASE_URL="$(cat /run/secrets/README_DATABASE_URL)" \
+RUN --mount=type=secret,id=DATABASE_URL --mount=type=secret,id=ACCOUNTS_DATABASE_URL \
+    DATABASE_URL="$(cat /run/secrets/DATABASE_URL)" \
     ACCOUNTS_DATABASE_URL="$(cat /run/secrets/ACCOUNTS_DATABASE_URL)" pnpm --filter @duom/web build
 
 FROM node:22-slim

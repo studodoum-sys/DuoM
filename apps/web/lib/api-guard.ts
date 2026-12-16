@@ -1,20 +1,8 @@
 import { clientIp, fromAnthropic } from "./client-ip";
 import { verifyKey } from "./api-keys";
+import { hit } from "./limit";
 
-// shortcut: in-memory fixed window per process; move to Upstash Redis (plan §4) before running more than one instance
-const windows = new Map<string, { start: number; n: number }>();
 const LIMITS = { anon: 30, key: 300, anthropic: 120 }; // requests per minute (plan §5 draft: anonymous 30/min)
-
-export function hit(id: string, limit: number, windowMs = 60_000) {
-  const now = Date.now();
-  const w = windows.get(id);
-  if (!w || now - w.start >= windowMs) {
-    if (windows.size > 50_000) windows.clear();
-    windows.set(id, { start: now, n: 1 });
-    return true;
-  }
-  return ++w.n <= limit;
-}
 
 const json = (body: unknown, status: number, extra?: HeadersInit) =>
   Response.json(body, { status, headers: { "access-control-allow-origin": "*", ...extra } });

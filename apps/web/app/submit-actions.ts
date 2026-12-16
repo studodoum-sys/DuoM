@@ -4,7 +4,7 @@ import { and, eq, isNull, or, sql } from "drizzle-orm";
 import { after } from "next/server";
 import { getDb } from "@/db/client";
 import { items } from "@/db/schema";
-import { hit } from "@/lib/api-guard";
+import { hit } from "@/lib/limit";
 import { getSession } from "@/lib/auth";
 import { revalidateCatalog } from "@/lib/catalog";
 import { refreshCodeSignals } from "@/lib/code-scan";

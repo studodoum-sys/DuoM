@@ -5,7 +5,7 @@ import { headers } from "next/headers";
 import { after } from "next/server";
 import { getAccountsDb } from "@/db/client";
 import { requests } from "@/db/schema";
-import { hit } from "@/lib/api-guard";
+import { hit } from "@/lib/limit";
 import { clientIp } from "@/lib/client-ip";
 import { getItem } from "@/lib/catalog";
 import { actionT } from "@/lib/i18n/server";

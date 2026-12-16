@@ -15,6 +15,7 @@ const { R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET } = pro
 const r2 = R2_ACCOUNT_ID && R2_ACCESS_KEY_ID && R2_SECRET_ACCESS_KEY && R2_BUCKET
   ? new AwsClient({ accessKeyId: R2_ACCESS_KEY_ID, secretAccessKey: R2_SECRET_ACCESS_KEY, service: "s3", region: "auto" })
   : null;
+export const hasR2 = !!r2;
 const r2Url = (name: string) => `https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com/${R2_BUCKET}/${encodeURIComponent(name)}`;
 
 async function r2Put(name: string, body: Uint8Array, contentType: string) {
@@ -25,6 +26,14 @@ async function r2Put(name: string, body: Uint8Array, contentType: string) {
     headers: { "content-type": contentType, "content-length": String(body.byteLength) },
   });
   if (!res.ok) throw new Error(`R2 put ${name}: ${res.status}`);
+}
+
+// null: not there.
+export async function r2Get(name: string) {
+  const res = await r2!.fetch(r2Url(name), { cache: "no-store", signal: AbortSignal.timeout(5000) });
+  if (res.ok) return new Uint8Array(await res.arrayBuffer());
+  if (res.status !== 404) throw new Error(`R2 get ${name}: ${res.status}`);
+  return null;
 }
 
 async function dbGet(name: string) {
@@ -46,9 +55,8 @@ export async function putFile(name: string, body: Uint8Array, contentType: strin
 
 export async function getFile(name: string): Promise<Uint8Array<ArrayBuffer> | null> {
   if (r2) {
-    const res = await r2.fetch(r2Url(name));
-    if (res.ok) return new Uint8Array(await res.arrayBuffer());
-    if (res.status !== 404) throw new Error(`R2 get ${name}: ${res.status}`);
+    const stored = await r2Get(name);
+    if (stored) return stored;
     // Not in R2 yet: a file stored in the database before R2 was set up. Copy it over, so it is read from R2 next time.
     const row = inDb() ? await dbGet(name) : undefined;
     if (!row) return null;

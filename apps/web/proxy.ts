@@ -1,5 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { BOT } from "@/lib/bot";
+import { clientIp } from "@/lib/client-ip";
+import { tooManyPages } from "@/lib/limit";
 import { DEFAULT_LOCALE, hasLocale, LANG_COOKIE, LANG_HEADER, localePath, pickLocale } from "@/lib/i18n/config";
 
 // Every page lives under app/[lang]. English is at the plain address (/docs); Korean, Japanese and Chinese at their own
@@ -8,9 +10,14 @@ import { DEFAULT_LOCALE, hasLocale, LANG_COOKIE, LANG_HEADER, localePath, pickLo
 export function proxy(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
   const [, first, second] = pathname.split("/");
+  const ua = req.headers.get("user-agent") ?? "";
+  const dest = req.headers.get("sec-fetch-dest");
+  // Whole pages only: clicks and link prefetches inside the site are the browser's own fetches ("empty").
+  if ((first === "servers" || (hasLocale(first) && second === "servers")) && (dest === null || dest === "document") && !BOT.test(ua) && tooManyPages(ua, dest, clientIp(req.headers)))
+    return new NextResponse("Too many pages opened from here in the last hour. Please try again later.\n지난 한 시간 동안 페이지를 너무 많이 열었어요. 잠시 뒤 다시 시도해 주세요.\n\nFor bulk access use the API: https://duom.cloud/docs", { status: 429, headers: { "Retry-After": "3600", "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
   // robots.txt keeps crawlers off the Japanese and Chinese server pages (~100,000 renders); this turns away the ones
   // that ignore it before any page work is done.
-  if ((first === "ja" || first === "zh") && second === "servers" && BOT.test(req.headers.get("user-agent") ?? ""))
+  if ((first === "ja" || first === "zh") && second === "servers" && BOT.test(ua))
     return new NextResponse(null, { status: 403, headers: { "X-Robots-Tag": "noindex" } });
   if (hasLocale(first)) {
     // /ko/..., /ja/..., /zh/...: that language at its own address (the one search engines index). /en/... has no page of
@@ -26,7 +33,7 @@ export function proxy(req: NextRequest) {
       res = NextResponse.next({ request: { headers } });
     }
     // Not for crawlers: a Set-Cookie keeps Cloudflare from caching the page they asked for.
-    if (!BOT.test(req.headers.get("user-agent") ?? "")) res.cookies.set(LANG_COOKIE, first, { path: "/", maxAge: 31536000, sameSite: "lax" });
+    if (!BOT.test(ua)) res.cookies.set(LANG_COOKIE, first, { path: "/", maxAge: 31536000, sameSite: "lax" });
     return res;
   }
   const lang = pickLocale(req.cookies.get(LANG_COOKIE)?.value, req.headers.get("accept-language"));
@@ -35,7 +42,6 @@ export function proxy(req: NextRequest) {
   // A click inside the site (links, tabs, filters, prefetches: the browser's fetch, not a page load) is served in place
   // instead: a redirect there cost every Korean, Japanese and Chinese reader an extra round trip per click and broke
   // link prefetching. Next hides its own RSC header from the proxy, so the browser's Sec-Fetch-Dest tells them apart.
-  const dest = req.headers.get("sec-fetch-dest");
   const inApp = dest !== null && dest !== "document";
   if (lang !== DEFAULT_LOCALE && (req.method === "GET" || req.method === "HEAD") && !inApp) {
     const url = new URL(localePath(pathname, lang), req.url);

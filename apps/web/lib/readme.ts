@@ -1,8 +1,9 @@
+import { createHash } from "node:crypto";
 import { and, asc, eq, gte, isNull, lt, or, sql } from "drizzle-orm";
 import { after } from "next/server";
-import { Pool } from "pg";
 import { getDb } from "@/db/client";
 import { items } from "@/db/schema";
+import { hasR2, putFile, r2Get } from "./file-store";
 
 const DAY = 86_400_000;
 const MAX = 200_000; // characters kept; longer READMEs are cut
@@ -20,42 +21,25 @@ export function readmeBase(repoUrl: string | null, subfolder?: string) {
   };
 }
 
-// Server READMEs are most of the catalog's size, so with README_DATABASE_URL set they live in a second free Neon project
-// and the catalog keeps only the fetch date. Unset (local development): the catalog's readme_md column, as before.
-const g = globalThis as unknown as { duomReadmes?: Promise<Pool> };
-function readmeDb() {
-  const url = process.env.README_DATABASE_URL;
-  if (!url) return null;
-  return (g.duomReadmes ??= (async () => {
-    const pool = new Pool({ connectionString: url, max: 5 });
-    await pool.query("create table if not exists readmes (name text primary key, md text not null)");
-    return pool;
-  })().catch((e) => {
-    g.duomReadmes = undefined; // retry on the next call instead of keeping the failure
-    throw e;
-  }));
-}
+// Server READMEs are most of the catalog's size, so they live in R2 next to the icons (no transfer fee, no database to
+// wake) and the catalog keeps only the fetch date. Without R2 (local development): the catalog's readme_md column.
+export const readmeFile = (name: string) => `readme-${createHash("sha256").update(name).digest("hex")}.md`;
 
-// The stored copy: the README database first, then the catalog column (rows not yet moved). A README database that
-// cannot be reached shows the catalog copy or none, never an error page.
+// R2 that cannot be reached shows the catalog copy or none, never an error page.
 async function loadMd(name: string, catalogCopy: string | null) {
-  const db = readmeDb();
-  if (!db) return catalogCopy;
+  if (!hasR2) return catalogCopy;
   try {
-    const r = await (await db).query<{ md: string }>("select md from readmes where name = $1", [name]);
-    return r.rows[0]?.md ?? catalogCopy;
-  } catch {
+    const body = await r2Get(readmeFile(name));
+    return body ? new TextDecoder().decode(body) : catalogCopy;
+  } catch (e) {
+    console.error("readme not read", String(e));
     return catalogCopy;
   }
 }
 
 async function saveMd(catalog: Awaited<ReturnType<typeof getDb>>, name: string, md: string | null) {
-  const db = readmeDb();
-  if (!db) return catalog.update(items).set({ readmeMd: md, readmeFetchedAt: new Date() }).where(eq(items.name, name));
-  const pool = await db;
-  if (md === null) await pool.query("delete from readmes where name = $1", [name]);
-  else await pool.query("insert into readmes (name, md) values ($1, $2) on conflict (name) do update set md = excluded.md", [name, md]);
-  await catalog.update(items).set({ readmeMd: null, readmeFetchedAt: new Date() }).where(eq(items.name, name));
+  if (hasR2 && md !== null) await putFile(readmeFile(name), new TextEncoder().encode(md), "text/markdown; charset=utf-8");
+  await catalog.update(items).set({ readmeMd: hasR2 ? null : md, readmeFetchedAt: new Date() }).where(eq(items.name, name));
 }
 
 const get = (url: string) => fetch(url, { signal: AbortSignal.timeout(5000) }).then((r) => (r.ok ? r.text() : null), () => null);
@@ -102,7 +86,7 @@ export async function refreshReadmes(db: Awaited<ReturnType<typeof getDb>>, limi
       const md = base ? await fetchReadme(base.raw) : null;
       if (md) found++;
       // A failed fetch keeps the old copy; the date moves on so the row waits a week either way.
-      if (md || !readmeDb()) await saveMd(db, r.name, md ?? r.readmeMd);
+      if (md || !hasR2) await saveMd(db, r.name, md ?? r.readmeMd);
       else await db.update(items).set({ readmeFetchedAt: new Date() }).where(eq(items.name, r.name));
     }
   }));

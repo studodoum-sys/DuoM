@@ -5,7 +5,7 @@ import { refresh } from "next/cache";
 import { after } from "next/server";
 import { getAccountsDb } from "@/db/client";
 import { requests, reviewReplies, reviews } from "@/db/schema";
-import { hit } from "@/lib/api-guard";
+import { hit } from "@/lib/limit";
 import { getSession } from "@/lib/auth";
 import { getItem } from "@/lib/catalog";
 import { fmt } from "@/lib/i18n/config";
