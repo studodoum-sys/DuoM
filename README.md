@@ -82,7 +82,7 @@ AI coding agents like Claude Code, Cursor and Codex can do more when you give th
 ## Features
 
 ### One catalog
-- About 50,000 MCP servers from the official MCP Registry, synced daily.
+- About 50,000 MCP servers from the official MCP Registry, synced every 6 hours.
 - 500+ agent skills from public GitHub repositories, imported only when their license allows it and pinned to the commit DuoM checked.
 - Ready-made stacks and rule templates written by DuoM.
 - **Official** mark for servers made by the company behind the product (GitHub, Stripe, Notion, Figma…). Official servers the registry lacks, such as Slack, Asana, HubSpot, Shopify, Higgsfield and Roblox Studio, are added from each company's own docs.
