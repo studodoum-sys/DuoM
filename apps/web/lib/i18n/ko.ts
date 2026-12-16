@@ -800,7 +800,6 @@ export const ko: Dict = {
     themeHint: "'시스템'은 컴퓨터 설정을 따라가요.",
     tool: "기본 도구",
     toolHint: "설치 화면이 이 도구로 열려요.",
-    askEachTime: "매번 묻기",
     dangerDesc: "계정과 계정의 모든 API 키를 바로 삭제해요. 되돌릴 수 없어요.",
     deleteButton: "계정 삭제…",
     deleteConfirm: "확인을 위해 {email}을(를) 입력하세요.",

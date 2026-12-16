@@ -1,10 +1,12 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useSyncExternalStore } from "react";
+import { useState } from "react";
 import { Field } from "@/app/field";
 import { useI18n } from "@/app/i18n";
+import { setClient, useClient } from "@/app/client-pref";
 import { authClient } from "@/lib/auth-client";
+import { CLIENTS } from "@/lib/install-config";
 import { fmt } from "@/lib/i18n/config";
 
 const input = "h-10 w-full rounded-field border border-line bg-bg px-3 text-[14px] text-fg placeholder:text-muted focus:border-fg/50 focus:outline-none disabled:opacity-60";
@@ -116,31 +118,14 @@ export function PasswordForm() {
   );
 }
 
-// The tool install panels open on. Same browser storage the panels use, so picking there or here is the same choice.
-const STORE = "duom.client";
-const subscribe = (cb: () => void) => {
-  addEventListener("storage", cb);
-  return () => removeEventListener("storage", cb);
-};
-export function DefaultTool({ tools }: { tools: [id: string, label: string][] }) {
+// The tool install panels open on: the same choice as the one in the panels themselves.
+export function DefaultTool() {
   const { t } = useI18n();
-  const saved = useSyncExternalStore(subscribe, () => localStorage.getItem(STORE) ?? "", () => "");
-  const [value, setValue] = useState<string | null>(null);
   return (
-    <select
-      aria-label={t.settings.tool}
-      value={value ?? saved}
-      onChange={(e) => {
-        setValue(e.target.value);
-        if (e.target.value) localStorage.setItem(STORE, e.target.value);
-        else localStorage.removeItem(STORE);
-      }}
-      className={`${input} max-w-xs`}
-    >
-      <option value="">{t.settings.askEachTime}</option>
-      {tools.map(([id, label]) => (
-        <option key={id} value={id}>
-          {label}
+    <select aria-label={t.settings.tool} value={useClient()} onChange={(e) => setClient(e.target.value)} className={`${input} max-w-xs`}>
+      {CLIENTS.map((c) => (
+        <option key={c.id} value={c.id}>
+          {c.label}
         </option>
       ))}
     </select>

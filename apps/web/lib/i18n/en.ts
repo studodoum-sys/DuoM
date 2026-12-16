@@ -774,7 +774,6 @@ export const en = {
     themeHint: "System follows your computer's setting.",
     tool: "Default tool",
     toolHint: "Install panels open on this tool.",
-    askEachTime: "Ask each time",
     dangerDesc: "Deletes your account and every API key on it, right away. It can't be undone.",
     deleteButton: "Delete account…",
     deleteConfirm: "Type {email} to confirm.",

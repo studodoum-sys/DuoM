@@ -64,10 +64,9 @@ export function CatalogControls({ params, total, makers, cats = CATS, shelves }:
   const pick = "press h-9 rounded-btn border border-line bg-bg pl-3.5 pr-2 text-[13px] text-fg/80 transition-colors hover:border-fg/30";
 
   const searchRow = (
-    <label className="flex min-w-0 items-center gap-3 rounded-field border border-line bg-bg px-4 transition-colors focus-within:border-fg/50 h-12 w-full md:max-w-sm">
+    <label data-tour="search" className="flex min-w-0 items-center gap-3 rounded-field border border-line bg-bg px-4 transition-colors focus-within:border-fg/50 h-12 w-full md:max-w-sm">
       <Icon name="search" size={20} className="shrink-0 text-muted" />
       <input
-        data-tour="search"
         type="search"
         value={q}
         onChange={(e) => setQ(e.target.value)}

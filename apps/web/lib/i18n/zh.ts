@@ -800,7 +800,6 @@ export const zh: Dict = {
     themeHint: "“跟随系统”会使用电脑的设置。",
     tool: "默认工具",
     toolHint: "安装面板会默认打开这个工具。",
-    askEachTime: "每次询问",
     dangerDesc: "立即删除你的账户及其所有 API 密钥,无法撤销。",
     deleteButton: "删除账户…",
     deleteConfirm: "请输入 {email} 以确认。",

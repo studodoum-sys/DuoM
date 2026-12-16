@@ -61,7 +61,7 @@ export function DocsToc({ items }: { items: [id: string, label: string][] }) {
           ))}
         </ul>
       </nav>
-      <nav aria-label={t.common.onThisPage} className="sticky top-[101px] z-10 sm:top-[65px] -mx-6 overflow-x-auto border-b border-line bg-bg/95 px-6 py-2 backdrop-blur lg:hidden">
+      <nav aria-label={t.common.onThisPage} className="sticky top-[101px] z-10 sm:top-[65px] -mx-6 overflow-x-auto [scrollbar-width:none] border-b border-line bg-bg/95 px-6 py-2 backdrop-blur lg:hidden">
         <ul className="flex gap-1.5 text-[13px]">
           {items.map(([id, label]) => (
             <li key={id}>

@@ -9,7 +9,7 @@ test("badge names its server and follows the highest signal level", () => {
   assert.equal(badgeText(s({})).text, "my-server: no signals");
   assert.equal(badgeText(s({ signalCount: 2, signalLevel: "high" })).text, "my-server: high risk · 2");
   assert.equal(badgeText(s({ signalCount: 3, signalLevel: "medium" })).text, "my-server: caution · 3");
-  assert.equal(badgeText(s({ signalCount: 1, signalLevel: "low" })).text, "my-server: info · 1");
+  assert.equal(badgeText(s({ signalCount: 1, signalLevel: "low" })).text, "my-server: low · 1");
   assert.equal(shortName("io.github.microsoft/playwright-mcp"), "playwright-mcp");
   assert.equal(shortName("x/" + "a".repeat(40)).length, 24);
 });

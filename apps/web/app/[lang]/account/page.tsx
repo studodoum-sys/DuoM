@@ -8,7 +8,6 @@ import { makerPrefix } from "@/lib/maker";
 import { getAuth, getSession } from "@/lib/auth";
 import { fmt } from "@/lib/i18n/config";
 import { getT } from "@/lib/i18n/server";
-import { CLIENT_TARGETS } from "@/lib/item-install";
 import { GoogleMark, SignInLink, SignOutButton } from "@/app/auth-buttons";
 import { LanguageSelect } from "@/app/i18n";
 import { Avatar } from "@/app/profile-menu";
@@ -23,7 +22,6 @@ export async function generateMetadata() {
 }
 
 type T = Awaited<ReturnType<typeof getT>>;
-const TOOLS = Object.entries(CLIENT_TARGETS).map(([id, t]) => [id, t.label] as [string, string]);
 // Secondary action: the surface tone, no outline (AGENTS.md, Borders).
 const soft = "press btn btn-soft";
 
@@ -75,7 +73,7 @@ function Preferences({ t }: { t: T }) {
         <ThemePicker className="max-w-xs" />
       </Row>
       <Row label={t.settings.tool} hint={t.settings.toolHint}>
-        <DefaultTool tools={TOOLS} />
+        <DefaultTool />
       </Row>
     </Card>
   );

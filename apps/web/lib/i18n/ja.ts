@@ -800,7 +800,6 @@ export const ja: Dict = {
     themeHint: "「システム」はコンピューターの設定に従います。",
     tool: "既定のツール",
     toolHint: "インストール画面がこのツールで開きます。",
-    askEachTime: "毎回選ぶ",
     dangerDesc: "アカウントとそのすべての API キーをすぐに削除します。元に戻せません。",
     deleteButton: "アカウントを削除…",
     deleteConfirm: "確認のため {email} と入力してください。",

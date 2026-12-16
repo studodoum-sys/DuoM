@@ -15,7 +15,7 @@ export function badgeText(s: BadgeItem | null) {
   const n = shortName(s.name);
   if (s.signalLevel === "high") return { text: `${n}: high risk · ${s.signalCount}`, color: COLORS.high };
   if (s.signalLevel === "medium") return { text: `${n}: caution · ${s.signalCount}`, color: COLORS.medium };
-  if (s.signalCount) return { text: `${n}: info · ${s.signalCount}`, color: COLORS.other };
+  if (s.signalCount) return { text: `${n}: ${s.signalLevel === "low" ? "low" : "info"} · ${s.signalCount}`, color: COLORS.other };
   // Nothing found yet in a package DuoM has not read: never shown as "no signals".
   if (s.pending) return { text: `${n}: not checked yet`, color: COLORS.other };
   if (s.infoCount) return { text: `${n}: info · ${s.infoCount}`, color: COLORS.other };
