@@ -1,9 +1,9 @@
-import { and, desc, eq, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, gt, isNull, sql } from "drizzle-orm";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { Suspense, type ReactNode } from "react";
 import { getAccountsDb, getDb } from "@/db/client";
-import { apiKeys, items } from "@/db/schema";
+import { apiKeys, items, session as sessionsTable } from "@/db/schema";
 import { makerPrefix } from "@/lib/maker";
 import { getAuth, getSession } from "@/lib/auth";
 import { fmt } from "@/lib/i18n/config";
@@ -114,9 +114,10 @@ async function Body({ t }: { t: T }) {
   const db = await getAccountsDb();
   const login = (u as { githubLogin?: string | null }).githubLogin ?? null;
   const prefix = makerPrefix(login);
-  const [accounts, sessions, keyCount, mine] = await Promise.all([
+  const [accounts, sessionCount, keyCount, mine] = await Promise.all([
     auth.api.listUserAccounts({ headers: h }),
-    auth.api.listSessions({ headers: h }),
+    // Not auth.api.listSessions: it refuses a sign-in older than a day, which broke this whole page.
+    db.$count(sessionsTable, and(eq(sessionsTable.userId, u.id), gt(sessionsTable.expiresAt, new Date()))),
     db.$count(apiKeys, and(eq(apiKeys.userId, u.id), isNull(apiKeys.revokedAt))),
     // The servers this GitHub account published (lib/maker.ts): where its maker mark and answers live.
     prefix
@@ -190,7 +191,7 @@ async function Body({ t }: { t: T }) {
           </Row>
           <Row label={t.settings.sessions}>
             <div className="space-y-3">
-              <OtherSessions count={sessions.length} />
+              <OtherSessions count={sessionCount} />
               <SignOutButton className={soft} />
             </div>
           </Row>
