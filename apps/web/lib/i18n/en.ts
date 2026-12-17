@@ -126,6 +126,11 @@ export const en = {
     signOut: "Sign out",
   },
   theme: { dark: "Dark", light: "Light", system: "System" },
+  missing: {
+    title: "We couldn't find this page",
+    body: "The address may have changed, or the item may no longer be listed. Try searching by name.",
+    list: "Browse MCP servers",
+  },
   common: {
     loading: "Loading…",
     onThisPage: "On this page",

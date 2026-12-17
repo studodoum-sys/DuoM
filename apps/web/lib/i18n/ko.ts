@@ -126,6 +126,11 @@ export const ko: Dict = {
     signOut: "로그아웃",
   },
   theme: { dark: "다크", light: "라이트", system: "시스템" },
+  missing: {
+    title: "이 페이지를 찾을 수 없어요",
+    body: "주소가 바뀌었거나 목록에서 빠졌을 수 있어요. 이름으로 검색해 보세요.",
+    list: "MCP 서버 둘러보기",
+  },
   common: {
     loading: "불러오는 중…",
     onThisPage: "이 페이지 내용",

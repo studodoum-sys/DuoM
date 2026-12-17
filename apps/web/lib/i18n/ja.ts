@@ -126,6 +126,11 @@ export const ja: Dict = {
     signOut: "ログアウト",
   },
   theme: { dark: "ダーク", light: "ライト", system: "システム" },
+  missing: {
+    title: "このページは見つかりませんでした",
+    body: "アドレスが変わったか、一覧から外れた可能性があります。名前で検索してみてください。",
+    list: "MCP サーバーを見る",
+  },
   common: {
     loading: "読み込み中…",
     onThisPage: "このページの内容",

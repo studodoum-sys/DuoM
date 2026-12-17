@@ -126,6 +126,11 @@ export const zh: Dict = {
     signOut: "退出登录",
   },
   theme: { dark: "深色", light: "浅色", system: "跟随系统" },
+  missing: {
+    title: "找不到此页面",
+    body: "地址可能已更改，或该项目已不在列表中。请尝试按名称搜索。",
+    list: "浏览 MCP 服务器",
+  },
   common: {
     loading: "加载中…",
     onThisPage: "本页内容",
