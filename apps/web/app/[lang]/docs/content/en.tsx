@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Block, C, CLIENT_IDS, H3, McpClientsTable, Muted, NPX, RuleFilesTable, SAMPLES, Section, SITE, SkillFoldersTable, SKILL_TREE, SKILLS_VIDEO, Table, type DocsContent } from "../parts";
 import { Video } from "../video";
+import { CLAUDE_PLUGIN_URL } from "@/lib/site";
 
 export const en: DocsContent = {
   intro:
@@ -432,6 +433,7 @@ export const en: DocsContent = {
         <Muted>There are two MCP servers. Use the remote one to let the agent search and plan; use the local one to let it install, with your approval.</Muted>
         <H3>Plugin for Claude Code and Codex</H3>
         <Muted>The quickest way to start. It adds the read-only remote server below and two skills: one checks the MCP servers in your project for risk signals and known vulnerabilities, the other compares servers for a job before you add one. No account or key. Start a new session after installing, then ask “Are the MCP servers in this project safe?”</Muted>
+        <Muted>In Claude, open <a href={CLAUDE_PLUGIN_URL} target="_blank" rel="noreferrer" className="text-fg underline">DuoM in the plugin directory</a> and add it there. Or use the commands below.</Muted>
         <Block label="Claude Code">{SAMPLES.pluginClaude}</Block>
         <Block label="Codex">{SAMPLES.pluginCodex}</Block>
         <H3>Remote MCP server (read-only)</H3>

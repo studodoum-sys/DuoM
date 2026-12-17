@@ -1,4 +1,4 @@
-import { SITE } from "@/lib/site";
+import { CLAUDE_PLUGIN_URL, SITE } from "@/lib/site";
 
 // llms.txt (llmstxt.org): a short map of the site for LLMs and agents.
 const body = `# DuoM
@@ -8,7 +8,7 @@ const body = `# DuoM
 ## Use it from an agent
 
 - [Remote MCP server](${SITE}/mcp): Streamable HTTP, read-only. Tools: search_catalog, get_item, get_install_plan, check_servers.
-- Plugin for Claude Code (\`claude plugin marketplace add studodoum-sys/DuoM\`, then \`claude plugin install duom@duom\`) and Codex (\`codex plugin marketplace add studodoum-sys/DuoM\`, then \`codex plugin add duom@duom\`): the remote server plus skills that check a project's MCP servers and compare new ones.
+- Plugin for Claude ([plugin directory](${CLAUDE_PLUGIN_URL}), or \`claude plugin marketplace add studodoum-sys/DuoM\`, then \`claude plugin install duom@duom\`) and Codex (\`codex plugin marketplace add studodoum-sys/DuoM\`, then \`codex plugin add duom@duom\`): the remote server plus skills that check a project's MCP servers and compare new ones.
 - Local MCP gateway: \`npx -y --prefer-online @duom/cli@1.4 mcp\`. Lets an agent search, install items, and start a catalog server and call its tools after the user approves it.
 - [Config checker](${SITE}/check): a person pastes an MCP config and sees each server's risk signals and known vulnerabilities. No sign-in.
 - [Servers by topic](${SITE}/topics): MCP servers for GitHub, PostgreSQL, Slack, browsers and more, official ones first, with risk signals.

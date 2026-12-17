@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Block, C, CLIENT_IDS, H3, McpClientsTable, Muted, NPX, RuleFilesTable, SAMPLES, Section, SITE, SkillFoldersTable, SKILL_TREE, SKILLS_VIDEO, Table, type DocsContent } from "../parts";
 import { Video } from "../video";
+import { CLAUDE_PLUGIN_URL } from "@/lib/site";
 
 export const zh: DocsContent = {
   intro:
@@ -408,6 +409,7 @@ export const zh: DocsContent = {
         <Muted>有两个 MCP 服务器。只让智能体搜索和规划时用远程服务器;让它在你批准后安装时用本地服务器。</Muted>
         <H3>Claude Code 和 Codex 插件</H3>
         <Muted>最快的开始方式。它会添加下面的只读远程服务器和两个技能：一个检查项目中 MCP 服务器的风险信号和已知漏洞，另一个在添加之前比较服务器。无需账户或密钥。安装后打开新会话，问一句“这个项目的 MCP 服务器安全吗？”</Muted>
+        <Muted>在 Claude 中，打开<a href={CLAUDE_PLUGIN_URL} target="_blank" rel="noreferrer" className="text-fg underline">插件目录中的 DuoM 页面</a>即可直接添加。也可以使用下面的命令安装。</Muted>
         <Block label="Claude Code">{SAMPLES.pluginClaude}</Block>
         <Block label="Codex">{SAMPLES.pluginCodex}</Block>
         <H3>远程 MCP 服务器(只读)</H3>

@@ -1,4 +1,5 @@
 import type { Locale } from "./i18n/config";
+import { CLAUDE_PLUGIN_URL } from "./site";
 
 // What changed for people using DuoM, newest first. Written by hand from the commit history: only changes a user
 // can see or use, in plain words. `id` is the entry's address (/changelog/<id>), so keep it once published.
@@ -11,6 +12,61 @@ export type Doc = { title: string; summary: string; changes: string[]; steps: St
 export type Entry = { id: string; date: string; areas: Area[]; image?: string; doc: Record<Locale, Doc> };
 
 export const CHANGELOG: Entry[] = [
+  {
+    id: "claude-plugin-directory",
+    date: "2026-12-17",
+    areas: ["safety"],
+    doc: {
+      en: {
+        title: "Add the DuoM plugin from Claude's directory",
+        summary: "The DuoM plugin is now listed in Claude's plugin directory, so you can add it without typing a command.",
+        changes: [
+          "Claude Code, Cowork and the Claude app list the plugin in their directory.",
+          "It is the same plugin: it checks the MCP servers in your project and compares new ones before you add them.",
+          "The two commands in the docs still work, and Codex still uses its own.",
+        ],
+        steps: [{ text: "Open the DuoM page in the directory and add the plugin." }, { text: "In Claude Code, start a new session and ask “Are the MCP servers in this project safe?”" }],
+        why: "Until now you had to run two commands in a terminal, which not everyone is used to.",
+        links: [[CLAUDE_PLUGIN_URL, "DuoM in the Claude directory"], ["/docs#agents", "Use DuoM from an AI agent"]],
+      },
+      ko: {
+        title: "Claude 디렉터리에서 DuoM 플러그인을 추가할 수 있어요",
+        summary: "DuoM 플러그인이 Claude 플러그인 디렉터리에 올라가서, 명령어를 입력하지 않고도 추가할 수 있어요.",
+        changes: [
+          "Claude Code, Cowork, Claude 앱의 디렉터리에 나와요.",
+          "플러그인 내용은 같아요. 프로젝트의 MCP 서버를 검사하고, 새 서버를 추가하기 전에 비교해 줘요.",
+          "문서에 있는 명령 두 줄도 그대로 쓸 수 있어요. Codex는 지금처럼 명령으로 설치하세요.",
+        ],
+        steps: [{ text: "디렉터리의 DuoM 페이지를 열고 플러그인을 추가하세요." }, { text: "Claude Code에서 새 세션을 열고 “이 프로젝트의 MCP 서버 안전해?”라고 물어보세요." }],
+        why: "지금까지는 터미널에서 명령 두 줄을 실행해야 했어요. 터미널이 익숙하지 않은 분도 쓸 수 있게 했어요.",
+        links: [[CLAUDE_PLUGIN_URL, "Claude 디렉터리의 DuoM"], ["/docs#agents", "AI 에이전트에서 DuoM 쓰기"]],
+      },
+      ja: {
+        title: "Claude のディレクトリから DuoM プラグインを追加できます",
+        summary: "DuoM プラグインが Claude のプラグインディレクトリに掲載され、コマンドを入力せずに追加できるようになりました。",
+        changes: [
+          "Claude Code、Cowork、Claude アプリのディレクトリに表示されます。",
+          "プラグインの内容は同じです。プロジェクトの MCP サーバーをチェックし、新しいサーバーを追加する前に比較します。",
+          "ドキュメントにある 2 行のコマンドも引き続き使えます。Codex はこれまでどおりコマンドでインストールしてください。",
+        ],
+        steps: [{ text: "ディレクトリの DuoM のページを開き、プラグインを追加してください。" }, { text: "Claude Code で新しいセッションを開き、「このプロジェクトの MCP サーバーは安全？」と聞いてください。" }],
+        why: "これまではターミナルでコマンドを 2 行実行する必要がありました。ターミナルに慣れていない方も使えるようにしました。",
+        links: [[CLAUDE_PLUGIN_URL, "Claude ディレクトリの DuoM"], ["/docs#agents", "AI エージェントから DuoM を使う"]],
+      },
+      zh: {
+        title: "可以从 Claude 目录添加 DuoM 插件了",
+        summary: "DuoM 插件已收录到 Claude 插件目录，无需输入命令即可添加。",
+        changes: [
+          "Claude Code、Cowork 和 Claude 应用的目录中都能找到它。",
+          "插件内容不变：检查项目中的 MCP 服务器，并在添加新服务器之前进行比较。",
+          "文档中的两行命令仍然可用。Codex 仍通过命令安装。",
+        ],
+        steps: [{ text: "打开目录中的 DuoM 页面，添加插件。" }, { text: "在 Claude Code 中打开新会话，问一句“这个项目的 MCP 服务器安全吗？”" }],
+        why: "此前需要在终端运行两行命令，并不是每个人都习惯使用终端。",
+        links: [[CLAUDE_PLUGIN_URL, "Claude 目录中的 DuoM"], ["/docs#agents", "在 AI 智能体中使用 DuoM"]],
+      },
+    },
+  },
   {
     id: "settings-and-reviews-fixes",
     date: "2026-12-16",

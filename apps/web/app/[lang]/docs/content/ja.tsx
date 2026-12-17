@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Block, C, CLIENT_IDS, H3, McpClientsTable, Muted, NPX, RuleFilesTable, SAMPLES, Section, SITE, SkillFoldersTable, SKILL_TREE, SKILLS_VIDEO, Table, type DocsContent } from "../parts";
 import { Video } from "../video";
+import { CLAUDE_PLUGIN_URL } from "@/lib/site";
 
 export const ja: DocsContent = {
   intro:
@@ -427,6 +428,7 @@ export const ja: DocsContent = {
         <Muted>MCP サーバーは 2 つあります。エージェントに検索と計画だけさせるならリモートを、あなたの承認付きでインストールまでさせるならローカルを使います。</Muted>
         <H3>Claude Code と Codex のプラグイン</H3>
         <Muted>いちばん早く始められる方法です。下の読み取り専用リモートサーバーと、スキルを 2 つ追加します。1 つはプロジェクトの MCP サーバーのリスクシグナルと既知の脆弱性をチェックし、もう 1 つは追加する前にサーバーを比較します。アカウントもキーも不要です。インストール後に新しいセッションを開き、「このプロジェクトの MCP サーバーは安全？」と聞いてください。</Muted>
+        <Muted>Claude では、<a href={CLAUDE_PLUGIN_URL} target="_blank" rel="noreferrer" className="text-fg underline">プラグインディレクトリの DuoM のページ</a>を開いてそのまま追加できます。下のコマンドでもインストールできます。</Muted>
         <Block label="Claude Code">{SAMPLES.pluginClaude}</Block>
         <Block label="Codex">{SAMPLES.pluginCodex}</Block>
         <H3>リモート MCP サーバー(読み取り専用)</H3>

@@ -154,7 +154,7 @@ flowchart LR
 npx @duom/cli@1.4 add stack/nextjs-supabase --client claude-code
 ```
 
-**Add the plugin** (Claude Code or Codex, no account or key), then ask your agent "Are the MCP servers in this project safe?" or "Find an MCP server for PostgreSQL":
+**Add the plugin** (Claude Code or Codex, no account or key), then ask your agent "Are the MCP servers in this project safe?" or "Find an MCP server for PostgreSQL". In Claude, add it from [its page in the plugin directory](https://claude.ai/plugins/id/plugin_01RfcjikMUGDYvRnzXpgYLtY), or run:
 ```bash
 # Claude Code
 claude plugin marketplace add studodoum-sys/DuoM

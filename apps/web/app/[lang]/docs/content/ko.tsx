@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Block, C, CLIENT_IDS, H3, McpClientsTable, Muted, NPX, RuleFilesTable, SAMPLES, Section, SITE, SkillFoldersTable, SKILL_TREE, SKILLS_VIDEO, Table, type DocsContent } from "../parts";
 import { Video } from "../video";
+import { CLAUDE_PLUGIN_URL } from "@/lib/site";
 
 export const ko: DocsContent = {
   intro:
@@ -434,6 +435,7 @@ export const ko: DocsContent = {
         <Muted>MCP 서버가 두 개 있어요. 에이전트가 검색하고 계획만 하게 하려면 원격 서버를, 내 승인을 받아 설치까지 하게 하려면 로컬 서버를 쓰세요.</Muted>
         <H3>Claude Code·Codex 플러그인</H3>
         <Muted>가장 빨리 시작하는 방법이에요. 아래의 읽기 전용 원격 서버와 스킬 두 개를 넣어 줘요. 하나는 프로젝트에 있는 MCP 서버의 위험 신호와 알려진 취약점을 검사하고, 하나는 추가하기 전에 서버를 비교해 줘요. 계정이나 키는 필요 없어요. 설치한 뒤 새 세션을 열고 “이 프로젝트의 MCP 서버 안전해?”라고 물어보세요.</Muted>
+        <Muted>Claude에서는 <a href={CLAUDE_PLUGIN_URL} target="_blank" rel="noreferrer" className="text-fg underline">플러그인 디렉터리의 DuoM 페이지</a>를 열어 바로 추가할 수 있어요. 아래 명령으로 설치해도 돼요.</Muted>
         <Block label="Claude Code">{SAMPLES.pluginClaude}</Block>
         <Block label="Codex">{SAMPLES.pluginCodex}</Block>
         <H3>원격 MCP 서버 (읽기 전용)</H3>
