@@ -1,7 +1,7 @@
 import { and, arrayContains, asc, count, desc, eq, gte, inArray, isNull, ne, or, sql, type SQL } from "drizzle-orm";
 import { cache } from "react";
 import { cacheLife, cacheTag, revalidateTag } from "next/cache";
-import { getDb } from "@/db/client";
+import { getDb, type Db } from "@/db/client";
 import { OG_IMAGE } from "./site";
 import { DEFAULT_LOCALE, fmt, hasLocale, localePath } from "./i18n/config";
 import { getDict } from "./i18n";
@@ -107,19 +107,27 @@ const CARD = {
     featured: items.featured,
 };
 
+// Sorting whole cards is slow (every row is read from the table), so lists pick the names first, from the small
+// items_list_index, and read the cards of those names only.
+async function cardsOf(db: Db, names: string[]) {
+  if (!names.length) return [];
+  const found = new Map((await db.select(CARD).from(items).where(inArray(items.name, names))).map((r) => [r.name, r]));
+  return names.flatMap((n) => found.get(n) ?? []);
+}
+
 export async function listServers(p: ListParams, page: number) {
   "use cache";
   cacheTag(CATALOG_TAG);
   cacheLife("days"); // jobs call revalidateCatalog() when the data changes, so a long life only saves database wake-ups
   const db = await getDb();
-  const rows = await db
-    .select(CARD)
+  const names = await db
+    .select({ name: items.name })
     .from(items)
     .where(where(p))
     .orderBy(...order(p))
     .limit(PAGE_SIZE + 1)
     .offset(page * PAGE_SIZE);
-  return { rows: rows.slice(0, PAGE_SIZE), hasMore: rows.length > PAGE_SIZE };
+  return { rows: await cardsOf(db, names.slice(0, PAGE_SIZE).map((r) => r.name)), hasMore: names.length > PAGE_SIZE };
 }
 export type CardRow = Awaited<ReturnType<typeof listServers>>["rows"][number];
 
@@ -146,11 +154,12 @@ export async function topicServers(slug: string) {
   if (!topic) return { rows: [], total: 0, official: 0, high: 0 };
   const text = sql`lower(${items.title} || ' / ' || translate(regexp_replace(${items.name}, '^.*/', ''), '._-', '   '))`;
   const db = await getDb();
-  const rows = await db
-    .select(CARD)
+  const names = await db
+    .select({ name: items.name })
     .from(items)
     .where(and(where({ q: "", type: "mcp", run: "", cat: "", sort: "popular", all: false }), sql`${text} ~ ${wordPattern(topic.words)}`, topic.not ? sql`not ${text} ~ ${topic.not}` : undefined))
     .orderBy(desc(items.featured), ...ORDER.popular);
+  const rows = await cardsOf(db, names.map((r) => r.name));
   return { rows: pickTopic(rows), total: rows.length, official: rows.filter((r) => r.featured).length, high: rows.filter((r) => r.signalLevel === "high").length };
 }
 

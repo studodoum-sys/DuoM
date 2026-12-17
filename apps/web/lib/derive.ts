@@ -32,7 +32,7 @@ export function displayTitle(s: ServerJson) {
   const t = s.title?.trim();
   // A short all-lowercase title ("tiss") reads like a package id, not a name: rebuild it from the repo name.
   const weak = !t || t.length < 4 || GENERIC.test(t) || (t.length <= 4 && t === t.toLowerCase());
-  if (!weak) return t;
+  if (!weak) return t.slice(0, 200); // items_list_index can't hold very long text
   const [ns, repo = ""] = s.name.split("/");
   const h = humanize(repo.length >= 3 && !GENERIC.test(repo) ? repo : nsLabel(ns));
   return /\bMCP\b/.test(h) ? h : `${h} MCP`;

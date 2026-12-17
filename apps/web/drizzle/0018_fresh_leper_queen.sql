@@ -1,0 +1,1 @@
+CREATE INDEX IF NOT EXISTS "items_list_index" ON "items" USING btree ("type","popularity" DESC NULLS FIRST,"name","repo_url","featured","registry_updated_at","category","signal_level","kinds","title") WHERE "items"."status" = 'active' and "items"."hidden_at" is null and "items"."listed";

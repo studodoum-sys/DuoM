@@ -17,7 +17,7 @@ export const toRow = (s: ServerJson, status: string, updatedAt: Date, publishedA
   name: s.name,
   description: s.description ?? "",
   version: s.version,
-  repoUrl: s.repository?.url ?? null,
+  repoUrl: s.repository?.url && s.repository.url.length <= 500 ? s.repository.url : null, // items_list_index can't hold very long text
   websiteUrl: s.websiteUrl ?? null,
   kinds: [...new Set([...(s.packages ?? []).map((p) => p.registryType), ...(s.remotes?.length ? ["remote"] : [])])],
   status,

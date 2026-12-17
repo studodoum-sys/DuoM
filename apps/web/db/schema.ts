@@ -77,6 +77,11 @@ export const items = pgTable(
     index().on(t.type),
     // The default "Popular" order, so the first page does not sort every row.
     index().on(t.featured.desc(), t.popularity.desc(), t.registryUpdatedAt.desc()),
+    // Lists and counts read this small copy (about 13 MB) instead of the whole table (about 150 MB): the free database server
+    // has 0.5 GB of memory, and a full read took over 10 seconds under load. Keep every column the list filters or sorts by here.
+    index("items_list_index")
+      .on(t.type, t.popularity.desc().nullsFirst(), t.name, t.repoUrl, t.featured, t.registryUpdatedAt, t.category, t.signalLevel, t.kinds, t.title)
+      .where(sql`${t.status} = 'active' and ${t.hiddenAt} is null and ${t.listed}`),
     // Substring search (ILIKE %q%) over title, name and description.
     index("items_search_trgm").using("gin", sql`(${t.title} || ' ' || regexp_replace(${t.name}, '^io[.]github[.]', '') || ' ' || ${t.description}) gin_trgm_ops`),
   ],
