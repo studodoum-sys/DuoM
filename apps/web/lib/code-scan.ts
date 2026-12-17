@@ -183,6 +183,45 @@ export async function osvBatch(queries: Query[]): Promise<(string[] | null)[]> {
   return j.results.map((r: { vulns?: { id: string }[] }) => (r.vulns ?? []).map((v) => v.id));
 }
 
+// An advisory's published severity as a signal level. Python's own database (PYSEC) and malware reports (MAL) carry none.
+type Level = "high" | "medium" | "low";
+const LEVELS: Record<string, Level> = { CRITICAL: "high", HIGH: "high", MODERATE: "medium", MEDIUM: "medium", LOW: "low" };
+const ADVISORY = z.object({ id: z.string(), aliases: z.array(z.string()).nullish(), database_specific: z.object({ severity: z.unknown() }).nullish() });
+
+// The worst level among one version's advisories. One without a severity counts as high, unless it is another name for a
+// rated one. null: an advisory could not be read.
+export function vulnLevel(advisories: unknown[]): Level | null {
+  const all = advisories.map((a) => ADVISORY.safeParse(a).data);
+  const rated: Level[] = [];
+  const names = new Set<string>();
+  const open: string[][] = [];
+  for (const a of all) {
+    if (!a) return null;
+    const level = LEVELS[String(a.database_specific?.severity).toUpperCase()];
+    const ids = [a.id, ...(a.aliases ?? [])];
+    if (level) {
+      rated.push(level);
+      ids.forEach((x) => names.add(x));
+    } else open.push(ids);
+  }
+  if (!all.length || open.some((ids) => !ids.some((x) => names.has(x)))) return "high";
+  return (["high", "medium", "low"] as const).find((l) => rated.includes(l)) ?? "high";
+}
+
+// One level per answer of osvBatch; null where there is no vulnerability or its severity could not be read.
+export async function osvLevels(vulns: (string[] | null)[]): Promise<(Level | null)[]> {
+  const ids = [...new Set(vulns.flatMap((v) => v ?? []))];
+  const got = new Map<string, unknown>();
+  let i = 0;
+  await Promise.all(Array.from({ length: 10 }, async () => {
+    while (i < ids.length) {
+      const id = ids[i++];
+      got.set(id, await getJson(`https://api.osv.dev/v1/vulns/${encodeURIComponent(id)}`));
+    }
+  }));
+  return vulns.map((v) => (v?.length ? vulnLevel(v.map((id) => got.get(id))) : null));
+}
+
 export const PINNED = /^\d+\.\d+\.\d+([-+][\w.-]+)?$/;
 
 // a > b by major.minor.patch. Pre-release or odd versions (NaN parts) never count as newer.
@@ -225,13 +264,13 @@ const osvQueries = (rows: { serverJson: Pick<ServerJson, "packages"> | null }[])
 
 const VULN_RULES = new Set(["code.known-vuln", "code.newer-release"]);
 // The signals of row n; ks lists the query indexes of that row (a row has a few packages, the run tens of thousands).
-export function vulnSignals(queries: { i: number; q: Query }[], vulns: (string[] | null)[], fixed: Map<number, string>, ks: number[]): Signal[] {
+export function vulnSignals(queries: { i: number; q: Query }[], vulns: (string[] | null)[], levels: (Level | null)[], fixed: Map<number, string>, ks: number[]): Signal[] {
   const out: Signal[] = [];
   for (const k of ks) {
     const { q } = queries[k];
     const ids = vulns[k];
     if (ids?.length)
-      out.push({ ruleId: "code.known-vuln", severity: "high", message: "This version has known security vulnerabilities", evidence: `${q.package.name}@${q.version}: ${ids.slice(0, 5).join(", ")}${ids.length > 5 ? ` +${ids.length - 5}` : ""}` });
+      out.push({ ruleId: "code.known-vuln", severity: levels[k] ?? "high", message: "This version has known security vulnerabilities", evidence: `${q.package.name}@${q.version}: ${ids.slice(0, 5).join(", ")}${ids.length > 5 ? ` +${ids.length - 5}` : ""}` });
     if (fixed.has(k))
       out.push({ ruleId: "code.newer-release", severity: "info", message: "A newer version with no known vulnerabilities is out, but the registry still lists this one", evidence: `${q.package.name}@${fixed.get(k)}` });
   }
@@ -266,13 +305,14 @@ export async function refreshVulns(db: Db) {
   const vulns: (string[] | null)[] = [];
   for (let k = 0; k < queries.length; k += 1000) vulns.push(...(await osvBatch(queries.slice(k, k + 1000).map((x) => x.q)))); // OSV takes 1000 a call
   const fixed = await fixedReleases(queries.map((x) => x.q), vulns);
-  const failed = new Set(queries.flatMap((x, k) => (vulns[k] === null ? [x.i] : [])));
+  const levels = await osvLevels(vulns);
+  const failed = new Set(queries.flatMap((x, k) => (vulns[k] === null || (vulns[k].length && !levels[k]) ? [x.i] : [])));
   const ks = byRow(queries);
   const changed: string[] = [];
   for (const [n, r] of rows.entries()) {
     if (failed.has(n)) continue;
     const old = r.codeSignals ?? [];
-    const next = [...old.filter((s) => !VULN_RULES.has(s.ruleId)), ...vulnSignals(queries, vulns, fixed, ks.get(n) ?? [])];
+    const next = [...old.filter((s) => !VULN_RULES.has(s.ruleId)), ...vulnSignals(queries, vulns, levels, fixed, ks.get(n) ?? [])];
     // Compared field by field: Postgres jsonb hands objects back with their keys reordered.
     const key = (ss: Signal[]) => ss.map((s) => [s.ruleId, s.severity, s.message, s.evidence].join("\u0000")).sort().join("\n");
     if (key(next) === key(old)) continue;
@@ -293,13 +333,14 @@ export async function refreshCodeSignals(db: Db, limit = 300, only?: string) {
   const queries = osvQueries(rows);
   const vulns = await osvBatch(queries.map((x) => x.q));
   const fixed = await fixedReleases(queries.map((x) => x.q), vulns);
+  const levels = await osvLevels(vulns);
   const ks = byRow(queries);
   let flagged = 0;
   let i = 0;
   await Promise.all(Array.from({ length: 6 }, async () => {
     while (i < rows.length) {
       const n = i++;
-      const out: Signal[] = vulnSignals(queries, vulns, fixed, ks.get(n) ?? []);
+      const out: Signal[] = vulnSignals(queries, vulns, levels, fixed, ks.get(n) ?? []);
       // codeRead: some package's own code was actually read. Docker, nuget, cargo and failed downloads leave it false.
       let read = false;
       const take = (s: Signal[] | null) => void (s && ((read = true), out.push(...s)));

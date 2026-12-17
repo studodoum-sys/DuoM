@@ -166,9 +166,9 @@ const VERSION_RULES = new Set(["code.known-vuln", "code.newer-release"]);
 export function signalsFor(f, r) {
   // The version run here was checked itself, and a version pinned here makes the registry's "not pinned" moot.
   const fromDuom = (r?.item?.signals ?? []).filter((s) => !(r.vulns && VERSION_RULES.has(s.ruleId)) && !(f.id.version && s.ruleId === "mcp.unpinned"));
-  const vuln = r?.vulns?.length ? [{ severity: "high", message: "The version you run has known security vulnerabilities", evidence: `${r.version}: ${r.vulns.slice(0, 5).join(", ")}${r.vulns.length > 5 ? ` +${r.vulns.length - 5}` : ""}` }] : [];
+  const vuln = r?.vulns?.length ? [{ severity: r.vulnLevel ?? "high", message: "The version you run has known security vulnerabilities", evidence: `${r.version}: ${r.vulns.slice(0, 5).join(", ")}${r.vulns.length > 5 ? ` +${r.vulns.length - 5}` : ""}` }] : [];
   const v = f.viaAnswer;
-  if (v?.vulns?.length) vuln.push({ severity: "high", message: "mcp-remote, which connects to this server, has known security vulnerabilities in the version you run", evidence: `mcp-remote@${v.version}: ${v.vulns.slice(0, 5).join(", ")}` });
+  if (v?.vulns?.length) vuln.push({ severity: v.vulnLevel ?? "high", message: "mcp-remote, which connects to this server, has known security vulnerabilities in the version you run", evidence: `mcp-remote@${v.version}: ${v.vulns.slice(0, 5).join(", ")}` });
   return [...vuln, ...fromDuom, ...localSignals(f.server, f.id, f.scope)].sort((a, b) => RANK[b.severity] - RANK[a.severity]);
 }
 

@@ -33,6 +33,7 @@ const Answer = z.object({
     z.object({
       version: z.string().nullable(),
       vulns: z.array(z.string()).nullable(),
+      vulnLevel: z.enum(["low", "medium", "high"]).nullish(),
       item: z.object({ title: z.string(), version: z.string().nullable(), url: z.string(), signals: z.array(z.object({ ruleId: z.string(), severity: z.enum(["info", "low", "medium", "high"]), message: z.string(), evidence: z.string() })) }).nullable(),
     }),
   ),

@@ -1,13 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { liveCodeSignals, newer, newerOf, scanPackage, scanPython, vulnSignals } from "./code-scan.ts";
+import { liveCodeSignals, newer, newerOf, scanPackage, scanPython, vulnLevel, vulnSignals } from "./code-scan.ts";
 
 test("code scan: known-vulnerability signals per row, with the fixed release when there is one", () => {
   const q = (name: string, version: string) => ({ package: { name, ecosystem: "npm" as const }, version });
   const queries = [{ i: 0, q: q("a", "1.0.0") }, { i: 1, q: q("b", "2.0.0") }, { i: 1, q: q("c", "3.0.0") }];
   const vulns = [["GHSA-1"], [], null];
-  assert.deepEqual(vulnSignals(queries, vulns, new Map([[0, "1.2.0"]]), [0]).map((s) => [s.ruleId, s.evidence]), [["code.known-vuln", "a@1.0.0: GHSA-1"], ["code.newer-release", "a@1.2.0"]]);
-  assert.deepEqual(vulnSignals(queries, vulns, new Map(), [1, 2]), []);
+  assert.deepEqual(vulnSignals(queries, vulns, ["low", null, null], new Map([[0, "1.2.0"]]), [0]).map((s) => [s.ruleId, s.severity, s.evidence]), [["code.known-vuln", "low", "a@1.0.0: GHSA-1"], ["code.newer-release", "info", "a@1.2.0"]]);
+  assert.equal(vulnSignals(queries, vulns, [null, null, null], new Map(), [0])[0].severity, "high");
+  assert.deepEqual(vulnSignals(queries, vulns, [null, null, null], new Map(), [1, 2]), []);
 });
 
 test("newer release than the registry lists, from npm and PyPI answers", () => {
@@ -110,4 +111,15 @@ test("live code signals: before the code is read, only a vulnerability of the ve
   assert.deepEqual(row(null, "1.0.0"), ["code.known-vuln", "code.newer-release"]);
   assert.deepEqual(row("1.0.0", "1.2.0"), []); // a new release drops the old version's findings
   assert.deepEqual(row(null, "1.0.01"), []);
+});
+
+test("vulnerability level: the worst published severity; unrated counts as high unless it is an alias of a rated one", () => {
+  const ghsa = (id: string, severity: string, aliases: string[] = []) => ({ id, aliases, database_specific: { severity } });
+  assert.equal(vulnLevel([ghsa("GHSA-1", "LOW")]), "low");
+  assert.equal(vulnLevel([ghsa("GHSA-1", "LOW"), ghsa("GHSA-2", "MODERATE")]), "medium");
+  assert.equal(vulnLevel([ghsa("GHSA-1", "MODERATE"), ghsa("GHSA-2", "CRITICAL")]), "high");
+  assert.equal(vulnLevel([ghsa("GHSA-1", "LOW", ["CVE-1"]), { id: "PYSEC-1", aliases: ["CVE-1"] }]), "low");
+  assert.equal(vulnLevel([{ id: "PYSEC-1", aliases: ["CVE-1"] }, ghsa("GHSA-1", "LOW", ["CVE-1"])]), "low");
+  assert.equal(vulnLevel([ghsa("GHSA-1", "LOW"), { id: "MAL-1" }]), "high"); // malware reports have no severity
+  assert.equal(vulnLevel([ghsa("GHSA-1", "LOW"), null]), null);
 });

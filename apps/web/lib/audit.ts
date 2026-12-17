@@ -1,7 +1,7 @@
 import { sql } from "drizzle-orm";
 import { getDb } from "@/db/client";
 import { itemPath } from "./catalog";
-import { osvBatch } from "./code-scan";
+import { osvBatch, osvLevels } from "./code-scan";
 import { looksTest } from "./derive";
 import type { Signal } from "./signals";
 import { SITE } from "./site";
@@ -44,14 +44,16 @@ export async function auditServers(servers: { key?: unknown; version?: unknown }
   // The exact version someone runs can differ from the one DuoM checked, so pinned npm and PyPI versions go to OSV as well.
   const pinned = asked.flatMap((x, i) => (x.version && KEY.test(x.key) && /^(npm|pypi):/.test(x.key) ? [{ i, q: { package: { name: x.key.slice(x.key.indexOf(":") + 1), ecosystem: x.key.startsWith("npm:") ? ("npm" as const) : ("PyPI" as const) }, version: x.version } }] : []));
   const vulns = await osvBatch(pinned.map((p) => p.q)).catch(() => pinned.map(() => null));
-  const vulnOf = new Map(pinned.map((p, j) => [p.i, vulns[j]]));
+  const levels = await osvLevels(vulns);
+  const vulnOf = new Map(pinned.map((p, j) => [p.i, { ids: vulns[j], level: vulns[j]?.length ? (levels[j] ?? "high") : null }]));
 
   return asked.map((x, i) => {
     const r = best.get(x.key);
     return {
       key: x.key,
       version: x.version ?? null,
-      vulns: vulnOf.get(i) ?? null, // null: not asked (no pinned version) or OSV did not answer
+      vulns: vulnOf.get(i)?.ids ?? null, // null: not asked (no pinned version) or OSV did not answer
+      vulnLevel: vulnOf.get(i)?.level ?? null, // the worst published severity among them
       item: r
         ? { name: r.name, title: r.title, version: r.version, level: r.signal_level, url: `${SITE}${itemPath(r.name, "mcp")}`, signals: r.signals.map(({ ruleId, severity, message, evidence }) => ({ ruleId, severity, message, evidence })) }
         : null,
