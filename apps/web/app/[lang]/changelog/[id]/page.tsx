@@ -127,9 +127,9 @@ export default async function ChangelogEntry({ params }: PageProps<"/[lang]/chan
         </section>
       )}
 
-      <nav className="mt-16 grid gap-3 border-t border-line pt-8 sm:grid-cols-2">
+      <nav className="mt-16 grid gap-8 border-t border-line pt-8 sm:grid-cols-2">
         {newer ? (
-          <Link href={`/changelog/${newer.id}`} className="group rounded-card bg-surface p-4 transition-colors hover:bg-line">
+          <Link href={`/changelog/${newer.id}`} className="group">
             <span className="flex items-center gap-1 text-[12px] text-muted">
               <Icon name="arrowBack" size={14} />
               {c.newer}
@@ -140,7 +140,7 @@ export default async function ChangelogEntry({ params }: PageProps<"/[lang]/chan
           <span className="hidden sm:block" />
         )}
         {older && (
-          <Link href={`/changelog/${older.id}`} className="group rounded-card bg-surface p-4 text-right transition-colors hover:bg-line">
+          <Link href={`/changelog/${older.id}`} className="group text-right">
             <span className="flex items-center justify-end gap-1 text-[12px] text-muted">
               {c.older}
               <Icon name="arrowForward" size={14} />
