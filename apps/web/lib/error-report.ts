@@ -18,7 +18,8 @@ export function redact(s: string) {
     .replace(/https?:\/\/\S+/g, "[url]")
     .replace(/\S+@\S+/g, "[email]")
     // A failed query carries its values in params, so its double quotes only hold table and column names: worth keeping.
-    .replace(s.startsWith("Failed query:") ? /'[^']*'/g : /'[^']*'|"[^"]*"|“[^”]*”/g, "[…]")
+    // A ' inside a word is an apostrophe (couldn't, O'Brien), not the start or end of a quote.
+    .replace(s.startsWith("Failed query:") ? /(?<!\w)'[\s\S]*?'(?!\w)/g : /(?<!\w)'[\s\S]*?'(?!\w)|"[^"]*"|“[^”]*”/g, "[…]")
     .replace(/\b[\w-]{20,}\b/g, "[code]")
     .replace(/\d+(\.\d+){3}|\b\d{4,}\b/g, "[n]")
     .replace(/\s+/g, " ")
@@ -27,7 +28,9 @@ export function redact(s: string) {
 }
 
 // Not faults of the site: the reader closed the tab, or a bot or an old tab posted to a form that no longer exists.
-const IGNORE = /aborted|ECONNRESET|EPIPE|Failed to find Server Action/i;
+// "resumable slots": React could not continue a prerendered page on the server and drew it in the browser instead; the
+// reader sees the page (2026-12-17, once on the home page, not reproduced). It stays in the server log.
+const IGNORE = /aborted|ECONNRESET|EPIPE|Failed to find Server Action|Couldn't find all resumable slots/i;
 
 export function describeError(error: unknown, ctx: ErrorContext, host: string) {
   const root = rootOf(error);
