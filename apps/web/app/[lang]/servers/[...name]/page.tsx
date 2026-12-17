@@ -27,6 +27,7 @@ import { canEditServer } from "@/lib/permissions";
 import { domainVerified, popularityParts } from "@/lib/popularity-score";
 import { getReadme, readmeBase } from "@/lib/readme";
 import { newerRelease } from "@/lib/latest";
+import { PINNED } from "@/lib/code-scan";
 import { IconEditor } from "./icon-editor";
 import { NoteEditor } from "./note-editor";
 import { InstallPanel } from "./install-tabs";
@@ -78,9 +79,11 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
   const remoteOnly = s.kinds.length > 0 && s.kinds.every((k) => k === "remote");
   const hasPkg = !!json.packages?.some((p) => p.registryType === "npm" || p.registryType === "pypi");
   const checked = s.codeCheckedVersion === s.version && s.codeCheckedAt ? fmt(t.item.checkDone, { version: s.version, date: dateLong(s.codeCheckedAt, lang) }) : null;
+  // Asked of OSV every day, the code read or not (refreshVulns); only a fixed version can be asked about.
+  const daily = json.packages?.some((p) => (p.registryType === "npm" || p.registryType === "pypi") && p.version && PINNED.test(p.version));
   const checks: [string, string][] = [
     [s.source === "user" ? t.item.checkAdded : t.item.checkRegistry, t.item.checkOk],
-    [t.item.checkVulns, remoteOnly ? t.item.checkRemote : !hasPkg ? t.item.checkNoPkg : (checked ?? t.item.checkPending)],
+    [t.item.checkVulns, remoteOnly ? t.item.checkRemote : !hasPkg ? t.item.checkNoPkg : (checked ?? (daily ? t.item.checkDaily : t.item.checkPending))],
     [t.item.checkCode, remoteOnly ? t.item.checkRemote : !checked ? t.item.checkPending : s.codeRead ? checked : t.item.checkUnread],
   ];
   const parts = popularityParts({ stars: s.stars, downloads: s.scoredDownloads ?? s.weeklyDownloads, updatedAt: s.registryUpdatedAt, domainVerified: domainVerified(s.name) });

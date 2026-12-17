@@ -183,7 +183,7 @@ export async function osvBatch(queries: Query[]): Promise<(string[] | null)[]> {
   return j.results.map((r: { vulns?: { id: string }[] }) => (r.vulns ?? []).map((v) => v.id));
 }
 
-const PINNED = /^\d+\.\d+\.\d+([-+][\w.-]+)?$/;
+export const PINNED = /^\d+\.\d+\.\d+([-+][\w.-]+)?$/;
 
 // a > b by major.minor.patch. Pre-release or odd versions (NaN parts) never count as newer.
 export function newer(a: string, b: string) {
@@ -218,7 +218,7 @@ async function fixedReleases(queries: Query[], vulns: (string[] | null)[]) {
 const ECO = { npm: "npm", pypi: "PyPI" } as const;
 
 // One OSV query per pinned npm or PyPI package; i is the row it belongs to.
-const osvQueries = (rows: { serverJson: ServerJson | null }[]) =>
+const osvQueries = (rows: { serverJson: Pick<ServerJson, "packages"> | null }[]) =>
   rows.flatMap((r, i) => (r.serverJson?.packages ?? [])
     .filter((p) => (p.registryType === "npm" || p.registryType === "pypi") && p.version && PINNED.test(p.version))
     .map((p) => ({ i, q: { package: { name: p.identifier, ecosystem: ECO[p.registryType as "npm" | "pypi"] }, version: p.version! } as Query })));
@@ -243,12 +243,25 @@ const byRow = (queries: { i: number }[]) => {
   return m;
 };
 
+// The stored code signals that hold for the row's current version. Reading the code takes weeks to reach unpopular servers,
+// but OSV is asked about all of them, so a vulnerability counts before that, as long as it names the version listed now.
+export function liveCodeSignals(r: { version: string; codeCheckedVersion: string | null; codeSignals: Signal[] | null; serverJson: Pick<ServerJson, "packages"> | null }): Signal[] {
+  const all = r.codeSignals ?? [];
+  if (r.codeCheckedVersion === r.version) return all;
+  const known = all.filter((s) => s.ruleId === "code.known-vuln" && r.serverJson?.packages?.some((p) => s.evidence.startsWith(`${p.identifier}@${p.version}: `)));
+  return known.length ? [...known, ...all.filter((s) => s.ruleId === "code.newer-release")] : [];
+}
+
 // Advisories often come out after a version was checked (a malicious release is usually reported days later), and the code
-// check only runs again when the version changes. This asks OSV again about every checked version, downloading nothing,
-// and swaps in the new known-vulnerability signals where they changed. Rows whose OSV answer failed keep what they had.
+// check only runs again when the version changes. This asks OSV about every listed npm and PyPI version, its code read or
+// not, downloading nothing, and swaps in the new known-vulnerability signals where they changed. Rows whose OSV answer
+// failed keep what they had.
 export async function refreshVulns(db: Db) {
-  const rows = await db.select({ name: items.name, serverJson: items.serverJson, codeSignals: items.codeSignals }).from(items)
-    .where(and(eq(items.type, "mcp"), isNull(items.hiddenAt), eq(items.codeCheckedVersion, items.version)));
+  // Three fields per package, not the whole registry entry: ~29,000 rows a day against a 5 GB monthly traffic limit.
+  const packages = sql<ServerJson["packages"]>`(select jsonb_agg(jsonb_build_object('registryType', p->'registryType', 'identifier', p->'identifier', 'version', p->'version')) from jsonb_array_elements(${items.serverJson}->'packages') p)`;
+  const rows = (await db.select({ name: items.name, packages, codeSignals: items.codeSignals }).from(items)
+    .where(and(eq(items.type, "mcp"), isNull(items.hiddenAt), sql`${items.kinds} && array['npm', 'pypi']::text[]`)))
+    .map((r) => ({ ...r, serverJson: { packages: r.packages } }));
   const queries = osvQueries(rows);
   const vulns: (string[] | null)[] = [];
   for (let k = 0; k < queries.length; k += 1000) vulns.push(...(await osvBatch(queries.slice(k, k + 1000).map((x) => x.q)))); // OSV takes 1000 a call
@@ -311,7 +324,7 @@ export async function mergeCodeSignals(db: Db, ids?: string[]) {
     .from(items).where(and(eq(items.type, "mcp"), ids ? inArray(items.name, ids) : sql`jsonb_array_length(coalesce(${items.codeSignals}, '[]'::jsonb)) > 0 and not ${items.signals} @> ${items.codeSignals}`));
   for (const r of rows) {
     if (!r.serverJson) continue;
-    const signals = [...scanMetadata(r.serverJson as ServerJson), ...(r.codeCheckedVersion === r.version ? (r.codeSignals ?? []) : [])];
+    const signals = [...scanMetadata(r.serverJson as ServerJson), ...liveCodeSignals(r)];
     await db.update(items).set({ signals, ...signalSummary(signals) }).where(eq(items.name, r.name));
   }
 }
