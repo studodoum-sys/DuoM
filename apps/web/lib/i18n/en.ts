@@ -360,6 +360,8 @@ export const en = {
     downloadsNone: "Not counted",
     metaUpdated: "Last update",
     metaVersion: "Version",
+    newerRelease: "The MCP Registry lists version {listed}, so that is what gets installed. The latest on {source} is {latest}.",
+    newerReleaseMaker: "Is this your server? Update the registry",
     metaId: "Identifier",
     metaSource: "Source",
     sourceVendor: "The company's own docs (added by DuoM, not in the MCP Registry)",

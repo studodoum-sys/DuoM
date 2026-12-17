@@ -26,6 +26,7 @@ import { isBot } from "@/lib/bot";
 import { canEditServer } from "@/lib/permissions";
 import { domainVerified, popularityParts } from "@/lib/popularity-score";
 import { getReadme, readmeBase } from "@/lib/readme";
+import { newerRelease } from "@/lib/latest";
 import { IconEditor } from "./icon-editor";
 import { NoteEditor } from "./note-editor";
 import { InstallPanel } from "./install-tabs";
@@ -63,7 +64,13 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
   const repo = httpsOnly(s.repoUrl);
   const subfolder = (json.repository as { subfolder?: string } | undefined)?.subfolder;
   const base = readmeBase(s.repoUrl, subfolder);
-  const [readme, session] = await Promise.all([getReadme({ ...s, subfolder }, !bot), getSession()]);
+  // Registry entries only: a server its maker added here takes its version from the package itself.
+  const listed = bot || s.source !== "official" ? undefined : json.packages?.find((p) => (p.registryType === "npm" || p.registryType === "pypi") && p.version);
+  const [readme, session, latest] = await Promise.all([
+    getReadme({ ...s, subfolder }, !bot),
+    getSession(),
+    listed?.version ? newerRelease(listed.registryType, listed.identifier, listed.version) : null,
+  ]);
   const doc = readme ? await docInLang(s.name, readme, lang, !bot) : null;
   const canEdit = canEditServer(session?.user as { role?: string; githubLogin?: string } | undefined, s.name);
 
@@ -201,6 +208,14 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
           {/* Phones: one line of risk before install, the details right after it. */}
           <RiskLine count={s.signalCount} level={s.signalLevel} kinds={s.kinds} codeRead={s.codeRead} label={t.signals.title} />
           <h2 className="text-[20px] font-semibold">{t.item.install}</h2>
+          {listed?.version && latest && (
+            <p className="text-pretty text-[14px] text-muted">
+              {fmt(t.item.newerRelease, { listed: listed.version, source: source(listed.registryType), latest })}{" "}
+              <a href="https://modelcontextprotocol.io/registry/quickstart" target="_blank" rel="noopener noreferrer" className="underline decoration-line underline-offset-2 hover:text-fg">
+                {t.item.newerReleaseMaker}
+              </a>
+            </p>
+          )}
           {options.length ? (
             <InstallPanel options={options} highSignals={highSignals} />
           ) : (

@@ -386,6 +386,8 @@ export const zh: Dict = {
     downloadsNone: "未统计",
     metaUpdated: "最后更新",
     metaVersion: "版本",
+    newerRelease: "MCP 注册表中登记的是 {listed} 版本，因此会安装该版本。{source} 上的最新版本是 {latest}。",
+    newerReleaseMaker: "如果这是你的服务器，请在注册表中更新版本",
     metaId: "标识符",
     metaSource: "来源",
     sourceVendor: "公司官方文档 (MCP Registry 中没有,由 DuoM 添加)",

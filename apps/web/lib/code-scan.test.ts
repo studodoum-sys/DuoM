@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { newer, scanPackage, scanPython, vulnSignals } from "./code-scan.ts";
+import { newer, newerOf, scanPackage, scanPython, vulnSignals } from "./code-scan.ts";
 
 test("code scan: known-vulnerability signals per row, with the fixed release when there is one", () => {
   const q = (name: string, version: string) => ({ package: { name, ecosystem: "npm" as const }, version });
@@ -8,6 +8,16 @@ test("code scan: known-vulnerability signals per row, with the fixed release whe
   const vulns = [["GHSA-1"], [], null];
   assert.deepEqual(vulnSignals(queries, vulns, new Map([[0, "1.2.0"]]), [0]).map((s) => [s.ruleId, s.evidence]), [["code.known-vuln", "a@1.0.0: GHSA-1"], ["code.newer-release", "a@1.2.0"]]);
   assert.deepEqual(vulnSignals(queries, vulns, new Map(), [1, 2]), []);
+});
+
+test("newer release than the registry lists, from npm and PyPI answers", () => {
+  assert.equal(newerOf({ version: "6.2.7" }, "3.2.1"), "6.2.7");
+  assert.equal(newerOf({ info: { version: "3.9.9", yanked: false } }, "3.4.3"), "3.9.9");
+  assert.equal(newerOf({ version: "3.2.1" }, "3.2.1"), null);
+  assert.equal(newerOf({ version: "2.1.0", deprecated: "use GitHub releases" }, "2.0.1"), null);
+  assert.equal(newerOf({ info: { version: "2.0.0", yanked: true } }, "1.0.0"), null);
+  assert.equal(newerOf(null, "1.0.0"), null);
+  assert.equal(newerOf({ error: "not found" }, "1.0.0"), null);
 });
 
 test("code scan: newer release by major.minor.patch", () => {

@@ -386,6 +386,8 @@ export const ja: Dict = {
     downloadsNone: "未集計",
     metaUpdated: "最終更新",
     metaVersion: "バージョン",
+    newerRelease: "MCP レジストリにはバージョン {listed} が登録されているため、このバージョンがインストールされます。{source} の最新バージョンは {latest} です。",
+    newerReleaseMaker: "作者の方は、レジストリに新しいバージョンを登録してください",
     metaId: "識別子",
     metaSource: "出典",
     sourceVendor: "会社の公式ドキュメント (MCP Registry にないため DuoM が追加)",

@@ -8,6 +8,7 @@ import { PIPE_RUN, SECRET, SENDER } from "./content/skill-scan.ts";
 import { untar } from "./content/tar.ts";
 import { unzip } from "./zip.ts";
 import { createHash } from "node:crypto";
+import { z } from "zod";
 import { signalSummary } from "./derive.ts";
 import type { ServerJson } from "./install-config.ts";
 import { scanMetadata, type Signal } from "./signals.ts";
@@ -190,6 +191,14 @@ export function newer(a: string, b: string) {
   if ([...x, ...y].some(Number.isNaN)) return false;
   for (let i = 0; i < 3; i++) if ((x[i] ?? 0) !== (y[i] ?? 0)) return (x[i] ?? 0) > (y[i] ?? 0);
   return false;
+}
+
+// From npm's /latest or PyPI's /json answer: its version when newer than `listed`. A release its maker withdrew
+// (deprecated on npm, yanked on PyPI) is not one to point people at.
+const RELEASE = z.object({ version: z.string(), deprecated: z.unknown().optional(), yanked: z.boolean().nullish() });
+export function newerOf(answer: unknown, listed: string) {
+  const r = z.union([z.object({ info: RELEASE }).transform((x) => x.info), RELEASE]).safeParse(answer);
+  return r.success && !r.data.deprecated && !r.data.yanked && newer(r.data.version, listed) ? r.data.version : null;
 }
 
 const latestVersion = async ({ package: p }: Query): Promise<string | null> => {
