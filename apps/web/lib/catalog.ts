@@ -1,6 +1,7 @@
 import { and, arrayContains, asc, count, desc, eq, gte, inArray, isNull, ne, or, sql, type SQL } from "drizzle-orm";
 import { cache } from "react";
 import { cacheLife, cacheTag, revalidateTag } from "next/cache";
+import { notFound } from "next/navigation";
 import { getDb, type Db } from "@/db/client";
 import { OG_IMAGE } from "./site";
 import { DEFAULT_LOCALE, fmt, hasLocale, localePath } from "./i18n/config";
@@ -197,7 +198,9 @@ export const getItem = cache(async (name: string) => {
 // Title and description of an item page, for search engines and link previews.
 export async function itemMeta(name: string, lang: string) {
   const s = await getItem(name);
-  if (!s) return {};
+  // Here and not only in the page: crawlers get the metadata before the first byte, so this answers them with a real 404.
+  // The page's own notFound() comes after streaming started, when the status is already 200.
+  if (!s || (s.type !== "mcp" && s.status !== "active")) notFound();
   const path = itemPath(s.name, s.type);
   const l = hasLocale(lang) ? lang : DEFAULT_LOCALE;
   const m = getDict(l).meta;
