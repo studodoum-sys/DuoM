@@ -42,7 +42,7 @@ function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
 // PIPC guideline's section order. Review it whenever a field, cookie or service is added.
 const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
   ko: {
-    updated: "2026년 12월 15일",
+    updated: "2026년 12월 17일",
     body: (
       <>
         <p>
@@ -52,14 +52,15 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
 
         <h2>2026년 12월 22일부터 바뀌는 내용</h2>
         <p>
-          아래 전문은 2026년 12월 22일부터 적용돼요. 서버와 데이터베이스는 이미 옮겼는데 이 페이지에 늦게 적었어요. 새로 모으는 항목이 생긴 것이 아니라, 실제로 하고 있는
+          아래 전문은 2026년 12월 22일부터 적용돼요(카탈로그 데이터베이스 항목은 12월 24일부터). 서버와 데이터베이스는 이미 옮겼는데 이 페이지에 늦게 적었어요. 새로 모으는 항목이 생긴 것이 아니라, 실제로 하고 있는
           일을 빠짐없이 적은 변경이에요. 그 전까지 적용되는 내용은 <a href="https://github.com/studodoum-sys/DuoM/blob/5a45422/apps/web/app/%5Blang%5D/privacy/page.tsx" className="text-fg underline">이전 처리방침(GitHub)</a>에서 볼 수 있어요.
         </p>
         <Table
           head={["바뀌는 곳", "이전 내용", "새 내용"]}
           rows={[
             ["사이트 서버", "Vercel", "Google Cloud (2026년 12월 13일부터 사용). Vercel은 CLI용 API와 이전 주소만 맡아요"],
-            ["계정 데이터베이스", "Neon (싱가포르)", "Supabase (일본, 2026년 12월 8일부터 사용). Neon에는 카탈로그만 남아요"],
+            ["계정 데이터베이스", "Neon (싱가포르)", "Supabase (일본, 2026년 12월 8일부터 사용)"],
+            ["카탈로그 데이터베이스", "Neon (싱가포르)", "Supabase (싱가포르, 2026년 12월 17일부터 사용). 서버를 먼저 옮기고 늦게 적었어요. 이 항목은 12월 24일부터 적용돼요"],
             ["접속 기록", "IP 주소를 저장하지 않는다고 적음", "서버 운영사의 접속 기록에 IP 주소, 브라우저 정보, 요청한 주소가 최대 30일 남아요"],
             ["설정 검사", "적지 않음", "검사할 때 DuoM으로 보내는 항목과 OSV에 묻는 항목을 적었어요"],
             ["신고와 대기 명단", "운영자에게 가는 알림 메일을 적지 않음", "운영자의 Gmail로 알림 메일이 가고 사본이 남아요"],
@@ -132,7 +133,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           rows={[
             ["Google LLC (Google Cloud)", "사이트 운영, 접속 기록 보관", "미국 (서버: 싱가포르)", "2번 항목 전부 (저장하는 것은 접속 기록)"],
             ["Supabase, Inc.", "계정 데이터베이스 운영", "미국 (서버: 일본)", "계정, 로그인 세션, API 키 해시, 후기와 답글, 신고, 대기 명단, 이용 제한"],
-            ["Neon Inc.", "카탈로그 데이터베이스 운영", "미국 (서버: 싱가포르)", "등록한 MCP 서버 정보(GitHub 아이디 포함), 제작자 답변"],
+            ["Supabase, Inc.", "카탈로그 데이터베이스 운영", "미국 (서버: 싱가포르)", "등록한 MCP 서버 정보(GitHub 아이디 포함), 제작자 답변"],
             ["Vercel Inc.", "CLI용 API와 이전 주소(duo-m.vercel.app) 운영", "미국 (서버: 싱가포르)", "접속 기록, 설정 검사 항목. 이전 주소로 로그인하면 2번 항목 전부"],
             ["Cloudflare, Inc.", "도메인 연결(DNS), 방문 통계(Web Analytics), 가입할 때 사람 확인(Turnstile), 아이콘 보관", "미국", "IP 주소, 브라우저 정보, 방문 통계 항목, 올린 아이콘"],
             ["Google LLC", "Google 로그인 (이 방식을 고를 때만)", "미국", "Google 로그인 과정에서 이용자가 Google에 직접 제공하는 정보"],
@@ -222,13 +223,14 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           <li>2026년 12월 5일: 시행</li>
           <li>2026년 12월 12일: 이미 쓰고 있던 Cloudflare(사이트 전송, 보안, 쿠키 없는 방문 통계)를 처리 위탁과 처리 항목에 추가</li>
           <li>2026년 12월 22일: Google Cloud(12월 13일부터 사용)와 Supabase(12월 8일부터 사용)를 처리 위탁에 추가, 접속 기록과 설정 검사 등 빠진 항목 추가 (12월 15일 공지)</li>
+          <li>2026년 12월 24일: 카탈로그 데이터베이스 운영을 Neon에서 Supabase(12월 17일부터 사용)로 변경 (12월 17일 공지)</li>
           <li>바꿀 때는 시행 7일 전까지 이 페이지에 알려요. 중요한 변경은 30일 전까지 알려요.</li>
         </ul>
       </>
     ),
   },
   en: {
-    updated: "December 15, 2026",
+    updated: "December 17, 2026",
     body: (
       <>
         <p>
@@ -238,7 +240,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
 
         <h2>What changes on December 22, 2026</h2>
         <p>
-          The full text below applies from December 22, 2026. We had already moved our server and database, and wrote it here late. We are not collecting anything
+          The full text below applies from December 22, 2026 (the catalog database item from December 24). We had already moved our server and database, and wrote it here late. We are not collecting anything
           new: this change writes down everything we actually do. The text that applies until then is the{" "}
           <a href="https://github.com/studodoum-sys/DuoM/blob/5a45422/apps/web/app/%5Blang%5D/privacy/page.tsx" className="text-fg underline">previous policy (GitHub)</a>.
         </p>
@@ -246,7 +248,8 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           head={["What", "Before", "Now"]}
           rows={[
             ["Site server", "Vercel", "Google Cloud (in use since December 13, 2026). Vercel runs only the API for the CLI and the old address"],
-            ["Account database", "Neon (Singapore)", "Supabase (Japan, in use since December 8, 2026). Neon keeps only the catalog"],
+            ["Account database", "Neon (Singapore)", "Supabase (Japan, in use since December 8, 2026)"],
+            ["Catalog database", "Neon (Singapore)", "Supabase (Singapore, in use since December 17, 2026). We moved it first and wrote it here late. This item applies from December 24"],
             ["Access logs", "Said IP addresses are not stored", "Our hosts' access logs keep the IP address, browser and requested address for up to 30 days"],
             ["Config checks", "Not described", "Lists what a check sends to DuoM and what we ask OSV"],
             ["Reports and waitlist", "The notice email to the operator was not described", "A notice goes to the operator's Gmail, which keeps a copy"],
@@ -320,7 +323,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           rows={[
             ["Google LLC (Google Cloud)", "Running the site, keeping access logs", "USA (servers: Singapore)", "Everything in section 2 (it stores the access logs)"],
             ["Supabase, Inc.", "Running the account database", "USA (servers: Japan)", "Accounts, sessions, API key hashes, reviews and replies, reports, waitlist, suspensions"],
-            ["Neon Inc.", "Running the catalog database", "USA (servers: Singapore)", "MCP servers you added (with your GitHub username), maker answers"],
+            ["Supabase, Inc.", "Running the catalog database", "USA (servers: Singapore)", "MCP servers you added (with your GitHub username), maker answers"],
             ["Vercel Inc.", "Running the API for the CLI and the old address (duo-m.vercel.app)", "USA (servers: Singapore)", "Access logs, config check data. Everything in section 2 if you sign in at the old address"],
             ["Cloudflare, Inc.", "Domain name service (DNS), visit statistics (Web Analytics), the human check at sign-up (Turnstile), storing icons", "USA", "IP address, browser, visit statistics, uploaded icons"],
             ["Google LLC", "Google sign-in (only if you choose it)", "USA", "What you give Google directly while signing in"],
@@ -410,6 +413,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           <li>December 5, 2026: in effect</li>
           <li>December 12, 2026: added Cloudflare (site delivery, security, cookie-free visit statistics), already in use, to processors and data processed</li>
           <li>December 22, 2026: added Google Cloud (in use since December 13) and Supabase (in use since December 8) to processors, and missing items such as access logs and config checks (announced December 15)</li>
+          <li>December 24, 2026: catalog database moved from Neon to Supabase (in use since December 17; announced December 17)</li>
           <li>We announce changes on this page at least 7 days before they take effect, 30 days for significant ones.</li>
         </ul>
       </>
