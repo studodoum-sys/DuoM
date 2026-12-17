@@ -1,4 +1,4 @@
-# Cloud Build: builds apps/web/Dockerfile and deploys it to Cloud Run (Singapore, next to the Neon database).
+# Cloud Build: builds apps/web/Dockerfile and deploys it to Cloud Run (Singapore, next to the catalog database).
 # Run by a Cloud Build trigger on every push to main. Needs two Secret Manager secrets with the same names as the
 # variables below. Runtime variables are set once on the Cloud Run service; a deploy keeps them.
 steps:

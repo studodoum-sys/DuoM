@@ -84,7 +84,7 @@ jobs:
           if [ -n "$heavy" ]; then site content; fi
           # Skill repos with archives over 60 MB are imported here instead (a function would run out of memory).
           if [ -n "$heavy" ] && [ -n "$db" ]; then here skills-big; fi
-          # Neon free plan: 100 compute-hours a month. Heavy jobs run on Mondays and Thursdays only, in short drains.
+          # Supabase free plan: a small shared CPU and 5 GB of traffic a month. Heavy jobs run on Mondays and Thursdays only, in short drains.
           if [ -n "$heavy" ]; then
             if [ -n "$db" ]; then here popularity 15; else drain popularity 15; fi
             if [ -n "$r2" ]; then here icons 2; else drain icons 5; fi

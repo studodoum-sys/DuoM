@@ -8,7 +8,7 @@ import { migrate } from "drizzle-orm/pglite/migrator";
 import { Pool } from "pg";
 import * as schema from "./schema";
 
-// DATABASE_URL set (production, e.g. Neon's pooled URL): Postgres, migrated at deploy time (`pnpm db:migrate`), never
+// DATABASE_URL set (production, e.g. Supabase's transaction pooler URL): Postgres, migrated at deploy time (`pnpm db:migrate`), never
 // at request time, since serverless instances start in parallel. Unset (local development): embedded PGlite in .data/,
 // migrated on first use; one process only.
 const pg = () => process.env.DATABASE_URL;
@@ -51,7 +51,7 @@ export async function getDb() {
 export const dbNow = () => instance().db;
 
 // Accounts, sessions, API keys and reports live in their own Postgres (Supabase) when ACCOUNTS_DATABASE_URL is set, so
-// the catalog database (Neon) running out of its free quota doesn't stop sign-in and keys, and the other way round.
+// the catalog database (its own Supabase project) running out of its free quota doesn't stop sign-in and keys, and the other way round.
 // Unset: the same database as the catalog.
 const accounts = () => (process.env.ACCOUNTS_DATABASE_URL ? (g.duomAccounts ??= open(process.env.ACCOUNTS_DATABASE_URL)) : instance());
 
