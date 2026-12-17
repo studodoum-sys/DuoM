@@ -1,5 +1,6 @@
 import path from "node:path";
 import type { NextConfig } from "next";
+import { HTML_LIMITED_BOT_UA_RE } from "next/dist/shared/lib/router/utils/html-bots";
 
 const nextConfig: NextConfig = {
   // Container builds (Cloud Run, apps/web/Dockerfile) set STANDALONE=1: a self-contained server.js. Vercel builds are unchanged.
@@ -8,6 +9,9 @@ const nextConfig: NextConfig = {
   ...(process.env.STANDALONE === "1" && { experimental: { isrFlushToDisk: false } }),
   serverExternalPackages: ["@electric-sql/pglite"],
   cacheComponents: true,
+  // Googlebot too gets the title and canonical link in <head>: Next streams them into <body> for it, where Google ignores a
+  // canonical (3,499 pages "duplicate without user-selected canonical" in Search Console, 2026-12-17).
+  htmlLimitedBots: new RegExp(`Googlebot|${HTML_LIMITED_BOT_UA_RE.source}`, "i"),
   partialPrefetching: true,
   // .data holds the database and stored icons: runtime data, never part of a build trace.
   outputFileTracingExcludes: { "/**": ["./.data/**/*"] },

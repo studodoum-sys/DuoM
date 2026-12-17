@@ -206,7 +206,8 @@ export async function itemMeta(name: string, lang: string) {
   const cut = about.length > 110 ? `${about.slice(0, 109).trimEnd()}…` : about.trim();
   const clip = /[.!?。！？…]$/.test(cut) ? cut : `${cut}${l === "ja" || l === "zh" ? "。" : "."}`; // registry text often has no full stop
   const kind = s.type === "mcp" ? { title: m.mcpTitle, desc: m.mcpDesc } : s.type === "skill" ? { title: m.skillTitle, desc: m.skillDesc } : null;
-  const title = kind ? fmt(kind.title, { title: s.title }) : s.title;
+  // People search "<name> mcp"; about half of the servers leave the word out of their own name.
+  const title = kind ? fmt(kind.title, { title: s.type === "mcp" && !/mcp/i.test(s.title) ? `${s.title} MCP` : s.title }) : s.title;
   const description = kind
     ? `${clip} ${fmt(kind.desc, { official: s.featured ? m.officialServer : "", signals: s.signalCount ? fmt(m.itemSignals, { n: s.signalCount }) : m.itemNoSignals })}`
     : about;
