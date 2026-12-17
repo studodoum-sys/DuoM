@@ -4,6 +4,8 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   // Container builds (Cloud Run, apps/web/Dockerfile) set STANDALONE=1: a self-contained server.js. Vercel builds are unchanged.
   ...(process.env.STANDALONE === "1" && { output: "standalone" as const, outputFileTracingRoot: path.join(import.meta.dirname, "../..") }),
+  // Cloud Run's disk is the instance's own memory and the app can't write there: rendered pages stay in the memory cache only.
+  ...(process.env.STANDALONE === "1" && { experimental: { isrFlushToDisk: false } }),
   serverExternalPackages: ["@electric-sql/pglite"],
   cacheComponents: true,
   partialPrefetching: true,

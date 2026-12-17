@@ -97,6 +97,11 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
           </div>
         ))}
       </dl>
+      <p className="mt-4 text-[13px] text-muted">
+        <Link href="/check" className="underline decoration-line underline-offset-2 hover:text-fg">
+          {t.topics.beforeLink}
+        </Link>
+      </p>
     </div>
   );
 
