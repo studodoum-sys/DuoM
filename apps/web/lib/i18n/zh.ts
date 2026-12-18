@@ -96,6 +96,8 @@ export const zh: Dict = {
     foundNone: "{n} 个服务器没有高风险信号",
     failed: "无法连接 DuoM,因此没有查询此服务器。请稍后再试。",
     unlisted: "DuoM 目录中没有此服务器,这里能提供的信息有限。",
+    basisPinned: "按配置中写的版本 {v} 检查。",
+    basisLatest: "配置中没有版本,因此按 DuoM 检查过的最新版本 {v} 显示。你电脑上正在运行的版本可能更旧。",
     notLooked: "有 {n} 个无法查询,只检查了配置内容。",
     whereTitle: "配置文件在哪里",
     whereNote: "~ 是你的用户文件夹(Windows 上为 C:\\Users\\用户名)。项目文件夹里也可能有单独的文件,例如 .mcp.json 或 .cursor/mcp.json。",

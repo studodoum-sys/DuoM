@@ -46,3 +46,9 @@ test("no answer from DuoM is shown as not checked, not as clean", async () => {
   const out = await checkServers(config, "web", async () => new Response("{}", { status: 429 }));
   assert.equal(out[0].state, "failed");
 });
+
+test("says which version each package answer is about: the pinned one, or DuoM's newest when none is pinned", async () => {
+  const two = readPasted('{"mcpServers":{"a":{"command":"npx","args":["-y","pkg-a"]},"b":{"command":"npx","args":["-y","pkg-b@2.0.0"]}}}');
+  const out = await checkServers(two, "web", async () => Response.json({ results: [{ version: null, vulns: null, item: { title: "A", version: "1.4.0", url: "https://duom.cloud/servers/a", signals: [] } }, { version: "2.0.0", vulns: [], item: null }] }));
+  assert.deepEqual(out.map((r) => r.basis), [{ version: "1.4.0", pinned: false }, { version: "2.0.0", pinned: true }]);
+});

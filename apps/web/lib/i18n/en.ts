@@ -96,6 +96,8 @@ export const en = {
     foundNone: "No high risk signals on {n} servers",
     failed: "DuoM could not be reached, so this server was not looked up. Try again in a minute.",
     unlisted: "Not in DuoM's catalog, so there is little to say about it here.",
+    basisPinned: "Checked for version {v}, the one in your config.",
+    basisLatest: "Your config has no version, so this shows DuoM's check of {v}, the newest it has seen. The copy running on your computer may be older.",
     notLooked: "{n} could not be looked up, so only the config itself was checked.",
     whereTitle: "Where to find your config",
     whereNote: "~ is your user folder (C:\\Users\\you on Windows). Project folders can have their own file, such as .mcp.json or .cursor/mcp.json.",

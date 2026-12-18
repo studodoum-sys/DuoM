@@ -116,6 +116,7 @@ export function Checker() {
                   )}
                 </div>
                 <p className="mt-1 break-all font-mono text-[12px] leading-5 text-muted">{r.runs}</p>
+                {r.basis && <p className="mt-1 text-[13px] leading-5 text-muted">{fmt(r.basis.pinned ? c.basisPinned : c.basisLatest, { v: r.basis.version })}</p>}
                 <ul className="mt-3 space-y-2.5 text-[14px] leading-6">
                   {r.signals.map((s, j) => (
                     <li key={j}>

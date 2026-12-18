@@ -40,7 +40,7 @@ const Answer = z.object({
 });
 
 // "unlisted": DuoM answered that it doesn't know it. "failed": DuoM did not answer. "local": nothing to look up.
-export type Checked = { name: string; runs: string; title?: string; href?: string; state: "listed" | "unlisted" | "failed" | "local"; signals: Pick<Signal, "severity" | "message" | "evidence">[] };
+export type Checked = { name: string; runs: string; title?: string; href?: string; state: "listed" | "unlisted" | "failed" | "local"; signals: Pick<Signal, "severity" | "message" | "evidence">[]; basis?: { version: string; pinned: boolean } };
 
 export async function checkServers(servers: Pasted, from: "web" | "example", ask: typeof fetch = fetch): Promise<Checked[]> {
   const found = servers.map((s) => ({ ...s, scope: "user", id: identify(s.server) }));
@@ -58,6 +58,8 @@ export async function checkServers(servers: Pasted, from: "web" | "example", ask
       href: r?.item ? new URL(r.item.url).pathname : undefined,
       state: !f.id.key ? "local" : !r ? "failed" : r.item ? "listed" : "unlisted",
       signals: signalsFor(f, r),
+      // Which version the answer is about: the one pinned in the config, or else DuoM's newest (a package only; a remote server has no version to pin).
+      basis: !/^(npm|pypi):/.test(f.id.key ?? "") ? undefined : r?.version ? { version: r.version, pinned: true } : r?.item?.version ? { version: r.item.version, pinned: false } : undefined,
     };
   });
 }
