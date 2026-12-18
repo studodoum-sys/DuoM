@@ -1,3 +1,4 @@
+import { decodeSegment } from "@/lib/segment";
 import { eq, sql } from "drizzle-orm";
 import { after, connection } from "next/server";
 import { getDb } from "@/db/client";
@@ -15,7 +16,7 @@ export async function GET(req: Request, { params }: RouteContext<"/api/v1/instal
   const g = await guard(req);
   if (g instanceof Response) return g;
   const client = new URL(req.url).searchParams.get("client") ?? "";
-  const s = await getItem((await params).name.map(decodeURIComponent).join("/"));
+  const s = await getItem((await params).name.map(decodeSegment).join("/"));
   if (!s || s.status !== "active") return notFound();
   if ((s.type === "mcp" || client) && !isClient(client)) return badRequest(`client must be one of: ${CLIENTS.map((c) => c.id).join(", ")}`);
   const ip = clientIp(req.headers);

@@ -1,3 +1,4 @@
+import { decodeSegment } from "@/lib/segment";
 import { connection } from "next/server";
 import { guard, keyRequired, notFound, ok } from "@/lib/api-guard";
 import { getItem, publicItem } from "@/lib/catalog";
@@ -8,7 +9,7 @@ export async function GET(req: Request, { params }: RouteContext<"/api/v1/items/
   await connection();
   const g = await guard(req);
   if (g instanceof Response) return g;
-  const s = await getItem((await params).name.map(decodeURIComponent).join("/"));
+  const s = await getItem((await params).name.map(decodeSegment).join("/"));
   if (!s || s.status !== "active") return notFound();
   if (s.type !== "mcp" && !g.userId) return keyRequired();
   return ok({ ...publicItem(s), ...(s.serverJson && { installOptions: installOptions(s.serverJson) }) });

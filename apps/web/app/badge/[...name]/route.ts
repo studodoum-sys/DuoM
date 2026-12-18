@@ -1,3 +1,4 @@
+import { decodeSegment } from "@/lib/segment";
 import { connection } from "next/server";
 import { badgeSvg, badgeText } from "@/lib/badge";
 import { getItem } from "@/lib/catalog";
@@ -5,7 +6,7 @@ import { getItem } from "@/lib/catalog";
 // README badge for an item: /badge/io.github.owner/repo. Cached a day at the CDN, so READMEs showing it cost almost nothing.
 export async function GET(_: Request, { params }: RouteContext<"/badge/[...name]">) {
   await connection();
-  const name = (await params).name.map(decodeURIComponent).join("/");
+  const name = (await params).name.map(decodeSegment).join("/");
   const s = name.length <= 300 ? await getItem(name) : undefined;
   const live = s && s.status === "active" ? s : null;
   // An MCP server whose package code was not read for its current version yet (remote-only servers have none to read).

@@ -1,3 +1,4 @@
+import { decodeSegment } from "@/lib/segment";
 import { connection } from "next/server";
 import { guard, notFound } from "@/lib/api-guard";
 import { getItem } from "@/lib/catalog";
@@ -14,7 +15,7 @@ export async function GET(req: Request, { params }: RouteContext<"/api/download/
   await connection();
   const g = await guard(req);
   if (g instanceof Response) return g;
-  const s = await getItem((await params).name.map(decodeURIComponent).join("/"));
+  const s = await getItem((await params).name.map(decodeSegment).join("/"));
   if (!s || s.status !== "active" || s.content?.kind !== "skill" || s.content.files.length > MAX_FILES) return notFound();
   const slug = s.name.split("/").pop()!;
   const plan = skillInstall(s.content, slug, "claude-code", s.license);

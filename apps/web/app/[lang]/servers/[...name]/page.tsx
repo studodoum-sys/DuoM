@@ -9,6 +9,7 @@ import { BundleButton } from "@/app/bundle-button";
 import { SITE } from "@/lib/site";
 import { installOptions } from "@/lib/install-config";
 import { runLabel } from "@/lib/catalog-params";
+import { decodeSegment } from "@/lib/segment";
 import { ago, dateLong, num } from "@/lib/format";
 import { fmt } from "@/lib/i18n/config";
 import { getLang, getT } from "@/lib/i18n/server";
@@ -36,7 +37,7 @@ import { Icon } from "@/app/material-icon";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/servers/[...name]">) {
   const p = await params;
-  const name = p.name.map(decodeURIComponent).join("/");
+  const name = p.name.map(decodeSegment).join("/");
   if (!(await getServer(name))) notFound(); // a skill's name under /servers/ has no page either
   return itemMeta(name, p.lang);
 }
@@ -54,7 +55,7 @@ const SOURCE: Record<string, string> = { npm: "npm", pypi: "PyPI", mcpb: "MCPB",
 
 async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "params">) {
   await connection(); // DB rows build Date objects: render at request time
-  const name = (await params).name.map(decodeURIComponent).join("/");
+  const name = (await params).name.map(decodeSegment).join("/");
   const [found, t, lang, bot] = await Promise.all([getServer(name), getT(), getLang(), isBot()]);
   const s = found && (await inLang([found], lang, !bot))[0];
   if (!s) notFound();
