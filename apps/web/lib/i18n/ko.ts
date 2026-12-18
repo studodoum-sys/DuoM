@@ -97,7 +97,7 @@ export const ko: Dict = {
     failed: "DuoM에 연결하지 못해서 이 서버는 조회하지 못했어요. 잠시 뒤 다시 해 보세요.",
     unlisted: "DuoM 카탈로그에 없는 서버라 여기서 알 수 있는 정보가 적어요.",
     basisPinned: "설정에 적힌 버전 {v} 기준으로 확인했어요.",
-    basisLatest: "설정에 버전이 없어서, DuoM이 확인한 최신 버전 {v} 기준으로 보여 줘요. 지금 컴퓨터에서 돌고 있는 버전은 이보다 오래됐을 수 있어요.",
+    basisLatest: "설정에 버전이 없어서, DuoM이 확인한 최신 버전 {v} 기준으로 보여 줘요. 이 설정만으로는 지금 컴퓨터에서 실행 중인 버전을 알 수 없어요.",
     notLooked: "{n}개는 조회하지 못해서 설정에 적힌 내용만 확인했어요.",
     whereTitle: "설정 파일은 어디에 있나요?",
     whereNote: "~는 사용자 폴더예요(Windows에서는 C:\\Users\\내이름). 프로젝트 폴더에 .mcp.json이나 .cursor/mcp.json 같은 파일이 따로 있을 수도 있어요.",
