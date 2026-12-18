@@ -538,6 +538,7 @@ export const ko: Dict = {
     useUrl: "이 주소로 계속",
     noMatch: "맞는 저장소가 없어요. 주소를 붙여넣어도 돼요.",
     noList: "저장소 목록을 불러오지 못했어요. 주소를 붙여넣어 주세요.",
+    noRepos: "이 GitHub 계정({login})에는 아직 공개 저장소가 없어요. 저장소를 만든 뒤 다시 와 주세요.",
     details: "이대로 올릴까요?",
     detailsRun: "어떻게 실행하나요?",
     detailsHint: "이미지, 이름, 설명을 눌러서 바로 고칠 수 있어요.",

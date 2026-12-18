@@ -512,6 +512,7 @@ export const en = {
     useUrl: "Continue with this address",
     noMatch: "No repository matches. You can paste its address.",
     noList: "Your repositories could not be loaded. Paste an address instead.",
+    noRepos: "This GitHub account ({login}) has no public repositories yet. Create one, then come back.",
     details: "Ready to add?",
     detailsRun: "How does it run?",
     detailsHint: "Click the picture, the name or the description to change it.",

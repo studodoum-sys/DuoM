@@ -89,6 +89,13 @@ function create() {
         },
       },
       account: {
+        // GitHub connected again to an account that already had it: better-auth updates the row instead of creating one,
+        // so the login is stored here too (else /submit keeps asking to connect).
+        update: {
+          after: async (acc) => {
+            if (acc.providerId === "github") await markMaker(acc.userId, acc.accountId).catch((e) => console.error("maker mark failed", e));
+          },
+        },
         create: {
           after: async (acc) => {
             const promote = () => accountsDbNow().update(schema.user).set({ role: "super_admin" }).where(eq(schema.user.id, acc.userId));

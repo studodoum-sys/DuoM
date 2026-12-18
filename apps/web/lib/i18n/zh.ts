@@ -538,6 +538,7 @@ export const zh: Dict = {
     useUrl: "使用此地址继续",
     noMatch: "没有匹配的仓库。也可以直接粘贴地址。",
     noList: "无法加载你的仓库，请粘贴地址。",
+    noRepos: "此 GitHub 账号({login})还没有公开仓库。创建一个后再回来。",
     details: "就这样添加吗？",
     detailsRun: "它如何运行？",
     detailsHint: "点击图片、名称或描述即可直接修改。",

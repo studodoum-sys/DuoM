@@ -294,7 +294,7 @@ function Picker({ login, repos, listed, read, problem, busy }: Pick<FlowProps, "
                 </li>
               );
             })}
-            {!rows.length && <li className="py-8 text-center text-[14px] text-muted">{repos ? s.noMatch : s.noList}</li>}
+            {!rows.length && <li className="py-8 text-center text-[14px] text-muted">{!repos ? s.noList : repos.length || q.trim() ? s.noMatch : fmt(s.noRepos, { login })}</li>}
           </ul>
         )}
         {!address && match.length > rows.length && (
