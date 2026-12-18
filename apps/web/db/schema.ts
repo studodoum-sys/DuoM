@@ -82,6 +82,8 @@ export const items = pgTable(
     index("items_list_index")
       .on(t.type, t.popularity.desc().nullsFirst(), t.name, t.repoUrl, t.featured, t.registryUpdatedAt, t.category, t.signalLevel, t.kinds, t.title)
       .where(sql`${t.status} = 'active' and ${t.hiddenAt} is null and ${t.listed}`),
+    // A maker's servers by name prefix (lower(name) like 'io.github.<login>/%'): sign-in, Settings and Add MCP read it; without it each read scanned every row (about 3 s).
+    index("items_name_lower_prefix").on(sql`lower(${t.name}) text_pattern_ops`),
     // Substring search (ILIKE %q%) over title, name and description.
     index("items_search_trgm").using("gin", sql`(${t.title} || ' ' || regexp_replace(${t.name}, '^io[.]github[.]', '') || ' ' || ${t.description}) gin_trgm_ops`),
   ],

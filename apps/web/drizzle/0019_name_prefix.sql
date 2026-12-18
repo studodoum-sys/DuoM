@@ -1,0 +1,1 @@
+CREATE INDEX "items_name_lower_prefix" ON "items" USING btree (lower("name") text_pattern_ops);
