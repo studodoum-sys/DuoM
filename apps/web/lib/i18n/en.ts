@@ -266,7 +266,7 @@ export const en = {
   } as Record<string, string>,
   signals: {
     title: "Risk signals",
-    severity: { high: "high", medium: "medium", low: "low", info: "info" } as Record<string, string>,
+    severity: { high: "high", medium: "caution", low: "low", info: "info" } as Record<string, string>,
     // Keyed by the English message the checks store, so stored signals show in the reader's language.
     messages: {} as Record<string, string>,
     guessed: "guessed from the description",

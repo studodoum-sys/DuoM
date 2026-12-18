@@ -58,15 +58,15 @@ export default async function MakersPage() {
                 ))}
               </ol>
               {path.code && <Code text={path.code} />}
-              <p className="rounded-card border border-line bg-surface px-4 py-3 text-[13px] leading-6 text-muted">{path.note}</p>
+              <p className="text-[13px] leading-6 text-muted">{path.note}</p>
             </Sec>
           );
         })}
 
         <Sec id="shown" title={c.shownTitle}>
-          <div className="grid gap-px overflow-hidden rounded-card border border-line bg-line sm:grid-cols-2">
+          <div className="grid gap-x-10 gap-y-7 sm:grid-cols-2">
             {c.shown.map((s) => (
-              <div key={s.title} className="space-y-1.5 bg-bg p-5">
+              <div key={s.title} className="space-y-1.5">
                 <h3 className="text-[15px] font-semibold">{s.title}</h3>
                 <p className="text-[14px] leading-6 text-muted">{s.body}</p>
               </div>
@@ -96,7 +96,7 @@ function Sec({ id, title, tag, children }: { id: string; title: string; tag?: st
   return (
     <section id={id} className="scroll-mt-16 space-y-4 lg:scroll-mt-6">
       <div className="space-y-1.5">
-        {tag && <span className="inline-block rounded-full border border-accent/40 px-2.5 text-[12px] font-medium leading-6 text-accent">{tag}</span>}
+        {tag && <p className="text-[13px] text-muted">{tag}</p>}
         <h2 className="text-xl font-semibold tracking-[-0.01em]">{title}</h2>
       </div>
       {children}
@@ -106,8 +106,7 @@ function Sec({ id, title, tag, children }: { id: string; title: string; tag?: st
 
 function List({ items, mark }: { items: string[]; mark: string }) {
   return (
-    <div className="rounded-card border border-line p-5">
-      <ul className="space-y-2 text-[14px] leading-6">
+    <ul className="space-y-2 text-[14px] leading-6">
         {items.map((x) => (
           <li key={x} className="flex gap-2.5">
             <span className="shrink-0 text-accent" aria-hidden>
@@ -116,8 +115,7 @@ function List({ items, mark }: { items: string[]; mark: string }) {
             <span className="text-muted">{x}</span>
           </li>
         ))}
-      </ul>
-    </div>
+    </ul>
   );
 }
 

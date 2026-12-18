@@ -374,7 +374,7 @@ export const ko: DocsContent = {
           head={["단계", "어떻게 되나요"]}
           rows={[
             [<span key="h" className="text-sev-high">⬣ 높음</span>, "웹사이트, CLI, 로컬 MCP 서버 어디서든 설치할 때 명시적인 확인을 받아요."],
-            [<span key="m" className="text-sev-medium">▲ 중간</span>, "목록과 페이지에 표시돼요. 설치 전에 읽어 보세요."],
+            [<span key="m" className="text-sev-medium">▲ 주의 (medium)</span>, "목록과 페이지에 표시돼요. 설치 전에 읽어 보세요."],
             [<span key="l" className="text-sev-low">● 낮음 / 정보</span>, "참고용으로 페이지에 표시돼요."],
           ]}
         />

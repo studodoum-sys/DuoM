@@ -351,7 +351,7 @@ export const zh: DocsContent = {
           head={["级别", "会发生什么"]}
           rows={[
             [<span key="h" className="text-sev-high">⬣ 高</span>, "在网站、CLI 和本地 MCP 服务器中安装时,都需要明确确认。"],
-            [<span key="m" className="text-sev-medium">▲ 中</span>, "显示在列表和页面上。安装前请阅读。"],
+            [<span key="m" className="text-sev-medium">▲ 注意 (medium)</span>, "显示在列表和页面上。安装前请阅读。"],
             [<span key="l" className="text-sev-low">● 低 / 信息</span>, "作为参考显示在页面上。"],
           ]}
         />

@@ -266,7 +266,7 @@ export const ko: Dict = {
   },
   signals: {
     title: "위험 신호",
-    severity: { high: "높음", medium: "중간", low: "낮음", info: "정보" },
+    severity: { high: "높음", medium: "주의", low: "낮음", info: "정보" },
     messages: {
       "A key is written in plain text in this file": "파일에 키가 그대로 적혀 있어요",
       "No version pinned: it runs whatever release is newest each time it starts": "버전이 고정되지 않아서, 시작할 때마다 가장 새로운 버전을 실행해요",

@@ -34,13 +34,13 @@ export function Heading({ title, sub }: { title: string; sub?: string }) {
   );
 }
 
-// The maker's place in the real list: `children` in the middle, the newest servers around it, fading out.
+// The maker's place in the real list: `children` in the middle, the newest servers around it, fading out (the sign-in box itself stays sharp).
 export function InList({ around, children }: { around: CardRow[]; children: React.ReactNode }) {
   return (
-    <div className="mt-10 grid grid-cols-1 gap-4 [mask-image:linear-gradient(#000_52%,transparent)] sm:mt-12 lg:grid-cols-3">
+    <div className="mt-10 grid grid-cols-1 gap-4 sm:mt-12 lg:grid-cols-3">
       <div className="min-w-0 lg:col-start-2 lg:row-start-1">{children}</div>
       {around.map((r, i) => (
-        <div key={r.name} inert aria-hidden className={`grid min-w-0 opacity-60 ${i > 0 ? "max-lg:hidden" : ""}`}>
+        <div key={r.name} inert aria-hidden className={`grid min-w-0 opacity-60 [mask-image:linear-gradient(#000_52%,transparent)] ${i > 0 ? "max-lg:hidden" : ""}`}>
           <ServerCard s={r} sort="popular" badge={false} />
         </div>
       ))}

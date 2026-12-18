@@ -266,7 +266,7 @@ export const zh: Dict = {
   },
   signals: {
     title: "风险信号",
-    severity: { high: "高", medium: "中", low: "低", info: "提示" },
+    severity: { high: "高", medium: "注意", low: "低", info: "提示" },
     messages: {
       "A key is written in plain text in this file": "文件中以明文写有密钥",
       "No version pinned: it runs whatever release is newest each time it starts": "没有固定版本,每次启动都会运行最新版本",

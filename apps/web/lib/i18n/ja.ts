@@ -266,7 +266,7 @@ export const ja: Dict = {
   },
   signals: {
     title: "リスクシグナル",
-    severity: { high: "高", medium: "中", low: "低", info: "情報" },
+    severity: { high: "高", medium: "注意", low: "低", info: "情報" },
     messages: {
       "A key is written in plain text in this file": "ファイルにキーが平文で書かれています",
       "No version pinned: it runs whatever release is newest each time it starts": "バージョンが固定されていないため、起動のたびに最新版を実行します",

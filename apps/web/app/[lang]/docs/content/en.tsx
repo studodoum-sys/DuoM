@@ -372,7 +372,7 @@ export const en: DocsContent = {
           head={["Level", "What happens"]}
           rows={[
             [<span key="h" className="text-sev-high">⬣ high</span>, "Install asks for an explicit confirmation everywhere: the website, the CLI and the local MCP server."],
-            [<span key="m" className="text-sev-medium">▲ medium</span>, "Shown on the list and the page. Read it before installing."],
+            [<span key="m" className="text-sev-medium">▲ caution (medium)</span>, "Shown on the list and the page. Read it before installing."],
             [<span key="l" className="text-sev-low">● low / info</span>, "Shown on the page for context."],
           ]}
         />

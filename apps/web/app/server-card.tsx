@@ -182,7 +182,7 @@ export function ServerCard({ s, sort, badge }: { s: CardRow; sort: string; badge
           </a>
         )}
       </div>
-      <p className="mt-3.5 line-clamp-2 min-h-[2lh] text-[14px] leading-[1.55] text-muted">{s.description}</p>
+      <p className="mt-3.5 line-clamp-2 text-[14px] sm:min-h-[2lh] leading-[1.55] text-muted">{s.description}</p>
       <div className="mt-4 flex min-w-0 items-center gap-3">
         <div className="flex min-w-0 flex-1 items-center gap-3 overflow-hidden whitespace-nowrap text-[12.5px] text-muted">
           {meta.map((x, i) => (

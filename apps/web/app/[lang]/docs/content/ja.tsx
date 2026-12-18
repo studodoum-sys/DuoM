@@ -367,7 +367,7 @@ export const ja: DocsContent = {
           head={["レベル", "どうなるか"]}
           rows={[
             [<span key="h" className="text-sev-high">⬣ 高</span>, "Web サイト、CLI、ローカル MCP サーバーのどこでも、インストール時に明示的な確認を求めます。"],
-            [<span key="m" className="text-sev-medium">▲ 中</span>, "一覧とページに表示されます。インストール前に読んでください。"],
+            [<span key="m" className="text-sev-medium">▲ 注意 (medium)</span>, "一覧とページに表示されます。インストール前に読んでください。"],
             [<span key="l" className="text-sev-low">● 低 / 情報</span>, "参考としてページに表示されます。"],
           ]}
         />
