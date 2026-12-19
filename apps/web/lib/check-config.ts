@@ -1,7 +1,7 @@
 // The /check page: reads a pasted MCP config in the browser and asks DuoM about the servers in it. The text itself never
 // leaves the browser; lookup() sends package names, pinned versions and server addresses only, as `duom audit` does.
 import { z } from "zod";
-import { identify, lookup, serversIn, signalsFor, stripJsonc } from "../../../packages/cli/src/mcp-config.mjs";
+import { auditQueries, identify, lookup, serversIn, signalsFor, stripJsonc } from "../../../packages/cli/src/mcp-config.mjs";
 import type { Signal } from "./signals.ts";
 
 const text = z.string().optional();
@@ -42,8 +42,13 @@ const Answer = z.object({
 // "unlisted": DuoM answered that it doesn't know it. "failed": DuoM did not answer. "local": nothing to look up.
 export type Checked = { name: string; runs: string; title?: string; href?: string; state: "listed" | "unlisted" | "failed" | "local"; signals: Pick<Signal, "severity" | "message" | "evidence">[]; basis?: { version: string; pinned: boolean } };
 
+const identified = (servers: Pasted) => servers.map((s) => ({ ...s, scope: "user", id: identify(s.server) }));
+
+// The request body checkServers sends, as text: the page shows it before anything is sent. Batches of 50 are one list here.
+export const outgoing = (servers: Pasted, from: "web" | "example"): string => JSON.stringify({ servers: auditQueries(identified(servers)).map((x: { q: unknown }) => x.q), from }, null, 2);
+
 export async function checkServers(servers: Pasted, from: "web" | "example", ask: typeof fetch = fetch): Promise<Checked[]> {
-  const found = servers.map((s) => ({ ...s, scope: "user", id: identify(s.server) }));
+  const found = identified(servers);
   const { results } = await lookup(async (path: string, body: object) => {
     const r = await ask(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...body, from }) });
     if (!r.ok) throw new Error(String(r.status));

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { checkServers, readPasted } from "./check-config.ts";
+import { checkServers, outgoing, readPasted } from "./check-config.ts";
 
 const names = (t: string) => readPasted(t).map((s) => s.name);
 
@@ -37,6 +37,8 @@ test("sends names, versions and addresses only, and puts each answer on its own 
     return Response.json({ results: [{ version: null, vulns: null, item: { title: "X", version: "1.0.0", url: "https://duom.cloud/servers/a/x", signals: [] } }, { version: "0.1.15", vulns: ["GHSA-1"], item: null }] });
   });
   assert.deepEqual(JSON.parse(sent), { servers: [{ key: "url:x.dev/mcp" }, { key: "npm:mcp-remote", version: "0.1.15" }], from: "web" });
+  assert.equal(outgoing(config, "web"), JSON.stringify(JSON.parse(sent), null, 2)); // the preview on the page is exactly what was sent
+  assert.ok(!/abcd1234|hunter2/.test(sent));
   assert.deepEqual([out[0].state, out[0].href, out[0].signals[0].severity], ["listed", "/servers/a/x", "high"]);
   assert.equal(out[1].state, "local");
   assert.ok(!JSON.stringify(out).includes("abcd1234") && !JSON.stringify(out).includes("hunter2"));

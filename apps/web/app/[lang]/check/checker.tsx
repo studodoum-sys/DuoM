@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { SEV, withLinks } from "@/app/advisory-links";
 import { inputCls } from "@/app/field";
 import { useI18n } from "@/app/i18n";
-import { checkServers, readPasted, type Checked } from "@/lib/check-config";
+import { checkServers, outgoing, readPasted, type Checked } from "@/lib/check-config";
 import { fmt } from "@/lib/i18n/config";
 
 const EXAMPLE = `{
@@ -20,6 +20,13 @@ const EXAMPLE = `{
     }
   }
 }`;
+const SOURCE = "https://github.com/studodoum-sys/DuoM/blob/main/";
+// Well-known servers whose pages show what a result looks like; Resend has a signal, the others have none.
+const KNOWN = [
+  ["GitHub", "/servers/io.github.github/github-mcp-server"],
+  ["Playwright", "/servers/io.github.microsoft/playwright-mcp"],
+  ["Resend", "/servers/com.resend/mcp"],
+] as const;
 const RANK = { high: 3, medium: 2, low: 1, info: 0 };
 const worst = (r: Checked) => Math.max(-1, ...r.signals.map((s) => RANK[s.severity]));
 
@@ -31,6 +38,14 @@ export function Checker() {
   const [error, setError] = useState("");
   const [results, setResults] = useState<Checked[] | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  const preview = useMemo(() => {
+    try {
+      const servers = readPasted(text);
+      return servers.length ? outgoing(servers, text === EXAMPLE ? "example" : "web") : "";
+    } catch {
+      return "";
+    }
+  }, [text]);
 
   async function run(pasted: string) {
     setError("");
@@ -80,6 +95,20 @@ export function Checker() {
         <p id="config-note" role={error ? "alert" : undefined} className={`mt-2 text-[13px] leading-5 ${error ? "text-sev-high" : "text-muted"}`}>
           {error || c.privacy}
         </p>
+        <details className="mt-2 text-[13px] leading-5">
+          <summary className="cursor-pointer text-muted underline underline-offset-2 hover:text-fg">{c.sentTitle}</summary>
+          {preview ? <pre className="mt-2 overflow-x-auto font-mono text-[12px] leading-5">{preview}</pre> : <p className="mt-2 text-muted">{c.sentEmpty}</p>}
+          <p className="mt-2 text-muted">
+            {c.sentCode}{" "}
+            <a href={`${SOURCE}packages/cli/src/mcp-config.mjs`} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-fg">
+              mcp-config.mjs
+            </a>
+            ,{" "}
+            <a href={`${SOURCE}apps/web/lib/check-config.ts`} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-fg">
+              check-config.ts
+            </a>
+          </p>
+        </details>
         <div className="mt-5 flex flex-wrap items-center gap-2">
           <button disabled={busy} className="press btn btn-lg btn-main">
             {busy ? c.busy : c.go}
@@ -96,6 +125,17 @@ export function Checker() {
             {c.example}
           </button>
         </div>
+        <p className="mt-3 text-[13px] leading-5 text-muted">
+          {c.known}{" "}
+          {KNOWN.map(([name, href], i) => (
+            <span key={href}>
+              {i > 0 && ", "}
+              <Link href={href} className="underline underline-offset-2 hover:text-fg">
+                {name}
+              </Link>
+            </span>
+          ))}
+        </p>
       </form>
 
       {results && (

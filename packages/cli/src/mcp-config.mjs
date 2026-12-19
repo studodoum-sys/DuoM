@@ -173,9 +173,12 @@ export function signalsFor(f, r) {
 }
 
 // Asks DuoM about every server found: {results (same order, null when it did not answer), offline (why)}.
+// One question per server, plus one for the mcp-remote version a remote server is reached through. The /check page shows
+// these exact questions before sending, so this is the only place that decides what leaves the machine.
+export const auditQueries = (found) => found.flatMap((f) => [...(f.id.key ? [{ f, q: { key: f.id.key, version: f.id.version } }] : []), ...(f.id.via?.version ? [{ f, via: true, q: f.id.via }] : [])]);
+
 export async function lookup(api, found) {
-  // One question per server, plus one for the mcp-remote version a remote server is reached through.
-  const queries = found.flatMap((f) => [...(f.id.key ? [{ f, q: { key: f.id.key, version: f.id.version } }] : []), ...(f.id.via?.version ? [{ f, via: true, q: f.id.via }] : [])]);
+  const queries = auditQueries(found);
   let answers = [];
   let offline = null;
   try {
