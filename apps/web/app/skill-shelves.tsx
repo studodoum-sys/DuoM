@@ -66,7 +66,7 @@ function Shelf({ title, total, href, rows, phone }: { title: string; total?: num
           <span className="inline-flex items-center gap-2">{head}</span>
         )}
       </h2>
-      <div className={`grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4 ${phone === 2 ? "max-sm:[&>*:nth-child(n+3)]:hidden" : "max-sm:[&>*:nth-child(n+5)]:hidden"}`}>
+      <div className={`grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4 ${phone === 2 ? "max-sm:[&>*:nth-child(n+3)]:hidden" : "max-sm:[&>*:nth-child(n+5)]:hidden"}`}>
         {rows.map((s) => (
           <ServerCard key={s.name} s={s} sort="popular" badge={false} />
         ))}

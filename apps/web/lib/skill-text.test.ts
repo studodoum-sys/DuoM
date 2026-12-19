@@ -5,7 +5,10 @@ import { classifySkill, plainSummary } from "./skill-text.ts";
 test("card summary drops sentences written to the agent", () => {
   assert.equal(plainSummary("VitePress static site generator powered by Vite and Vue. Use when building documentation sites."), "VitePress static site generator powered by Vite and Vue.");
   assert.equal(plainSummary("Helps users discover and install agent skills. Use when the user asks how to do X. This skill should be used for Y."), "Helps users discover and install agent skills.");
-  assert.equal(plainSummary("Use when writing a PR body."), "Use when writing a PR body."); // nothing else to show: keep it
+  assert.equal(plainSummary("Use when writing a PR body."), "Writing a PR body."); // nothing else to show: drop the head only
+  assert.equal(plainSummary("You MUST use this before any creative work - creating features."), "Any creative work - creating features.");
+  assert.equal(plainSummary("When the user wants to write or rewrite page copy (homepage, landing)."), "Write or rewrite page copy (homepage, landing).");
+  assert.equal(plainSummary("Writes release notes. When the user asks for a changelog, use this."), "Writes release notes.");
   assert.equal(plainSummary("Next.js 16 patterns for apps. Use when building."), "Next.js 16 patterns for apps.");
   assert.equal(plainSummary("VitePress로 문서 사이트를 만듭니다. 문서 사이트를 만들 때 사용하세요."), "VitePress로 문서 사이트를 만듭니다.");
   assert.equal(plainSummary("다차원 코드 리뷰를 수행합니다. 모든 변경 사항을 병합하기 전에 사용하세요."), "다차원 코드 리뷰를 수행합니다.");

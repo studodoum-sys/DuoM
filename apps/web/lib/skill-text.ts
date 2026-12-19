@@ -6,6 +6,7 @@ import { classify } from "./categories.ts";
 const TO_AGENT = [
   /^(use|invoke|trigger|load|call|apply)\b/i,
   /^(triggers?|when to use)\b/i,
+  /^when(ever)? (the )?(user|you)\b/i,
   /^this skill (should|must|is (meant|designed) to) be used\b/i,
   /^(you|claude|the agent|agents?) (must|should|always)\b/i,
   /(때|경우|상황)[^.!?]*(사용|호출|쓰)(하세요|합니다|해요|하십시오)/,
@@ -15,9 +16,15 @@ const TO_AGENT = [
 ];
 const sentences = (d: string) => d.split(/(?<=[.!?])\s+(?=\S)|(?<=[。！？])/).filter((s) => s.trim());
 
+// A description that is nothing but agent text loses its instruction head instead: "When the user wants to write page
+// copy" reads "Write page copy".
+const HEAD = /^(?:(?:you must|always) use this(?: skill)? (?:before|for|when)|(?:use|invoke|load|trigger)(?: this(?: skill)?)? (?:when(?:ever)?|for|before)(?: the user (?:wants|asks|needs)(?: to| for)?)?|when(?:ever)? the user (?:wants|asks|needs)(?: to| for)?)\s+/i;
+
 export function plainSummary(d: string): string {
   const kept = sentences(d).filter((s) => !TO_AGENT.some((r) => r.test(s.trim())));
-  return kept.length ? kept.join(" ").replace(/([。！？]) /g, "$1").trim() : d;
+  if (kept.length) return kept.join(" ").replace(/([。！？]) /g, "$1").trim();
+  const rest = d.trim().replace(HEAD, "");
+  return rest.charAt(0).toUpperCase() + rest.slice(1);
 }
 
 // Skills are mostly about writing software, and the MCP keyword list (lib/categories.ts) sent many of them to a broad
