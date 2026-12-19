@@ -11,7 +11,7 @@ export async function GET() {
   const body = [
     "# DuoM checked MCP servers",
     "",
-    `The most popular MCP servers in each category with no risk signals (known vulnerabilities included), package code that DuoM downloaded and read, and an MCP Registry version that is the newest release on npm or PyPI. Up to ${CHECKED_MAX} per category, one per maker. Rebuilt daily from ${SITE}/checked.`,
+    `The most popular MCP servers in each category with no risk signals (known vulnerabilities in the package and its direct dependencies included), package code that DuoM downloaded and read, direct dependencies looked up, and an MCP Registry version that is the newest release on npm or PyPI. Up to ${CHECKED_MAX} per category, one per maker. Rebuilt daily from ${SITE}/checked.`,
     "",
     "Not a safety guarantee: read a server's page before you install it.",
     "",

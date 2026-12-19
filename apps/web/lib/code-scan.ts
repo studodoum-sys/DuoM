@@ -12,6 +12,7 @@ import { z } from "zod";
 import { signalSummary } from "./derive.ts";
 import type { ServerJson } from "./install-config.ts";
 import { scanMetadata, type Signal } from "./signals.ts";
+import { type Dep, depKey, depSignal, resolveDeps } from "./deps.ts";
 
 export type CodeFile = { path: string; text: string };
 
@@ -274,7 +275,7 @@ const osvQueries = (rows: { serverJson: Pick<ServerJson, "packages"> | null }[])
     .filter((p) => (p.registryType === "npm" || p.registryType === "pypi") && p.version && PINNED.test(p.version))
     .map((p) => ({ i, q: { package: { name: p.identifier, ecosystem: ECO[p.registryType as "npm" | "pypi"] }, version: p.version! } as Query })));
 
-const VULN_RULES = new Set(["code.known-vuln", "code.newer-release"]);
+const VULN_RULES = new Set(["code.known-vuln", "code.newer-release", "code.dep-vuln"]);
 // The signals of row n; ks lists the query indexes of that row (a row has a few packages, the run tens of thousands).
 export function vulnSignals(queries: { i: number; q: Query }[], vulns: (string[] | null)[], levels: (Level | null)[], fixed: Map<number, string>, ks: number[]): Signal[] {
   const out: Signal[] = [];
@@ -300,7 +301,8 @@ export function liveCodeSignals(r: { version: string; codeCheckedVersion: string
   const all = r.codeSignals ?? [];
   if (r.codeCheckedVersion === r.version) return all;
   const known = all.filter((s) => s.ruleId === "code.known-vuln" && r.serverJson?.packages?.some((p) => s.evidence.startsWith(`${p.identifier}@${p.version}: `)));
-  return known.length ? [...known, ...all.filter((s) => s.ruleId === "code.newer-release")] : [];
+  const deps = all.filter((s) => s.ruleId === "code.dep-vuln"); // refreshVulns writes it for the current version only
+  return [...(known.length ? [...known, ...all.filter((s) => s.ruleId === "code.newer-release")] : []), ...deps];
 }
 
 // Advisories often come out after a version was checked (a malicious release is usually reported days later), and the code
@@ -310,7 +312,7 @@ export function liveCodeSignals(r: { version: string; codeCheckedVersion: string
 export async function refreshVulns(db: Db) {
   // Three fields per package, not the whole registry entry: ~29,000 rows a day against a 5 GB monthly traffic limit.
   const packages = sql<ServerJson["packages"]>`(select jsonb_agg(jsonb_build_object('registryType', p->'registryType', 'identifier', p->'identifier', 'version', p->'version')) from jsonb_array_elements(${items.serverJson}->'packages') p)`;
-  const rows = (await db.select({ name: items.name, packages, codeSignals: items.codeSignals }).from(items)
+  const rows = (await db.select({ name: items.name, packages, codeSignals: items.codeSignals, version: items.version, deps: items.deps, depsVersion: items.depsVersion }).from(items)
     .where(and(eq(items.type, "mcp"), isNull(items.hiddenAt), sql`${items.kinds} && array['npm', 'pypi']::text[]`)))
     .map((r) => ({ ...r, serverJson: { packages: r.packages } }));
   const queries = osvQueries(rows);
@@ -320,11 +322,25 @@ export async function refreshVulns(db: Db) {
   const levels = await osvLevels(vulns);
   const failed = new Set(queries.flatMap((x, k) => (vulns[k] === null || (vulns[k].length && !levels[k]) ? [x.i] : [])));
   const ks = byRow(queries);
+  // Direct dependencies resolved for the current version (refreshDeps), each distinct one asked once.
+  const depsOf = (r: (typeof rows)[number]) => (r.deps && r.depsVersion === r.version ? r.deps : []);
+  const unique = [...new Map(rows.flatMap(depsOf).map((d) => [depKey(d), d])).values()];
+  const depVulns = new Map<string, string[] | null>();
+  for (let k = 0; k < unique.length; k += 1000) {
+    const part = unique.slice(k, k + 1000);
+    const ids = await osvBatch(part.map((d) => ({ package: { name: d.name, ecosystem: ECO[d.system] }, version: d.version })));
+    part.forEach((d, j) => depVulns.set(depKey(d), ids[j]));
+  }
   const changed: string[] = [];
   for (const [n, r] of rows.entries()) {
     if (failed.has(n)) continue;
     const old = r.codeSignals ?? [];
-    const next = [...old.filter((s) => !VULN_RULES.has(s.ruleId)), ...vulnSignals(queries, vulns, levels, fixed, ks.get(n) ?? [])];
+    const deps = depsOf(r);
+    // An OSV answer missing for one of its dependencies: the old dependency signal stays.
+    const dep = deps.some((d) => depVulns.get(depKey(d)) === null)
+      ? old.filter((s) => s.ruleId === "code.dep-vuln")
+      : [depSignal(deps, new Map(deps.map((d) => [depKey(d), depVulns.get(depKey(d)) ?? []])))].flatMap((s) => (s ? [s] : []));
+    const next = [...old.filter((s) => !VULN_RULES.has(s.ruleId)), ...vulnSignals(queries, vulns, levels, fixed, ks.get(n) ?? []), ...dep];
     // Compared field by field: Postgres jsonb hands objects back with their keys reordered.
     const key = (ss: Signal[]) => ss.map((s) => [s.ruleId, s.severity, s.message, s.evidence].join("\u0000")).sort().join("\n");
     if (key(next) === key(old)) continue;
@@ -332,7 +348,33 @@ export async function refreshVulns(db: Db) {
     changed.push(r.name);
   }
   if (changed.length) await mergeCodeSignals(db, changed);
-  return { checked: rows.length, queries: queries.length, changed: changed.length, names: changed.slice(0, 20) };
+  return { checked: rows.length, queries: queries.length, deps: unique.length, changed: changed.length, names: changed.slice(0, 20) };
+}
+
+// Direct dependencies from deps.dev, for refreshVulns to ask OSV about. A row is due when its version changed, a week
+// after its last resolve (ranges pick up new releases), or a day after deps.dev did not know it. Call until remaining is 0.
+export async function refreshDeps(db: Db, limit = 5000) {
+  const packages = sql<ServerJson["packages"]>`(select jsonb_agg(jsonb_build_object('registryType', p->'registryType', 'identifier', p->'identifier', 'version', p->'version')) from jsonb_array_elements(${items.serverJson}->'packages') p)`;
+  const due = and(eq(items.type, "mcp"), isNull(items.hiddenAt), sql`${items.kinds} && array['npm', 'pypi']::text[]`,
+    sql`(${items.depsCheckedAt} is null or ${items.depsVersion} is distinct from ${items.version} or ${items.depsCheckedAt} < now() - interval '7 days' or (${items.deps} is null and ${items.depsCheckedAt} < now() - interval '1 day'))`);
+  const rows = await db.select({ name: items.name, version: items.version, packages }).from(items).where(due).orderBy(desc(items.popularity)).limit(limit);
+  let failed = 0;
+  let i = 0;
+  await Promise.all(Array.from({ length: 8 }, async () => {
+    while (i < rows.length) {
+      const r = rows[i++];
+      const pkgs = (r.packages ?? []).flatMap((p): Dep[] => {
+        const system = p.registryType;
+        return (system === "npm" || system === "pypi") && p.version && PINNED.test(p.version) ? [{ system, name: p.identifier, version: p.version }] : [];
+      });
+      const found = await Promise.all(pkgs.map((p) => resolveDeps(p.system, p.name, p.version)));
+      const deps: Dep[] | null = found.some((d) => d === null) ? null : found.flat().filter((d): d is Dep => d !== null);
+      if (!deps) failed++;
+      await db.update(items).set({ deps, depsVersion: r.version, depsCheckedAt: new Date() }).where(eq(items.name, r.name));
+    }
+  }));
+  const [{ remaining }] = await db.select({ remaining: sql<number>`count(*)::int` }).from(items).where(due);
+  return { resolved: rows.length, failed, remaining };
 }
 
 // One batch: the most popular MCP servers whose current version was not checked yet. Call until `remaining` is 0.

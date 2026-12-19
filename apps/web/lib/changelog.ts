@@ -13,6 +13,61 @@ export type Entry = { id: string; date: string; areas: Area[]; image?: string; d
 
 export const CHANGELOG: Entry[] = [
   {
+    id: "dependency-vulnerabilities",
+    date: "2026-12-19",
+    areas: ["safety", "website"],
+    doc: {
+      en: {
+        title: "Known vulnerabilities in direct dependencies",
+        summary: "Server pages now also flag known vulnerabilities in the packages a server depends on, as they install today.",
+        changes: [
+          "DuoM looks up each npm and PyPI server's direct dependencies on deps.dev and asks OSV about them every night.",
+          "A hit shows as a low risk signal, or high for a malware report. DuoM cannot tell whether the server uses the vulnerable code.",
+          "Servers with such a signal leave the DuoM checked list, which promises no known vulnerabilities.",
+        ],
+        steps: [{ text: "Open a server page and look under Risk signals." }],
+        why: "Many real fixes are bumps to the MCP SDK or a parser underneath the server, which a check of the server package alone misses.",
+        links: [["/docs#risk", "How risk signals work"], ["/checked", "DuoM checked"]],
+      },
+      ko: {
+        title: "직접 의존성의 알려진 취약점",
+        summary: "서버 페이지에 서버가 쓰는 패키지(오늘 설치되는 버전)의 알려진 취약점도 표시해요.",
+        changes: [
+          "npm·PyPI 서버의 직접 의존성을 deps.dev에서 찾고, 매일 밤 OSV에 확인해요.",
+          "걸리면 낮은 위험 신호로 표시해요. 악성 코드 보고는 높음이에요. 서버가 그 취약한 코드를 실제로 쓰는지는 DuoM이 알 수 없어요.",
+          "이 신호가 있는 서버는 알려진 취약점이 없어야 하는 DuoM 확인 목록에서 빠져요.",
+        ],
+        steps: [{ text: "서버 페이지의 위험 신호를 확인하세요." }],
+        why: "실제 수정은 서버 아래의 MCP SDK나 파서를 올리는 경우가 많아서, 서버 패키지만 보면 놓쳐요.",
+        links: [["/docs#risk", "위험 신호 설명"], ["/checked", "DuoM 확인 목록"]],
+      },
+      ja: {
+        title: "直接の依存パッケージの既知の脆弱性",
+        summary: "サーバーページに、サーバーが依存するパッケージ（今日インストールされるバージョン）の既知の脆弱性も表示します。",
+        changes: [
+          "npm・PyPI サーバーの直接の依存パッケージを deps.dev で調べ、毎晩 OSV に確認します。",
+          "該当すると低のリスクシグナルとして表示します。マルウェアの報告は高です。サーバーがその脆弱なコードを実際に使うかは DuoM には分かりません。",
+          "このシグナルがあるサーバーは、既知の脆弱性がないことが条件の DuoM 確認リストから外れます。",
+        ],
+        steps: [{ text: "サーバーページのリスクシグナルを確認してください。" }],
+        why: "実際の修正は、サーバーの下にある MCP SDK やパーサーの更新であることが多く、サーバーのパッケージだけを見ると見落とします。",
+        links: [["/docs#risk", "リスクシグナルの説明"], ["/checked", "DuoM 確認リスト"]],
+      },
+      zh: {
+        title: "直接依赖中的已知漏洞",
+        summary: "服务器页面现在也会标出服务器所依赖的包（今天会安装的版本）中的已知漏洞。",
+        changes: [
+          "DuoM 在 deps.dev 上查找 npm 和 PyPI 服务器的直接依赖，并每晚向 OSV 查询。",
+          "命中时显示为低风险信号，恶意软件报告显示为高。DuoM 无法判断服务器是否真的用到有漏洞的代码。",
+          "有此信号的服务器会退出要求没有已知漏洞的 DuoM 检查清单。",
+        ],
+        steps: [{ text: "打开服务器页面，查看风险信号。" }],
+        why: "很多实际修复是升级服务器下面的 MCP SDK 或解析器，只检查服务器包本身会漏掉。",
+        links: [["/docs#risk", "风险信号说明"], ["/checked", "DuoM 检查清单"]],
+      },
+    },
+  },
+  {
     id: "watch-emails-notice",
     date: "2026-12-19",
     areas: ["website", "safety"],

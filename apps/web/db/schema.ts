@@ -57,6 +57,10 @@ export const items = pgTable(
     codeSignals: jsonb().$type<Signal[]>(),
     codeCheckedVersion: text(),
     codeCheckedAt: timestamp({ withTimezone: true }),
+    // Direct dependencies as installed today (lib/deps.ts), resolved for depsVersion; null: deps.dev did not know them.
+    deps: jsonb().$type<{ system: "npm" | "pypi"; name: string; version: string }[]>(),
+    depsVersion: text(),
+    depsCheckedAt: timestamp({ withTimezone: true }),
     codeRead: boolean(), // the last code check could read the package code; false: remote-only excluded, Docker, a binary or a failed download
     // Popularity (lib/popularity.ts)
     stars: integer(),

@@ -59,7 +59,7 @@ export const en = {
     description: "MCP servers with no risk signals, package code that DuoM read, and an up-to-date registry version, by category.",
     h1: "DuoM checked",
     lead: "The most popular MCP servers in each category that meet every condition below, up to {max} per category. The list updates itself every day.",
-    rules: ["No risk signals, including known vulnerabilities.","DuoM downloaded and read the package code.","The version the MCP Registry installs is the newest release on npm or PyPI.","One server per maker in each category."],
+    rules: ["No risk signals, including known vulnerabilities in the package and its direct dependencies.","DuoM downloaded and read the package code, and looked up its direct dependencies.","The version the MCP Registry installs is the newest release on npm or PyPI.","One server per maker in each category."],
     note: "This is not a safety guarantee. Read a server's page before you install it.",
     count: "{n} servers",
     markdown: "Markdown version",

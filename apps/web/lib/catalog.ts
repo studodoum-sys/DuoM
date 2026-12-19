@@ -177,7 +177,7 @@ export async function topicServers(slug: string) {
 }
 
 // The DuoM-checked list (/checked): per category, the most popular listed MCP servers with no risk signal, whose
-// package code DuoM read, and whose registry version is the package's newest release. One per maker, at most 10.
+// package code DuoM read, whose direct dependencies were looked up for this version, and whose registry version is the package's newest release. One per maker, at most 10.
 export const CHECKED_MAX = 10;
 const FIRST_PACKAGE = z.tuple([z.object({ registryType: z.enum(["npm", "pypi"]), identifier: z.string(), version: z.string() })]).rest(z.unknown());
 export async function checkedServers() {
@@ -188,7 +188,7 @@ export async function checkedServers() {
   const rows = await db
     .select({ name: items.name, category: items.category, ownerName: items.ownerName, title: items.title, packages: sql<unknown>`${items.serverJson}->'packages'` })
     .from(items)
-    .where(and(where({ q: "", type: "mcp", run: "", cat: "", sort: "popular", all: false }), eq(items.signalCount, 0), eq(items.codeRead, true)))
+    .where(and(where({ q: "", type: "mcp", run: "", cat: "", sort: "popular", all: false }), eq(items.signalCount, 0), eq(items.codeRead, true), sql`${items.deps} is not null and ${items.depsVersion} = ${items.version}`))
     .orderBy(...ORDER.popular)
     .limit(4000);
   const pkg = (p: unknown) => {
