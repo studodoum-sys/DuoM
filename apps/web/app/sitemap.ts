@@ -7,7 +7,7 @@ import { GUIDES } from "@/app/[lang]/guides/content";
 import { CHANGELOG } from "@/lib/changelog";
 import { TOPICS } from "@/lib/topics";
 
-const PAGES = ["/", "/?type=mcp", "/?type=skill", "/?type=stack", "/?type=rule", "/topics", ...TOPICS.map((t) => `/topics/${t.slug}`), "/check", "/docs", "/changelog", "/makers", "/submit", "/terms", "/privacy", "/research/mcp-registry-versions", ...CHANGELOG.map((e) => `/changelog/${e.id}`)];
+const PAGES = ["/", "/?type=mcp", "/?type=skill", "/?type=stack", "/?type=rule", "/topics", "/checked", ...TOPICS.map((t) => `/topics/${t.slug}`), "/check", "/docs", "/changelog", "/makers", "/submit", "/terms", "/privacy", "/research/mcp-registry-versions", ...CHANGELOG.map((e) => `/changelog/${e.id}`)];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   "use cache"; // built once and served from the CDN; jobs refresh it through the catalog tag

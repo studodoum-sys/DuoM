@@ -234,11 +234,14 @@ export function newer(a: string, b: string) {
 
 // From npm's /latest or PyPI's /json answer: its version when newer than `listed`. A release its maker withdrew
 // (deprecated on npm, yanked on PyPI) is not one to point people at.
-const RELEASE = z.object({ version: z.string(), deprecated: z.unknown().optional(), yanked: z.boolean().nullish() });
+export const RELEASE = z.object({ version: z.string(), deprecated: z.unknown().optional(), yanked: z.boolean().nullish() });
 export function newerOf(answer: unknown, listed: string) {
   const r = z.union([z.object({ info: RELEASE }).transform((x) => x.info), RELEASE]).safeParse(answer);
   return r.success && !r.data.deprecated && !r.data.yanked && newer(r.data.version, listed) ? r.data.version : null;
 }
+
+// The registry's version is the package's newest release. release: the newest on npm or PyPI, null when unknown.
+export const isCurrent = (listed: string, release: string | null) => release !== null && PINNED.test(listed) && !newer(release, listed);
 
 // From the server.json in the server's repo: the version it names for this package, when the registry lags it and the
 // package is already out (not past `released`). The maker bumped server.json but never ran mcp-publisher publish.

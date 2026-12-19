@@ -1,18 +1,37 @@
 import { cacheLife } from "next/cache";
-import { newerOf, repoVersionOf } from "./code-scan";
+import { newerOf, RELEASE, repoVersionOf } from "./code-scan";
+
+// The newest release on npm or PyPI. null: it could not be looked up within ms.
+async function fetchRelease(type: string, id: string, ms: number) {
+  const url = type === "npm" ? `https://registry.npmjs.org/${id.replace("/", "%2F")}/latest` : `https://pypi.org/pypi/${encodeURIComponent(id)}/json`;
+  const j: unknown = await fetch(url, { headers: { "user-agent": "duom" }, signal: AbortSignal.timeout(ms) })
+    .then((r) => (r.ok ? r.json() : null))
+    .catch(() => null);
+  const r = RELEASE.safeParse(j && typeof j === "object" && "info" in j ? j.info : j);
+  return r.success ? { version: r.data.version, withdrawn: !!r.data.deprecated || !!r.data.yanked } : null;
+}
+
+async function release(type: string, id: string) {
+  "use cache";
+  // The page waits for this: give up after 2 seconds, and ask again in a few minutes rather than hours.
+  const r = await fetchRelease(type, id, 2000);
+  if (r) cacheLife("hours");
+  else cacheLife("minutes");
+  return r;
+}
 
 // The newest version on npm or PyPI, when it is newer than the one the MCP Registry lists: makers often publish the
 // package and forget the registry, so installs get an old version. null: nothing newer, or it could not be looked up.
 export async function newerRelease(type: string, id: string, listed: string) {
-  "use cache";
-  const url = type === "npm" ? `https://registry.npmjs.org/${id.replace("/", "%2F")}/latest` : `https://pypi.org/pypi/${encodeURIComponent(id)}/json`;
-  // The page waits for this: give up after 2 seconds, and ask again in a few minutes rather than hours.
-  const j: unknown = await fetch(url, { headers: { "user-agent": "duom" }, signal: AbortSignal.timeout(2000) })
-    .then((r) => (r.ok ? r.json() : null))
-    .catch(() => null);
-  if (j) cacheLife("hours");
-  else cacheLife("minutes");
-  return newerOf(j, listed);
+  const r = await release(type, id);
+  return r && newerOf({ version: r.version, deprecated: r.withdrawn || undefined }, listed);
+}
+
+// The newest release that its maker has not withdrawn. null: withdrawn, or it could not be looked up. Not cached on its
+// own: its caller (checkedServers) is, and hundreds of nested cache entries at once never finished.
+export async function releaseVersion(type: string, id: string) {
+  const r = await fetchRelease(type, id, 5000);
+  return r && !r.withdrawn ? r.version : null;
 }
 
 // The version the repo's own server.json names, when it is newer than the registry's and already released.

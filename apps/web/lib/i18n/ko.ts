@@ -54,6 +54,16 @@ export const ko: Dict = {
     shown: "{total}개 중 {n}개",
     areas: { website: "웹사이트", cli: "CLI", safety: "위험 검사", docs: "문서" },
   },
+  checked: {
+    title: "DuoM 확인 목록: 위험 신호 없는 MCP 서버",
+    description: "위험 신호가 없고, DuoM이 패키지 코드를 읽었고, 레지스트리 버전이 최신인 MCP 서버를 분야별로 모았어요.",
+    h1: "DuoM 확인 목록",
+    lead: "분야마다 아래 조건을 모두 지킨 서버를 인기 순으로 최대 {max}개씩 모았어요. 매일 자동으로 다시 만들어요.",
+    rules: ["위험 신호가 없어요. 알려진 취약점도 여기에 들어가요.","DuoM이 패키지 코드를 내려받아 읽었어요.","MCP 레지스트리가 설치하는 버전이 npm·PyPI의 최신 버전이에요.","분야마다 제작자 한 명당 서버 하나만 넣어요."],
+    note: "안전하다는 보증은 아니에요. 설치하기 전에 서버 페이지를 읽어 보세요.",
+    count: "서버 {n}개",
+    markdown: "Markdown으로 보기",
+  },
   topics: {
     nav: "주제별 서버",
     metaTopic: "주제",

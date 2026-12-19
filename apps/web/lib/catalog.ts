@@ -1,5 +1,6 @@
 import { and, arrayContains, asc, count, desc, eq, gte, inArray, isNull, ne, or, sql, type SQL } from "drizzle-orm";
 import { cache } from "react";
+import { z } from "zod";
 import { cacheLife, cacheTag, revalidateTag } from "next/cache";
 import { notFound } from "next/navigation";
 import { getDb, type Db } from "@/db/client";
@@ -14,6 +15,9 @@ import { TESTY_SQL } from "./derive";
 import { searchPhrase, searchWords } from "./search-words";
 import { pickTopic, TOPICS, wordPattern } from "./topics";
 import { ruleInstall, skillInstall } from "./item-install";
+import { CATEGORIES } from "./categories";
+import { isCurrent } from "./code-scan";
+import { releaseVersion } from "./latest";
 
 export const PAGE_SIZE = 30;
 
@@ -170,6 +174,42 @@ export async function topicServers(slug: string) {
     .orderBy(desc(items.featured), ...ORDER.popular);
   const rows = await cardsOf(db, names.map((r) => r.name));
   return { rows: pickTopic(rows), total: rows.length, official: rows.filter((r) => r.featured).length, high: rows.filter((r) => r.signalLevel === "high").length };
+}
+
+// The DuoM-checked list (/checked): per category, the most popular listed MCP servers with no risk signal, whose
+// package code DuoM read, and whose registry version is the package's newest release. One per maker, at most 10.
+export const CHECKED_MAX = 10;
+const FIRST_PACKAGE = z.tuple([z.object({ registryType: z.enum(["npm", "pypi"]), identifier: z.string(), version: z.string() })]).rest(z.unknown());
+export async function checkedServers() {
+  "use cache";
+  cacheTag(CATALOG_TAG);
+  cacheLife("days");
+  const db = await getDb();
+  const rows = await db
+    .select({ name: items.name, category: items.category, ownerName: items.ownerName, title: items.title, packages: sql<unknown>`${items.serverJson}->'packages'` })
+    .from(items)
+    .where(and(where({ q: "", type: "mcp", run: "", cat: "", sort: "popular", all: false }), eq(items.signalCount, 0), eq(items.codeRead, true)))
+    .orderBy(...ORDER.popular)
+    .limit(4000);
+  const pkg = (p: unknown) => {
+    const r = FIRST_PACKAGE.safeParse(p);
+    return r.success ? { type: r.data[0].registryType, id: r.data[0].identifier, version: r.data[0].version } : null;
+  };
+  // A few spares per category: some fail the version check.
+  const picked = await Promise.all(
+    CATEGORIES.map(async (c) => {
+      const tried = pickTopic(rows.filter((r) => r.category === c.id), CHECKED_MAX * 2);
+      const ok = await Promise.all(tried.map(async (r) => {
+        const p = pkg(r.packages);
+        return p && isCurrent(p.version, await releaseVersion(p.type, p.id)) ? { name: r.name, version: p.version } : null;
+      }));
+      return { category: c.id, servers: ok.flatMap((x) => (x ? [x] : [])).slice(0, CHECKED_MAX) };
+    }),
+  );
+  const cards = new Map((await cardsOf(db, picked.flatMap((c) => c.servers.map((s) => s.name)))).map((r) => [r.name, r]));
+  return picked
+    .map((c) => ({ category: c.category, servers: c.servers.flatMap((s) => { const card = cards.get(s.name); return card ? [{ ...card, version: s.version }] : []; }) }))
+    .filter((c) => c.servers.length);
 }
 
 // Other skills by the same maker, most popular first, for the skill page.

@@ -54,6 +54,16 @@ export const zh: Dict = {
     shown: "共 {total} 条，显示 {n} 条",
     areas: { website: "网站", cli: "CLI", safety: "风险检查", docs: "文档" },
   },
+  checked: {
+    title: "DuoM 检查清单：没有风险信号的 MCP 服务器",
+    description: "按类别列出没有风险信号、DuoM 读过包代码、注册表版本为最新的 MCP 服务器。",
+    h1: "DuoM 检查清单",
+    lead: "每个类别中满足以下全部条件的服务器，按热度最多列出 {max} 个。每天自动重新生成。",
+    rules: ["没有风险信号，已知漏洞也包括在内。","DuoM 下载并读过包代码。","MCP 注册表安装的版本是 npm 或 PyPI 上的最新版本。","每个类别中每位作者只列一个服务器。"],
+    note: "这不是安全保证。安装前请阅读服务器页面。",
+    count: "{n} 个服务器",
+    markdown: "查看 Markdown 版本",
+  },
   topics: {
     nav: "按主题查看服务器",
     metaTopic: "主题",
