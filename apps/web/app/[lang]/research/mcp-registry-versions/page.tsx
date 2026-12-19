@@ -58,7 +58,7 @@ const VULN: { name: string; title: string; pkg: string; ids: string[]; more?: nu
   { name: "io.github.rog0x/git", title: "rog0x/git", pkg: "@rog0x/mcp-git-tools 1.0.1", ids: ["GHSA-jwc4-922r-f2rw"], level: "high" },
   { name: "io.github.rog0x/docker", title: "rog0x/docker", pkg: "@rog0x/mcp-docker-tools 1.0.1", ids: ["GHSA-fq6x-j3g6-xx83"], level: "high" },
   { name: "io.github.bx33661/wireshark-mcp", title: "wireshark-mcp", pkg: "wireshark-mcp 0.6.5", ids: ["GHSA-3r68-x3xc-rxpg", "PYSEC-2026-3426"], level: "medium", newer: "4.1.0", issue: "https://github.com/bx33661/Wireshark-MCP/issues/65" },
-  { name: "io.github.neo4j-contrib/mcp-neo4j-cypher", title: "mcp-neo4j-cypher", pkg: "mcp-neo4j-cypher 0.5.1", ids: ["GHSA-x3cv-r3g3-fpg9", "PYSEC-2026-2626"], level: "low", newer: "0.6.0" },
+  { name: "io.github.neo4j-contrib/mcp-neo4j-cypher", title: "mcp-neo4j-cypher", pkg: "mcp-neo4j-cypher 0.5.1", ids: ["GHSA-x3cv-r3g3-fpg9", "PYSEC-2026-2626"], level: "low", newer: "0.6.0", issue: "https://github.com/neo4j-contrib/mcp-neo4j/issues/310" },
 ];
 
 function vulnRows(lang: "en" | "ko") {
@@ -131,6 +131,16 @@ const BODY: Record<"en" | "ko", ReactNode> = {
         As of December 18 most of the others have not answered yet; the repositories are busy and the issues are recent.
       </p>
 
+      <h2>Forgotten or on purpose?</h2>
+      <p>
+        We looked closer at the 351 entries that are at least one major version behind, to see whether makers keep them back on purpose. For 168 of them, the
+        repository&apos;s own <code>server.json</code> already names the new version: the file was updated, and the publish step never ran. For 180, the entry has
+        not been published again since the new major version came out (a median of 147 days ago). Only one was published again after the new major and kept the
+        old version, and that new version was a date-based number, not a real major release. 278 of the 351 repositories had commits after their last registry
+        publish, so the makers are mostly still there; the registry is the step that gets forgotten. The 180 may include a few kept back on purpose, which the
+        registry data cannot tell apart.
+      </p>
+
       <h2>How we checked</h2>
       <ul>
         <li>Entries: every active MCP server in the official registry, as synced by DuoM on December 19, 2026, that names an npm or PyPI package with a fixed version. For servers with several packages, the first one.</li>
@@ -196,6 +206,15 @@ const BODY: Record<"en" | "ko", ReactNode> = {
         12월 12일부터 17일까지 오래된 레지스트리 항목에 대해 GitHub 이슈 20개를 열었어요. 이슈마다 해당 항목, 새 패키지 버전, 다시 올리는 명령을
         적었어요. 세 제작자가 나흘 안에 항목을 고쳤고, 그중 {a("https://github.com/es617/obsidian-sync-mcp/issues/85", "obsidian-sync-mcp")}는 알려진
         취약점이 있는 버전을 가리키고 있었어요. 12월 18일 기준으로 나머지는 대부분 아직 답이 없어요. 저장소가 바쁘고 이슈도 최근에 열었기 때문이에요.
+      </p>
+
+      <h2>깜빡했을까, 일부러일까?</h2>
+      <p>
+        주 버전이 하나 이상 뒤처진 351개를 더 들여다봤어요. 제작자가 일부러 옛 버전에 두는 건지 알고 싶었어요. 168개는 저장소의 <code>server.json</code>에
+        이미 새 버전이 적혀 있어요. 파일은 고쳤는데 레지스트리에 올리는 단계만 하지 않은 거예요. 180개는 새 주 버전이 나온 뒤로 항목을 한 번도 다시 올리지
+        않았어요(새 버전이 나온 지 중간값 147일). 새 주 버전이 나온 뒤 다시 올리면서도 옛 버전을 유지한 건 하나뿐이었고, 그마저도 새 버전이 날짜형 번호라
+        진짜 주 버전 차이가 아니었어요. 351곳 중 278곳은 레지스트리에 마지막으로 올린 뒤에도 저장소에 커밋이 있었어요. 제작자는 대부분 그대로 있고,
+        잊히는 건 레지스트리에 올리는 단계예요. 180개 중에는 일부러 둔 경우가 조금 섞여 있을 수 있고, 레지스트리 정보만으로는 구분할 수 없어요.
       </p>
 
       <h2>확인한 방법</h2>
