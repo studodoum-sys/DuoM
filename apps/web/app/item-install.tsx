@@ -25,12 +25,13 @@ export function ItemInstall({ name, type, highSignals, ruleBody, sourceUrl }: Pr
   const skillDir = t?.skills?.folder;
   const ruleFile = t?.rules;
   const ok = type === "skill" ? !!skillDir : type === "rule" ? !!ruleFile : true;
-  const where =
-    type === "skill" ? fmt(tr.install.inProject, { path: `${skillDir}/${slug}/` }) : type === "rule" ? fmt(tr.install.inProject, { path: ruleFile! }) : tr.install.eachMember;
+  // Only the path is code; "in your project" stays body text.
+  const path = type === "skill" ? `${skillDir}/${slug}/` : type === "rule" ? ruleFile : undefined;
+  const where = path ? rich(tr.install.inProject, { path: <code className="font-mono text-fg">{path}</code> }) : tr.install.eachMember;
 
   return (
     <div className="space-y-5 rounded-card bg-surface p-5 sm:p-6">
-      <label className="grid items-center gap-x-4 gap-y-2 text-[14px] sm:grid-cols-[104px_minmax(0,1fr)]">
+      <label className="flex flex-wrap items-center gap-3 text-[14px]">
         <span className="text-muted">{tr.install.installFor}</span>
         <select
           value={client.id}
@@ -54,7 +55,7 @@ export function ItemInstall({ name, type, highSignals, ruleBody, sourceUrl }: Pr
         <>
           <Code text={duomAdd(name, client.id)} beforeCopy={confirmHigh} label={tr.install.cliLabel} />
           <p className="text-[13px] text-muted">
-            {rich(tr.install.writesTo, { where: <code className="font-mono text-fg">{where}</code> })}
+            {rich(tr.install.writesTo, { where })}
             {t && (
               <>
                 {" "}
