@@ -64,6 +64,7 @@ export const items = pgTable(
     scoredDownloads: integer(), // what the score counts: general libraries (no "mcp" in name/keywords) at 10%
     installs: integer(), // skills: all-time installs counted by skills.sh, per skill (repo stars are shared by every skill of a repo)
     popularity: real().notNull().default(0),
+    listScore: real(), // the "Popular" order: popularity, minus 20 from a repo's third server on (rankRepos); null until the next daily job
     popularityCheckedAt: timestamp({ withTimezone: true }),
     duomInstalls: integer().notNull().default(0), // installs and starts through the DuoM CLI, counted without who (app/api/v1/install)
     // Maker (lib/maker.ts): set when the GitHub account in an io.github.<login>/ name signs in to DuoM; sync keeps both.
@@ -80,7 +81,11 @@ export const items = pgTable(
     // Lists and counts read this small copy (about 13 MB) instead of the whole table (about 150 MB): the free database server
     // has 0.5 GB of memory, and a full read took over 10 seconds under load. Keep every column the list filters or sorts by here.
     index("items_list_index")
-      .on(t.type, t.popularity.desc().nullsFirst(), t.name, t.repoUrl, t.featured, t.registryUpdatedAt, t.category, t.signalLevel, t.kinds, t.title)
+      .on(t.type, t.popularity.desc().nullsFirst(), t.name, t.repoUrl, t.featured, t.registryUpdatedAt, t.category, t.signalLevel, t.kinds, t.title, t.listScore)
+      .where(sql`${t.status} = 'active' and ${t.hiddenAt} is null and ${t.listed}`),
+    // The "Popular" order straight from an index: ranking every row by repo at request time took 0.4 to 1 s per list.
+    index("items_list_order")
+      .on(t.type, sql`coalesce(${t.listScore}, ${t.popularity}) desc`, sql`${t.popularity} desc`, sql`${t.featured} desc`, sql`${t.registryUpdatedAt} desc`, t.name) // plain desc (nulls first), as the ORDER BY says
       .where(sql`${t.status} = 'active' and ${t.hiddenAt} is null and ${t.listed}`),
     // A maker's servers by name prefix (lower(name) like 'io.github.<login>/%'): sign-in, Settings and Add MCP read it; without it each read scanned every row (about 3 s).
     index("items_name_lower_prefix").on(sql`lower(${t.name}) text_pattern_ops`),

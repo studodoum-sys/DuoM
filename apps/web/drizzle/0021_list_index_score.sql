@@ -1,0 +1,2 @@
+DROP INDEX "items_list_index";--> statement-breakpoint
+CREATE INDEX "items_list_index" ON "items" USING btree ("type","popularity" DESC NULLS FIRST,"name","repo_url","featured","registry_updated_at","category","signal_level","kinds","title","list_score") WHERE "items"."status" = 'active' and "items"."hidden_at" is null and "items"."listed";
