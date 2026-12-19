@@ -325,7 +325,7 @@ export const zh: DocsContent = {
       <Section id="pull-requests" title="检查拉取请求">
         <Muted>DuoM Check 是一个 GitHub Action。当拉取请求修改 MCP 配置文件时,它会在对应的行上标出风险信号、固定版本的已知漏洞和明文写入的密钥。不需要账号或 API 密钥。</Muted>
         <Block label=".github/workflows/duom-check.yml">{SAMPLES.check}</Block>
-        <Muted>出现高风险信号时检查失败。想更严格,请添加 <C>with: {"{ fail-on: medium }"}</C>;只想报告,请设为 <C>never</C>。只会向 DuoM 发送包名、固定的版本和服务器地址。不检查仓库中的技能。无法连接 DuoM 时会给出警告,不会因为未能查询的服务器而失败。</Muted>
+        <Muted>每周会重新检查同样的文件,所以固定版本之后才公开的漏洞也会让检查失败,GitHub 会发邮件通知你。出现高风险信号时检查失败。想更严格,请添加 <C>with: {"{ fail-on: medium }"}</C>;只想报告,请设为 <C>never</C>。只会向 DuoM 发送包名、固定的版本和服务器地址。不检查仓库中的技能。无法连接 DuoM 时会给出警告,不会因为未能查询的服务器而失败。</Muted>
         <p>
           <a href="https://github.com/marketplace/actions/duom-check" target="_blank" rel="noopener noreferrer" className="underline">
             在 GitHub Marketplace 查看 DuoM Check

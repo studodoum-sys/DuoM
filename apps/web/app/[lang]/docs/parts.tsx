@@ -168,6 +168,8 @@ on:
       - "**/.vscode/mcp.json"
       - "**/.gemini/settings.json"
       - "**/.codex/config.toml"
+  schedule:
+    - cron: "0 0 * * 1" # every Monday: also catches advisories published after the config last changed
 permissions:
   contents: read
 jobs:

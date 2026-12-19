@@ -119,6 +119,8 @@ on:
       - "**/.vscode/mcp.json"
       - "**/.gemini/settings.json"
       - "**/.codex/config.toml"
+  schedule:
+    - cron: "0 0 * * 1" # every Monday: also catches advisories published after the config last changed
 permissions:
   contents: read
 jobs:
@@ -128,7 +130,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: studodoum-sys/DuoM@v1
 ```
-失敗の基準を変えるには `with: { fail-on: medium }` を追加します。`never` にすると報告だけになります。DuoM に送るのはパッケージ名、固定されたバージョン、サーバーのアドレスだけです。DuoM に接続できないときは警告を出し、調べられなかったサーバーを理由に失敗にはしません。
+毎週一度、同じファイルを再チェックします。バージョンを固定した後に公開された脆弱性も検出し、失敗すると GitHub がメールで知らせます。失敗の基準を変えるには `with: { fail-on: medium }` を追加します。`never` にすると報告だけになります。DuoM に送るのはパッケージ名、固定されたバージョン、サーバーのアドレスだけです。DuoM に接続できないときは警告を出し、調べられなかったサーバーを理由に失敗にはしません。
 
 ### AI エージェント向け
 DuoM を MCP でつなぐと、エージェントがカタログを検索し、アイテムのリスクシグナルを読み、あなたの承認を得てインストールし、承認済みの MCP サーバーを起動してそのツールを呼び出せます。サーバーの API キーは手元のキーファイルにだけあり、エージェントを通りません。

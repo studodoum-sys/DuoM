@@ -119,6 +119,8 @@ on:
       - "**/.vscode/mcp.json"
       - "**/.gemini/settings.json"
       - "**/.codex/config.toml"
+  schedule:
+    - cron: "0 0 * * 1" # every Monday: also catches advisories published after the config last changed
 permissions:
   contents: read
 jobs:
@@ -128,7 +130,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: studodoum-sys/DuoM@v1
 ```
-To change when it fails, add `with: { fail-on: medium }`, or `never` to only report. Only package names, pinned versions and server addresses are sent to DuoM. If DuoM can't be reached, the check warns and does not fail for servers it could not look up.
+The weekly run checks the same files again, so a vulnerability published after you pinned a version still fails the check, and GitHub emails you about the failed run. To change when it fails, add `with: { fail-on: medium }`, or `never` to only report. Only package names, pinned versions and server addresses are sent to DuoM. If DuoM can't be reached, the check warns and does not fail for servers it could not look up.
 
 ### For AI agents
 Connect DuoM over MCP and your agent can search the catalog, read an item's risk signals, install it with your approval, and start an approved MCP server to call its tools. Server API keys stay in your local key file and never pass through the agent.
