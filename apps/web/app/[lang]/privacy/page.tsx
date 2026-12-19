@@ -42,12 +42,18 @@ function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
 // PIPC guideline's section order. Review it whenever a field, cookie or service is added.
 const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
   ko: {
-    updated: "2026년 12월 17일",
+    updated: "2026년 12월 19일",
     body: (
       <>
         <p>
           DuoM은 개인정보 보호법에 따라 이용자의 개인정보를 보호하고 관련 고충을 처리하기 위해 이 처리방침을 둬요.
           둘러보기, 검색, 설치에는 계정이 필요 없어요. 광고 추적기는 쓰지 않고, 방문 통계는 쿠키를 쓰지 않는 Cloudflare Web Analytics로만 봐요.
+        </p>
+
+        <h2>2026년 12월 26일부터 추가되는 내용</h2>
+        <p>
+          서버 지켜보기(선택)를 추가해요. 지켜보기를 누른 사람만 지켜보는 서버 이름, 메일 언어, 마지막으로 알린 상태와 날짜를 저장하고, 그 서버에 새 보안 권고나 새 주 버전이 생기면 하루 한 통까지 메일을 보내요.
+          설정 파일이나 실행 중인 버전은 저장하지 않아요. 아래 표의 해당 줄은 12월 26일부터 적용돼요.
         </p>
 
         <h2>2026년 12월 22일부터 바뀌는 내용</h2>
@@ -78,6 +84,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
             ["MCP 서버 등록과 제작자 답변", "본인 저장소 확인(GitHub 아이디), 서버 페이지에 공개"],
             ["설정 검사", "설정에 있는 MCP 서버의 위험 신호와 알려진 취약점 찾기"],
             ["제품 소식 메일", "동의한 사람에게만 소식 안내"],
+            ["지켜보기 메일", "지켜보는 서버에 새 보안 권고나 새 주 버전이 생기면 하루 한 통까지 알림 (12월 26일부터)"],
             ["신고와 삭제 요청", "신고 내용 확인, 처리 결과 회신, 위험 항목 숨김"],
             ["제작자 대기 명단", "제작자 계정이 열릴 때 안내"],
             ["아이콘 업로드", "본인 서버 확인(GitHub 아이디), 아이콘 표시"],
@@ -98,6 +105,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
             ["제작자 대기 명단", "이메일, 하는 일 소개", "이메일 필수, 소개 선택"],
             ["아이콘 업로드", "올린 이미지", "선택"],
             ["후기와 답글 쓰기", "별점, 내용, 쓴 날짜 (이름과 프로필 사진이 함께 공개돼요)", "후기는 별점 필수, 내용 선택. 답글은 내용 필수"],
+            ["서버 지켜보기 (12월 26일부터)", "지켜보는 서버 이름, 메일 언어, 마지막으로 알린 상태와 날짜", "선택"],
             ["MCP 서버 등록, 제작자 답변", "GitHub 아이디, 서버 이름, 설명, 패키지나 서버 주소, 위험 신호에 대한 답변 (모두 공개돼요)", "등록할 때 필수, 답변은 선택"],
             ["설정 검사 (사이트, CLI, GitHub Action, Claude·Codex 연결)", "MCP 서버의 패키지 이름, 버전, 서버 주소. 검사 결과를 만드는 데만 쓰고 저장하지 않으며, 하루 검사 횟수만 세요", "검사할 때만"],
             ["사이트와 API 접속 (접속 기록)", "IP 주소, 브라우저 정보(User-Agent), 요청한 주소(검색어가 들어갈 수 있어요), 시각", "자동 수집"],
@@ -123,6 +131,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
             ["신고", "처리가 끝날 때까지. 삭제를 요청하면 알림 메일 사본과 함께 바로 지워요"],
             ["제작자 대기 명단", "제작자 계정이 열려 안내를 보낼 때까지, 또는 삭제를 요청할 때까지"],
             ["올린 아이콘", "아이콘을 되돌리거나 항목이 사라질 때까지"],
+            ["지켜보는 서버", "설정에서 빼거나, 메일의 '메일 그만 받기'를 누르거나, 탈퇴할 때까지"],
           ]}
         />
         <p>보유 기간이 끝나면 데이터베이스에서 지워 복구할 수 없게 해요.</p>
@@ -158,6 +167,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           <li>열람·정정: {to("/account", "설정")}에서 이름을 바꾸고 로그인 기록을 볼 수 있어요.</li>
           <li>삭제(탈퇴): {to("/account", "설정")}에서 직접 계정을 삭제할 수 있어요.</li>
           <li>제품 소식 메일 동의 철회: {to("/account", "설정")}에서 바로 끌 수 있어요.</li>
+          <li>지켜보기 메일 그만 받기: {to("/account", "설정")}에서 서버를 빼거나, 메일 아래의 &quot;메일 그만 받기&quot;로 모두 끌 수 있어요.</li>
           <li>
             그 밖의 열람, 정정, 삭제, 처리 정지 요청: {to("/report", "신고 페이지")}에서 &quot;개인정보 요청&quot;을 골라
             보내 주세요. 10일 안에 답해요.
@@ -224,18 +234,25 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           <li>2026년 12월 12일: 이미 쓰고 있던 Cloudflare(사이트 전송, 보안, 쿠키 없는 방문 통계)를 처리 위탁과 처리 항목에 추가</li>
           <li>2026년 12월 22일: Google Cloud(12월 13일부터 사용)와 Supabase(12월 8일부터 사용)를 처리 위탁에 추가, 접속 기록과 설정 검사 등 빠진 항목 추가 (12월 15일 공지)</li>
           <li>2026년 12월 24일: 카탈로그 데이터베이스 운영을 Neon에서 Supabase(12월 17일부터 사용)로 변경 (12월 17일 공지)</li>
+          <li>2026년 12월 26일: 서버 지켜보기(선택)와 지켜보기 메일 추가 (12월 19일 공지)</li>
           <li>바꿀 때는 시행 7일 전까지 이 페이지에 알려요. 중요한 변경은 30일 전까지 알려요.</li>
         </ul>
       </>
     ),
   },
   en: {
-    updated: "December 17, 2026",
+    updated: "December 19, 2026",
     body: (
       <>
         <p>
           DuoM keeps this policy to protect your personal data and handle complaints about it, following Korea&apos;s
           Personal Information Protection Act. Browsing, searching and installing need no account. We use no ad trackers; visit statistics come only from Cloudflare Web Analytics, which sets no cookies.
+        </p>
+
+        <h2>What is added on December 26, 2026</h2>
+        <p>
+          We add watching servers (optional). Only if you press Watch, we store the names of the servers you watch, the language for the email, and the state and date we last told you about, and email you at most once a day when one gets a new security advisory or a new major version.
+          We do not store your config file or the version you run. The rows marked below apply from December 26.
         </p>
 
         <h2>What changes on December 22, 2026</h2>
@@ -267,6 +284,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
             ["Adding MCP servers, maker answers", "Checking the repository is yours (GitHub username), showing them on the server's page"],
             ["Config checks", "Finding risk signals and known vulnerabilities in the MCP servers you set up"],
             ["Product news emails", "Sent only to people who opted in"],
+            ["Watch emails", "At most one email a day when a server you watch gets a new security advisory or a new major version (from December 26)"],
             ["Reports and takedowns", "Reviewing reports, replying, hiding dangerous items"],
             ["Maker waitlist", "Telling you when maker accounts open"],
             ["Icon uploads", "Checking the server is yours (GitHub username), showing the icon"],
@@ -279,6 +297,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           head={["Where", "Data", "Required?"]}
           rows={[
             ["Email sign-up", "Email, password (stored only as a one-way hash), name (if you enter one in Settings), whether you want product news", "Email and password required, name and product news optional"],
+            ["Watching servers (from December 26)", "Names of the servers you watch, email language, the state and date we last told you about", "Optional"],
             ["Google sign-in", "Name, email, profile picture, Google account id, sign-in tokens issued by Google", "Required"],
             ["GitHub sign-in", "Name, email, profile picture, GitHub username, GitHub numeric id, sign-in tokens issued by GitHub", "Required"],
             ["Every sign-in", "Session token, IP address, browser (User-Agent), expiry", "Required"],
@@ -313,6 +332,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
             ["Reports", "Until handled; deleted at once if you ask, with the copy in our mailbox"],
             ["Maker waitlist", "Until maker accounts open and we tell you, or until you ask us to delete it"],
             ["Uploaded icons", "Until you reset the icon or the item is gone"],
+            ["Watched servers", "Until you remove them in Settings, press 'Stop these emails' in an email, or delete your account"],
           ]}
         />
         <p>When the period ends we delete it from the database so it can&apos;t be restored.</p>
@@ -348,6 +368,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           <li>See and correct: change your name and see your sessions in {to("/account", "Settings")}.</li>
           <li>Delete: delete your account yourself in {to("/account", "Settings")}.</li>
           <li>Stop product news emails: turn them off in {to("/account", "Settings")}.</li>
+          <li>Stop watch emails: remove servers in {to("/account", "Settings")}, or stop them all with &quot;Stop these emails&quot; at the bottom of an email.</li>
           <li>
             Anything else (a copy, corrections, deletion, stopping processing): choose &quot;Personal data request&quot; on the {to("/report", "report page")}. We reply within 10 days.
           </li>
@@ -414,6 +435,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           <li>December 12, 2026: added Cloudflare (site delivery, security, cookie-free visit statistics), already in use, to processors and data processed</li>
           <li>December 22, 2026: added Google Cloud (in use since December 13) and Supabase (in use since December 8) to processors, and missing items such as access logs and config checks (announced December 15)</li>
           <li>December 24, 2026: catalog database moved from Neon to Supabase (in use since December 17; announced December 17)</li>
+          <li>December 26, 2026: added watching servers (optional) and watch emails (announced December 19)</li>
           <li>We announce changes on this page at least 7 days before they take effect, 30 days for significant ones.</li>
         </ul>
       </>

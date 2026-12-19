@@ -105,3 +105,11 @@ jobs:
           [ -z "$heavy" ] || node_modules/.bin/tsx scripts/job.ts code 30
           # Known vulnerabilities of every listed npm and PyPI version, every day (the site says so). No downloads, a few minutes.
           node_modules/.bin/tsx scripts/job.ts vulns
+      # Watch emails: after the vulnerability check, so a new advisory reaches watchers the same night. The site sends
+      # nothing while WATCH_ENABLED is off (it answers {off: true}).
+      - name: Watch emails
+        if: ${{ !cancelled() && env.SYNC_ONLY != 'true' }}
+        run: |
+          URL=$(printf %s "$URL" | LC_ALL=C tr -cd 'A-Za-z0-9:/._-' | sed 's#/*$##')
+          SECRET=$(printf %s "$SECRET" | LC_ALL=C tr -cd '[:graph:]')
+          curl -sS --fail-with-body -m 310 -X POST -H "authorization: Bearer $SECRET" "$URL/api/internal/watch-mail"; echo

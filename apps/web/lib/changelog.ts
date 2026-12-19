@@ -13,6 +13,65 @@ export type Entry = { id: string; date: string; areas: Area[]; image?: string; d
 
 export const CHANGELOG: Entry[] = [
   {
+    id: "watch-emails-notice",
+    date: "2026-12-19",
+    areas: ["website", "safety"],
+    doc: {
+      en: {
+        title: "Coming December 26: email when a server you use needs attention",
+        summary: "From December 26 you can watch MCP servers and get an email when one gets a new security advisory or falls a major version behind.",
+        changes: [
+          "A Watch button on server pages with an npm or PyPI package, and “Watch all” under Check results.",
+          "At most one email a day, only for a new security advisory or a new major version. Nothing for changes that were already there when you started watching.",
+          "Watched servers are listed in Settings, and every email has a link to stop them all.",
+          "The privacy policy says what is stored from December 26: the server names, the email language, and what we last told you.",
+        ],
+        steps: [{ text: "After December 26, sign in and press Watch on a server page, or Watch all under your Check results." }],
+        why: "A check shows the state of today. A server you already use can get an advisory next week, and nobody tells you.",
+        links: [["/privacy", "Privacy policy"], ["/check", "Check an MCP config"]],
+      },
+      ko: {
+        title: "12월 26일부터: 쓰는 서버에 확인할 일이 생기면 메일로 알려 드려요",
+        summary: "12월 26일부터 MCP 서버를 지켜볼 수 있어요. 새 보안 권고가 생기거나 주 버전이 뒤처지면 메일로 알려 드려요.",
+        changes: [
+          "npm이나 PyPI 패키지가 있는 서버 페이지에 지켜보기 버튼이, 검사 결과 아래에 모두 지켜보기 버튼이 생겨요.",
+          "새 보안 권고나 새 주 버전이 생길 때만, 하루에 한 통까지 보내요. 지켜보기를 누르기 전부터 있던 일은 보내지 않아요.",
+          "지켜보는 서버는 설정에서 볼 수 있고, 모든 메일에 한 번에 그만 받는 링크가 있어요.",
+          "개인정보 처리방침에 12월 26일부터 저장하는 항목(서버 이름, 메일 언어, 마지막으로 알린 상태)을 적었어요.",
+        ],
+        steps: [{ text: "12월 26일 이후 로그인해서 서버 페이지의 지켜보기나, 검사 결과 아래의 모두 지켜보기를 누르세요." }],
+        why: "검사는 오늘 상태만 보여 줘요. 이미 쓰는 서버에 다음 주 보안 권고가 나와도 알려 주는 곳이 없었어요.",
+        links: [["/privacy", "개인정보 처리방침"], ["/check", "MCP 설정 검사"]],
+      },
+      ja: {
+        title: "12月26日から：使っているサーバーに確認が必要なときメールでお知らせ",
+        summary: "12月26日から MCP サーバーをウォッチできます。新しいセキュリティ勧告が出たり、メジャーバージョンが遅れたりするとメールでお知らせします。",
+        changes: [
+          "npm か PyPI のパッケージがあるサーバーのページにウォッチボタン、Check の結果の下に「すべてウォッチ」ボタンが付きます。",
+          "新しいセキュリティ勧告か新しいメジャーバージョンのときだけ、1日1通まで送ります。ウォッチを始める前からあったことは送りません。",
+          "ウォッチ中のサーバーは設定で確認でき、すべてのメールにまとめて停止するリンクがあります。",
+          "プライバシーポリシーに、12月26日から保存する項目（サーバー名、メールの言語、最後に知らせた状態）を記載しました。",
+        ],
+        steps: [{ text: "12月26日以降にログインし、サーバーページのウォッチか、Check の結果の下の「すべてウォッチ」を押してください。" }],
+        why: "チェックは今日の状態しか示しません。すでに使っているサーバーに来週勧告が出ても、知らせてくれる場所がありませんでした。",
+        links: [["/privacy", "プライバシーポリシー"], ["/check", "MCP 設定をチェック"]],
+      },
+      zh: {
+        title: "12月26日起：你使用的服务器需要注意时发邮件通知",
+        summary: "从12月26日起可以关注 MCP 服务器，出现新的安全公告或落后一个主版本时会发邮件通知你。",
+        changes: [
+          "有 npm 或 PyPI 包的服务器页面会出现关注按钮，检查结果下方会出现“全部关注”按钮。",
+          "只在出现新安全公告或新主版本时发送，每天最多一封。开始关注之前已存在的情况不会发送。",
+          "关注的服务器在设置中可以看到，每封邮件都有一次性停止全部的链接。",
+          "隐私政策已写明从12月26日起保存的内容：服务器名称、邮件语言、上次通知的状态。",
+        ],
+        steps: [{ text: "12月26日之后登录，在服务器页面点关注，或在检查结果下方点全部关注。" }],
+        why: "检查只显示今天的状态。你已在用的服务器下周出现安全公告，也没有地方告诉你。",
+        links: [["/privacy", "隐私政策"], ["/check", "检查 MCP 配置"]],
+      },
+    },
+  },
+  {
     id: "registry-versions-and-check",
     date: "2026-12-18",
     areas: ["safety", "website"],
