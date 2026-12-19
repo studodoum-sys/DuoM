@@ -299,31 +299,20 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
               </a>
             </p>
           </div>
-          {/* Only the owner gets the badge code: the badge does not name its server, so a copy on someone else's README
-              would pass off this server's result as theirs. shortcut: the image URL stays public (READMEs need it), so this
-              only removes the easy path; naming the server inside the badge would close it. */}
-          {canEdit ? (
-            <div className="border-t border-line pt-5">
-              <h2 className="mb-1 text-[15px] font-semibold">{t.item.badge}</h2>
-              <p className="mb-3 text-[13px] text-muted">{t.item.badgeNote}</p>
-              <details>
-                <summary className="w-fit cursor-pointer list-none rounded-sm [&::-webkit-details-marker]:hidden">
-                  {/* eslint-disable-next-line @next/next/no-img-element -- our own SVG, shown as it will look in a README */}
-                  <img src={`/badge/${itemPath(s.name, "mcp").slice("/servers/".length)}`} alt={t.item.badge} height={20} />
-                </summary>
-                <div className="mt-3">
-                  <Code wrap text={`[![DuoM](${SITE}/badge/${itemPath(s.name, "mcp").slice("/servers/".length)})](${SITE}${itemPath(s.name, "mcp")})`} />
-                </div>
-              </details>
-            </div>
-          ) : (
-            s.name.startsWith("io.github.") && (
-              <div className="border-t border-line pt-5">
-                <h2 className="mb-1 text-[15px] font-semibold">{t.item.badge}</h2>
-                <p className="text-[13px] text-muted">{t.item.badgeOwnerOnly}</p>
+          {/* Anyone can copy the badge code: the badge names its server (lib/badge.ts), so a copy on another README shows whose result it is. */}
+          <div className="border-t border-line pt-5">
+            <h2 className="mb-1 text-[15px] font-semibold">{t.item.badge}</h2>
+            <p className="mb-3 text-[13px] text-muted">{t.item.badgeNote}</p>
+            <details>
+              <summary className="w-fit cursor-pointer list-none rounded-sm [&::-webkit-details-marker]:hidden">
+                {/* eslint-disable-next-line @next/next/no-img-element -- our own SVG, shown as it will look in a README */}
+                <img src={`/badge/${itemPath(s.name, "mcp").slice("/servers/".length)}`} alt={t.item.badge} height={20} />
+              </summary>
+              <div className="mt-3">
+                <Code wrap text={`[![DuoM](${SITE}/badge/${itemPath(s.name, "mcp").slice("/servers/".length)})](${SITE}${itemPath(s.name, "mcp")})`} />
               </div>
-            )
-          )}
+            </details>
+          </div>
         </aside>
         <div className="min-w-0 md:col-start-1">
           <Suspense fallback={null}>

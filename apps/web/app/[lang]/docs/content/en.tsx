@@ -494,10 +494,9 @@ export const en: DocsContent = {
             <C>io.github.&lt;your login&gt;/</C>, sign in with that GitHub account to upload its icon on its page (PNG, JPEG or WebP, up to 1 MB).
           </li>
           <li>
-            <b className="text-fg">README badge</b>: if your server is under <C>io.github.&lt;your login&gt;/</C>, sign in with that GitHub account, open the
-            server&apos;s page and click the badge under &quot;README badge&quot; to get the Markdown to paste into your README. The badge shows the server&apos;s
-            current risk signals and follows them within a day. Only the server&apos;s owner sees the badge code. Servers under a company domain (
-            <C>com.example/</C>) are not supported yet.
+            <b className="text-fg">README badge</b>: open the server&apos;s page and click the badge under &quot;README badge&quot; to get the Markdown to paste into
+            your README. No sign-in is needed. The badge names its server and shows its current risk signals, follows them within a day, and links to the
+            server&apos;s page here.
           </li>
           <li>
             <b className="text-fg">Skills</b> are imported from a list of public repositories, checked again every day. A skill is listed only if its
