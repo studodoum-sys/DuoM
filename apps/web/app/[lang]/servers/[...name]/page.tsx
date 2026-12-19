@@ -6,6 +6,9 @@ import { Suspense } from "react";
 import { getServer, httpsOnly, itemMeta, itemPath } from "@/lib/catalog";
 import { Code } from "@/app/code";
 import { BundleButton } from "@/app/bundle-button";
+import { WatchToggle } from "@/app/watch-button";
+import { watchEnabled, watchedNames } from "@/app/watch-actions";
+import { installedPackage } from "@/lib/watch";
 import { SITE } from "@/lib/site";
 import { installOptions } from "@/lib/install-config";
 import { runLabel } from "@/lib/catalog-params";
@@ -76,6 +79,8 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
     listed?.version ? newerRelease(listed.registryType, listed.identifier, listed.version) : null,
   ]);
   const doc = readme ? await docInLang(s.name, readme, lang, !bot) : null;
+  const watchable = !bot && s.listed && (await watchEnabled()) && installedPackage(json) !== null;
+  const watching = watchable && session ? (await watchedNames([s.name])).length > 0 : false;
   const canEdit = canEditServer(session?.user as { role?: string; githubLogin?: string } | undefined, s.name);
 
   // What the risk check covered, so "no signals" never reads as "checked" when it wasn't.
@@ -233,6 +238,7 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
             <p className="text-muted">{fmt(t.item.noInstall, { kinds: s.kinds.join(", ") })}</p>
           )}
           {options.length > 0 && <BundleButton item={{ name: s.name, title: s.title, type: s.type, level: s.signalLevel }} />}
+          {watchable && <WatchToggle name={s.name} watching={watching} signedIn={!!session} />}
           <div id="risk" className="scroll-mt-32 space-y-4 pt-10 md:hidden [&>div:first-child]:border-t-0 [&>div:first-child]:pt-0">
   <SignalsPanel
               signals={s.signals}

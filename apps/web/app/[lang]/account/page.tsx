@@ -15,6 +15,8 @@ import { ThemePicker } from "@/app/theme";
 import { DocsToc } from "../docs/toc";
 import { DefaultTool, DeleteAccount, NameForm, NewsSwitch, OtherSessions, PasswordForm } from "./settings-forms";
 import { Icon } from "@/app/material-icon";
+import { RemoveWatch } from "@/app/watch-button";
+import { watchEnabled, watchedNames } from "@/app/watch-actions";
 
 export async function generateMetadata() {
   // A form, not content: item pages link here with ?next= / ?item=, so each would show up as a duplicate.
@@ -114,7 +116,7 @@ async function Body({ t }: { t: T }) {
   const db = await getAccountsDb();
   const login = (u as { githubLogin?: string | null }).githubLogin ?? null;
   const prefix = makerPrefix(login);
-  const [accounts, sessionCount, keyCount, mine] = await Promise.all([
+  const [accounts, sessionCount, keyCount, mine, watched] = await Promise.all([
     auth.api.listUserAccounts({ headers: h }),
     // Not auth.api.listSessions: it refuses a sign-in older than a day, which broke this whole page.
     db.$count(sessionsTable, and(eq(sessionsTable.userId, u.id), gt(sessionsTable.expiresAt, new Date()))),
@@ -130,6 +132,7 @@ async function Body({ t }: { t: T }) {
             .limit(10),
         )
       : [],
+    watchEnabled().then((on) => (on ? watchedNames() : null)),
   ]);
   const hasPassword = accounts.some((a) => a.providerId === "credential");
   const provider = (id: string) => t.settings.providers[id] ?? id;
@@ -167,6 +170,24 @@ async function Body({ t }: { t: T }) {
                   </li>
                 ))}
               </ul>
+            </Row>
+          )}
+          {watched && (
+            <Row label={t.watch.settings} hint={t.watch.settingsHint}>
+              {watched.length ? (
+                <ul className="space-y-1.5 py-2 text-[14px]">
+                  {watched.map((n) => (
+                    <li key={n} className="flex min-w-0 items-baseline justify-between gap-3">
+                      <Link href={`/servers/${n}`} className="truncate font-mono text-[13px] hover:underline">
+                        {n}
+                      </Link>
+                      <RemoveWatch name={n} />
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="py-2 text-[14px] text-muted">{t.watch.empty}</p>
+              )}
             </Row>
           )}
         </Card>

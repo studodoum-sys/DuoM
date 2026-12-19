@@ -7,6 +7,7 @@ import { inputCls } from "@/app/field";
 import { useI18n } from "@/app/i18n";
 import { checkServers, outgoing, readPasted, type Checked } from "@/lib/check-config";
 import { fmt } from "@/lib/i18n/config";
+import { WatchAll, WatchFromUrl } from "@/app/watch-button";
 
 const EXAMPLE = `{
   "mcpServers": {
@@ -70,6 +71,7 @@ export function Checker() {
   const notLooked = results?.filter((r) => r.state === "local" || r.state === "failed").length ?? 0;
   return (
     <>
+      <WatchFromUrl />
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -144,6 +146,7 @@ export function Checker() {
             {high ? fmt(c.foundHigh, { n: results.length, high }) : fmt(c.foundNone, { n: results.length })}
           </h2>
           {notLooked > 0 && <p className="mt-1 text-[14px] text-muted">{fmt(c.notLooked, { n: notLooked })}</p>}
+          <WatchAll names={results.flatMap((r) => (r.watch ? [r.watch] : []))} />
           <ul className="mt-4 divide-y divide-line">
             {results.map((r, i) => (
               <li key={i} className="py-5">
