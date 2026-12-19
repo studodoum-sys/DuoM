@@ -240,6 +240,15 @@ export function newerOf(answer: unknown, listed: string) {
   return r.success && !r.data.deprecated && !r.data.yanked && newer(r.data.version, listed) ? r.data.version : null;
 }
 
+// From the server.json in the server's repo: the version it names for this package, when the registry lags it and the
+// package is already out (not past `released`). The maker bumped server.json but never ran mcp-publisher publish.
+const REPO_JSON = z.object({ version: z.string().optional(), packages: z.array(z.object({ identifier: z.string(), version: z.string().optional() })).optional() });
+export function repoVersionOf(answer: unknown, identifier: string, listed: string, released: string) {
+  const r = REPO_JSON.safeParse(answer);
+  const v = r.success ? (r.data.packages?.find((p) => p.identifier === identifier)?.version ?? r.data.version) : undefined;
+  return v && newer(v, listed) && !newer(v, released) ? v : null;
+}
+
 const latestVersion = async ({ package: p }: Query): Promise<string | null> => {
   const j = p.ecosystem === "npm" ? await getJson(`https://registry.npmjs.org/${p.name.replace("/", "%2F")}/latest`) : (await getJson(`https://pypi.org/pypi/${encodeURIComponent(p.name)}/json`))?.info;
   return typeof j?.version === "string" ? j.version : null;

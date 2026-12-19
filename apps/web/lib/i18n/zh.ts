@@ -432,6 +432,8 @@ export const zh: Dict = {
     metaVersion: "版本",
     newerRelease: "MCP 注册表中登记的是 {listed} 版本，因此会安装该版本。{source} 上的最新版本是 {latest}。",
     newerReleaseMaker: "如果这是你的服务器，请在注册表中更新版本",
+    repoAhead: "仓库中的 server.json 已经是 {version}，但还没有发布到注册表。",
+    repoAheadMaker: "如果这是你的服务器，请运行 mcp-publisher publish",
     metaId: "标识符",
     metaSource: "来源",
     sourceVendor: "公司官方文档 (MCP Registry 中没有,由 DuoM 添加)",

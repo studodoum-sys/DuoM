@@ -30,7 +30,7 @@ import { isBot } from "@/lib/bot";
 import { canEditServer } from "@/lib/permissions";
 import { domainVerified, popularityParts } from "@/lib/popularity-score";
 import { getReadme, readmeBase } from "@/lib/readme";
-import { newerRelease } from "@/lib/latest";
+import { newerRelease, repoServerVersion } from "@/lib/latest";
 import { PINNED } from "@/lib/code-scan";
 import { IconEditor } from "./icon-editor";
 import { NoteEditor } from "./note-editor";
@@ -79,6 +79,7 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
     listed?.version ? newerRelease(listed.registryType, listed.identifier, listed.version) : null,
   ]);
   const doc = readme ? await docInLang(s.name, readme, lang, !bot) : null;
+  const inRepo = listed?.version && latest && base ? await repoServerVersion(base.raw, listed.identifier, listed.version, latest) : null;
   const watchable = !bot && s.listed && (await watchEnabled()) && installedPackage(json) !== null;
   const watching = watchable && session ? (await watchedNames([s.name])).length > 0 : false;
   const canEdit = canEditServer(session?.user as { role?: string; githubLogin?: string } | undefined, s.name);
@@ -227,8 +228,9 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
           {listed?.version && latest && (
             <p className="text-pretty text-[14px] text-muted">
               {fmt(t.item.newerRelease, { listed: listed.version, source: source(listed.registryType), latest })}{" "}
+              {inRepo && <>{fmt(t.item.repoAhead, { version: inRepo })} </>}
               <a href="https://modelcontextprotocol.io/registry/quickstart" target="_blank" rel="noopener noreferrer" className="underline decoration-line underline-offset-2 hover:text-fg">
-                {t.item.newerReleaseMaker}
+                {inRepo ? t.item.repoAheadMaker : t.item.newerReleaseMaker}
               </a>
             </p>
           )}

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { liveCodeSignals, newer, newerOf, scanPackage, scanPython, vulnLevel, vulnSignals } from "./code-scan.ts";
+import { liveCodeSignals, newer, newerOf, repoVersionOf, scanPackage, scanPython, vulnLevel, vulnSignals } from "./code-scan.ts";
 
 test("code scan: known-vulnerability signals per row, with the fixed release when there is one", () => {
   const q = (name: string, version: string) => ({ package: { name, ecosystem: "npm" as const }, version });
@@ -19,6 +19,11 @@ test("newer release than the registry lists, from npm and PyPI answers", () => {
   assert.equal(newerOf({ info: { version: "2.0.0", yanked: true } }, "1.0.0"), null);
   assert.equal(newerOf(null, "1.0.0"), null);
   assert.equal(newerOf({ error: "not found" }, "1.0.0"), null);
+  assert.equal(repoVersionOf({ version: "2.0.0", packages: [{ identifier: "x", version: "1.4.0" }] }, "x", "1.0.0", "1.5.0"), "1.4.0");
+  assert.equal(repoVersionOf({ version: "1.3.0", packages: [{ identifier: "other" }] }, "x", "1.0.0", "1.5.0"), "1.3.0");
+  assert.equal(repoVersionOf({ version: "1.6.0" }, "x", "1.0.0", "1.5.0"), null); // not released yet
+  assert.equal(repoVersionOf({ version: "1.0.0" }, "x", "1.0.0", "1.5.0"), null);
+  assert.equal(repoVersionOf("<html>", "x", "1.0.0", "1.5.0"), null);
 });
 
 test("code scan: newer release by major.minor.patch", () => {

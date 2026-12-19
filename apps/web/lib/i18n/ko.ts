@@ -432,6 +432,8 @@ export const ko: Dict = {
     metaVersion: "버전",
     newerRelease: "MCP 레지스트리에 {listed} 버전이 등록되어 있어서 이 버전이 설치돼요. {source}에는 더 새로운 {latest} 버전이 있어요.",
     newerReleaseMaker: "제작자라면 레지스트리에 새 버전을 올려 주세요",
+    repoAhead: "저장소의 server.json은 이미 {version} 버전인데, 아직 레지스트리에 올라가지 않았어요.",
+    repoAheadMaker: "제작자라면 mcp-publisher publish를 실행해 주세요",
     metaId: "식별자",
     metaSource: "출처",
     sourceVendor: "회사 공식 문서 (MCP 레지스트리에 없어서 DuoM이 추가)",

@@ -432,6 +432,8 @@ export const ja: Dict = {
     metaVersion: "バージョン",
     newerRelease: "MCP レジストリにはバージョン {listed} が登録されているため、このバージョンがインストールされます。{source} の最新バージョンは {latest} です。",
     newerReleaseMaker: "作者の方は、レジストリに新しいバージョンを登録してください",
+    repoAhead: "リポジトリの server.json はすでに {version} ですが、まだレジストリに公開されていません。",
+    repoAheadMaker: "作者の方は mcp-publisher publish を実行してください",
     metaId: "識別子",
     metaSource: "出典",
     sourceVendor: "会社の公式ドキュメント (MCP Registry にないため DuoM が追加)",

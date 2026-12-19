@@ -406,6 +406,8 @@ export const en = {
     metaVersion: "Version",
     newerRelease: "The MCP Registry lists version {listed}, so that is what gets installed. The latest on {source} is {latest}.",
     newerReleaseMaker: "Is this your server? Update the registry",
+    repoAhead: "The server.json in its repo already says {version}; it has not been published to the registry yet.",
+    repoAheadMaker: "Is this your server? Run mcp-publisher publish",
     metaId: "Identifier",
     metaSource: "Source",
     sourceVendor: "The company's own docs (added by DuoM, not in the MCP Registry)",
