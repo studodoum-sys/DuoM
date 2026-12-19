@@ -90,7 +90,7 @@ export function HomeDemo({ text: d, findings, rows, pick }: { text: HomeText["de
         </div>
 
         {/* 3: the install, with the lines the command prints. */}
-        <div className="demo-scene" {...show(scene === 2)}>
+        <div className="demo-scene demo-top" {...show(scene === 2)}>
           <div className="demo-wide demo-move origin-left space-y-3 font-mono text-[14px] leading-relaxed sm:space-y-4 sm:text-[21px]" style={{ transform: on(2, 1) ? "scale(1)" : "scale(var(--near))" }}>
             <p className="break-words"><span className="text-muted">$ </span>{scene === 2 ? <Typed text={COMMAND} ms={2000} /> : COMMAND}</p>
             <p className="demo-in text-muted" {...show(on(2, 1))}>Will run on your machine: npx -y @playwright/mcp@0.0.86<br />Risk signals: none found</p>
@@ -101,7 +101,7 @@ export function HomeDemo({ text: d, findings, rows, pick }: { text: HomeText["de
         </div>
 
         {/* 4: the servers already in a config file, checked one by one. */}
-        <div className="demo-scene" {...show(scene === 3)}>
+        <div className="demo-scene demo-top" {...show(scene === 3)}>
           <div className="demo-wide demo-move" style={{ transform: on(3, 4) ? "scale(1.04)" : "scale(1)" }}>
             <p className="pb-4 font-mono text-[14px] text-muted sm:pb-6 sm:text-[18px]">~/.cursor/mcp.json</p>
             <ul>

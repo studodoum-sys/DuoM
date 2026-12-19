@@ -4,7 +4,7 @@
 import { and, like, notInArray, sql } from "drizzle-orm";
 import type { Db } from "@/db/client";
 import { items } from "@/db/schema";
-import { classify } from "../categories";
+import { classifySkill } from "../skill-text";
 import { humanize, signalSummary } from "../derive";
 import { storeIconFrom } from "../icons";
 import { popularityScore } from "../popularity";
@@ -121,7 +121,7 @@ export async function importSkillRepo(db: Db, src: SkillSource, oidc?: string) {
       iconCheckedAt: new Date(),
       readmeMd: md.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, ""), // shown as the description on the detail page
       readmeFetchedAt: new Date(),
-      category: classify(`${slug} ${fm.description}`),
+      category: classifySkill(slug, fm.description),
       listed: true,
       featured: !src.person && !src.community,
       signals,

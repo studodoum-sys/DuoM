@@ -24,6 +24,7 @@ import { CachedReadme as Readme } from "@/app/[lang]/servers/[...name]/readme";
 import { SignalsPanel } from "./signals-panel";
 import { BundleButton } from "./bundle-button";
 import { Icon } from "@/app/material-icon";
+import { plainSummary } from "@/lib/skill-text";
 
 // First sentence of a description, for the skill page's lead; short descriptions come back whole.
 export function firstSentence(d: string) {
@@ -48,7 +49,7 @@ export async function ItemDetail({ name: pending }: { name: Promise<string> }) {
   const members = c?.kind === "stack" ? await getItems([...c.members, ...services]) : new Map();
   const more = c?.kind === "skill" ? await inLang(await makerSkills(s.ownerName, s.name), lang, !bot) : [];
   const maker = c?.kind === "skill" ? makerName(s.ownerName) : s.ownerName;
-  const lead = firstSentence(s.description);
+  const lead = firstSentence(plainSummary(s.description));
   const doc = s.readmeMd ? await docInLang(s.name, s.readmeMd, lang, !bot) : null;
   const highSignals = s.signals.filter((x) => x.severity === "high").map((x) => x.message);
   const repo = httpsOnly(s.repoUrl);

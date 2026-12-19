@@ -1,0 +1,38 @@
+import { classify } from "./categories.ts";
+
+// Skill descriptions (SKILL.md frontmatter) are written for the agent: "Does X. Use when the user asks for Y." People
+// browsing cards need the first part only. Sentences that tell the agent when to load the skill are dropped, in English
+// and in the Korean, Japanese and Chinese translations; a description that is nothing but such sentences stays whole.
+const TO_AGENT = [
+  /^(use|invoke|trigger|load|call|apply)\b/i,
+  /^(triggers?|when to use)\b/i,
+  /^this skill (should|must|is (meant|designed) to) be used\b/i,
+  /^(you|claude|the agent|agents?) (must|should|always)\b/i,
+  /(때|경우|상황)[^.!?]*(사용|호출|쓰)(하세요|합니다|해요|하십시오)/,
+  /(사용|활용|호출)(하세요|하십시오|해야 합니다)\.?$/,
+  /(とき|時|場合|際)[^。]*(使用|使って|使う|呼び出)/,
+  /(时|时候|情况下|场景)[^。]*(使用|调用)/,
+];
+const sentences = (d: string) => d.split(/(?<=[.!?])\s+(?=\S)|(?<=[。！？])/).filter((s) => s.trim());
+
+export function plainSummary(d: string): string {
+  const kept = sentences(d).filter((s) => !TO_AGENT.some((r) => r.test(s.trim())));
+  return kept.length ? kept.join(" ").replace(/([。！？]) /g, "$1").trim() : d;
+}
+
+// Skills are mostly about writing software, and the MCP keyword list (lib/categories.ts) sent many of them to a broad
+// bucket for a passing word: a code review skill to "AI" for saying "agents", TDD to "Other". The MCP list still decides,
+// on the summary rather than the agent text; only a skill it puts in a broad bucket is moved to design or developer
+// tools when its words say so.
+const BROAD = new Set(["other", "ai", "files", "productivity", "search", "memory", "system"]);
+const DESIGN = /\b(ui|ux|visual design|frontend design|design systems?|css|tailwind|typography|shadcn)\b/;
+const DEV = /\b(code|coding|codebase|tests?|tdd|test-driven|unit tests?|debug\w*|bugs?|refactor\w*|commits?|branch\w*|pull requests?|prs?|git|reviews?|specs?|tickets?|architecture|implement\w*|prototyp\w*|typescript|javascript|python|rust|golang|java|kotlin|swift|dart|flutter|csharp|dotnet\w*|mstest|xunit|blazor|maui|react|vue|svelte|next\.?js|apis?|sdks?|programming|software|engineering|scaffold\w*|lint\w*|compil\w*|backend|domain model\w*|mcp servers?)\b/;
+
+export function classifySkill(slug: string, description: string): string {
+  const t = `${slug.replace(/-/g, " ")} ${description}`.toLowerCase();
+  const named = classify(slug.replace(/-/g, " ")); // the name says it best: "agent-browser" is about browsers, whatever its text mentions
+  if (named !== "other") return named;
+  const first = classify(t);
+  if (!BROAD.has(first)) return first;
+  return DESIGN.test(t) ? "design" : DEV.test(t) ? "dev" : first;
+}

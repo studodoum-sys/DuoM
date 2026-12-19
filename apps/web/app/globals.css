@@ -146,6 +146,9 @@ html, body { overflow-x: clip; }
 .demo-scene { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; transition: opacity 450ms; }
 .demo-scene[data-show="true"] { opacity: 1; transition-delay: 200ms; }
 .demo-scene > * { grid-area: 1 / 1; }
+/* The install and check scenes start where the chosen card stood, not in the middle: centered, a short scene left a tall gap under the heading. */
+.demo-scene.demo-top { place-items: start center; }
+.demo-top > * { position: relative; top: calc(50% - var(--row) * 1.85 + var(--drop) + 6px); }
 .demo-card { width: min(960px, 100% - 48px); height: calc(var(--row) - 12px); overflow: hidden; border-color: var(--color-line); }
 .demo-card[data-chosen="true"] { border-color: rgb(255 255 255 / 0.55); }
 .demo-card[data-reading="true"]::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.2) 48%, #fff 50%, transparent 50.4%); animation: demo-sweep 1.3s linear infinite; }

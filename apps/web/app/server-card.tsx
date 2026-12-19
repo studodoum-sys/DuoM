@@ -14,6 +14,7 @@ import { BundleButton } from "./bundle-button";
 import { useI18n } from "./i18n";
 import { Official } from "./official";
 import { Icon } from "@/app/material-icon";
+import { plainSummary } from "@/lib/skill-text";
 
 // GitHub's stock grey picture, stored for many makers by mistake (lib/icons.ts GITHUB_STOCK_AVATAR): shown as no icon.
 const STOCK = "/icons/2ae73e12cb1e9989929920c4e9da0b02b6f6f8f0bd1944ac9ebfbf6b4dca746b";
@@ -182,7 +183,7 @@ export function ServerCard({ s, sort, badge }: { s: CardRow; sort: string; badge
           </a>
         )}
       </div>
-      <p className="mt-3.5 line-clamp-2 text-[14px] sm:min-h-[2lh] leading-[1.55] text-muted">{s.description}</p>
+      <p className="mt-3.5 line-clamp-2 text-[14px] sm:min-h-[2lh] leading-[1.55] text-muted">{s.type === "skill" ? plainSummary(s.description) : s.description}</p>
       <div className="mt-4 flex min-w-0 items-center gap-3">
         <div className="flex min-w-0 flex-1 items-center gap-3 overflow-hidden whitespace-nowrap text-[12.5px] text-muted">
           {meta.map((x, i) => (
