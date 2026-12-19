@@ -5,13 +5,13 @@ import { langAlternates } from "@/lib/i18n/config";
 import { itemHref } from "@/lib/catalog-params";
 import { Legal } from "@/app/legal";
 
-// A one-off study of the MCP Registry, numbers frozen on 2026-12-18 (DuoM catalog + npm/PyPI lookups + OSV).
+// A one-off study of the MCP Registry, numbers frozen on 2026-12-19 (first published 12-18; recounted after failed lookups turned out to be mirror gaps) (DuoM catalog + npm/PyPI lookups + OSV).
 // Written in English and Korean; Japanese and Chinese show the English text (app/legal.tsx adds the note).
 const PATH = "/research/mcp-registry-versions";
 const TITLE = { en: "How current are MCP Registry entries?", ko: "MCP 레지스트리 항목은 얼마나 최신일까?" };
 const DESC = {
-  en: "We compared 26,283 MCP Registry entries with npm and PyPI: one in five installs an older version than the newest release, and nine install a version with known vulnerabilities.",
-  ko: "MCP 레지스트리 항목 26,283개를 npm, PyPI와 비교했어요. 다섯 개 중 하나는 최신 릴리스보다 옛 버전을 설치하고, 아홉 개는 알려진 취약점이 있는 버전을 설치해요.",
+  en: "We compared 28,891 MCP Registry entries with npm and PyPI: one in five installs an older version than the newest release, and nine install a version with known vulnerabilities.",
+  ko: "MCP 레지스트리 항목 28,891개를 npm, PyPI와 비교했어요. 다섯 개 중 하나는 최신 릴리스보다 옛 버전을 설치하고, 아홉 개는 알려진 취약점이 있는 버전을 설치해요.",
 };
 
 export async function generateMetadata() {
@@ -92,16 +92,23 @@ const BODY: Record<"en" | "ko", ReactNode> = {
         often the two drift apart, and whether that ever leaves people on a version with a known vulnerability.
       </p>
 
+      <p>
+        <strong>Correction, December 19:</strong> the first version of this page left out 2,567 entries whose lookups failed and said they were mostly packages
+        that no longer exist. That was wrong: the failures came from a package mirror that did not have them yet, and every one of those packages exists on npm.
+        We looked up all 28,891 entries again on npm and PyPI directly. The numbers below are the recount; the first version said 20.2% (npm 21.5%, PyPI 16.1%,
+        top 1,000 15.8%, 344 a major version behind). The nine vulnerable entries did not change.
+      </p>
+
       <h2>Summary</h2>
       <Table
         head={["What we looked at", "Result"]}
         rows={[
-          ["Active registry entries with a fixed npm or PyPI version", "28,850"],
-          ["Entries whose package we could look up", "26,283"],
-          [<strong key="s">Entries that install an older version than the newest release</strong>, <strong key="n">5,307 (20.2%)</strong>],
-          ["npm / PyPI", "21.5% / 16.1%"],
-          ["Among the 1,000 most popular entries", "15.8%"],
-          ["At least one major version behind", "344"],
+          ["Active registry entries with a fixed npm or PyPI version", "28,891"],
+          ["Entries whose package we could look up", "28,891 (all)"],
+          [<strong key="s">Entries that install an older version than the newest release</strong>, <strong key="n">5,503 (19.0%)</strong>],
+          ["npm / PyPI", "19.8% / 16.5%"],
+          ["Among the 1,000 most popular entries", "18.2%"],
+          ["At least one major version behind", "351"],
           [<strong key="v">Entries that install a version with a published vulnerability</strong>, <strong key="m">9</strong>],
         ]}
       />
@@ -126,9 +133,8 @@ const BODY: Record<"en" | "ko", ReactNode> = {
 
       <h2>How we checked</h2>
       <ul>
-        <li>Entries: every active MCP server in the official registry, as synced by DuoM on December 18, 2026, that names an npm or PyPI package with a fixed version. For servers with several packages, the first one.</li>
-        <li>Newest release: the <code>latest</code> tag on npm and the latest release on PyPI. Pre-releases are ignored. Part of the npm lookups went through the npmmirror.com mirror after npm rate-limited us; it can lag npm by a few minutes.</li>
-        <li>2,567 lookups failed, mostly packages that no longer exist; they are left out of the percentages.</li>
+        <li>Entries: every active MCP server in the official registry, as synced by DuoM on December 19, 2026, that names an npm or PyPI package with a fixed version. For servers with several packages, the first one.</li>
+        <li>Newest release: the <code>latest</code> tag on npm and the latest release on PyPI. Pre-releases are ignored. Every package was looked up on npm and PyPI directly, and every lookup succeeded.</li>
         <li>Vulnerabilities: OSV, queried for the exact version in the entry. A version can be affected and still safe in a given setup; the advisory says which use is affected.</li>
       </ul>
 
@@ -153,16 +159,23 @@ const BODY: Record<"en" | "ko", ReactNode> = {
         경우가 있는지 알아봤어요.
       </p>
 
+      <p>
+        <strong>12월 19일 정정:</strong> 이 페이지의 첫 버전은 조회에 실패한 2,567개를 빼고 계산했고, 대부분 더 이상 없는 패키지라고 적었어요. 이건
+        틀렸어요. 실패는 아직 그 패키지를 받아 두지 않은 미러 때문이었고, 해당 패키지는 모두 npm에 있어요. 항목 28,891개 전부를 npm과 PyPI에서 직접 다시
+        조회했고, 아래 숫자는 다시 센 결과예요. 첫 버전의 숫자는 20.2%(npm 21.5%, PyPI 16.1%, 인기 상위 1,000개 15.8%, 주 버전이 뒤처진 항목 344개)였어요.
+        취약한 버전 아홉 개는 바뀌지 않았어요.
+      </p>
+
       <h2>요약</h2>
       <Table
         head={["살펴본 것", "결과"]}
         rows={[
-          ["npm, PyPI 버전이 고정된 활성 레지스트리 항목", "28,850개"],
-          ["패키지를 조회할 수 있었던 항목", "26,283개"],
-          [<strong key="s">최신 릴리스보다 옛 버전을 설치하는 항목</strong>, <strong key="n">5,307개 (20.2%)</strong>],
-          ["npm / PyPI", "21.5% / 16.1%"],
-          ["인기 상위 1,000개 중", "15.8%"],
-          ["주 버전이 하나 이상 뒤처진 항목", "344개"],
+          ["npm, PyPI 버전이 고정된 활성 레지스트리 항목", "28,891개"],
+          ["패키지를 조회할 수 있었던 항목", "28,891개 (전부)"],
+          [<strong key="s">최신 릴리스보다 옛 버전을 설치하는 항목</strong>, <strong key="n">5,503개 (19.0%)</strong>],
+          ["npm / PyPI", "19.8% / 16.5%"],
+          ["인기 상위 1,000개 중", "18.2%"],
+          ["주 버전이 하나 이상 뒤처진 항목", "351개"],
           [<strong key="v">알려진 취약점이 있는 버전을 설치하는 항목</strong>, <strong key="m">9개</strong>],
         ]}
       />
@@ -187,9 +200,8 @@ const BODY: Record<"en" | "ko", ReactNode> = {
 
       <h2>확인한 방법</h2>
       <ul>
-        <li>항목: 2026년 12월 18일 DuoM이 동기화한 공식 레지스트리의 활성 MCP 서버 중, 버전이 고정된 npm 또는 PyPI 패키지가 있는 것. 패키지가 여러 개면 첫 번째.</li>
-        <li>최신 릴리스: npm의 <code>latest</code> 태그와 PyPI의 최신 릴리스. 사전 릴리스는 뺐어요. npm이 요청 수를 제한해서 일부는 npmmirror.com 미러로 조회했어요. 미러는 npm보다 몇 분 늦을 수 있어요.</li>
-        <li>2,567개는 조회에 실패했고, 대부분 더 이상 없는 패키지예요. 비율 계산에서 뺐어요.</li>
+        <li>항목: 2026년 12월 19일 DuoM이 동기화한 공식 레지스트리의 활성 MCP 서버 중, 버전이 고정된 npm 또는 PyPI 패키지가 있는 것. 패키지가 여러 개면 첫 번째.</li>
+        <li>최신 릴리스: npm의 <code>latest</code> 태그와 PyPI의 최신 릴리스. 사전 릴리스는 뺐어요. 모든 패키지를 npm과 PyPI에서 직접 조회했고, 실패한 조회는 없어요.</li>
         <li>취약점: 항목에 적힌 정확한 버전을 OSV에 물어봤어요. 영향을 받는 버전이어도 쓰는 방식에 따라 안전할 수 있고, 어떤 사용이 해당되는지는 권고에 적혀 있어요.</li>
       </ul>
 
@@ -211,7 +223,7 @@ export default async function RegistryVersions() {
   const lang = await getLang();
   const l = lang === "ko" ? "ko" : "en";
   return (
-    <Legal title={TITLE[l]} updated={l === "ko" ? "2026년 12월 18일" : "December 18, 2026"}>
+    <Legal title={TITLE[l]} updated={l === "ko" ? "2026년 12월 19일" : "December 19, 2026"}>
       {BODY[l]}
     </Legal>
   );
