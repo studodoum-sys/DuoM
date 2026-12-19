@@ -333,6 +333,7 @@ export const ko: Dict = {
       "Likely passes text written by others to the agent, which can carry hidden instructions": "남이 쓴 글을 에이전트에게 넘기는 것 같아요. 그 글에 숨은 지시가 들어 있을 수 있어요",
       "Connects over unencrypted HTTP, so keys and data can be exposed": "암호화되지 않은 HTTP로 연결해서 키와 데이터가 노출될 수 있어요",
       "Version is not pinned, so each run can install different code": "버전이 고정되지 않아 실행할 때마다 다른 코드가 설치될 수 있어요",
+      "Version is not pinned, so what runs may not be the version checked: an old copy npx or uvx cached, or a newer release": "버전이 고정되지 않아, 확인한 버전이 아닌 코드가 돌 수 있어요: npx나 uvx가 캐시해 둔 옛 사본이거나 더 새 릴리스예요",
       "The container can reach your whole machine or Docker": "컨테이너가 컴퓨터 전체나 Docker에 접근할 수 있어요",
       "A secret key may be written into the config": "설정에 비밀 키가 그대로 적혀 있을 수 있어요",
       "No source repository, so the code cannot be checked": "소스 저장소가 없어서 코드를 확인할 수 없어요",

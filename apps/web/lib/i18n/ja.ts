@@ -333,6 +333,7 @@ export const ja: Dict = {
       "Likely passes text written by others to the agent, which can carry hidden instructions": "他人が書いたテキストをエージェントに渡すようです。そのテキストに隠れた指示が含まれる可能性があります",
       "Connects over unencrypted HTTP, so keys and data can be exposed": "暗号化されていない HTTP で接続するため、キーやデータが漏れるおそれがあります",
       "Version is not pinned, so each run can install different code": "バージョンが固定されていないため、実行のたびに別のコードが入る可能性があります",
+      "Version is not pinned, so what runs may not be the version checked: an old copy npx or uvx cached, or a newer release": "バージョンが固定されていないため、確認したバージョンではないコードが動く可能性があります: npx や uvx がキャッシュした古いコピー、または新しいリリースです",
       "The container can reach your whole machine or Docker": "コンテナがマシン全体や Docker にアクセスできます",
       "A secret key may be written into the config": "設定に秘密鍵が書き込まれている可能性があります",
       "No source repository, so the code cannot be checked": "ソースリポジトリがないため、コードを確認できません",

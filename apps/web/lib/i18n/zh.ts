@@ -333,6 +333,7 @@ export const zh: Dict = {
       "Likely passes text written by others to the agent, which can carry hidden instructions": "似乎会把他人撰写的文本交给代理，其中可能藏有隐藏指令",
       "Connects over unencrypted HTTP, so keys and data can be exposed": "通过未加密的 HTTP 连接,密钥和数据可能泄露",
       "Version is not pinned, so each run can install different code": "版本未固定,每次运行都可能安装不同的代码",
+      "Version is not pinned, so what runs may not be the version checked: an old copy npx or uvx cached, or a newer release": "版本未固定,运行的可能不是已检查的版本:npx 或 uvx 缓存的旧副本,或更新的版本",
       "The container can reach your whole machine or Docker": "容器可以访问你的整台机器或 Docker",
       "A secret key may be written into the config": "配置中可能写入了密钥",
       "No source repository, so the code cannot be checked": "没有源码仓库,无法检查代码",
