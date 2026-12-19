@@ -12,7 +12,7 @@ import { z } from "zod";
 import { signalSummary } from "./derive.ts";
 import type { ServerJson } from "./install-config.ts";
 import { scanMetadata, type Signal } from "./signals.ts";
-import { type Dep, depKey, depSignal, resolveDeps } from "./deps.ts";
+import { type Dep, type DepVuln, depKey, depSignals, fixedOnlyInNewerMajor, resolveDeps } from "./deps.ts";
 
 export type CodeFile = { path: string; text: string };
 
@@ -211,7 +211,12 @@ export function vulnLevel(advisories: unknown[]): Level | null {
 
 // One level per answer of osvBatch; null where there is no vulnerability or its severity could not be read.
 export async function osvLevels(vulns: (string[] | null)[]): Promise<(Level | null)[]> {
-  const ids = [...new Set(vulns.flatMap((v) => v ?? []))];
+  const got = await osvAdvisories([...new Set(vulns.flatMap((v) => v ?? []))]);
+  return vulns.map((v) => (v?.length ? vulnLevel(v.map((id) => got.get(id))) : null));
+}
+
+// Each advisory's full record, 10 at a time; null where OSV did not answer.
+async function osvAdvisories(ids: string[]) {
   const got = new Map<string, unknown>();
   let i = 0;
   await Promise.all(Array.from({ length: 10 }, async () => {
@@ -220,7 +225,7 @@ export async function osvLevels(vulns: (string[] | null)[]): Promise<(Level | nu
       got.set(id, await getJson(`https://api.osv.dev/v1/vulns/${encodeURIComponent(id)}`));
     }
   }));
-  return vulns.map((v) => (v?.length ? vulnLevel(v.map((id) => got.get(id))) : null));
+  return got;
 }
 
 export const PINNED = /^\d+\.\d+\.\d+([-+][\w.-]+)?$/;
@@ -275,7 +280,8 @@ const osvQueries = (rows: { serverJson: Pick<ServerJson, "packages"> | null }[])
     .filter((p) => (p.registryType === "npm" || p.registryType === "pypi") && p.version && PINNED.test(p.version))
     .map((p) => ({ i, q: { package: { name: p.identifier, ecosystem: ECO[p.registryType as "npm" | "pypi"] }, version: p.version! } as Query })));
 
-const VULN_RULES = new Set(["code.known-vuln", "code.newer-release", "code.dep-vuln"]);
+const DEP_RULES = new Set(["code.dep-vuln", "code.dep-vuln-major"]);
+const VULN_RULES = new Set(["code.known-vuln", "code.newer-release", ...DEP_RULES]);
 // The signals of row n; ks lists the query indexes of that row (a row has a few packages, the run tens of thousands).
 export function vulnSignals(queries: { i: number; q: Query }[], vulns: (string[] | null)[], levels: (Level | null)[], fixed: Map<number, string>, ks: number[]): Signal[] {
   const out: Signal[] = [];
@@ -301,7 +307,7 @@ export function liveCodeSignals(r: { version: string; codeCheckedVersion: string
   const all = r.codeSignals ?? [];
   if (r.codeCheckedVersion === r.version) return all;
   const known = all.filter((s) => s.ruleId === "code.known-vuln" && r.serverJson?.packages?.some((p) => s.evidence.startsWith(`${p.identifier}@${p.version}: `)));
-  const deps = all.filter((s) => s.ruleId === "code.dep-vuln"); // refreshVulns writes it for the current version only
+  const deps = all.filter((s) => DEP_RULES.has(s.ruleId)); // refreshVulns writes it for the current version only
   return [...(known.length ? [...known, ...all.filter((s) => s.ruleId === "code.newer-release")] : []), ...deps];
 }
 
@@ -331,22 +337,27 @@ export async function refreshVulns(db: Db) {
     const ids = await osvBatch(part.map((d) => ({ package: { name: d.name, ecosystem: ECO[d.system] }, version: d.version })));
     part.forEach((d, j) => depVulns.set(depKey(d), ids[j]));
   }
+  // Which of those advisories a small update cannot fix: the fix is only in a newer major version.
+  const advisories = await osvAdvisories([...new Set([...depVulns.values()].flatMap((v) => v ?? []))]);
+  const found = new Map<string, DepVuln[] | null>(unique.map((d) => [depKey(d), depVulns.get(depKey(d))?.map((id) => ({ id, majorOnly: fixedOnlyInNewerMajor(advisories.get(id), d) })) ?? null]));
   const changed: string[] = [];
+  const writes: { name: string; signals: Signal[] }[] = [];
   for (const [n, r] of rows.entries()) {
     if (failed.has(n)) continue;
     const old = r.codeSignals ?? [];
     const deps = depsOf(r);
     // An OSV answer missing for one of its dependencies: the old dependency signal stays.
-    const dep = deps.some((d) => depVulns.get(depKey(d)) === null)
-      ? old.filter((s) => s.ruleId === "code.dep-vuln")
-      : [depSignal(deps, new Map(deps.map((d) => [depKey(d), depVulns.get(depKey(d)) ?? []])))].flatMap((s) => (s ? [s] : []));
+    const dep = deps.some((d) => found.get(depKey(d)) === null)
+      ? old.filter((s) => DEP_RULES.has(s.ruleId))
+      : depSignals(deps, new Map(deps.map((d) => [depKey(d), found.get(depKey(d)) ?? []])));
     const next = [...old.filter((s) => !VULN_RULES.has(s.ruleId)), ...vulnSignals(queries, vulns, levels, fixed, ks.get(n) ?? []), ...dep];
     // Compared field by field: Postgres jsonb hands objects back with their keys reordered.
     const key = (ss: Signal[]) => ss.map((s) => [s.ruleId, s.severity, s.message, s.evidence].join("\u0000")).sort().join("\n");
     if (key(next) === key(old)) continue;
-    await db.update(items).set({ codeSignals: next }).where(eq(items.name, r.name));
+    writes.push({ name: r.name, signals: next });
     changed.push(r.name);
   }
+  await writeSignals(db, "code_signals", writes);
   if (changed.length) await mergeCodeSignals(db, changed);
   return { checked: rows.length, queries: queries.length, deps: unique.length, changed: changed.length, names: changed.slice(0, 20) };
 }
@@ -417,9 +428,15 @@ export async function refreshCodeSignals(db: Db, limit = 300, only?: string) {
 export async function mergeCodeSignals(db: Db, ids?: string[]) {
   const rows = await db.select({ name: items.name, serverJson: items.serverJson, version: items.version, codeSignals: items.codeSignals, codeCheckedVersion: items.codeCheckedVersion })
     .from(items).where(and(eq(items.type, "mcp"), ids ? inArray(items.name, ids) : sql`jsonb_array_length(coalesce(${items.codeSignals}, '[]'::jsonb)) > 0 and not ${items.signals} @> ${items.codeSignals}`));
-  for (const r of rows) {
-    if (!r.serverJson) continue;
-    const signals = [...scanMetadata(r.serverJson as ServerJson), ...liveCodeSignals(r)];
-    await db.update(items).set({ signals, ...signalSummary(signals) }).where(eq(items.name, r.name));
+  const writes = rows.flatMap((r) => (r.serverJson ? [{ name: r.name, signals: [...scanMetadata(r.serverJson as ServerJson), ...liveCodeSignals(r)] }] : []));
+  await writeSignals(db, "signals", writes);
+}
+
+// Many rows in one statement per 500: a row-by-row update of nine thousand servers wore down the database's disk budget.
+export async function writeSignals(db: Db, column: "signals" | "code_signals", rows: { name: string; signals: Signal[] }[]) {
+  for (let i = 0; i < rows.length; i += 500) {
+    const part = JSON.stringify(rows.slice(i, i + 500).map((r) => ({ name: r.name, signals: r.signals, ...signalSummary(r.signals) })));
+    const set = column === "signals" ? sql`signals = v.signals, signal_count = v.${sql.raw("\"signalCount\"")}, signal_level = v.${sql.raw("\"signalLevel\"")}` : sql`code_signals = v.signals`;
+    await db.execute(sql`update items set ${set} from jsonb_to_recordset(${part}::jsonb) as v(name text, signals jsonb, "signalCount" int, "signalLevel" text) where items.name = v.name`);
   }
 }

@@ -1,0 +1,2 @@
+ALTER TABLE "watches" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+ALTER TABLE "mcp_calls" ENABLE ROW LEVEL SECURITY;

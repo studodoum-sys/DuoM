@@ -1,0 +1,1 @@
+CREATE INDEX "items_user_added" ON "items" USING btree ("first_seen_at" DESC NULLS LAST) WHERE "items"."source" = 'user';

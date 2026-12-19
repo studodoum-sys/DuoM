@@ -67,7 +67,7 @@ async function Inbox() {
   const added = await catalog
     .select({ name: items.name, description: items.description, hiddenAt: items.hiddenAt, at: items.firstSeenAt, title: items.title, icon: items.icon, status: items.status })
     .from(items)
-    .where(eq(items.source, "user"))
+    .where(sql`${items.source} = 'user'`) // a literal, so the partial index items_user_added applies
     .orderBy(sql`${items.status} = 'pending' desc`, desc(items.firstSeenAt)) // waiting for approval first
     .limit(100);
   const since = new Date(Date.now() - 29 * 864e5).toISOString().slice(0, 10);

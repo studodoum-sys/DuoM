@@ -23,6 +23,7 @@ export const CHANGELOG: Entry[] = [
         changes: [
           "DuoM looks up each npm and PyPI server's direct dependencies on deps.dev and asks OSV about them every night.",
           "A hit shows as a low risk signal, or high for a malware report. DuoM cannot tell whether the server uses the vulnerable code.",
+          "A vulnerability fixed only in a newer major version (zod 3's, for example) shows as a note and is not counted, because a small update cannot take it.",
           "Servers with such a signal leave the DuoM checked list, which promises no known vulnerabilities.",
         ],
         steps: [{ text: "Open a server page and look under Risk signals." }],
@@ -35,6 +36,7 @@ export const CHANGELOG: Entry[] = [
         changes: [
           "npm·PyPI 서버의 직접 의존성을 deps.dev에서 찾고, 매일 밤 OSV에 확인해요.",
           "걸리면 낮은 위험 신호로 표시해요. 악성 코드 보고는 높음이에요. 서버가 그 취약한 코드를 실제로 쓰는지는 DuoM이 알 수 없어요.",
+          "더 새로운 메이저 버전에서만 고쳐지는 취약점(예: zod 3)은 작은 업데이트로 받을 수 없어서, 개수에 넣지 않고 참고 안내로만 표시해요.",
           "이 신호가 있는 서버는 알려진 취약점이 없어야 하는 DuoM 확인 목록에서 빠져요.",
         ],
         steps: [{ text: "서버 페이지의 위험 신호를 확인하세요." }],
@@ -47,6 +49,7 @@ export const CHANGELOG: Entry[] = [
         changes: [
           "npm・PyPI サーバーの直接の依存パッケージを deps.dev で調べ、毎晩 OSV に確認します。",
           "該当すると低のリスクシグナルとして表示します。マルウェアの報告は高です。サーバーがその脆弱なコードを実際に使うかは DuoM には分かりません。",
+          "新しいメジャーバージョンでのみ修正される脆弱性（例: zod 3）は、小さな更新では取り込めないため、件数には入れず参考情報として表示します。",
           "このシグナルがあるサーバーは、既知の脆弱性がないことが条件の DuoM 確認リストから外れます。",
         ],
         steps: [{ text: "サーバーページのリスクシグナルを確認してください。" }],
@@ -59,6 +62,7 @@ export const CHANGELOG: Entry[] = [
         changes: [
           "DuoM 在 deps.dev 上查找 npm 和 PyPI 服务器的直接依赖，并每晚向 OSV 查询。",
           "命中时显示为低风险信号，恶意软件报告显示为高。DuoM 无法判断服务器是否真的用到有漏洞的代码。",
+          "只在更新的主版本中修复的漏洞（例如 zod 3 的）无法通过小更新获得，因此不计入数量，只作为参考提示显示。",
           "有此信号的服务器会退出要求没有已知漏洞的 DuoM 检查清单。",
         ],
         steps: [{ text: "打开服务器页面，查看风险信号。" }],

@@ -1,0 +1,1 @@
+CREATE INDEX "items_code_due" ON "items" USING btree ("popularity" DESC NULLS FIRST) WHERE "items"."type" = 'mcp' and "items"."hidden_at" is null and not "items"."kinds" <@ array['remote']::text[] and ("items"."code_checked_version" is null or "items"."code_checked_version" <> "items"."version");
