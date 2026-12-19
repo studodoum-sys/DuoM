@@ -63,10 +63,14 @@ const REPO = sql`case when ${items.type} = 'mcp' and ${items.repoUrl} is not nul
 // Stored by rankRepos() (the daily job, before the lists are refreshed), so a list reads it in index order instead of ranking every row.
 // shortcut: ranked across the whole catalog, not within a filtered list, and a server hidden mid-day keeps its siblings' scores until the next run.
 export async function rankRepos(db: Db) {
-  await db.execute(sql`update ${items} set list_score = r.s from (
-    select name, case when row_number() over (partition by ${REPO} order by ${items.popularity} desc, ${items.name}) > 2 then ${items.popularity} - 20 else ${items.popularity} end s
-    from ${items} where ${items.status} = 'active' and ${items.hiddenAt} is null and ${items.listed}) r
-    where ${items.name} = r.name and ${items.listScore} is distinct from r.s`);
+  // Rewrites tens of thousands of rows after a big job: past the database's 2-minute default (it timed out on 2026-12-19).
+  await db.transaction(async (tx) => {
+    await tx.execute(sql`set local statement_timeout = '10min'`);
+    await tx.execute(sql`update ${items} set list_score = r.s from (
+      select name, case when row_number() over (partition by ${REPO} order by ${items.popularity} desc, ${items.name}) > 2 then ${items.popularity} - 20 else ${items.popularity} end s
+      from ${items} where ${items.status} = 'active' and ${items.hiddenAt} is null and ${items.listed}) r
+      where ${items.name} = r.name and ${items.listScore} is distinct from r.s`);
+  });
 }
 const REPO_DEMOTED = sql`coalesce(${items.listScore}, ${items.popularity}) desc`;
 
