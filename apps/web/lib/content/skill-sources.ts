@@ -1,6 +1,6 @@
 // Public repositories DUOM imports skills from. Each is checked per skill for an open license on import.
 // `big: true`: an archive over 60 MB, imported by the GitHub Actions runner (scripts/job.ts skills-big), not by a Vercel function.
-// `person: true` marks a personal account: its avatar is someone's photo, so no icon is taken from it.
+// `person: true` marks a personal account: never shown as official. Its icon is the GitHub picture of the author, as on GitHub.
 // `icon`: the project's own logo, used instead of the account avatar.
 // `only`: the folders to take, when the repo also holds skills for its own team, tests or old versions.
 // shortcut: hand-picked list; replace with maker registration (v0.3) plus a GitHub code search for SKILL.md.

@@ -65,7 +65,7 @@ export async function importSkillRepo(db: Db, src: SkillSource, oidc?: string) {
   const repoLicense = licenseIn(files, "");
   const skillDirs = files.filter((f) => /(^|\/)SKILL\.md$/.test(f.path)).map((f) => f.path.slice(0, -"SKILL.md".length));
 
-  const [count, icon, installs] = await Promise.all([stars(src.repo), src.icon ? storeIconFrom(src.icon) : src.person ? null : storeIconFrom(`https://github.com/${owner}.png?size=128`), skillInstalls(src.repo, oidc)]);
+  const [count, icon, installs] = await Promise.all([stars(src.repo), storeIconFrom(src.icon ?? `https://github.com/${owner}.png?size=128`), skillInstalls(src.repo, oidc)]);
   const rows = [];
   const skipped: Record<string, number> = {};
   const skip = (why: string) => (skipped[why] = (skipped[why] ?? 0) + 1);

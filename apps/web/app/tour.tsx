@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Icon } from "@/app/material-icon";
 import { useEffect, useLayoutEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { useI18n } from "@/app/i18n";
 import { finishTour } from "./tour-actions";
 import { setClient } from "./client-pref";
@@ -20,7 +21,10 @@ export function Tour() {
   const steps = t.tour.steps;
   // Before the tour: which tool to install into, unless this browser already has one. Read after mount (localStorage).
   const [asking, setAsking] = useState(false);
+  // Drawn into <body>: inside the page an animated parent becomes the box "fixed" is measured from.
+  const [mounted, setMounted] = useState(false);
   useEffect(() => {
+    setMounted(true);
     try {
       setAsking(!localStorage.getItem("duom.client"));
     } catch {}
@@ -45,15 +49,18 @@ export function Tour() {
     return () => window.removeEventListener("keydown", esc);
   });
 
-  if (!open) return null;
+  if (!open || !mounted) return null;
   const done = () => {
     setOpen(false);
     finishTour();
   };
   if (asking)
-    return (
-      <div role="dialog" aria-label={t.tour.pickTitle} className="fade-in fixed left-1/2 top-1/2 z-[61] w-[min(420px,calc(100vw-24px))] -translate-x-1/2 -translate-y-1/2 rounded-xl border border-line bg-surface p-5 shadow-2xl">
-        <h2 className="text-[16px] font-semibold">{t.tour.pickTitle}</h2>
+    return createPortal(
+      <>
+      {/* The page stays visible but out of focus; a click on it is the same as "later". */}
+      <div aria-hidden onClick={() => setAsking(false)} className="fixed inset-0 z-[60] bg-bg/60 backdrop-blur-md" />
+      <div role="dialog" aria-modal="true" aria-label={t.tour.pickTitle} className="fade-in fixed left-1/2 top-1/2 z-[61] w-[min(460px,calc(100vw-24px))] -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-line bg-surface p-6 shadow-2xl">
+        <h2 className="text-[18px] font-semibold">{t.tour.pickTitle}</h2>
         <p className="mt-2 text-[14px] leading-relaxed text-muted">{t.tour.pickBody}</p>
         <div className="mt-4 grid grid-cols-2 gap-2">
           {CLIENTS.map((c) => (
@@ -63,8 +70,10 @@ export function Tour() {
                 setClient(c.id);
                 setAsking(false);
               }}
-              className="press btn btn-soft"
+              className="press btn btn-soft gap-2"
             >
+              {/* One-colour logo (public/clients, from Lobe Icons and Simple Icons), painted in the text colour. */}
+              <span aria-hidden className="size-4 shrink-0 bg-current" style={{ mask: `url(/clients/${c.id}.svg) center / contain no-repeat` }} />
               {c.label}
             </button>
           ))}
@@ -73,6 +82,8 @@ export function Tour() {
           {t.tour.pickLater}
         </button>
       </div>
+      </>,
+      document.body,
     );
   const last = step === steps.length - 1;
   const W = 320;
@@ -85,7 +96,7 @@ export function Tour() {
       }
     : { left: "50%", top: "50%", transform: "translate(-50%, -50%)" };
 
-  return (
+  return createPortal(
     <>
       {box && (
         <div
@@ -122,6 +133,7 @@ export function Tour() {
           )}
         </div>
       </div>
-    </>
+    </>,
+    document.body,
   );
 }

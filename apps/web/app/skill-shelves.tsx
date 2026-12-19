@@ -16,8 +16,9 @@ type Props = {
 export async function SkillShelves({ popular, makers, cats }: Props) {
   const t = await getT();
   const cat = (id: string) => t.categories[id as keyof typeof t.categories] ?? id;
+  // Wider than the page column, so four cards a row still come out landscape like the MCP cards.
   return (
-    <div className="space-y-12">
+    <div className="full-bleed"><div className="mx-auto max-w-[1600px] space-y-12 px-6">
       <section className="space-y-3">
         <h2 className="text-[17px] font-semibold">{t.catalog.shelfOfficial}</h2>
         <ScrollRow prev={t.catalog.scrollPrev} next={t.catalog.scrollNext}>
@@ -41,7 +42,7 @@ export async function SkillShelves({ popular, makers, cats }: Props) {
       {cats.map((c) => (
         <Shelf key={c.id} title={cat(c.id)} total={c.total} href={`/?type=skill&cat=${c.id}`} rows={c.rows} phone={2} />
       ))}
-    </div>
+    </div></div>
   );
 }
 
