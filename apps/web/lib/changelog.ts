@@ -13,6 +13,65 @@ export type Entry = { id: string; date: string; areas: Area[]; image?: string; d
 
 export const CHANGELOG: Entry[] = [
   {
+    id: "registry-versions-and-check",
+    date: "2026-12-18",
+    areas: ["safety", "website"],
+    doc: {
+      en: {
+        title: "How current MCP Registry entries are, and clearer versions in Check",
+        summary: "A new study compares MCP Registry entries with npm and PyPI, and Check now says which version each result is about.",
+        changes: [
+          "The study compares the version each registry entry installs with the newest release: about one in five installs an older one, and nine install a version with a known vulnerability.",
+          "In Check, each package now has a line saying which version the result is about: the one pinned in your config, or DuoM's newest when the config has none.",
+          "Without a pinned version, Check now says plainly that the config alone can't tell which version runs on your computer.",
+          "Settings, Add MCP and signing in load faster, and connecting GitHub again now works when it was connected before.",
+        ],
+        steps: [{ text: "Open Check and press “Try an example” to see the version line." }, { text: "Read the study, or the list of nine servers in it." }],
+        why: "A result without its version can be read as being about the copy you run, when it may be about a newer one.",
+        links: [["/research/mcp-registry-versions", "How current are MCP Registry entries?"], ["/check", "Check an MCP config"]],
+      },
+      ko: {
+        title: "MCP 레지스트리 항목 조사, 그리고 검사 결과의 버전 안내",
+        summary: "MCP 레지스트리 항목을 npm, PyPI와 비교한 조사를 올렸고, 검사 결과에 어느 버전 기준인지 나와요.",
+        changes: [
+          "레지스트리 항목이 설치하는 버전을 최신 릴리스와 비교했어요. 다섯 개 중 하나쯤은 옛 버전을 설치하고, 아홉 개는 알려진 취약점이 있는 버전을 설치해요.",
+          "검사 결과에 패키지마다 어느 버전 기준인지 한 줄이 붙어요. 설정에 적힌 버전이 있으면 그 버전, 없으면 DuoM이 확인한 최신 버전이에요.",
+          "버전이 없으면 설정만으로는 지금 컴퓨터에서 실행 중인 버전을 알 수 없다고 분명히 알려 줘요.",
+          "설정, MCP 추가, 로그인 화면이 빨라졌고, 전에 연결했던 GitHub를 다시 연결해도 제대로 돼요.",
+        ],
+        steps: [{ text: "검사 페이지에서 “예시로 해 보기”를 눌러 버전 안내를 보세요." }, { text: "조사 글이나, 그 안의 서버 아홉 개 목록을 보세요." }],
+        why: "버전이 없는 결과는 내가 쓰는 버전에 대한 결과로 읽히기 쉬운데, 실제로는 더 새로운 버전 기준일 수 있어요.",
+        links: [["/research/mcp-registry-versions", "MCP 레지스트리 항목은 얼마나 최신일까?"], ["/check", "MCP 설정 검사"]],
+      },
+      ja: {
+        title: "MCP レジストリの項目はどれくらい新しいか、Check のバージョン表示",
+        summary: "MCP レジストリの項目を npm・PyPI と比べた調査を公開し、Check の結果がどのバージョンについてのものかを表示するようにしました。",
+        changes: [
+          "各レジストリ項目がインストールするバージョンを最新リリースと比べました。約 5 件に 1 件が古いバージョンをインストールし、9 件は既知の脆弱性があるバージョンをインストールします。",
+          "Check の結果に、パッケージごとにどのバージョンについての結果かを示す 1 行が付きます。設定に書かれたバージョン、なければ DuoM が確認した最新バージョンです。",
+          "バージョンがない場合、設定だけではいまコンピューターで動いているバージョンはわからないと明示します。",
+          "設定、MCP の追加、ログインの画面が速くなり、以前つないだ GitHub をもう一度つなぐ操作も正しく動くようになりました。",
+        ],
+        steps: [{ text: "Check で「例で試す」を押して、バージョンの行を確認してください。" }, { text: "調査記事や、その中の 9 件のサーバー一覧を読んでください。" }],
+        why: "バージョンのない結果は、自分が使っているものについての結果と読まれがちですが、実際にはより新しいバージョンについての結果かもしれません。",
+        links: [["/research/mcp-registry-versions", "MCP レジストリの項目はどれくらい新しいか"], ["/check", "MCP 設定をチェック"]],
+      },
+      zh: {
+        title: "MCP 注册表条目有多新，以及检查结果中的版本说明",
+        summary: "发布了将 MCP 注册表条目与 npm、PyPI 对比的研究，检查结果现在会说明针对的是哪个版本。",
+        changes: [
+          "对比了每个注册表条目安装的版本与最新发布版本：大约五分之一安装的是旧版本，有九个安装的是存在已知漏洞的版本。",
+          "检查结果中每个包都会多一行，说明结果针对的版本：配置中写明的版本，没有时则是 DuoM 检查过的最新版本。",
+          "没有写明版本时，会明确说明仅凭配置无法知道你电脑上正在运行的版本。",
+          "设置、添加 MCP 和登录页面加载更快了，重新连接以前连接过的 GitHub 也能正常完成。",
+        ],
+        steps: [{ text: "在检查页面点击“用示例试试”，查看版本说明。" }, { text: "阅读这项研究，或其中九个服务器的列表。" }],
+        why: "没有版本的结果容易被理解为针对你正在使用的版本，但实际上可能针对的是更新的版本。",
+        links: [["/research/mcp-registry-versions", "MCP 注册表条目有多新？"], ["/check", "检查 MCP 配置"]],
+      },
+    },
+  },
+  {
     id: "claude-plugin-directory",
     date: "2026-12-17",
     areas: ["safety"],
