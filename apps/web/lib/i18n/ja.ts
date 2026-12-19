@@ -94,7 +94,7 @@ export const ja: Dict = {
     mail: {
       subject: "ウォッチ中のサーバー{n}件に変化があります",
       subjectOne: "ウォッチ中のサーバーに変化があります",
-      lead: "{date}のDuoMの確認結果です。設定を変える必要があるか確認してください。",
+      lead: "{date}の確認結果です。設定を変える必要があるか確認してください。",
       high: "高",
       warn: "注意",
       advisory: "このバージョンに新しいセキュリティ勧告 {ids} が公開されました。",
@@ -957,14 +957,14 @@ export const ja: Dict = {
   mail: {
     verifyTitle: "メールアドレスの確認",
     resetTitle: "パスワードの再設定",
-    resetLead: "DuoM のパスワードを再設定するコードです。",
-    verifyLead: "DuoM でメールアドレスを確認するコードです。",
-    expires: "10 分以内に DuoM の画面に入力してください。",
+    resetLead: "パスワードを再設定するコードです。",
+    verifyLead: "メールアドレスを確認するコードです。",
+    expires: "有効期限は 10 分です。",
     ignore: "心当たりがない場合は、このメールを無視してください。",
     ignoreReset: "心当たりがない場合は、このメールを無視してください。パスワードは変わりません。",
     resetSubject: "DuoM パスワード再設定コード",
     resetBody: "DuoM パスワード再設定コード:\n\n{code}\n\n10分以内に DuoM の画面で入力してください。心当たりがない場合はこのメールを無視してください。パスワードは変わりません。",
-    verifySubject: "DuoM メールアドレス確認コード",
+    verifySubject: "DuoM 認証コード",
     verifyBody: "DuoM でメールアドレスを確認するためのコード:\n\n{code}\n\n10分以内に DuoM の画面で入力してください。心当たりがない場合はこのメールを無視してください。",
   },
 };

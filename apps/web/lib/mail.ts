@@ -43,8 +43,8 @@ const font = "-apple-system,BlinkMacSystemFont,'Segoe UI','Apple SD Gothic Neo',
 const mono = "'SFMono-Regular',Menlo,Consolas,'Courier New',monospace";
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" })[c] ?? c);
 
-// The frame every DuoM email shares, in the plain style of Vercel and Linear mail: white page, the logo small and
-// centered, left-aligned text in one 465px column, hairline rules, a black button, a small grey footer. Tables and inline
+// The frame every DuoM email shares, in the plain style of Vercel mail: white page, left-aligned text in one 465px column,
+// hairline rules, a black button, a small grey footer. No logo in the body: the sender line already says DuoM. Tables and inline
 // styles only: what Gmail, Naver and Outlook render. A hidden preheader gives the inbox a readable preview.
 const LINE = "border:none;border-top:1px solid #eaeaea;margin:26px 0;width:100%";
 const button = (href: string, label: string) =>
@@ -58,15 +58,14 @@ function frame(p: { title: string; preheader: string; body: string; footer: stri
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">${p.preheader}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff"><tr><td align="center" style="padding:40px 20px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:465px;font-family:${font};color:#000000;font-size:14px;line-height:24px">
-<tr><td align="center" style="padding:0 0 32px"><img src="${SITE}/duom-logo-black.png" width="108" height="28" alt="DuoM" style="display:block;border:0"></td></tr>
-<tr><td style="font-size:24px;line-height:32px;font-weight:400;text-align:center;padding:0 0 28px">${p.title}</td></tr>
+<tr><td style="font-size:20px;line-height:28px;font-weight:600;padding:0 0 20px">${p.title}</td></tr>
 <tr><td>${p.body}</td></tr>
-<tr><td><hr style="${LINE}"><p style="margin:0;font-size:12px;line-height:20px;color:#666666">${p.footer}<br><a href="${SITE}" style="color:#666666;text-decoration:none">${SITE.replace(/^https?:\/\//, "")}</a> · MCP servers, skills, stacks and rules, checked before you install</p></td></tr>
+<tr><td><hr style="${LINE}"><p style="margin:0;font-size:12px;line-height:20px;color:#666666">${p.footer}</p></td></tr>
 </table></td></tr></table></body></html>`;
 }
 
-// A code email: what it is for, the code large on a light grey box (a double-click selects exactly the six digits),
-// the expiry, and what to do if it was not you.
+// A code email, as Vercel writes one: what it is for, the code in large bold digits on their own line (a double-click
+// selects exactly the six digits, and Gmail may offer its own "copy code" card), the expiry, and what to do if it was not you.
 export function codeMailHtml(p: { title: string; lead: string; code: string; expires: string; ignore: string; contact: string }) {
   return frame({
     title: p.title,
@@ -74,9 +73,8 @@ export function codeMailHtml(p: { title: string; lead: string; code: string; exp
     footer: contactLine(p.contact),
     body:
       para(p.lead) +
-      `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:8px 0 16px"><tr><td align="center" style="background:#f4f4f4;border-radius:8px;padding:22px 0 22px 12px;font-family:${mono};font-size:32px;line-height:1;font-weight:700;letter-spacing:12px">${p.code}</td></tr></table>` +
-      para(p.expires, "color:#666666") +
-      para(p.ignore, "color:#666666;margin:0"),
+      `<p style="margin:8px 0 24px;font-family:${mono};font-size:28px;line-height:1;font-weight:700;letter-spacing:4px">${p.code}</p>` +
+      para(`${p.expires} ${p.ignore}`, "margin:0"),
   });
 }
 

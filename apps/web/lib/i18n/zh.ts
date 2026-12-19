@@ -94,7 +94,7 @@ export const zh: Dict = {
     mail: {
       subject: "你关注的 {n} 个服务器有变化",
       subjectOne: "你关注的服务器有变化",
-      lead: "这是 DuoM 在 {date} 的检查结果。请看看是否需要修改配置。",
+      lead: "这是 {date} 的检查结果。请看看是否需要修改配置。",
       high: "高",
       warn: "注意",
       advisory: "此版本发布了新的安全公告 {ids}。",
@@ -957,14 +957,14 @@ export const zh: Dict = {
   mail: {
     verifyTitle: "确认你的邮箱",
     resetTitle: "重置密码",
-    resetLead: "这是重置 DuoM 密码的验证码。",
-    verifyLead: "这是在 DuoM 验证邮箱地址的验证码。",
-    expires: "请在 10 分钟内在 DuoM 页面输入。",
+    resetLead: "这是重置密码的验证码。",
+    verifyLead: "这是确认邮箱地址的验证码。",
+    expires: "10 分钟内有效。",
     ignore: "如果不是你本人操作，请忽略此邮件。",
     ignoreReset: "如果不是你本人操作，请忽略此邮件。密码不会改变。",
     resetSubject: "DuoM 密码重置验证码",
     resetBody: "你的 DuoM 密码重置验证码：\n\n{code}\n\n请在 10 分钟内在 DuoM 页面输入。如果不是你本人操作，请忽略此邮件，你的密码不会改变。",
-    verifySubject: "DuoM 邮箱验证码",
+    verifySubject: "DuoM 验证码",
     verifyBody: "用于在 DuoM 确认邮箱地址的验证码：\n\n{code}\n\n请在 10 分钟内在 DuoM 页面输入。如果不是你本人操作，请忽略此邮件。",
   },
 };

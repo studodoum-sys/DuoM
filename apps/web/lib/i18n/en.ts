@@ -94,7 +94,7 @@ export const en = {
     mail: {
       subject: "{n} watched servers changed",
       subjectOne: "A server you watch changed",
-      lead: "DuoM checked your watched servers on {date}. See whether your setup needs a change.",
+      lead: "We checked your watched servers on {date}. See whether your setup needs a change.",
       high: "High",
       warn: "Warning",
       advisory: "New security advisory {ids} was published for this version.",
@@ -931,14 +931,14 @@ export const en = {
   mail: {
     verifyTitle: "Confirm your email",
     resetTitle: "Reset your password",
-    resetLead: "Here is your code to reset your DuoM password.",
-    verifyLead: "Here is your code to confirm your email on DuoM.",
-    expires: "Enter it on DuoM within 10 minutes.",
+    resetLead: "Here is your code to reset your password.",
+    verifyLead: "Here is your code to confirm your email address.",
+    expires: "It expires in 10 minutes.",
     ignore: "If you didn't ask for this, you can ignore this email.",
     ignoreReset: "If you didn't ask for this, you can ignore this email. Your password stays the same.",
     resetSubject: "Your DuoM password reset code",
     resetBody: "Your DuoM password reset code:\n\n{code}\n\nEnter it on the DuoM page within 10 minutes. If you didn't ask for this, ignore this email; your password stays the same.",
-    verifySubject: "Your DuoM email check code",
+    verifySubject: "Your DuoM verification code",
     verifyBody: "Your code to confirm this email address on DuoM:\n\n{code}\n\nEnter it on the DuoM page within 10 minutes. If you didn't ask for this, ignore this email.",
   },
 };

@@ -129,10 +129,10 @@ function create() {
                 const d = mailT(ctx?.request);
                 const t = d.mail;
                 const reset = type === "forget-password";
-                // The code leads the subject, so it shows in the inbox and notification without opening the mail.
+                // The code is in the subject, as Vercel does, so it shows in the inbox and notification without opening the mail.
                 await sendMail(
                   email,
-                  `${otp} · ${reset ? t.resetSubject : t.verifySubject}`,
+                  `${reset ? t.resetSubject : t.verifySubject}: ${otp}`,
                   fmt(reset ? t.resetBody : t.verifyBody, { code: otp }),
                   codeMailHtml({ title: reset ? t.resetTitle : t.verifyTitle, lead: reset ? t.resetLead : t.verifyLead, code: otp, expires: t.expires, ignore: reset ? t.ignoreReset : t.ignore, contact: d.footer.contact }),
                 );

@@ -94,7 +94,7 @@ export const ko: Dict = {
     mail: {
       subject: "지켜보는 서버 {n}개에 변화가 있어요",
       subjectOne: "지켜보는 서버에 변화가 있어요",
-      lead: "{date} DuoM 확인 결과예요. 설정을 바꿔야 하는지 아래에서 확인해 보세요.",
+      lead: "{date} 확인 결과예요. 설정을 바꿔야 하는지 아래에서 확인해 보세요.",
       high: "높음",
       warn: "주의",
       advisory: "이 버전에 새 보안 권고 {ids}가 공개됐어요.",
@@ -957,14 +957,14 @@ export const ko: Dict = {
   mail: {
     verifyTitle: "이메일 주소 확인",
     resetTitle: "비밀번호 재설정",
-    resetLead: "DuoM 비밀번호를 다시 정하는 코드예요.",
-    verifyLead: "DuoM에서 이메일 주소를 확인하는 코드예요.",
-    expires: "10분 안에 DuoM 화면에 입력하세요.",
+    resetLead: "비밀번호를 다시 정하는 코드예요.",
+    verifyLead: "이메일 주소를 확인하는 코드예요.",
+    expires: "10분 동안 쓸 수 있어요.",
     ignore: "내가 요청하지 않았다면 이 메일은 무시하세요.",
     ignoreReset: "내가 요청하지 않았다면 이 메일은 무시하세요. 비밀번호는 바뀌지 않아요.",
     resetSubject: "DuoM 비밀번호 재설정 코드",
     resetBody: "DuoM 비밀번호 재설정 코드예요:\n\n{code}\n\n10분 안에 DuoM 화면에 입력하세요. 내가 요청하지 않았다면 이 메일은 무시하세요. 비밀번호는 바뀌지 않아요.",
-    verifySubject: "DuoM 이메일 확인 코드",
+    verifySubject: "DuoM 인증 코드",
     verifyBody: "DuoM에서 이메일 주소를 확인하는 코드예요:\n\n{code}\n\n10분 안에 DuoM 화면에 입력하세요. 내가 요청하지 않았다면 이 메일은 무시하세요.",
   },
 };
