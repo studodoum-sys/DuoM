@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getServer, httpsOnly, itemMeta, itemPath } from "@/lib/catalog";
+import { AuditCommand } from "@/app/audit-command";
 import { Code } from "@/app/code";
 import { BundleButton } from "@/app/bundle-button";
 import { WatchToggle } from "@/app/watch-button";
@@ -204,6 +205,8 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
           </div>
         </div>
         <Description s={s} t={t} />
+        {/* The question first: a bare command here reads as this server's install command. */}
+        <AuditCommand text={t.item.audit} className="flex max-w-xl flex-col-reverse" />
         {canEdit && (
           <details className="text-[13px]">
             <summary className="w-fit cursor-pointer text-muted hover:text-fg">{t.maker.tools}</summary>

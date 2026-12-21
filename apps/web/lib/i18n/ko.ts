@@ -380,6 +380,7 @@ export const ko: Dict = {
     skipNote: "{client}는 스킬이나 규칙을 넣을 공식 위치가 없어서 이 항목은 건너뛰어요: {list}",
   },
   item: {
+    audit: "이 서버를 이미 쓰고 있나요? 명령 한 줄로 내 컴퓨터에 설정된 MCP 서버를 모두 검사해요. 설정은 바꾸지 않아요.",
     agentDesc: "전체 설명 (에이전트가 읽는 글)",
     repoStars: "저장소 ★ {n}",
     repoStarsTip: "github.com/{repo}의 별 수예요. 이 저장소의 모든 스킬이 같이 써요.",

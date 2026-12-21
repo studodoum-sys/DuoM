@@ -4,6 +4,8 @@ import type { Locale } from "./i18n/config";
 const en = {
   title: "See inside before you install.",
   sub: "DuoM is where you find, check and install add-ons for AI coding tools such as Claude Code and Cursor.",
+  audit: "Already using MCP servers? Check them all with one command. It changes nothing.",
+  paste: "Or paste your config",
   search: "Search",
   placeholder: "Notion, Slack, database…",
   often: "Often searched",
@@ -43,6 +45,8 @@ export type HomeText = typeof en;
 const ko: HomeText = {
   title: "설치하기 전에 속까지 확인하세요.",
   sub: "Claude Code, Cursor 같은 AI 코딩 도구에 붙이는 확장 기능을 찾고, 검사하고, 설치하는 곳이에요.",
+  audit: "이미 쓰는 MCP 서버를 명령 한 줄로 모두 검사해 보세요. 설정은 바꾸지 않아요.",
+  paste: "설치 없이 붙여 넣어 검사하기",
   search: "검색",
   placeholder: "노션, 슬랙, 데이터베이스…",
   often: "자주 찾는 것",
@@ -80,6 +84,8 @@ const ko: HomeText = {
 const ja: HomeText = {
   title: "入れる前に、中身を確認。",
   sub: "Claude Code や Cursor に追加する拡張機能を探し、検査し、インストールできます。",
+  audit: "すでに使っている MCP サーバーを、コマンド 1 行でまとめて検査できます。設定は変更しません。",
+  paste: "設定を貼り付けて検査する",
   search: "検索",
   placeholder: "Notion、Slack、データベース…",
   often: "よく探されるもの",
@@ -117,6 +123,8 @@ const ja: HomeText = {
 const zh: HomeText = {
   title: "安装之前，先看清里面。",
   sub: "在这里为 Claude Code、Cursor 等 AI 编程工具查找、检查并安装扩展。",
+  audit: "用一条命令检查你已经在用的所有 MCP 服务器。不会更改任何配置。",
+  paste: "或粘贴配置来检查",
   search: "搜索",
   placeholder: "Notion、Slack、数据库…",
   often: "常用搜索",

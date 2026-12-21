@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
+import { AUDIT, AuditCommand } from "@/app/audit-command";
 import { CopyButton } from "@/app/code";
 import { SEV } from "@/app/advisory-links";
 import { HomeDemo, InView, RiskField } from "@/app/home-demo";
@@ -19,7 +20,6 @@ import { topicLabel, TOPICS } from "@/lib/topics";
 
 type Kind = (typeof TYPES)[number]["id"];
 const h2 = "font-display text-balance text-[34px] font-semibold leading-[1.12] tracking-[-0.04em] sm:text-[56px]";
-const AUDIT = "npx @duom/cli@1.4 audit";
 
 const OFTEN = TOPICS.filter((x) => ["github", "notion", "slack", "figma", "postgresql"].includes(x.slug));
 
@@ -28,7 +28,7 @@ async function words() {
   return { lang, t, h: HOME[lang] };
 }
 
-// First what DuoM is and a search, then what people use most, then the rest: the order a first-time visitor needs.
+// First what DuoM is, the audit command and a search, then what people use most, then the rest: the order a first-time visitor needs.
 export async function Landing() {
   const { h, t, lang } = await words();
   return (
@@ -39,14 +39,18 @@ export async function Landing() {
             <div className="space-y-3">
               <h1 className="text-balance text-[30px] font-semibold leading-[1.15] tracking-[-0.04em] sm:text-[46px]">{h.title}</h1>
               <p className="max-w-lg text-pretty text-[15px] leading-relaxed text-muted sm:text-[17px]">{h.sub}</p>
+              <AuditCommand text={h.audit} className="pt-2 sm:pt-4">
+                {" "}
+                <Link href="/check" className="text-fg underline decoration-line underline-offset-2 hover:decoration-fg">{h.paste}</Link>
+              </AuditCommand>
             </div>
             <div className="space-y-3">
             <form action={localePath("/", lang)} role="search" className="flex h-14 items-center gap-3 rounded-card border border-line bg-bg pl-5 pr-1.5 transition-colors focus-within:border-fg/50">
               <Icon name="search" size={20} className="shrink-0 text-muted" />
               <input type="search" name="q" required placeholder={h.placeholder} aria-label={t.catalog.searchAria} className="w-full min-w-0 bg-transparent text-[16px] outline-none placeholder:text-muted" />
-              <button className="press btn btn-lg btn-main">{h.search}</button>
+              <button className="press btn btn-lg btn-soft">{h.search}</button>
             </form>
-            <p className="flex flex-wrap gap-x-4 gap-y-1.5 text-[14px]">
+            <p className="hidden flex-wrap gap-x-4 gap-y-1.5 text-[14px] sm:flex">
               <span className="text-muted">{h.often}</span>
               {OFTEN.map((x) => <Link key={x.slug} href={`/topics/${x.slug}`} className="hover:underline">{topicLabel(x, lang)}</Link>)}
             </p>

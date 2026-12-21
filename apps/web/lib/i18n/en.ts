@@ -351,6 +351,7 @@ export const en = {
     skipNote: "{client} has no documented place for skills or rules, so these will be skipped: {list}",
   },
   item: {
+    audit: "Already using this server? One command checks every MCP server set up on your computer. It changes nothing.",
     agentDesc: "Full description (what the agent reads)",
     repoStars: "Repo ★ {n}",
     repoStarsTip: "Stars of github.com/{repo}, shared by every skill in it",

@@ -117,3 +117,36 @@ test("the summary never counts a server nobody looked up as one with nothing fou
   const { text } = report(found, [null, { version: "1.0.0", vulns: [], item: { title: "P", url: "u", version: "1.0.0", signals: [] } }]);
   assert.match(text, /1 with nothing found, 1 that could not be looked up\./);
 });
+
+test("report: what to fix comes before the list, with the exact edit, once for the same server in two tools", () => {
+  const entry = (tool, name, server) => ({ tool, file: `/h/.${tool}/mcp.json`, scope: "user", where: "", name, server, id: identify(server) });
+  const vuln = { command: "uvx", args: ["Zotero_MCP==0.18.1"] };
+  const old = { command: "npx", args: ["-y", "ordewell@0.17.1"] };
+  const listed = (version, signals = []) => ({ title: "T", url: "https://duom.cloud/x", version, signals });
+  const known = { ruleId: "code.known-vuln", severity: "high", message: "m", evidence: "zotero-mcp@0.18.2: GHSA-2" };
+  const clean = { ruleId: "code.newer-release", severity: "info", message: "m", evidence: "zotero-mcp@0.19.0" };
+  const ask = (item) => report([entry("cursor", "zot", vuln)], [{ version: "0.18.1", vulns: ["GHSA-1"], vulnLevel: "high", item }], [], "/h").text;
+
+  const { text } = report(
+    [entry("cursor", "ord", old), entry("cursor", "zot", vuln), entry("codex", "zot", vuln)],
+    [{ version: "0.17.1", vulns: [], item: listed("0.17.11") }, ...[0, 1].map(() => ({ version: "0.18.1", vulns: ["GHSA-1"], vulnLevel: "high", item: listed("0.18.2") }))],
+    [],
+    "/h",
+  );
+  assert.ok(text.indexOf("DO THIS") < text.indexOf("ALL SERVERS"));
+  assert.match(text, /1\. \[high\] zot: .*\n {3}Fix: change Zotero_MCP==0\.18\.1 to Zotero_MCP==0\.18\.2\n/);
+  assert.match(text, /In: {2}cursor {2}~\/\.cursor\/mcp\.json\n {3}In: {2}codex/);
+  assert.match(text, /2\. \[update\] ord: .*\n {3}Fix: change ordewell@0\.17\.1 to ordewell@0\.17\.11\n/);
+  assert.ok(!text.includes("3. ["));
+
+  assert.match(ask(listed("0.18.2", [known, clean])), /to Zotero_MCP==0\.19\.0/, "never to a version that is vulnerable too");
+  assert.doesNotMatch(ask(listed("0.18.2", [known])), /Fix: change/);
+  assert.doesNotMatch(ask(listed("0.9.0")), /Fix: change/, "never to an older version");
+  assert.match(ask(null), /Fix: see the newest version on https:\/\/pypi\.org\/project\/zotero-mcp\//);
+  assert.match(report([entry("cursor", "zot", vuln)], [{ version: "0.18.1", vulns: ["MAL-1"], item: null }]).text, /Fix: remove "zot"/);
+});
+
+test("report: nothing to do says so without calling it safe", () => {
+  const server = { command: "node", args: ["a.js"] };
+  assert.match(report([{ tool: "T", file: "f", where: "", scope: "user", name: "a", server, id: identify(server) }], [null]).text, /Nothing to fix from what could be checked \(not a safety guarantee\)/);
+});

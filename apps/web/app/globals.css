@@ -140,8 +140,8 @@ html, body { overflow-x: clip; }
 .demo-view { bottom: 72px; }
 .demo-view[data-list="true"] { mask-image: linear-gradient(transparent 12px, #000 88px); } /* the four steps sit below */
 @media (min-width: 40rem) { .demo-stage { --row: 116px; --drop: 30px; } }
-@media (min-width: 64rem) { .demo-stage { min-height: 620px; --near: 1.14; } }
-@media (min-width: 64rem) and (max-height: 720px), (min-width: 64rem) and (max-width: 80rem) and (max-height: 800px) { .demo-stage { --row: 84px; --drop: 12px; --near: 1.05; } .demo-checks, .demo-wide, .demo-card > * { zoom: 0.8; } }
+@media (min-width: 64rem) { .demo-stage { min-height: 660px; --near: 1.14; } }
+@media (min-width: 64rem) and (max-height: 720px), (min-width: 64rem) and (max-width: 80rem) and (max-height: 800px) { .demo-stage { --row: 84px; --drop: 12px; --near: 1.05; } .demo-checks, .demo-wide, .demo-card > * { zoom: 0.72; } }
 @media (min-width: 64rem) and (min-height: 860px) { .demo-stage { --row: 138px; --drop: 58px; --near: 1.2; } }
 .demo-scene { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; transition: opacity 450ms; }
 .demo-scene[data-show="true"] { opacity: 1; transition-delay: 200ms; }
