@@ -55,10 +55,10 @@ Claude Code、Cursor、Codex 这样的 AI 编程智能体,装上扩展工具后�
 - **不用安装:** 打开 [duom.cloud/zh](https://duom.cloud/zh) 搜索。
 - **在终端里**,给 Claude Code 装上 Playwright 浏览器工具:
   ```bash
-  npx @duom/cli@1.4 add io.github.microsoft/playwright-mcp --client claude-code
+  npx @duom/cli add io.github.microsoft/playwright-mcp --client claude-code
   ```
 - **已经在用服务器?** 用 `npx @duom/cli audit` 检查 AI 工具中 MCP 服务器的风险信号和已知漏洞,不做任何修改。 不想用终端的话,可在 https://duom.cloud/zh/check 粘贴配置。
-- **改主意了?** 用 `npx @duom/cli@1.4 undo` 撤销刚才的安装。
+- **改主意了?** 用 `npx @duom/cli undo` 撤销刚才的安装。
 
 **网站:** https://duom.cloud/zh · **CLI:** [`@duom/cli`](https://www.npmjs.com/package/@duom/cli) · **文档:** https://duom.cloud/zh/docs
 
@@ -101,8 +101,8 @@ DuoM 检查的内容包括:
 
 ### 一条命令安装
 ```bash
-npx @duom/cli@1.4 add io.github.owner/repo --client cursor
-npx @duom/cli@1.4 undo
+npx @duom/cli add io.github.owner/repo --client cursor
+npx @duom/cli undo
 ```
 CLI 会再次检查风险信号,备份它修改的每个文件,`remove` 只会删除它自己添加的内容。
 
@@ -153,7 +153,7 @@ flowchart LR
 
 **安装一个条目**(MCP 服务器、技能、规则或组合),在项目文件夹中运行:
 ```bash
-npx @duom/cli@1.4 add stack/nextjs-supabase --client claude-code
+npx @duom/cli add stack/nextjs-supabase --client claude-code
 ```
 
 **添加插件**(Claude Code 或 Codex,无需账户或密钥),然后问智能体“这个项目的 MCP 服务器安全吗？”或“帮我找一个 PostgreSQL 的 MCP 服务器”:

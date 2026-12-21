@@ -55,10 +55,10 @@ AI coding agents like Claude Code, Cursor and Codex can do more when you give th
 - **No install:** open [duom.cloud](https://duom.cloud) and search.
 - **In a terminal**, add the Playwright browser tool to Claude Code:
   ```bash
-  npx @duom/cli@1.4 add io.github.microsoft/playwright-mcp --client claude-code
+  npx @duom/cli add io.github.microsoft/playwright-mcp --client claude-code
   ```
 - **Already have servers?** `npx @duom/cli audit` checks the MCP servers in your AI tools for risk signals and known vulnerabilities, without changing anything. To check without a terminal, paste your config at https://duom.cloud/check.
-- **Changed your mind?** `npx @duom/cli@1.4 undo` takes back the last install.
+- **Changed your mind?** `npx @duom/cli undo` takes back the last install.
 
 **Website:** https://duom.cloud · **CLI:** [`@duom/cli`](https://www.npmjs.com/package/@duom/cli) · **Docs:** https://duom.cloud/docs
 
@@ -101,8 +101,8 @@ GitHub stars, npm and PyPI downloads, freshness and a verified domain, with the 
 
 ### One-command install
 ```bash
-npx @duom/cli@1.4 add io.github.owner/repo --client cursor
-npx @duom/cli@1.4 undo
+npx @duom/cli add io.github.owner/repo --client cursor
+npx @duom/cli undo
 ```
 The CLI checks the risk signals again, backs up every file it changes, and `remove` takes out exactly what it added.
 
@@ -153,7 +153,7 @@ flowchart LR
 
 **Install an item** (MCP server, skill, rule or stack) in your project folder:
 ```bash
-npx @duom/cli@1.4 add stack/nextjs-supabase --client claude-code
+npx @duom/cli add stack/nextjs-supabase --client claude-code
 ```
 
 **Add the plugin** (Claude Code or Codex, no account or key), then ask your agent "Are the MCP servers in this project safe?" or "Find an MCP server for PostgreSQL". In Claude, add it from [its page in the plugin directory](https://claude.ai/plugins/id/plugin_01RfcjikMUGDYvRnzXpgYLtY), or run:

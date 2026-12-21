@@ -208,7 +208,7 @@ function Flow({ start, again, entered, below, ...rest }: FlowProps & { again: ()
               </div>
               <div className="space-y-3">
                 <h2 className="text-[15px] font-semibold">{s.installCommand}</h2>
-                <Code wrap text={`npx @duom/cli@1.4 add ${state.name}`} />
+                <Code wrap text={`npx @duom/cli add ${state.name}`} />
               </div>
             </>
           )}

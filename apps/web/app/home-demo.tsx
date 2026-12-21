@@ -15,7 +15,7 @@ const SCENES = [
   [2500, 500, 800, 800, 2200],
   [1000, 900, 650, 650, 3200],
 ];
-const COMMAND = "npx @duom/cli@1.4 add io.github.microsoft/playwright-mcp";
+const COMMAND = "npx @duom/cli add io.github.microsoft/playwright-mcp";
 // `duom audit` on a config with these three entries, 2026-12-16.
 const FOUND = [
   ["linear", "mcp-remote@0.1.15", "high", "⬣"],
@@ -96,7 +96,7 @@ export function HomeDemo({ text: d, findings, rows, pick }: { text: HomeText["de
             <p className="demo-in text-muted" {...show(on(2, 1))}>Will run on your machine: npx -y @playwright/mcp@0.0.86<br />Risk signals: none found</p>
             <p className="demo-in" {...show(on(2, 1))}>Install? [y/N] <span className="demo-in" {...show(on(2, 2))}>y</span></p>
             <p className="demo-in font-semibold" {...show(on(2, 3))}>Added Playwright MCP -&gt; ~/.cursor/mcp.json</p>
-            <p className="demo-in text-muted" {...show(on(2, 4))}>Undo with: npx @duom/cli@1 undo</p>
+            <p className="demo-in text-muted" {...show(on(2, 4))}>Undo with: npx @duom/cli undo</p>
           </div>
         </div>
 

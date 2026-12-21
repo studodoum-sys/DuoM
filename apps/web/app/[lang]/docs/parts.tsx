@@ -7,7 +7,7 @@ import { Code } from "@/app/code";
 
 import { SITE } from "@/lib/site";
 export { SITE };
-export const NPX = "npx @duom/cli@1.4"; // pinned minor: npx may reuse a cached older 1.x otherwise; bump everywhere (grep "@duom/cli@1.") on each CLI minor release
+export const NPX = "npx @duom/cli"; // no version: npx keeps running a saved copy that fits "@1.4", but asks npm for the newest when none is named. The local MCP server below stays pinned.
 
 export type DocsContent = { intro: ReactNode; toc: [string, string][]; body: ReactNode };
 

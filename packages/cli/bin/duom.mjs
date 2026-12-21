@@ -99,7 +99,7 @@ async function add(args) {
     }
   }
   if (failed === steps.length) throw new Error("Nothing was installed.");
-  console.log(`Undo with: npx @duom/cli@1 undo   (or later: npx @duom/cli@1 remove ${names.length > 1 ? "<name>" : names[0]})`);
+  console.log(`Undo with: npx @duom/cli undo   (or later: npx @duom/cli remove ${names.length > 1 ? "<name>" : names[0]})`);
 }
 
 // Windows paths come with either slash and any case.

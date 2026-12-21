@@ -55,10 +55,10 @@ Claude Code, Cursor, Codex 같은 AI 코딩 에이전트는 추가 도구를 넣
 - **설치 없이:** [duom.cloud/ko](https://duom.cloud/ko)에서 검색해 보세요.
 - **터미널에서** Claude Code에 Playwright 브라우저 도구를 넣어 보세요.
   ```bash
-  npx @duom/cli@1.4 add io.github.microsoft/playwright-mcp --client claude-code
+  npx @duom/cli add io.github.microsoft/playwright-mcp --client claude-code
   ```
 - **이미 쓰는 서버가 있다면** `npx @duom/cli audit`로 AI 도구에 있는 MCP 서버의 위험 신호와 알려진 취약점을 확인해요. 아무것도 바꾸지 않아요. 터미널 없이 하려면 https://duom.cloud/ko/check 에 설정을 붙여 넣으세요.
-- **마음이 바뀌면** `npx @duom/cli@1.4 undo`로 방금 한 설치를 되돌려요.
+- **마음이 바뀌면** `npx @duom/cli undo`로 방금 한 설치를 되돌려요.
 
 **웹사이트:** https://duom.cloud/ko · **CLI:** [`@duom/cli`](https://www.npmjs.com/package/@duom/cli) · **문서:** https://duom.cloud/ko/docs
 
@@ -101,8 +101,8 @@ GitHub 별, npm·PyPI 다운로드, 최근 업데이트, 도메인 인증을 합
 
 ### 명령 한 줄 설치
 ```bash
-npx @duom/cli@1.4 add io.github.owner/repo --client cursor
-npx @duom/cli@1.4 undo
+npx @duom/cli add io.github.owner/repo --client cursor
+npx @duom/cli undo
 ```
 CLI는 설치 전에 위험 신호를 다시 확인하고, 바꾸는 파일을 모두 백업하고, `remove`는 자기가 추가한 것만 정확히 지워요.
 
@@ -153,7 +153,7 @@ flowchart LR
 
 **항목 설치하기** (MCP 서버, 스킬, 규칙, 스택). 프로젝트 폴더에서 실행하세요.
 ```bash
-npx @duom/cli@1.4 add stack/nextjs-supabase --client claude-code
+npx @duom/cli add stack/nextjs-supabase --client claude-code
 ```
 
 **플러그인 추가하기** (Claude Code, Codex. 계정과 키가 필요 없어요). 추가한 뒤 에이전트에게 "이 프로젝트의 MCP 서버 안전해?"나 "PostgreSQL용 MCP 서버 찾아 줘"라고 물어보세요.

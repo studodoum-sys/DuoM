@@ -55,10 +55,10 @@ Claude Code、Cursor、Codex などの AI コーディングエージェント�
 - **インストール不要:** [duom.cloud/ja](https://duom.cloud/ja) で検索してみてください。
 - **ターミナルで**、Claude Code に Playwright ブラウザツールを入れてみましょう。
   ```bash
-  npx @duom/cli@1.4 add io.github.microsoft/playwright-mcp --client claude-code
+  npx @duom/cli add io.github.microsoft/playwright-mcp --client claude-code
   ```
 - **既に使っているサーバーがあるなら** `npx @duom/cli audit` で AI ツールにある MCP サーバーのリスクシグナルと既知の脆弱性を確認できます。何も変更しません。 ターミナルを使わない場合は、https://duom.cloud/ja/check に設定を貼り付けてください。
-- **やめたくなったら** `npx @duom/cli@1.4 undo` で直前のインストールを取り消せます。
+- **やめたくなったら** `npx @duom/cli undo` で直前のインストールを取り消せます。
 
 **サイト:** https://duom.cloud/ja · **CLI:** [`@duom/cli`](https://www.npmjs.com/package/@duom/cli) · **ドキュメント:** https://duom.cloud/ja/docs
 
@@ -101,8 +101,8 @@ GitHub スター、npm・PyPI ダウンロード数、更新の新しさ、ド�
 
 ### コマンド 1 行でインストール
 ```bash
-npx @duom/cli@1.4 add io.github.owner/repo --client cursor
-npx @duom/cli@1.4 undo
+npx @duom/cli add io.github.owner/repo --client cursor
+npx @duom/cli undo
 ```
 CLI はリスクシグナルをもう一度確認し、変更するファイルをすべてバックアップします。`remove` は自分が追加したものだけを取り除きます。
 
@@ -153,7 +153,7 @@ flowchart LR
 
 **アイテムをインストール**(MCP サーバー、スキル、ルール、スタック)。プロジェクトフォルダで実行します:
 ```bash
-npx @duom/cli@1.4 add stack/nextjs-supabase --client claude-code
+npx @duom/cli add stack/nextjs-supabase --client claude-code
 ```
 
 **プラグインを追加する**(Claude Code、Codex。アカウントもキーも不要)。追加したら、エージェントに「このプロジェクトの MCP サーバーは安全？」や「PostgreSQL 用の MCP サーバーを探して」と聞いてください:
