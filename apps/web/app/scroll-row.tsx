@@ -16,7 +16,29 @@ export function ScrollRow({ children, prev, next }: { children: ReactNode; prev:
     window.addEventListener("resize", measure);
     return () => window.removeEventListener("resize", measure);
   }, []);
-  const go = (dir: number) => ref.current?.scrollBy({ left: dir * ref.current.clientWidth * 0.8, behavior: "smooth" });
+  // Own animation: the browser's "smooth" is over in a blink. Snapping is off while it moves, or it pulls each frame back.
+  const frame = useRef(0);
+  const go = (dir: number) => {
+    const el = ref.current;
+    if (!el) return;
+    cancelAnimationFrame(frame.current);
+    const from = el.scrollLeft;
+    const to = Math.max(0, Math.min(el.scrollWidth - el.clientWidth, from + dir * el.clientWidth * 0.8));
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      el.scrollLeft = to;
+      return;
+    }
+    el.style.scrollSnapType = "none";
+    const start = performance.now();
+    const step = (now: number) => {
+      const p = Math.min(1, Math.max(0, now - start) / 1100);
+      el.scrollLeft = from + (to - from) * (p < 0.5 ? 4 * p ** 3 : 1 - (2 - 2 * p) ** 3 / 2);
+      if (p < 1) frame.current = requestAnimationFrame(step);
+      else el.style.scrollSnapType = "";
+    };
+    frame.current = requestAnimationFrame(step);
+  };
+  useEffect(() => () => cancelAnimationFrame(frame.current), []);
   const btn = "absolute top-1/2 z-10 hidden size-9 -translate-y-1/2 place-items-center rounded-full border border-line bg-bg text-fg shadow-lg hover:bg-surface sm:grid";
   return (
     <div className="relative">

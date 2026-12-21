@@ -84,7 +84,7 @@ async function Results({ searchParams }: Pick<PageProps<"/[lang]">, "searchParam
   const t = await getT();
   await connection(); // DB rows build Date objects: render at request time
   const params = parseParams(await searchParams);
-  const [{ rows: raw, hasMore }, total, lang, bot] = await Promise.all([listServers(params, 0), countServers(params), getLang(), isBot()]);
+  const [{ rows: raw, hasMore }, total, lang, bot] = await Promise.all([listServers(params, 0, true), countServers(params), getLang(), isBot()]);
   const plain = listHref(params) === "/?type=mcp"; // the plain MCP tab only, not after a search or filter
   const rows = plain ? spreadOwners(await inLang(raw, lang, !bot)) : await inLang(raw, lang, !bot);
   const shelves = listHref(params) === "/?type=skill" ? await skillShelves(lang, !bot) : null; // the plain skills tab only

@@ -10,7 +10,7 @@ export * from "./mcp-config.mjs";
 export function configFiles({ home = homedir(), cwd = process.cwd(), platform = process.platform, env = process.env } = {}) {
   const appData = platform === "win32" ? (env.APPDATA ?? join(home, "AppData", "Roaming")) : platform === "darwin" ? join(home, "Library", "Application Support") : join(home, ".config");
   return [
-    { tool: "Claude Code", file: join(home, ".claude.json"), format: "claude", key: "mcpServers", scope: "user" },
+    { tool: "Claude Code", file: join(env.CLAUDE_CONFIG_DIR || home, ".claude.json"), format: "claude", key: "mcpServers", scope: "user" },
     { tool: "Claude Code", file: join(cwd, ".mcp.json"), format: "json", key: "mcpServers", scope: "project" },
     { tool: "Claude Desktop", file: join(appData, "Claude", "claude_desktop_config.json"), format: "json", key: "mcpServers", scope: "user" },
     { tool: "Cursor", file: join(home, ".cursor", "mcp.json"), format: "json", key: "mcpServers", scope: "user" },
@@ -123,6 +123,17 @@ export function report(found, results, problems = [], home = homedir()) {
     `Summary: ${counts.high} with high risk signals, ${counts.other} with other signals, ${counts.unknown} not in DuoM's catalog, ${counts.clean} with nothing found${counts.unchecked ? `, ${counts.unchecked} that could not be looked up` : ""}.`,
     "",
   );
+  // Not a risk in itself, so it never counts as something to fix: one line for all servers it is true of.
+  const named = (start) => found.flatMap((f, i) => signalsFor(f, results[i]).filter((s) => s.severity === "info" && s.message.startsWith(start)).map((s) => ({ f, s })));
+  const names = (rows, text) => [...new Set(rows.map(text))].join(", ");
+  const loose = named("No version pinned");
+  const keys = named("A key is written");
+  const tips = [];
+  if (loose.length) {
+    const { id } = loose[0].f;
+    tips.push(`No version pinned: ${names(loose, ({ f }) => f.name)}`, `  Write the version you use now, like ${id.key.replace(/^\w+:/, "")}${id.key.startsWith("npm:") ? "@" : "=="}1.2.3, so a new release can't change what runs.`);
+  }
+  if (keys.length) tips.push(`Key in plain text: ${names(keys, ({ f, s }) => `${f.name} (${s.evidence}) in ${short(f.file)}`)}`, "  Move it to an environment variable, or keep this file out of git, backups and screenshots.");
   const list = [...todos.values()].sort((a, b) => a.rank - b.rank);
   if (!list.length) lines.push("Nothing to fix from what could be checked (not a safety guarantee).");
   else lines.push("DO THIS");
@@ -132,15 +143,30 @@ export function report(found, results, problems = [], home = homedir()) {
     for (const p of t.places) lines.push(`   In:  ${p}`);
   });
   if (list.length) lines.push("", "After a change, restart the tool and run this command again.");
+  if (tips.length) lines.push("", "ALSO GOOD TO DO", ...tips);
   lines.push("", "ALL SERVERS", ...detail.slice(1));
   for (const p of problems) lines.push("", `Skipped ${p}`);
   return { text: lines.join("\n"), high: counts.high };
 }
 
+// Colors for a terminal: only the severity, the headings and the fix, so the eye lands on what to do.
+export function paint(text) {
+  const c = (n, s) => `\x1b[${n}m${s}\x1b[0m`;
+  return text
+    .replace(/\[high\]/g, c("1;31", "[high]"))
+    .replace(/\[medium\]/g, c("1;33", "[medium]"))
+    .replace(/\[(low|update)\]/g, (m) => c("1;36", m))
+    .replace(/\[info\].*/g, (m) => c("2", m))
+    .replace(/^(DO THIS|ALSO GOOD TO DO|ALL SERVERS)$/gm, (m) => c("1", m))
+    .replace(/^( {3}Fix: )(.*)$/gm, (m, a, b) => a + c("32", b));
+}
+
 // Finds, asks DuoM once for everything, and returns the report. Sent: lookup keys and pinned versions only.
 export async function audit(api, ctx = {}) {
+  ctx.onStep?.("Reading the configs of your AI tools");
   const { found, problems } = collect(ctx);
   if (!found.length) return { text: ["No MCP servers found in the usual config files of Claude Code, Claude Desktop, Cursor, VS Code, Windsurf, Gemini CLI, LM Studio, Codex or Grok Build.", ...problems.map((p) => `Skipped ${p}`)].join("\n"), high: 0 };
+  ctx.onStep?.(`Checking ${found.length} MCP server${found.length === 1 ? "" : "s"}: ${[...new Set(found.map((f) => f.tool))].join(", ")}`);
   const { results, offline } = await lookup(api, found);
   const out = report(found, results, problems, ctx.home);
   if (offline) out.text += `\n\nCould not reach DuoM (${offline}), so only the local checks ran.`;

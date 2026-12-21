@@ -150,3 +150,17 @@ test("report: nothing to do says so without calling it safe", () => {
   const server = { command: "node", args: ["a.js"] };
   assert.match(report([{ tool: "T", file: "f", where: "", scope: "user", name: "a", server, id: identify(server) }], [null]).text, /Nothing to fix from what could be checked \(not a safety guarantee\)/);
 });
+
+test("report: loose versions and keys in a home file are one tip each, never something to fix; paint only adds color", async () => {
+  const { paint, configFiles } = await import("./audit.mjs");
+  const f = (name, server) => ({ tool: "T", file: "/h/c.json", where: "", scope: "user", name, server, id: identify(server) });
+  const found = [f("a", { command: "uvx", args: ["pkg-a"] }), f("b", { command: "npx", args: ["pkg-b"] }), f("c", { url: "https://x.dev/mcp", headers: { Authorization: "Bearer realvalue123" } })];
+  const { text } = report(found, [{ item: null }, { item: null }, { item: null }], [], "/h");
+  assert.match(text, /Nothing to fix/);
+  assert.match(text, /ALSO GOOD TO DO\nNo version pinned: a, b\n.*pkg-a==1\.2\.3/);
+  assert.match(text, /Key in plain text: c \(Authorization\) in ~\/c\.json/);
+  assert.ok(!text.includes("realvalue"));
+  assert.notEqual(paint(text), text);
+  assert.equal(paint(text).replace(/\x1b\[[\d;]*m/g, ""), text);
+  assert.equal(configFiles({ home: "/h", cwd: "/p", env: { CLAUDE_CONFIG_DIR: "/other" } })[0].file, join("/other", ".claude.json"));
+});

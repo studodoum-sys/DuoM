@@ -13,17 +13,13 @@ const KEY = /^(npm|pypi|oci|url):[\w@./:~+-]{1,300}$/;
 const PINNED = /^\d+\.\d+\.\d+([-+][\w.-]+)?$/;
 const MAX = 50;
 
-// shortcut: no index for this (the catalog database is near its free size limit), so one pass over the MCP rows, ~0.7 s.
-// Fine for an occasional audit; add a package-key column with a GIN index if audits become frequent.
-const arr = (p: string) => sql.raw(`jsonb_array_elements(case when jsonb_typeof(i.server_json->'${p}') = 'array' then i.server_json->'${p}' else '[]' end)`);
-const match = (keys: string[]) => sql`
-  select i.name, i.title, i.version, i.signals, i.signal_level, i.popularity, x.k from items i, lateral (
-    select 'npm:' || lower(p->>'identifier') k from ${arr("packages")} p where p->>'registryType' = 'npm'
-    union all select 'pypi:' || lower(replace(p->>'identifier', '_', '-')) from ${arr("packages")} p where p->>'registryType' = 'pypi'
-    union all select 'oci:' || regexp_replace(regexp_replace(lower(regexp_replace(p->>'identifier', '(:[^/:@]*)?(@sha256:.*)?$', '')), '^(index\\.)?docker\\.io/', ''), '^library/', '')
-      from ${arr("packages")} p where p->>'registryType' = 'oci'
-    union all select 'url:' || lower(regexp_replace(regexp_replace(r->>'url', '^https?://', ''), '[?#].*$|/+$', '')) from ${arr("remotes")} r
-  ) x where i.type = 'mcp' and i.hidden_at is null and i.status = 'active' and x.k in (${sql.join(keys.map((k) => sql`${k}`), sql`, `)})`;
+// mcp_keys() and its index are in drizzle/0027: the same three conditions as the index, or Postgres reads every row (12 s).
+const match = (keys: string[]) => {
+  const wanted = sql`array[${sql.join(keys.map((k) => sql`${k}`), sql`, `)}]::text[]`;
+  return sql`
+  select i.name, i.title, i.version, i.signals, i.signal_level, i.popularity, x.k from items i, unnest(mcp_keys(i.server_json)) x(k)
+  where i.type = 'mcp' and i.hidden_at is null and i.status = 'active' and mcp_keys(i.server_json) && ${wanted} and x.k = any(${wanted})`;
+};
 
 type Row = { name: string; title: string; version: string; signals: Signal[]; signal_level: string | null; popularity: number; k: string };
 

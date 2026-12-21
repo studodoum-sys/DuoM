@@ -132,7 +132,9 @@ async function cardsOf(db: Db, names: string[]) {
   return names.flatMap((n) => found.get(n) ?? []);
 }
 
-export async function listServers(p: ListParams, page: number) {
+// spread: the skills tab shows every maker's most popular skill, then every maker's second, and so on. One repo holds the
+// top 15 places by popularity, so the plain order was one face repeated. The API keeps the plain order.
+export async function listServers(p: ListParams, page: number, spread = false) {
   "use cache";
   cacheTag(CATALOG_TAG);
   cacheLife("days"); // jobs call revalidateCatalog() when the data changes, so a long life only saves database wake-ups
@@ -141,7 +143,7 @@ export async function listServers(p: ListParams, page: number) {
     .select({ name: items.name })
     .from(items)
     .where(where(p))
-    .orderBy(...order(p))
+    .orderBy(...(spread && p.type === "skill" && !p.q && p.sort === "popular" ? [sql`row_number() over (partition by lower(${items.ownerName}) order by ${sql.join(ORDER.popular, sql`, `)})`] : []), ...order(p))
     .limit(PAGE_SIZE + 1)
     .offset(page * PAGE_SIZE);
   return { rows: await cardsOf(db, names.slice(0, PAGE_SIZE).map((r) => r.name)), hasMore: names.length > PAGE_SIZE };

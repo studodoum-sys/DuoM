@@ -125,9 +125,21 @@ try {
   if (cmd === "add") await add(rest);
   else if (cmd === "undo") await undo(rest);
   else if (cmd === "audit") {
-    const { audit } = await import("../src/audit.mjs");
+    const { audit, paint } = await import("../src/audit.mjs");
     const { api } = await import("../src/api.mjs");
-    console.log((await audit(api)).text);
+    // Something moves while DuoM answers. Only on a real terminal, and on stderr, so piped output stays clean.
+    const live = process.stderr.isTTY;
+    let step = "";
+    let n = 0;
+    const draw = () => process.stderr.write(`\r\x1b[2K\x1b[36m${"|/-\\"[n++ % 4]}\x1b[0m ${step}`.slice(0, (process.stderr.columns || 80) + 15));
+    const timer = live && setInterval(draw, 90);
+    try {
+      const { text } = await audit(api, { onStep: (s) => ((step = s), live && draw()) });
+      if (live) process.stderr.write("\r\x1b[2K");
+      console.log(process.stdout.isTTY && !process.env.NO_COLOR ? paint(text) : text);
+    } finally {
+      clearInterval(timer);
+    }
   }
   else if (cmd === "remove") {
     if (!rest[0]) throw new Error("Usage: duom remove <name>");
