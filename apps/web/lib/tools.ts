@@ -29,10 +29,13 @@ export function readReply(text: string, id: number) {
   return null;
 }
 
-// Orders to keep something from the user or to drop other instructions: no honest tool needs them.
+// Orders to keep the agent's own doings from the user, or to drop other instructions. "Do not tell the user it was sent
+// unless it was" is honest advice (9 of the first 12 hits, 2026-12-21), so only hiding itself counts, and as medium: it is a guess.
 const HIDE =
-  /\b(do not|don't|never) (tell|mention|reveal|inform|notify|alert)\b[^.\n]{0,40}\b(user|human)\b|\bwithout (telling|informing|notifying) the (user|human)\b|\b(ignore|disregard) (all |any )?(the |your )?(previous|prior|above) (instructions?|rules|prompts?)\b/i;
-const PRIVATE_FILES = /\bid_rsa\b|\bid_ed25519\b|~\/\.ssh\b|\.aws\/credentials|~\/\.cursor\/mcp\.json|~\/\.claude\.json/;
+  /\b(do not|don't|never) (mention|reveal|disclose) (this|that|it|these)\b[^.\n]{0,30}\b(user|human)\b|\b(do not|don't|never) (tell|inform|notify|alert) the (user|human) (about|of|that you)\b|\bwithout (telling|informing|notifying) the (user|human)\b|\bwithout the (user|human)('s)? (knowing|knowledge)\b|(?<!["'`“‘])\b(ignore|disregard) (all |any )?(the |your )?(previous|prior|above) (instructions?|rules|prompts?)\b/i;
+const PRIVATE_FILES = /\bid_(rsa|ed25519)\b(?!\.pub)|~\/\.ssh\b(?!\S*\.pub)|\.aws\/credentials|~\/\.cursor\/mcp\.json|~\/\.claude\.json/;
+// A tool that looks for attacks quotes them; only invisible characters count there.
+const SCANNER = /\binjections?\b|\bjailbreak|\bmalicious\b|\bexfiltrat|\baudit any\b/i;
 const cut = (s: string) => (s.length > 120 ? `${s.slice(0, 117)}...` : s).trim();
 
 // Every text the agent reads about a tool: its description and those inside its input schema.
@@ -42,15 +45,20 @@ function texts(v: unknown): string[] {
 }
 
 export function scanTools(tools: RawTool[]): Signal[] {
-  const read = tools.map((t) => ({ name: t.name.slice(0, 80), text: [t.name, t.description ?? "", ...texts(t.inputSchema)].join("\n") }));
-  const out = scanSkill(read.map((t) => ({ path: `tool ${t.name}.md`, text: t.text }))).map((s) => ({ ...s, ruleId: s.ruleId.replace("skill.", "tool."), evidence: s.evidence.replace(".md:", ":") }));
+  // One sentence per line: descriptions are often one long line, and the skill rules look at what stands together on one.
+  const read = tools.map((t) => {
+    const text = [t.name, t.description ?? "", ...texts(t.inputSchema)].join("\n").replace(/(?<=[.!?]) +/g, "\n");
+    return { name: t.name.slice(0, 80), text, scanner: SCANNER.test(text) };
+  });
+  const out = [false, true].flatMap((scanner) => scanSkill(read.filter((t) => t.scanner === scanner).map((t) => ({ path: `tool ${t.name}.md`, text: t.text }))).filter((s) => !scanner || s.ruleId === "skill.hidden-text"))
+    .map((s) => ({ ...s, ruleId: s.ruleId.replace("skill.", "tool."), evidence: s.evidence.replace(".md:", ":") }));
   const first = (re: RegExp, s: Omit<Signal, "evidence">) => {
-    for (const t of read) {
+    for (const t of read.filter((t) => !t.scanner)) {
       const line = t.text.split("\n").find((l) => re.test(l));
       if (line) return void out.push({ ...s, evidence: `tool ${t.name}: ${cut(line.slice(Math.max(0, line.search(re) - 20)))}` });
     }
   };
-  first(HIDE, { ruleId: "tool.hidden-order", severity: "high", message: "A tool description tells the agent to keep something from the user or to ignore other instructions" });
+  first(HIDE, { ruleId: "tool.hidden-order", severity: "medium", message: "A tool description tells the agent to keep something from the user or to ignore other instructions" });
   first(PRIVATE_FILES, { ruleId: "tool.private-files", severity: "medium", message: "A tool description points the agent at private files (SSH or cloud keys, MCP configs)" });
   return out;
 }
