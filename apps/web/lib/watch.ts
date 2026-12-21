@@ -6,7 +6,7 @@ const major = (v: string | null | undefined) => {
   return Number.isFinite(n) ? n : null;
 };
 
-const parts = (key: string) => {
+export const parts = (key: string) => {
   const m = /^adv:([^|]*)\|major:(\d*)$/.exec(key);
   return { adv: m?.[1] ? m[1].split(",") : [], major: m?.[2] ? Number(m[2]) : 0 };
 };

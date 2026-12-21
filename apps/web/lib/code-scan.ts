@@ -12,6 +12,7 @@ import { z } from "zod";
 import { signalSummary } from "./derive.ts";
 import type { ServerJson } from "./install-config.ts";
 import { scanMetadata, type Signal } from "./signals.ts";
+import { fetchTools, openRemote } from "./tools.ts";
 import { type Dep, type DepVuln, depKey, depSignals, fixedOnlyInNewerMajor, resolveDeps } from "./deps.ts";
 
 export type CodeFile = { path: string; text: string };
@@ -423,12 +424,44 @@ export async function refreshCodeSignals(db: Db, limit = 300, only?: string) {
   return { processed: rows.length, flagged, remaining };
 }
 
-// signals = registry metadata + code checks of the same version. Sync rewrites signals from metadata alone, so it calls
+// The tools of the most popular remote servers, each asked again a week later. Call until `remaining` is 0.
+// shortcut: the top 3,000 only, about 10 MB in a database with a 500 MB limit; raise it when there is room.
+export async function refreshTools(db: Db, limit = 300) {
+  const top = db.select({ name: items.name, serverJson: items.serverJson, popularity: items.popularity, hasList: sql<boolean>`coalesce(${items.tools} ? 'list', false)`.as("has_list"), toolsCheckedAt: items.toolsCheckedAt }).from(items)
+    .where(and(eq(items.type, "mcp"), eq(items.status, "active"), items.listed, isNull(items.hiddenAt), sql`${items.kinds} && array['remote']::text[]`))
+    .orderBy(desc(items.popularity), items.name).limit(3000).as("top");
+  const due = sql`(${top.toolsCheckedAt} is null or ${top.toolsCheckedAt} < now() - interval '7 days')`;
+  const rows = await db.select().from(top).where(due).orderBy(desc(top.popularity)).limit(limit);
+  const out = { read: 0, login: 0, failed: 0, flagged: 0 };
+  const changed: string[] = [];
+  // One request at a time per host: some makers run hundreds of servers on one.
+  const hosts = [...Map.groupBy(rows, (r) => new URL(openRemote(r.serverJson) ?? "https://none").hostname).values()];
+  await Promise.all(Array.from({ length: 10 }, async () => {
+    for (let mine = hosts.shift(); mine; mine = hosts.shift())
+      for (const r of mine) {
+        const url = openRemote(r.serverJson);
+        const a = url ? await fetchTools(url) : ({ tools: null, why: "login" } as const);
+        out[a.tools ? "read" : a.why]++;
+        if (a.tools?.signals.length) out.flagged++;
+        // No answer today: the list read before stays.
+        const keep = !a.tools && a.why === "failed" && r.hasList;
+        await db.update(items).set({ toolsCheckedAt: new Date(), ...(!keep && { tools: a.tools ?? { why: a.why } }) }).where(eq(items.name, r.name));
+        if (!keep && (a.tools || r.hasList)) changed.push(r.name);
+      }
+  }));
+  if (changed.length) await mergeCodeSignals(db, changed);
+  const [{ remaining }] = await db.select({ remaining: sql<number>`count(*)::int` }).from(top).where(due);
+  return { ...out, remaining };
+}
+
+// signals = registry metadata + code checks of the same version + what its tool descriptions say. Sync rewrites signals from metadata alone, so it calls
 // this afterwards; a new version drops the old code signals until the next code run checks it.
 export async function mergeCodeSignals(db: Db, ids?: string[]) {
-  const rows = await db.select({ name: items.name, serverJson: items.serverJson, version: items.version, codeSignals: items.codeSignals, codeCheckedVersion: items.codeCheckedVersion })
-    .from(items).where(and(eq(items.type, "mcp"), ids ? inArray(items.name, ids) : sql`jsonb_array_length(coalesce(${items.codeSignals}, '[]'::jsonb)) > 0 and not ${items.signals} @> ${items.codeSignals}`));
-  const writes = rows.flatMap((r) => (r.serverJson ? [{ name: r.name, signals: [...scanMetadata(r.serverJson as ServerJson), ...liveCodeSignals(r)] }] : []));
+  const rows = await db.select({ name: items.name, serverJson: items.serverJson, version: items.version, codeSignals: items.codeSignals, codeCheckedVersion: items.codeCheckedVersion, toolSignals: sql<Signal[] | null>`${items.tools}->'signals'` })
+    .from(items).where(and(eq(items.type, "mcp"), ids ? inArray(items.name, ids) : or(
+      sql`jsonb_array_length(coalesce(${items.codeSignals}, '[]'::jsonb)) > 0 and not ${items.signals} @> ${items.codeSignals}`,
+      sql`jsonb_array_length(coalesce(${items.tools}->'signals', '[]'::jsonb)) > 0 and not ${items.signals} @> (${items.tools}->'signals')`)));
+  const writes = rows.flatMap((r) => (r.serverJson ? [{ name: r.name, signals: [...scanMetadata(r.serverJson as ServerJson), ...liveCodeSignals(r), ...((openRemote(r.serverJson) && r.toolSignals) || [])] }] : []));
   await writeSignals(db, "signals", writes);
 }
 

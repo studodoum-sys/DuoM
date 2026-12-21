@@ -195,6 +195,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
             [code("duom.client"), "브라우저 저장소", "설치할 도구 기억", "직접 지울 때까지"],
             [code("duom.bundle"), "브라우저 저장소", "함께 설치하려고 담은 항목 기억", "직접 지울 때까지"],
             [code("duom.hint.bundle"), "브라우저 저장소", "담기 안내를 이미 봤는지 기억", "직접 지울 때까지"],
+            [code("duom.notices-seen"), "브라우저 저장소", "알림을 마지막으로 연 시각 기억", "직접 지울 때까지"],
             [code("duom.code.*"), "브라우저 저장소 (탭)", "확인 코드를 보낸 시각 기억. 이름에 입력한 이메일이 들어가요", "탭을 닫을 때까지"],
           ]}
         />
@@ -395,6 +396,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
             [code("duom.client"), "Browser storage", "Remembers the tool you install into", "Until you clear it"],
             [code("duom.bundle"), "Browser storage", "Remembers items you picked to install together", "Until you clear it"],
             [code("duom.hint.bundle"), "Browser storage", "Remembers that you saw the hint about picking items", "Until you clear it"],
+            [code("duom.notices-seen"), "Browser storage", "Remembers when you last opened your notifications", "Until you clear it"],
             [code("duom.code.*"), "Browser storage (tab)", "Remembers when a code was sent. Its name includes the email you typed", "Until you close the tab"],
           ]}
         />

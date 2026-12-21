@@ -9,6 +9,7 @@ import { Code } from "@/app/code";
 import { BundleButton } from "@/app/bundle-button";
 import { WatchToggle } from "@/app/watch-button";
 import { watchEnabled, watchedNames } from "@/app/watch-actions";
+import { openRemote } from "@/lib/tools";
 import { installedPackage } from "@/lib/watch";
 import { SITE } from "@/lib/site";
 import { installOptions } from "@/lib/install-config";
@@ -18,6 +19,7 @@ import { ago, dateLong, num } from "@/lib/format";
 import { fmt } from "@/lib/i18n/config";
 import { getLang, getT } from "@/lib/i18n/server";
 import { docInLang, inLang } from "@/lib/translate-page";
+import { ToolList } from "@/app/tool-list";
 import { TranslatedDoc } from "@/app/translated-doc";
 import { Description } from "@/app/description";
 import { Official } from "@/app/official";
@@ -96,6 +98,15 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
     [t.item.checkVulns, remoteOnly ? t.item.checkRemote : !hasPkg ? t.item.checkNoPkg : (checked ?? (daily ? t.item.checkDaily : t.item.checkPending))],
     [t.item.checkCode, remoteOnly ? t.item.checkRemote : !checked ? t.item.checkPending : s.codeRead ? checked : t.item.checkUnread],
   ];
+  // Remote servers only: what it tells the agent about its tools.
+  const tools = s.tools && "list" in s.tools && openRemote(json) ? s.tools : null;
+  if (json.remotes?.length)
+    checks.push([
+      t.item.checkTools,
+      tools && s.toolsCheckedAt ? fmt(t.item.toolsDone, { n: tools.total, date: dateLong(s.toolsCheckedAt, lang) })
+        : !openRemote(json) || (s.tools && "why" in s.tools && s.tools.why === "login") ? t.item.toolsLogin
+        : s.tools ? t.item.toolsFailed : t.item.checkPending,
+    ]);
   const parts = popularityParts({ stars: s.stars, downloads: s.scoredDownloads ?? s.weeklyDownloads, updatedAt: s.registryUpdatedAt, domainVerified: domainVerified(s.name) });
 
   // Same shape as the details: a heading over a hairline, label and value in two columns. On phones it sits right under the signals.
@@ -257,6 +268,7 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
             {checksBlock}
             {makerNote}
           </div>
+          {tools && tools.total > 0 && <ToolList tools={tools} />}
           <h2 className="pt-10 text-[20px] font-semibold">{t.item.about}</h2>
           {readme && base ? (
             <TranslatedDoc

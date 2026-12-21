@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { useI18n } from "./i18n";
 import { ThemePicker } from "./theme";
+import { useMenu } from "./use-menu";
 import { Icon as MIcon } from "@/app/material-icon";
 
 export function Avatar({ name, image, size = 32 }: { name: string; image?: string | null; size?: number }) {
@@ -25,22 +25,9 @@ const Icon = ({ name }: { name: keyof typeof ICONS }) => <MIcon name={ICONS[name
 
 // The account button in the header: the user's picture, opening a menu with settings, keys, theme and sign out.
 export function ProfileMenu({ name, email, image, admin, maker = false }: { name: string; email: string; image?: string | null; admin: boolean; maker?: boolean }) {
-  const [open, setOpen] = useState(false);
-  const box = useRef<HTMLDivElement>(null);
+  const { open, setOpen, box } = useMenu();
   const router = useRouter();
   const { t } = useI18n();
-
-  useEffect(() => {
-    if (!open) return;
-    const away = (e: PointerEvent) => !box.current?.contains(e.target as Node) && setOpen(false);
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    document.addEventListener("pointerdown", away);
-    document.addEventListener("keydown", esc);
-    return () => {
-      document.removeEventListener("pointerdown", away);
-      document.removeEventListener("keydown", esc);
-    };
-  }, [open]);
 
   const row = "press flex items-center gap-2.5 rounded-lg px-3 py-2 text-[14px]";
   const item = `${row} text-muted hover:bg-surface hover:text-fg`;

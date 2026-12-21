@@ -9,7 +9,9 @@ export type SkillFile = { path: string; text: string };
 const cp = (...c: number[]) => String.fromCodePoint(...c);
 const HIDDEN_HIGH = new RegExp(`[${cp(0x202a)}-${cp(0x202e)}${cp(0x2066)}-${cp(0x2069)}${cp(0xe0000)}-${cp(0xe007f)}]`, "u");
 // Zero-width characters can split words so a reviewer misses them (ZWJ is left out: emoji use it).
-const HIDDEN_ZW = new RegExp(`[${cp(0x200b, 0x200c, 0xfeff)}${cp(0x2060)}-${cp(0x2064)}]`, "u");
+// Persian, Urdu and Indic spelling needs ZWNJ after a letter, so there it is ordinary text.
+const JOINED = ["Arabic", "Devanagari", "Bengali", "Gujarati", "Kannada", "Malayalam", "Tamil", "Telugu"].map((s) => `\\p{Script=${s}}`).join("");
+const HIDDEN_ZW = new RegExp(`[${cp(0x200b, 0xfeff)}${cp(0x2060)}-${cp(0x2064)}]|(?<![${JOINED}])${cp(0x200c)}`, "u");
 const BOM = new RegExp(`^${cp(0xfeff)}`);
 const COMMENT = /<!--([\s\S]*?)-->/g;
 // Words aimed at the model rather than at a reader of the source.

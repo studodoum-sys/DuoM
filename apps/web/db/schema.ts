@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import { boolean, customType, index, integer, jsonb, pgTable, primaryKey, real, serial, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 import type { ServerJson } from "../lib/install-config";
 import type { Signal } from "../lib/signals";
+import type { ToolList } from "../lib/tools";
 
 // Everything in the catalog, one row per item, split by type. Registration, owner check, reviews and risk checks
 // work the same for every type; a new type only adds how it is filled in (lib/content/*) and how it installs.
@@ -61,6 +62,9 @@ export const items = pgTable(
     deps: jsonb().$type<{ system: "npm" | "pypi"; name: string; version: string }[]>(),
     depsVersion: text(),
     depsCheckedAt: timestamp({ withTimezone: true }),
+    // Remote servers: the tools it offers without a login (lib/tools.ts), or why they could not be read.
+    tools: jsonb().$type<ToolList | { why: "login" | "failed" }>(),
+    toolsCheckedAt: timestamp({ withTimezone: true }),
     codeRead: boolean(), // the last code check could read the package code; false: remote-only excluded, Docker, a binary or a failed download
     // Popularity (lib/popularity.ts)
     stars: integer(),

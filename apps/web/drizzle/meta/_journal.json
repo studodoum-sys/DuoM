@@ -197,6 +197,13 @@
       "when": 1797845474847,
       "tag": "0027_mcp_keys_index",
       "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1797851424065,
+      "tag": "0028_remote_tools",
+      "breakpoints": true
     }
   ]
 }

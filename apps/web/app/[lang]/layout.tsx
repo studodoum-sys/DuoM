@@ -10,10 +10,12 @@ import { getSession } from "@/lib/auth";
 import { hasLocale, LOCALES } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n";
 import { getT } from "@/lib/i18n/server";
+import { noticeEvents } from "@/lib/notices";
 import { isAdmin, isMaker } from "@/lib/permissions";
 import { SignInLink } from "@/app/auth-buttons";
 import { I18nProvider, LanguageSelect } from "@/app/i18n";
 import { NavTabs } from "@/app/nav-tabs";
+import { NoticeBell } from "@/app/notice-bell";
 import { ProfileMenu } from "@/app/profile-menu";
 import { BundleTray } from "@/app/bundle-tray";
 import { BundleHint } from "@/app/bundle-hint";
@@ -181,5 +183,11 @@ async function Account() {
       </div>
     );
   const u = session.user;
-  return <ProfileMenu name={u.name} email={u.email} image={u.image} admin={isAdmin(u)} maker={isMaker(u)} />;
+  const times = await noticeEvents(u.id).then((es) => es.map((e) => e.at.getTime()), () => []); // the header must not fail over a dot
+  return (
+    <div className="flex items-center gap-2">
+      <NoticeBell times={times} />
+      <ProfileMenu name={u.name} email={u.email} image={u.image} admin={isAdmin(u)} maker={isMaker(u)} />
+    </div>
+  );
 }

@@ -104,6 +104,8 @@ jobs:
           case "$(date +%u)" in 1|4) heavy=1;; *) heavy=$([ "$HEAVY" = "true" ] && echo 1 || true);; esac
           [ -z "$heavy" ] || node_modules/.bin/tsx scripts/job.ts code 30
           # Known vulnerabilities of every listed npm and PyPI version, every day (the site says so). No downloads, a few minutes.
+          # What remote servers tell the agent about their tools (a week's turn of the most popular ones).
+          node_modules/.bin/tsx scripts/job.ts tools 3 || echo "::warning::tools failed"
           # Direct dependencies from deps.dev (a week's turn of the catalog, plus new versions), then OSV for them and the servers.
           node_modules/.bin/tsx scripts/job.ts deps || echo "::warning::deps failed"
           node_modules/.bin/tsx scripts/job.ts vulns
