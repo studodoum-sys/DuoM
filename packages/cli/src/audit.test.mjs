@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { collect, identify, localSignals, parseTomlServers, report, serversIn, stripJsonc } from "./audit.mjs";
+import { collect, columns, configFiles, identify, localSignals, looks, parseTomlServers, report, serversIn, stripJsonc } from "./audit.mjs";
 
 test("identify: npx, uvx, docker, remote, mcp-remote, Windows cmd /c, local scripts", () => {
   assert.deepEqual(identify({ command: "npx", args: ["-y", "@playwright/mcp@0.0.40"] }), { key: "npm:@playwright/mcp", version: "0.0.40", runs: "npx -y @playwright/mcp@0.0.40" });
@@ -53,8 +53,7 @@ test("collect: reads the files that exist, reports unreadable ones, reads a file
   assert.equal(problems.length, 1);
 });
 
-test("report: OSV answer for the version run replaces the catalog's version signals; offline is not 'not found'", async () => {
-  const { report } = await import("./audit.mjs");
+test("report: OSV answer for the version run replaces the catalog's version signals; offline is not 'not found'", () => {
   const f = (name, server, scope = "user") => ({ tool: "Cursor", file: "/h/.cursor/mcp.json", scope, where: "", name, server, id: identify(server) });
   const found = [f("zot", { command: "uvx", args: ["zotero-mcp==0.18.1"] }), f("pw", { command: "npx", args: ["@playwright/mcp@1.0.0"] }), f("odd", { command: "npx", args: ["nobody-knows@1.0.0"] }), f("gone", { command: "npx", args: ["x@1.0.0"] })];
   const known = { ruleId: "code.known-vuln", severity: "high", message: "This version has known security vulnerabilities", evidence: "zotero-mcp@0.18.0: OLD" };
@@ -64,13 +63,15 @@ test("report: OSV answer for the version run replaces the catalog's version sign
     { key: "npm:nobody-knows", version: "1.0.0", vulns: [], item: null },
     null,
   ];
-  const { text, high } = report(found, results);
+  const { text, high } = report(found, results, { all: true });
   assert.equal(high, 1);
-  assert.match(text, /\[high\] The version you run has known security vulnerabilities \(0\.18\.1: MAL-1\)/);
+  assert.match(text, /\n4 MCP servers: 1 to fix, 1 with no problems found, 2 not fully checked\. Nothing was changed\.\n/);
+  assert.match(text, /\|-- zot 1 problem\n\| {3}\* Malware: Version 0\.18\.1 was made to do harm\.\n\| {5}Fix: Remove "zot" now/);
   assert.ok(!text.includes("OLD"), "the catalog's signal is about another version");
-  assert.match(text, /DuoM checked 0\.18\.0, you run 0\.18\.1/);
-  assert.equal((text.match(/Not found in DuoM's catalog/g) ?? []).length, 1, "only the server DuoM said it does not know");
-  assert.match(text, /Summary: 1 with high risk signals, 0 with other signals, 1 not in DuoM.s catalog, 1 with nothing found, 1 that could not be looked up/);
+  assert.match(text, /DuoM checked 0\.18\.0, you use 0\.18\.1/);
+  assert.match(text, /-- pw {2}no problems found\n/);
+  assert.match(text, /-- odd {2}partly checked: no known security problems in 1\.0\.0\n/);
+  assert.match(text, /-- gone {2}not checked: DuoM did not answer\n/);
 });
 
 test("printed command lines hide key values", async () => {
@@ -112,68 +113,84 @@ test("mcp-remote: the address is looked up, and its own version is checked too",
   assert.match(sig[0].message, /mcp-remote, which connects to this server/);
 });
 
-test("the summary never counts a server nobody looked up as one with nothing found", () => {
-  const found = [{ command: "node", args: ["a.js"] }, { command: "npx", args: ["pkg@1.0.0"] }].map((server, i) => ({ tool: "T", file: "f", where: "", scope: "user", name: `s${i}`, server, id: identify(server) }));
-  const { text } = report(found, [null, { version: "1.0.0", vulns: [], item: { title: "P", url: "u", version: "1.0.0", signals: [] } }]);
-  assert.match(text, /1 with nothing found, 1 that could not be looked up\./);
+test("a server nobody looked up never reads as a good result", () => {
+  const f = (name, server) => ({ tool: "T", file: "/h/c.json", where: "", scope: "user", name, server, id: identify(server) });
+  const mine = f("mine", { command: "node", args: ["a.js"] });
+  const good = f("good", { command: "npx", args: ["g@1.0.0"] });
+  const answer = { version: "1.0.0", vulns: [], item: { title: "G", url: "u", version: "1.0.0", signals: [] } };
+  assert.match(report([mine], [null]).text, /\n1 MCP server: 1 not fully checked\. /);
+  const both = report([mine, good], [null, answer]).text;
+  assert.match(both, /\n2 MCP servers: 1 with no problems found, 1 not fully checked\. /);
+  assert.match(both, /not a promise that it is safe/);
+  const off = report([good], [null], { offline: "fetch failed" }).text;
+  assert.match(off, /could not be reached \(fetch failed\), so this check is not complete/);
+  assert.ok(!off.toLowerCase().includes("no problems"));
 });
 
-test("report: what to fix comes before the list, with the exact edit, once for the same server in two tools", () => {
+test("report: the exact edit for each problem, told once for the same server in two files, and the count last", () => {
   const entry = (tool, name, server) => ({ tool, file: `/h/.${tool}/mcp.json`, scope: "user", where: "", name, server, id: identify(server) });
   const vuln = { command: "uvx", args: ["Zotero_MCP==0.18.1"] };
   const old = { command: "npx", args: ["-y", "ordewell@0.17.1"] };
   const listed = (version, signals = []) => ({ title: "T", url: "https://duom.cloud/x", version, signals });
   const known = { ruleId: "code.known-vuln", severity: "high", message: "m", evidence: "zotero-mcp@0.18.2: GHSA-2" };
   const clean = { ruleId: "code.newer-release", severity: "info", message: "m", evidence: "zotero-mcp@0.19.0" };
-  const ask = (item) => report([entry("cursor", "zot", vuln)], [{ version: "0.18.1", vulns: ["GHSA-1"], vulnLevel: "high", item }], [], "/h").text;
+  const ask = (item, vulns = ["GHSA-1"], vulnLevel = "high") => report([entry("cursor", "zot", vuln)], [{ version: "0.18.1", vulns, vulnLevel, item }], { home: "/h" }).text;
 
   const { text } = report(
     [entry("cursor", "ord", old), entry("cursor", "zot", vuln), entry("codex", "zot", vuln)],
     [{ version: "0.17.1", vulns: [], item: listed("0.17.11") }, ...[0, 1].map(() => ({ version: "0.18.1", vulns: ["GHSA-1"], vulnLevel: "high", item: listed("0.18.2") }))],
-    [],
-    "/h",
+    { home: "/h" },
   );
-  assert.ok(text.indexOf("DO THIS") < text.indexOf("ALL SERVERS"));
-  assert.match(text, /1\. \[high\] zot: .*\n {3}Fix: change Zotero_MCP==0\.18\.1 to Zotero_MCP==0\.18\.2\n/);
-  assert.match(text, /In: {2}cursor {2}~\/\.cursor\/mcp\.json\n {3}In: {2}codex/);
-  assert.match(text, /2\. \[update\] ord: .*\n {3}Fix: change ordewell@0\.17\.1 to ordewell@0\.17\.11\n/);
-  assert.ok(!text.includes("3. ["));
+  assert.match(text, /\* Checking ~\/\.cursor\/mcp\.json found 2 MCP servers in cursor\n\|\n\|-- ord 1 update\n/);
+  assert.match(text, /Fix: Change ordewell@0\.17\.1 to ordewell@0\.17\.11\n/);
+  assert.match(text, /\n`-- zot 1 problem\n {4}\* Known security problem: .*\n {6}Fix: Change Zotero_MCP==0\.18\.1 to Zotero_MCP==0\.18\.2\n/);
+  assert.match(text, /\n`-- zot 1 problem, the same as in ~\/\.cursor\/mcp\.json\n/);
+  assert.equal(text.split("Zotero_MCP==0.18.2").length, 2);
+  assert.match(text, /\n3 MCP servers: 2 to fix, 1 to update\. /);
+  assert.ok(!text.includes("no problems found"));
 
   assert.match(ask(listed("0.18.2", [known, clean])), /to Zotero_MCP==0\.19\.0/, "never to a version that is vulnerable too");
-  assert.doesNotMatch(ask(listed("0.18.2", [known])), /Fix: change/);
-  assert.doesNotMatch(ask(listed("0.9.0")), /Fix: change/, "never to an older version");
-  assert.match(ask(null), /Fix: see the newest version on https:\/\/pypi\.org\/project\/zotero-mcp\//);
-  assert.match(report([entry("cursor", "zot", vuln)], [{ version: "0.18.1", vulns: ["MAL-1"], item: null }]).text, /Fix: remove "zot"/);
+  assert.match(ask(listed("0.18.2", [known])), /Fix: Change Zotero_MCP==0\.18\.1 to the newest version\n +Newest: https:\/\/pypi\.org\/project\/zotero-mcp\/\n/);
+  assert.doesNotMatch(ask(listed("0.9.0")), /to Zotero_MCP==0\.9/, "never to an older version");
+  assert.match(ask(null, ["GHSA-1"], "low"), /1 to look at/, "a known problem always counts");
+  assert.match(ask(null, ["GHSA-1", "MAL-1"]), /Remove "zot" now[^]*vulnerability\/MAL-1/);
 });
 
-test("report: nothing to do says so without calling it safe", () => {
-  const server = { command: "node", args: ["a.js"] };
-  assert.match(report([{ tool: "T", file: "f", where: "", scope: "user", name: "a", server, id: identify(server) }], [null]).text, /Nothing to fix from what could be checked \(not a safety guarantee\)/);
+test("report: every problem DuoM sent is told in plain words, a rule it does not know in DuoM's own; low ones are not problems", () => {
+  const server = { command: "npx", args: ["g@1.0.0"] };
+  const f = { tool: "T", file: "/h/c.json", where: "", scope: "user", name: "g", server, id: identify(server) };
+  const s = (ruleId, severity) => ({ ruleId, severity, message: `Message of ${ruleId}`, evidence: "e" });
+  const ask = (...signals) => report([f], [{ version: "1.0.0", vulns: [], item: { title: "G", url: "https://duom.cloud/g", version: "1.0.0", signals } }], { home: "/h" }).text;
+  assert.match(ask(s("code.obfuscated", "medium"), s("new.rule", "high")), /g 2 problems\n {4}\* Message of new\.rule\n[^]*\* Scrambled code: [^]*Read more: https:\/\/duom\.cloud\/g\n/);
+  assert.match(ask(s("code.install-script", "low")), /g {2}no big problems, runs a script while installing\n/);
 });
 
-test("report: loose versions and keys in a home file are one tip each, never something to fix; paint only adds color", async () => {
-  const { paint, configFiles } = await import("./audit.mjs");
+test("report: loose versions and keys in a home file are tips, never something to fix; color only adds color", () => {
   const f = (name, server) => ({ tool: "T", file: "/h/c.json", where: "", scope: "user", name, server, id: identify(server) });
-  const found = [f("a", { command: "uvx", args: ["pkg-a"] }), f("b", { command: "npx", args: ["pkg-b"] }), f("c", { url: "https://x.dev/mcp", headers: { Authorization: "Bearer realvalue123" } })];
-  const { text } = report(found, [{ item: null }, { item: null }, { item: null }], [], "/h");
-  assert.match(text, /Nothing to fix/);
-  assert.match(text, /ALSO GOOD TO DO\nNo version pinned: a, b\n.*pkg-a==1\.2\.3/);
-  assert.match(text, /Key in plain text: c \(Authorization\) in ~\/c\.json/);
+  const found = [f("a", { command: "uvx", args: ["pkg-a"] }), f("b", { command: "npx", args: ["pkg-b"] }), f("c\x1b[2J", { url: "https://x.dev/mcp", headers: { Authorization: "Bearer realvalue123" } })];
+  const results = [{ item: null }, { item: null }, { item: null }];
+  const { text } = report(found, results, { home: "/h" });
+  assert.ok(!text.includes("problem"));
+  assert.match(text, /-- b {2}not checked: not in DuoM's list, no version set\n/);
+  assert.match(text, /list, key in plain text \(Authorization\)\n/);
+  assert.match(text, /like pkg-a==1\.2\.3\n/);
   assert.ok(!text.includes("realvalue"));
-  assert.notEqual(paint(text), text);
-  assert.equal(paint(text).replace(/\x1b\[[\d;]*m/g, ""), text);
-  assert.equal(configFiles({ home: "/h", cwd: "/p", env: { CLAUDE_CONFIG_DIR: "/other" } })[0].file, join("/other", ".claude.json"));
+  assert.ok(!text.includes("\x1b"), "a name can't redraw the terminal");
+  const colored = report(found, results, { home: "/h", color: true }).text;
+  assert.notEqual(colored, text);
+  assert.equal(colored.replace(/\x1b\[[\d;]*m/g, ""), text);
 });
 
-test("report, short form: one line per outcome, a server is in one place only, and 'not in DuoM' never reads as checked", () => {
-  const f = (name, server) => ({ tool: "T", file: "/h/c.json", where: "", scope: "user", name, server, id: identify(server) });
-  const item = (signals = []) => ({ title: "T", url: "u", version: "1.0.0", signals });
-  const found = [f("good", { command: "npx", args: ["g@1.0.0"] }), f("minor", { command: "npx", args: ["m@1.0.0"] }), f("unlisted", { command: "uvx", args: ["u==2.6.7"] }), f("mine", { command: "node", args: ["a.js"] }), f("mine", { command: "node", args: ["a.js"] }), f("bad", { command: "npx", args: ["b@1.0.0"] })];
-  const results = [{ vulns: [], item: item() }, { vulns: [], item: item([{ ruleId: "x", severity: "low", message: "m", evidence: "e" }]) }, { version: "2.6.7", vulns: [], item: null }, null, null, { version: "1.0.0", vulns: ["GHSA-1"], vulnLevel: "high", item: null }];
-  const { text } = report(found, results, [], "/h", false);
-  assert.match(text, /OTHER SERVERS\nnothing found +good\nminor signals +minor\nnot in DuoM +unlisted \(no known vulnerabilities in 2\.6\.7\)\nnot checked +mine\n/);
-  assert.equal((text.match(/\bbad\b/g) ?? []).length, 1);
-  assert.ok(!text.includes("ALL SERVERS") && !text.includes("Summary:"));
-  const full = report(found, results, [], "/h").text;
-  assert.match(full, /No known vulnerabilities in 2\.6\.7\. Nothing else was checked\./);
+test("report: every line fits the terminal except one with something to copy whole", () => {
+  const server = { command: "npx", args: ["-y", "mcp-remote@0.1.15", "https://mcp.example.com/mcp"] };
+  const found = [{ tool: "Cursor", file: "/h/.cursor/mcp.json", where: "", scope: "user", name: "리니어", server, id: identify(server), viaAnswer: { version: "0.1.15", vulns: ["GHSA-6xpm-ggf7-wc3p"] } }];
+  for (const width of [50, 80, 200])
+    for (const l of report(found, [{ item: null }], { home: "/h", tty: true, all: true, width }).text.split("\n")) assert.ok(columns(l) < Math.min(width, 100) || l.includes("https:"), `${width}: ${l}`);
+});
+
+test("looks: colors and lines for a terminal, plain ASCII for piped output", () => {
+  assert.deepEqual(looks({}, {}), { tty: false, color: false, width: undefined });
+  assert.deepEqual(looks({ isTTY: true, columns: 100 }, {}), { tty: true, color: true, width: 100 });
+  assert.equal(looks({ isTTY: true }, { NO_COLOR: "1" }).color, false);
+  assert.equal(join("/other", ".claude.json"), configFiles({ home: "/h", cwd: "/p", env: { CLAUDE_CONFIG_DIR: "/other" } })[0].file);
 });

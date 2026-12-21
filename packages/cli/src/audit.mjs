@@ -3,6 +3,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { RULES } from "./audit-rules.mjs";
 import { identify, lookup, serversIn, signalsFor } from "./mcp-config.mjs";
 export * from "./mcp-config.mjs";
 
@@ -62,125 +63,166 @@ function betterVersion(f, item) {
   return compareVersions(f.id.version, to) === -1 ? to : null;
 }
 
-// What to do about one server: {rank, problem, fix: [lines]}, or null when there is nothing to do now.
-function todo(f, r, sig) {
-  const s = sig.find((x) => x.severity === "high" || x.severity === "medium") ?? (r?.vulns?.length ? sig.find((x) => x.severity === "low") : undefined);
+const NPM = "https://www.npmjs.com/package/";
+const OSV = "https://osv.dev/vulnerability/";
+const KNOWN = ["Known security problem", "Attackers can read how to use it."];
+
+// What is wrong with one server, worst first: [{level, title, why, notes: [[label, text]]}]. Low and info signals are not in it.
+function findings(f, r, sig) {
   const to = betterVersion(f, r?.item);
   const pkg = f.id.key?.replace(/^\w+:/, "");
   // As written in the file ("Zotero_MCP==0.18.1"), so it can be found with a search.
-  const from = to && ((f.server.args ?? []).map(String).find((a) => a.endsWith(`@${f.id.version}`) || a.endsWith(`==${f.id.version}`)) ?? f.id.version);
-  const change = to && `change ${from} to ${from.slice(0, -f.id.version.length)}${to}`;
-  if (!s) return change ? { rank: 3, level: "update", problem: `You run ${f.id.version}. DuoM lists ${to}.`, fix: [change] } : null;
-  const more = sig.filter((x) => x !== s && x.severity !== "info").length;
-  const fix = [];
-  if (r?.vulns?.length && s.message.startsWith("The version you run")) {
-    const id = r.vulns[0];
-    if (r.vulns.some((v) => v.startsWith("MAL-"))) fix.push(`remove "${f.name}": this version is reported as malware`);
-    else fix.push(change || (f.id.key.startsWith("npm:") ? `see the newest version with: npm view ${pkg} version` : `see the newest version on https://pypi.org/project/${pkg}/`));
-    fix.push(`what it is: https://osv.dev/vulnerability/${id}`);
-  } else if (s.message.startsWith("mcp-remote,")) fix.push("change mcp-remote to a newer version, see it with: npm view mcp-remote version");
-  else if (s.message.startsWith("A key is written")) fix.push(`move ${s.evidence} to an environment variable; if this file was ever shared, make a new key`);
-  else fix.push(`read why before you keep using it: ${r?.item?.url ?? ""}`);
-  return { rank: { high: 0, medium: 1, low: 2 }[s.severity], level: s.severity, problem: `${s.message}${s.evidence ? ` (${s.evidence})` : ""}${more ? `, and ${more} more` : ""}`, fix };
+  const from = f.id.version && ((f.server.args ?? []).map(String).find((a) => a.endsWith(`@${f.id.version}`) || a.endsWith(`==${f.id.version}`)) ?? f.id.version);
+  const change = to && ["Fix", `Change ${from} to ${from.slice(0, -f.id.version.length)}${to}`];
+  const out = [];
+  for (const s of sig) {
+    const level = s.severity === "high" ? "high" : "medium";
+    const add = ([title, why], ...notes) => out.push({ level, title, why, notes: notes.filter(([, text]) => text) });
+    if (s.ruleId === "local.vuln") {
+      const bad = r.vulns.find((v) => v.startsWith("MAL-"));
+      const more = ["Read more", OSV + (bad ?? r.vulns[0])];
+      if (bad) add(["Malware", `Version ${r.version} was made to do harm.`], ["Fix", `Remove "${f.name}" now. If it ever ran, replace the passwords and keys it could reach.`], more);
+      else if (change) add(KNOWN, change, more);
+      else add(KNOWN, ["Fix", `Change ${from} to the newest version`], ["Newest", f.id.key.startsWith("npm:") ? NPM + pkg : `https://pypi.org/project/${pkg}/`], more);
+    } else if (s.severity !== "high" && s.severity !== "medium") continue;
+    else if (s.ruleId === "local.remote-vuln") add([KNOWN[0], `mcp-remote, which connects to this server, can be attacked.`], ["Fix", `Change mcp-remote@${f.viaAnswer.version} to the newest version`], ["Newest", `${NPM}mcp-remote`], ["Read more", OSV + f.viaAnswer.vulns[0]]);
+    else if (s.ruleId === "local.key") add(["Secret key in a project file", "If this file gets to GitHub, others can use your key."], ["Fix", `Move ${s.evidence} to an environment variable. If you shared the file, replace the key.`]);
+    else add(RULES[s.ruleId] ?? [s.message, ""], ["Fix", "Read the page before you use it again. If you don't trust who made it, remove it."], ["Read more", r?.item?.url]);
+  }
+  if (change && !r?.vulns?.length) out.push({ level: "update", title: "Update available", why: `You use ${f.id.version}, DuoM lists ${to}.`, notes: [change] });
+  return out;
 }
 
-// The report, as lines of text: what to fix and how first, then the other servers. results: the DuoM answer for each found server
-// (same order); null when DuoM was not asked or did not answer, {item: null} when it answered that it does not know the server.
-// all: every server with its command, page and notes; otherwise one line per outcome.
-export function report(found, results, problems = [], home = homedir(), all = true) {
+// accent is the pale yellow of the moving mark in bin/duom.mjs. Everything else is one of the terminal's own colors, so it can
+// be read on a light background too.
+export const COLOR = { high: "1;31", medium: "1;33", update: "1;36", ok: "1;32", bold: "1", dim: "2", accent: "38;5;229" };
+
+// How to print here. Colors and lines are for a person at a terminal; piped output is plain ASCII.
+export const looks = (out = process.stdout, env = process.env) => ({ tty: !!out.isTTY, color: !!out.isTTY && !env.NO_COLOR, width: out.isTTY ? out.columns : undefined });
+
+// Columns a text takes: Korean, Chinese and Japanese letters (in names and paths) two each.
+export const columns = (s) => [...s].reduce((n, c) => n + (/[\u1100-\u115f\u2e80-\ua4cf\uac00-\ud7a3\uf900-\ufaff\ufe30-\ufe6f\uff00-\uff60\uffe0-\uffe6]/.test(c) ? 2 : 1), 0);
+
+const plural = (n, one) => `${n} ${one}${n === 1 ? "" : "s"}`;
+
+// The report, as text: a tree for each config file, every problem under the server that has it, and the count last.
+// results: the DuoM answer for each found server (same order); null when DuoM was not asked or did not answer, {item: null} when
+// it does not know the server. all: the command, page and notes of every server as well.
+export function report(found, results, { problems = [], home = homedir(), all = false, offline = null, version = "", tty = false, color = false, width } = {}) {
+  const [dot, branch, end, side] = tty ? ["●", "├── ", "└── ", "│   "] : ["*", "|-- ", "`-- ", "|   "];
+  const max = width ? Math.max(40, Math.min(width, 100)) - 1 : Infinity; // piped text is not cut into lines
+  const paint = (style, s) => (color && style && s ? `\x1b[${COLOR[style]}m${s}\x1b[0m` : s);
   const lines = [];
-  const files = [...new Set(found.map((f) => f.file))];
+  // One paragraph of [text, style] parts. first and rest are the [text, style] parts before its first and its next lines.
+  // Breaks at spaces only, so a path, an address or a package name stays in one piece and can be copied.
+  const put = (first, rest, ...parts) => {
+    let line = [...first];
+    let used = columns(first.map(([s]) => s).join(""));
+    const flush = () => lines.push(line.map(([s, style], i) => paint(style, i === line.length - 1 ? s.trimEnd() : s)).join(""));
+    const indent = columns(rest.map(([s]) => s).join(""));
+    let empty = true;
+    for (const [text, style] of parts)
+      // Names come from config files and answers from a server: a control character in them could redraw the terminal.
+      for (const word of String(text).replace(/\p{Cc}/gu, " ").split(/(?<= )(?! )/)) {
+        // One too long for any line stays where it is: the terminal wraps it.
+        if (!empty && used + columns(word.trimEnd()) > max && columns(word.trimEnd()) <= max - indent) {
+          flush();
+          line = [...rest];
+          used = indent;
+        }
+        if (line.length && line.at(-1)[1] === style) line[line.length - 1] = [line.at(-1)[0] + word, style];
+        else line.push([word, style]);
+        used += columns(word);
+        empty = false;
+      }
+    flush();
+  };
+  const say = (...parts) => put([], [], ...parts);
   const short = (file) => (/^[\\/]/.test(file.slice(home.length)) && file.startsWith(home) ? `~${file.slice(home.length)}` : file);
-  const placeOf = (f) => `${f.tool}  ${short(f.file)}${f.where ? `  (project ${f.where})` : ""}`;
-  const counts = { high: 0, other: 0, unknown: 0, unchecked: 0, clean: 0 };
-  const todos = new Map(); // the same server with the same problem in several tools is one thing to do
-  const detail = [];
-  const groups = { "nothing found": new Set(), "minor signals": new Set(), "not in DuoM": new Set(), "not checked": new Set() };
-  found.forEach((f, i) => {
-    if (i === 0 || placeOf(found[i - 1]) !== placeOf(f)) detail.push("", placeOf(f));
+  const placeOf = (f) => `${short(f.file)}${f.where ? ` for ${f.where}` : ""}`;
+
+  const seen = new Map(); // the same server with the same problem in another file is told in full once
+  const rows = found.map((f, i) => {
     const r = results[i];
     const sig = signalsFor(f, r);
-    const t = todo(f, r, sig);
-    if (t) {
-      const k = JSON.stringify([f.name, t]);
-      if (!todos.has(k)) todos.set(k, { ...t, name: f.name, places: new Set() });
-      todos.get(k).places.add(placeOf(f));
-    }
-    detail.push(`  ${f.name}  ${f.id.runs}`);
-    if (r?.item) detail.push(`    ${r.item.title}  ${r.item.url}${f.id.version && f.id.version !== r.item.version ? `  (DuoM checked ${r.item.version}, you run ${f.id.version})` : ""}`);
-    else if (f.id.key && r) detail.push("    Not found in DuoM's catalog (servers on the official MCP registry).");
-    else if (f.id.key) detail.push("    Not looked up in DuoM (it could not be reached): local checks only.");
-    // Only OSV knew this one, and only for a pinned npm or PyPI version.
-    const onlyVulns = r && !r.item && r.vulns && f.id.version && !r.vulns.length ? `no known vulnerabilities in ${f.id.version}` : "";
-    // The line above already shows what it runs.
-    for (const s of sig.slice(0, 6)) detail.push(`    [${s.severity}] ${s.message}${s.evidence && s.evidence !== f.id.runs ? ` (${s.evidence})` : ""}`);
-    if (sig.length > 6) detail.push(`    ... ${sig.length - 6} more${r?.item ? ` on ${r.item.url}` : ""}`);
-    if (onlyVulns) detail.push(`    N${onlyVulns.slice(1)}. Nothing else was checked.`);
-    else if (!sig.length && r?.item) detail.push("    No risk signals found (not a safety guarantee).");
-    if (!t) groups[!r ? "not checked" : !r.item ? "not in DuoM" : sig.some((s) => s.severity !== "info") ? "minor signals" : "nothing found"].add(onlyVulns ? `${f.name} (${onlyVulns})` : f.name);
-    if (sig.some((s) => s.severity === "high")) counts.high++;
-    else if (sig.some((s) => s.severity !== "info")) counts.other++;
-    else if (f.id.key && r && !r.item) counts.unknown++;
-    else if (!r) counts.unchecked++; // nothing to look up (a local program, a private address) or DuoM did not answer
-    else counts.clean++;
+    const bad = findings(f, r, sig);
+    const has = (id) => sig.find((s) => s.ruleId === id && s.severity === "info");
+    const low = sig.find((s) => s.severity === "low");
+    // "Not checked" is never shown as a good result.
+    const why = f.id.privateUrl ? "its address may hold a personal key" : !f.id.key ? "not a public package" : !r ? "DuoM did not answer" : !r.item ? "not in DuoM's list" : "";
+    const state = !why
+      ? low ? `no big problems, ${(RULES[low.ruleId]?.[0] ?? low.message).toLowerCase()}` : "no problems found"
+      : r?.vulns && f.id.version ? `partly checked: no known security problems in ${f.id.version}` : `not checked: ${why}`;
+    const key = bad.length ? JSON.stringify([f.name, bad]) : "";
+    const same = seen.get(key);
+    if (key && !same) seen.set(key, placeOf(f));
+    return { f, r, sig, bad, same, level: bad[0]?.level ?? (why ? "unknown" : "ok"), words: [state, ...(has("local.unpinned") ? ["no version set"] : []), ...(has("local.key") ? [`key in plain text (${has("local.key").evidence})`] : [])].join(", "), loose: has("local.unpinned"), key: has("local.key") };
   });
-  lines.push(
-    `DuoM audit: ${found.length} MCP server${found.length === 1 ? "" : "s"} in ${files.length} config file${files.length === 1 ? "" : "s"}. Nothing was changed.`,
-    ...(all ? [`Summary: ${counts.high} with high risk signals, ${counts.other} with other signals, ${counts.unknown} not in DuoM's catalog, ${counts.clean} with nothing found${counts.unchecked ? `, ${counts.unchecked} that could not be looked up` : ""}.`] : []),
-    "",
-  );
-  // Not a risk in itself, so it never counts as something to fix: one line for all servers it is true of.
-  const named = (start) => found.flatMap((f, i) => signalsFor(f, results[i]).filter((s) => s.severity === "info" && s.message.startsWith(start)).map((s) => ({ f, s })));
-  const names = (rows, text) => [...new Set(rows.map(text))].join(", ");
-  const loose = named("No version pinned");
-  const keys = named("A key is written");
-  const tips = [];
-  if (loose.length) {
-    const { id } = loose[0].f;
-    tips.push(`No version pinned: ${names(loose, ({ f }) => f.name)}`, `  Write the version you use now, like ${id.key.replace(/^\w+:/, "")}${id.key.startsWith("npm:") ? "@" : "=="}1.2.3, so a new release can't change what runs.`);
-  }
-  if (keys.length) tips.push(`Key in plain text: ${names(keys, ({ f, s }) => `${f.name} (${s.evidence}) in ${short(f.file)}`)}`, "  Move it to an environment variable, or keep this file out of git, backups and screenshots.");
-  const list = [...todos.values()].sort((a, b) => a.rank - b.rank);
-  if (!list.length) lines.push("Nothing to fix from what could be checked (not a safety guarantee).");
-  else lines.push("DO THIS");
-  list.forEach((t, i) => {
-    lines.push(...(i ? [""] : []), `${i + 1}. [${t.level}] ${t.name}: ${t.problem}`);
-    t.fix.forEach((x, j) => lines.push(`   ${j ? "    " : "Fix:"} ${x}`));
-    for (const p of t.places) lines.push(`   In:  ${p}`);
-  });
-  if (list.length) lines.push("", "After a change, restart the tool and run this command again.");
-  if (tips.length) lines.push("", "ALSO GOOD TO DO", ...tips);
-  const rest = Object.entries(groups).filter(([, names]) => names.size);
-  if (all) lines.push("", "ALL SERVERS", ...detail.slice(1));
-  else {
-    if (rest.length) lines.push("", list.length ? "OTHER SERVERS" : "YOUR SERVERS", ...rest.map(([label, names]) => `${label.padEnd(15)}${[...names].join(", ")}`));
-    lines.push("", "Every server with its details: add --all to the command.");
-  }
-  for (const p of problems) lines.push("", `Skipped ${p}`);
-  return { text: lines.join("\n"), high: counts.high };
-}
 
-// Colors for a terminal: only the severity, the headings and the fix, so the eye lands on what to do.
-export function paint(text) {
-  const c = (n, s) => `\x1b[${n}m${s}\x1b[0m`;
-  return text
-    .replace(/\[high\]/g, c("1;31", "[high]"))
-    .replace(/\[medium\]/g, c("1;33", "[medium]"))
-    .replace(/\[(low|update)\]/g, (m) => c("1;36", m))
-    .replace(/\[info\].*/g, (m) => c("2", m))
-    .replace(/^(DO THIS|ALSO GOOD TO DO|(?:ALL|OTHER|YOUR) SERVERS)$/gm, (m) => c("1", m))
-    .replace(/^( {3}Fix: )(.*)$/gm, (m, a, b) => a + c("32", b));
+  lines.push("");
+  say([`DuoM Audit${version ? ` v${version}` : ""}`, "bold"], ["  checks the add-ons (MCP servers) of your AI tools", "dim"]);
+  rows.forEach((x, i) => {
+    const { f, r, sig, bad, same, level } = x;
+    const heading = (y) => y && `${y.f.tool} ${placeOf(y.f)}`;
+    const starts = heading(rows[i - 1]) !== heading(x);
+    const last = heading(rows[i + 1]) !== heading(x);
+    const open = (y) => all || (y.bad.length && !y.same); // a server with lines of its own under it gets room around it
+    if (starts) {
+      lines.push("");
+      put([[`${dot} `]], [["  "]], ["Checking "], [placeOf(f), "bold"], [` found ${plural(rows.filter((y) => heading(y) === heading(x)).length, "MCP server")} in ${f.tool}`, "dim"]);
+    }
+    if (starts || open(x) || open(rows[i - 1])) lines.push(paint("dim", side.trimEnd()));
+    const under = [last ? "    " : side, "dim"];
+    const updates = bad.filter((b) => b.level === "update").length;
+    const counts = [...(bad.length - updates ? [plural(bad.length - updates, "problem")] : []), ...(updates ? [plural(updates, "update")] : [])].join(", ");
+    put([[last ? end : branch, "dim"]], [under, ["  "]], [f.name, level === "unknown" ? "bold" : level], ...(bad.length ? [[` ${counts}`], ...(same ? [[`, the same as in ${same}`, "dim"]] : [])] : [[`  ${x.words}`, "dim"]]));
+    const note = (label, text) => put([under, ["  "]], [under, ["  "]], [`${label}: `, "dim"], [text]);
+    if (!same)
+      for (const b of bad) {
+        put([under, [`${dot} `, b.level]], [under, ["  "]], [b.title, b.level], [b.why ? `: ${b.why}` : ""]);
+        for (const [label, text] of b.notes) note(label, text);
+      }
+    if (!all) return;
+    note("Runs", f.id.runs);
+    if (r?.item) note("Page", r.item.url);
+    if (r?.item?.version && f.id.version && f.id.version !== r.item.version) note("Versions", `DuoM checked ${r.item.version}, you use ${f.id.version}`);
+    for (const s of sig.filter((s) => s.ruleId === "local.vuln" || !s.ruleId.startsWith("local."))) note(`Signal (${s.severity})`, `${s.message}${s.evidence && s.evidence !== f.id.runs ? ` (${s.evidence})` : ""}`);
+  });
+  for (const p of problems) lines.push(""), put([[`${dot} `, "medium"]], [["  "]], [`Could not read ${p}`]);
+
+  const count = (level) => rows.filter((x) => x.level === level).length;
+  const parts = [["high", "to fix"], ["medium", "to look at"], ["update", "to update"], ["ok", "with no problems found"], ["unknown", "not fully checked"]].filter(([l]) => count(l));
+  lines.push("");
+  say([`${plural(found.length, "MCP server")}: `, "bold"], ...parts.flatMap(([l, words], i) => [[`${count(l)} ${words}`, l === "unknown" ? "bold" : l], [i < parts.length - 1 ? ", " : ". "]]), ["Nothing was changed.", "dim"]);
+  if (offline) say([`DuoM could not be reached (${offline}), so this check is not complete. Try again in a moment.`, "medium"]);
+
+  if (seen.size) {
+    lines.push("");
+    say(["To fix it with your AI tool, paste this into it:", "bold"]);
+    say(["Run npx @duom/cli audit and help me fix what it finds. Ask me before each change."]);
+  }
+
+  lines.push("");
+  const loose = rows.find((x) => x.loose)?.f.id.key;
+  const hint = (text) => say([text, "dim"]);
+  if (loose) hint(`No version set: a new release can start running without you noticing. Write the version you use after the name, like ${loose.replace(/^\w+:/, "")}${loose.startsWith("npm:") ? "@" : "=="}1.2.3`);
+  if (rows.some((x) => x.key)) hint("Key in plain text: don't share that file, back it up in public or show it on screen.");
+  if (count("unknown")) hint("Not checked: not a sign of danger. Don't remember adding it? Find out what it is, or remove it.");
+  if (count("ok")) hint("No problems found: not a promise that it is safe.");
+  lines.push("");
+  if (!all) hint("Use npx @duom/cli audit --all to see every detail.");
+  hint("Sent to DuoM: package names, versions and server addresses. Never keys, file paths or settings.");
+  lines.push("");
+  return { text: lines.join("\n"), high: rows.filter((x) => x.sig.some((s) => s.severity === "high")).length };
 }
 
 // Finds, asks DuoM once for everything, and returns the report. Sent: lookup keys and pinned versions only.
+// ctx: where to look (collect), how to print (report) and onStep.
 export async function audit(api, ctx = {}) {
-  ctx.onStep?.("Reading the configs of your AI tools");
+  ctx.onStep?.("Reading the settings of your AI tools");
   const { found, problems } = collect(ctx);
-  if (!found.length) return { text: ["No MCP servers found in the usual config files of Claude Code, Claude Desktop, Cursor, VS Code, Windsurf, Gemini CLI, LM Studio, Codex or Grok Build.", ...problems.map((p) => `Skipped ${p}`)].join("\n"), high: 0 };
-  ctx.onStep?.(`Checking ${found.length} MCP server${found.length === 1 ? "" : "s"}: ${[...new Set(found.map((f) => f.tool))].join(", ")}`);
+  if (!found.length) return { text: ["", "No MCP servers found on this computer, so there is nothing to check.", "Looked in Claude Code, Claude Desktop, Cursor, VS Code, Windsurf, Gemini CLI, LM Studio, Codex and Grok Build.", ...problems.map((p) => `Could not read ${p}`), ""].join("\n"), high: 0 };
+  ctx.onStep?.(`Checking ${plural(found.length, "MCP server")}`);
   const { results, offline } = await lookup(api, found);
-  const out = report(found, results, problems, ctx.home, !!ctx.all);
-  if (offline) out.text += `\n\nCould not reach DuoM (${offline}), so only the local checks ran.`;
-  out.text += "\n\nSent to DuoM to look these up: package names, pinned versions and server addresses (no keys, paths or settings).";
-  return out;
+  return report(found, results, { ...ctx, problems, offline });
 }

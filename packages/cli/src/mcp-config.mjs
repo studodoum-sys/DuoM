@@ -152,10 +152,10 @@ export function localSignals(server, id, scope) {
   if (url && /[?&][^=]*(key|token|secret|auth)[^=]*=[^&]{8,}/i.test(url)) literal.push("a key in the address");
   // A project file usually goes into git with the code, so a key in it is likely to be shared.
   if (literal.length)
-    out.push({ severity: scope === "project" ? "medium" : "info", message: `A key is written in plain text in this ${scope === "project" ? "project file (often committed to git)" : "file"}`, evidence: literal.join(", ") });
-  if (id.key && /^(npm|pypi):/.test(id.key) && !id.version) out.push({ severity: "info", message: "No version pinned: it runs whatever release is newest each time it starts", evidence: id.runs });
-  if (id.privateUrl) out.push({ severity: "info", message: "The address looks like it holds a personal token, so it was not sent to DuoM or shown in full", evidence: id.runs });
-  if (id.local) out.push({ severity: "info", message: "Runs a program or script from this computer, which DuoM cannot look up", evidence: id.runs });
+    out.push({ ruleId: "local.key", severity: scope === "project" ? "medium" : "info", message: `A key is written in plain text in this ${scope === "project" ? "project file (often committed to git)" : "file"}`, evidence: literal.join(", ") });
+  if (id.key && /^(npm|pypi):/.test(id.key) && !id.version) out.push({ ruleId: "local.unpinned", severity: "info", message: "No version pinned: it runs whatever release is newest each time it starts", evidence: id.runs });
+  if (id.privateUrl) out.push({ ruleId: "local.private-url", severity: "info", message: "The address looks like it holds a personal token, so it was not sent to DuoM or shown in full", evidence: id.runs });
+  if (id.local) out.push({ ruleId: "local.program", severity: "info", message: "Runs a program or script from this computer, which DuoM cannot look up", evidence: id.runs });
   return out;
 }
 
@@ -166,9 +166,9 @@ const VERSION_RULES = new Set(["code.known-vuln", "code.newer-release"]);
 export function signalsFor(f, r) {
   // The version run here was checked itself, and a version pinned here makes the registry's "not pinned" moot.
   const fromDuom = (r?.item?.signals ?? []).filter((s) => !(r.vulns && VERSION_RULES.has(s.ruleId)) && !(f.id.version && s.ruleId === "mcp.unpinned"));
-  const vuln = r?.vulns?.length ? [{ severity: r.vulnLevel ?? "high", message: "The version you run has known security vulnerabilities", evidence: `${r.version}: ${r.vulns.slice(0, 5).join(", ")}${r.vulns.length > 5 ? ` +${r.vulns.length - 5}` : ""}` }] : [];
+  const vuln = r?.vulns?.length ? [{ ruleId: "local.vuln", severity: r.vulnLevel ?? "high", message: "The version you run has known security vulnerabilities", evidence: `${r.version}: ${r.vulns.slice(0, 5).join(", ")}${r.vulns.length > 5 ? ` +${r.vulns.length - 5}` : ""}` }] : [];
   const v = f.viaAnswer;
-  if (v?.vulns?.length) vuln.push({ severity: v.vulnLevel ?? "high", message: "mcp-remote, which connects to this server, has known security vulnerabilities in the version you run", evidence: `mcp-remote@${v.version}: ${v.vulns.slice(0, 5).join(", ")}` });
+  if (v?.vulns?.length) vuln.push({ ruleId: "local.remote-vuln", severity: v.vulnLevel ?? "high", message: "mcp-remote, which connects to this server, has known security vulnerabilities in the version you run", evidence: `mcp-remote@${v.version}: ${v.vulns.slice(0, 5).join(", ")}` });
   return [...vuln, ...fromDuom, ...localSignals(f.server, f.id, f.scope)].sort((a, b) => RANK[b.severity] - RANK[a.severity]);
 }
 

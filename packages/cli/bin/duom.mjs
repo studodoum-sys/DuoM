@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { createRequire } from "node:module";
 import { homedir } from "node:os";
 import { resolve } from "node:path";
 import { createInterface } from "node:readline/promises";
@@ -32,7 +33,7 @@ const USAGE = `duom: install MCP servers, skills, rules and stacks with a risk c
   duom audit [--all]   check the MCP servers already set up in your AI tools (Claude Code, Claude Desktop,
                        Cursor, VS Code, Windsurf, Gemini CLI, LM Studio, Codex, Grok Build; this folder's
                        project files too) for risk signals and known vulnerabilities. Reads only.
-                       --all lists every server with its details
+                       --all shows the details of every server
   duom mcp      run the local MCP server (stdio) so an agent can install, or run a server and use it
                 right away, with your approval (keys for those: ~/.duom/keys.env, NAME=value)
 
@@ -126,18 +127,18 @@ try {
   if (cmd === "add") await add(rest);
   else if (cmd === "undo") await undo(rest);
   else if (cmd === "audit") {
-    const { audit, paint } = await import("../src/audit.mjs");
+    const { audit, COLOR, looks } = await import("../src/audit.mjs");
     const { api } = await import("../src/api.mjs");
     // Something moves while DuoM answers. Only on a real terminal, and on stderr, so piped output stays clean.
     const live = process.stderr.isTTY;
     let step = "";
     let n = 0;
-    const draw = () => process.stderr.write(`\r\x1b[2K\x1b[36m${"|/-\\"[n++ % 4]}\x1b[0m ${step}`.slice(0, (process.stderr.columns || 80) + 15));
+    const draw = () => process.stderr.write(`\r\x1b[2K\x1b[${COLOR.accent}m${"|/-\\"[n++ % 4]}\x1b[0m ${step}`.slice(0, (process.stderr.columns || 80) + 15));
     const timer = live && setInterval(draw, 90);
     try {
-      const { text } = await audit(api, { all: rest.includes("--all"), onStep: (s) => ((step = s), live && draw()) });
+      const { text } = await audit(api, { ...looks(), all: rest.includes("--all"), version: createRequire(import.meta.url)("../package.json").version, onStep: (s) => ((step = s), live && draw()) });
       if (live) process.stderr.write("\r\x1b[2K");
-      console.log(process.stdout.isTTY && !process.env.NO_COLOR ? paint(text) : text);
+      console.log(text);
     } finally {
       clearInterval(timer);
     }
