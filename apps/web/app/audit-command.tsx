@@ -1,6 +1,7 @@
 import { CopyButton } from "@/app/code";
 
-export const AUDIT = "npx @duom/cli@1.4 audit";
+// No version here: npx keeps running a saved copy that fits "@1.4", but asks npm for the newest when none is named.
+export const AUDIT = "npx @duom/cli audit";
 
 // The one command DuoM asks people to try first, set like the terminal lines in the home page's demo: large, no box.
 export function AuditCommand({ text, className = "", children }: { text: string; className?: string; children?: React.ReactNode }) {

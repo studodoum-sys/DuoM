@@ -7,7 +7,7 @@ npx @duom/cli@1.4 add io.github.github/github-mcp-server --client claude-code
 npx @duom/cli@1.4 add skill/anthropics/skills/pdf --client cursor
 npx @duom/cli@1.4 add io.github.github/github-mcp-server rule/nextjs skill/anthropics/skills/pdf --client cursor
 npx @duom/cli@1.4 undo
-npx @duom/cli@1.4 audit
+npx @duom/cli audit
 ```
 
 Several names install as one bundle: one question, and one `undo` takes them all out.

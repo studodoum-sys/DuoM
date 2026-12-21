@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Code } from "@/app/code";
 import { langAlternates } from "@/lib/i18n/config";
 import { getLang, getT } from "@/lib/i18n/server";
-import { C, NPX } from "../docs/parts";
+import { C } from "../docs/parts";
 import { configFiles } from "../../../../../packages/cli/src/audit.mjs";
 import { Checker } from "./checker";
 
@@ -52,7 +52,7 @@ export default async function CheckPage() {
           <section className="space-y-3">
             <h2 className="text-xl font-semibold">{c.allTitle}</h2>
             <p className="text-muted">{c.allText}</p>
-            <Code text={`${NPX} audit`} />
+            <Code text={"npx @duom/cli audit"} />
             <p className="text-muted">
               {c.teamText}{" "}
               <Link href="/docs#pull-requests" className="text-fg underline underline-offset-2">

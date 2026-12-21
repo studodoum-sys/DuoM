@@ -57,7 +57,7 @@ Claude Code, Cursor, Codex 같은 AI 코딩 에이전트는 추가 도구를 넣
   ```bash
   npx @duom/cli@1.4 add io.github.microsoft/playwright-mcp --client claude-code
   ```
-- **이미 쓰는 서버가 있다면** `npx @duom/cli@1.4 audit`로 AI 도구에 있는 MCP 서버의 위험 신호와 알려진 취약점을 확인해요. 아무것도 바꾸지 않아요. 터미널 없이 하려면 https://duom.cloud/ko/check 에 설정을 붙여 넣으세요.
+- **이미 쓰는 서버가 있다면** `npx @duom/cli audit`로 AI 도구에 있는 MCP 서버의 위험 신호와 알려진 취약점을 확인해요. 아무것도 바꾸지 않아요. 터미널 없이 하려면 https://duom.cloud/ko/check 에 설정을 붙여 넣으세요.
 - **마음이 바뀌면** `npx @duom/cli@1.4 undo`로 방금 한 설치를 되돌려요.
 
 **웹사이트:** https://duom.cloud/ko · **CLI:** [`@duom/cli`](https://www.npmjs.com/package/@duom/cli) · **문서:** https://duom.cloud/ko/docs
