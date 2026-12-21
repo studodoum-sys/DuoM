@@ -20,7 +20,7 @@ Clients: Claude Code, Cursor, VS Code (Copilot), Codex, Gemini CLI, LM Studio, G
 
 ## Check what you already have (audit)
 
-`duom audit` reads the MCP servers already set up in Claude Code, Claude Desktop, Cursor, VS Code, Windsurf, Gemini CLI, LM Studio, Codex and Grok Build (and this folder's project files), and shows for each one DuoM's risk signals, known vulnerabilities in the exact version you run, keys written in plain text, and versions that are not pinned. It changes nothing. Only package names, pinned versions and server addresses are sent to DuoM; an address that looks like it holds a personal token is not sent at all.
+`duom audit` reads the MCP servers already set up in Claude Code, Claude Desktop, Cursor, VS Code, Windsurf, Gemini CLI, LM Studio, Codex and Grok Build (and this folder's project files), and shows for each one DuoM's risk signals, known vulnerabilities in the exact version you run, keys written in plain text, and versions that are not pinned. It changes nothing. What to fix comes first; `--all` lists every server with its details. Only package names, pinned versions and server addresses are sent to DuoM; an address that looks like it holds a personal token is not sent at all.
 
 ## Let your agent find and use tools (duom-local)
 

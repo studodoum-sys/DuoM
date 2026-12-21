@@ -164,3 +164,16 @@ test("report: loose versions and keys in a home file are one tip each, never som
   assert.equal(paint(text).replace(/\x1b\[[\d;]*m/g, ""), text);
   assert.equal(configFiles({ home: "/h", cwd: "/p", env: { CLAUDE_CONFIG_DIR: "/other" } })[0].file, join("/other", ".claude.json"));
 });
+
+test("report, short form: one line per outcome, a server is in one place only, and 'not in DuoM' never reads as checked", () => {
+  const f = (name, server) => ({ tool: "T", file: "/h/c.json", where: "", scope: "user", name, server, id: identify(server) });
+  const item = (signals = []) => ({ title: "T", url: "u", version: "1.0.0", signals });
+  const found = [f("good", { command: "npx", args: ["g@1.0.0"] }), f("minor", { command: "npx", args: ["m@1.0.0"] }), f("unlisted", { command: "uvx", args: ["u==2.6.7"] }), f("mine", { command: "node", args: ["a.js"] }), f("mine", { command: "node", args: ["a.js"] }), f("bad", { command: "npx", args: ["b@1.0.0"] })];
+  const results = [{ vulns: [], item: item() }, { vulns: [], item: item([{ ruleId: "x", severity: "low", message: "m", evidence: "e" }]) }, { version: "2.6.7", vulns: [], item: null }, null, null, { version: "1.0.0", vulns: ["GHSA-1"], vulnLevel: "high", item: null }];
+  const { text } = report(found, results, [], "/h", false);
+  assert.match(text, /OTHER SERVERS\nnothing found +good\nminor signals +minor\nnot in DuoM +unlisted \(no known vulnerabilities in 2\.6\.7\)\nnot checked +mine\n/);
+  assert.equal((text.match(/\bbad\b/g) ?? []).length, 1);
+  assert.ok(!text.includes("ALL SERVERS") && !text.includes("Summary:"));
+  const full = report(found, results, [], "/h").text;
+  assert.match(full, /No known vulnerabilities in 2\.6\.7\. Nothing else was checked\./);
+});

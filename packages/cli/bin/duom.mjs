@@ -29,9 +29,10 @@ const USAGE = `duom: install MCP servers, skills, rules and stacks with a risk c
                        rules and MCP entries come out of the file, the rest of it stays as it is now
   duom undo [--yes]    show what the last add put in (a whole stack at once) and where, then take it out
                        after you confirm; the history is per computer, so check the folder it names
-  duom audit           check the MCP servers already set up in your AI tools (Claude Code, Claude Desktop,
+  duom audit [--all]   check the MCP servers already set up in your AI tools (Claude Code, Claude Desktop,
                        Cursor, VS Code, Windsurf, Gemini CLI, LM Studio, Codex, Grok Build; this folder's
                        project files too) for risk signals and known vulnerabilities. Reads only.
+                       --all lists every server with its details
   duom mcp      run the local MCP server (stdio) so an agent can install, or run a server and use it
                 right away, with your approval (keys for those: ~/.duom/keys.env, NAME=value)
 
@@ -134,7 +135,7 @@ try {
     const draw = () => process.stderr.write(`\r\x1b[2K\x1b[36m${"|/-\\"[n++ % 4]}\x1b[0m ${step}`.slice(0, (process.stderr.columns || 80) + 15));
     const timer = live && setInterval(draw, 90);
     try {
-      const { text } = await audit(api, { onStep: (s) => ((step = s), live && draw()) });
+      const { text } = await audit(api, { all: rest.includes("--all"), onStep: (s) => ((step = s), live && draw()) });
       if (live) process.stderr.write("\r\x1b[2K");
       console.log(process.stdout.isTTY && !process.env.NO_COLOR ? paint(text) : text);
     } finally {

@@ -84,9 +84,10 @@ function todo(f, r, sig) {
   return { rank: { high: 0, medium: 1, low: 2 }[s.severity], level: s.severity, problem: `${s.message}${s.evidence ? ` (${s.evidence})` : ""}${more ? `, and ${more} more` : ""}`, fix };
 }
 
-// The report, as lines of text: what to fix and how first, then every server. results: the DuoM answer for each found server
+// The report, as lines of text: what to fix and how first, then the other servers. results: the DuoM answer for each found server
 // (same order); null when DuoM was not asked or did not answer, {item: null} when it answered that it does not know the server.
-export function report(found, results, problems = [], home = homedir()) {
+// all: every server with its command, page and notes; otherwise one line per outcome.
+export function report(found, results, problems = [], home = homedir(), all = true) {
   const lines = [];
   const files = [...new Set(found.map((f) => f.file))];
   const short = (file) => (/^[\\/]/.test(file.slice(home.length)) && file.startsWith(home) ? `~${file.slice(home.length)}` : file);
@@ -94,6 +95,7 @@ export function report(found, results, problems = [], home = homedir()) {
   const counts = { high: 0, other: 0, unknown: 0, unchecked: 0, clean: 0 };
   const todos = new Map(); // the same server with the same problem in several tools is one thing to do
   const detail = [];
+  const groups = { "nothing found": new Set(), "minor signals": new Set(), "not in DuoM": new Set(), "not checked": new Set() };
   found.forEach((f, i) => {
     if (i === 0 || placeOf(found[i - 1]) !== placeOf(f)) detail.push("", placeOf(f));
     const r = results[i];
@@ -106,12 +108,16 @@ export function report(found, results, problems = [], home = homedir()) {
     }
     detail.push(`  ${f.name}  ${f.id.runs}`);
     if (r?.item) detail.push(`    ${r.item.title}  ${r.item.url}${f.id.version && f.id.version !== r.item.version ? `  (DuoM checked ${r.item.version}, you run ${f.id.version})` : ""}`);
-    else if (f.id.key && r) detail.push("    Not found in DuoM's catalog (servers on the official MCP registry), so nothing is known about it here.");
+    else if (f.id.key && r) detail.push("    Not found in DuoM's catalog (servers on the official MCP registry).");
     else if (f.id.key) detail.push("    Not looked up in DuoM (it could not be reached): local checks only.");
+    // Only OSV knew this one, and only for a pinned npm or PyPI version.
+    const onlyVulns = r && !r.item && r.vulns && f.id.version && !r.vulns.length ? `no known vulnerabilities in ${f.id.version}` : "";
     // The line above already shows what it runs.
     for (const s of sig.slice(0, 6)) detail.push(`    [${s.severity}] ${s.message}${s.evidence && s.evidence !== f.id.runs ? ` (${s.evidence})` : ""}`);
     if (sig.length > 6) detail.push(`    ... ${sig.length - 6} more${r?.item ? ` on ${r.item.url}` : ""}`);
-    if (!sig.length && (r || !f.id.key)) detail.push("    No risk signals found (not a safety guarantee).");
+    if (onlyVulns) detail.push(`    N${onlyVulns.slice(1)}. Nothing else was checked.`);
+    else if (!sig.length && r?.item) detail.push("    No risk signals found (not a safety guarantee).");
+    if (!t) groups[!r ? "not checked" : !r.item ? "not in DuoM" : sig.some((s) => s.severity !== "info") ? "minor signals" : "nothing found"].add(onlyVulns ? `${f.name} (${onlyVulns})` : f.name);
     if (sig.some((s) => s.severity === "high")) counts.high++;
     else if (sig.some((s) => s.severity !== "info")) counts.other++;
     else if (f.id.key && r && !r.item) counts.unknown++;
@@ -120,7 +126,7 @@ export function report(found, results, problems = [], home = homedir()) {
   });
   lines.push(
     `DuoM audit: ${found.length} MCP server${found.length === 1 ? "" : "s"} in ${files.length} config file${files.length === 1 ? "" : "s"}. Nothing was changed.`,
-    `Summary: ${counts.high} with high risk signals, ${counts.other} with other signals, ${counts.unknown} not in DuoM's catalog, ${counts.clean} with nothing found${counts.unchecked ? `, ${counts.unchecked} that could not be looked up` : ""}.`,
+    ...(all ? [`Summary: ${counts.high} with high risk signals, ${counts.other} with other signals, ${counts.unknown} not in DuoM's catalog, ${counts.clean} with nothing found${counts.unchecked ? `, ${counts.unchecked} that could not be looked up` : ""}.`] : []),
     "",
   );
   // Not a risk in itself, so it never counts as something to fix: one line for all servers it is true of.
@@ -144,7 +150,12 @@ export function report(found, results, problems = [], home = homedir()) {
   });
   if (list.length) lines.push("", "After a change, restart the tool and run this command again.");
   if (tips.length) lines.push("", "ALSO GOOD TO DO", ...tips);
-  lines.push("", "ALL SERVERS", ...detail.slice(1));
+  const rest = Object.entries(groups).filter(([, names]) => names.size);
+  if (all) lines.push("", "ALL SERVERS", ...detail.slice(1));
+  else {
+    if (rest.length) lines.push("", list.length ? "OTHER SERVERS" : "YOUR SERVERS", ...rest.map(([label, names]) => `${label.padEnd(15)}${[...names].join(", ")}`));
+    lines.push("", "Every server with its details: add --all to the command.");
+  }
   for (const p of problems) lines.push("", `Skipped ${p}`);
   return { text: lines.join("\n"), high: counts.high };
 }
@@ -157,7 +168,7 @@ export function paint(text) {
     .replace(/\[medium\]/g, c("1;33", "[medium]"))
     .replace(/\[(low|update)\]/g, (m) => c("1;36", m))
     .replace(/\[info\].*/g, (m) => c("2", m))
-    .replace(/^(DO THIS|ALSO GOOD TO DO|ALL SERVERS)$/gm, (m) => c("1", m))
+    .replace(/^(DO THIS|ALSO GOOD TO DO|(?:ALL|OTHER|YOUR) SERVERS)$/gm, (m) => c("1", m))
     .replace(/^( {3}Fix: )(.*)$/gm, (m, a, b) => a + c("32", b));
 }
 
@@ -168,7 +179,7 @@ export async function audit(api, ctx = {}) {
   if (!found.length) return { text: ["No MCP servers found in the usual config files of Claude Code, Claude Desktop, Cursor, VS Code, Windsurf, Gemini CLI, LM Studio, Codex or Grok Build.", ...problems.map((p) => `Skipped ${p}`)].join("\n"), high: 0 };
   ctx.onStep?.(`Checking ${found.length} MCP server${found.length === 1 ? "" : "s"}: ${[...new Set(found.map((f) => f.tool))].join(", ")}`);
   const { results, offline } = await lookup(api, found);
-  const out = report(found, results, problems, ctx.home);
+  const out = report(found, results, problems, ctx.home, !!ctx.all);
   if (offline) out.text += `\n\nCould not reach DuoM (${offline}), so only the local checks ran.`;
   out.text += "\n\nSent to DuoM to look these up: package names, pinned versions and server addresses (no keys, paths or settings).";
   return out;
