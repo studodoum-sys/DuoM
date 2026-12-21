@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { AUDIT, AuditCommand } from "@/app/audit-command";
+import { AUDIT } from "@/app/audit-command";
 import { CopyButton } from "@/app/code";
 import { SEV } from "@/app/advisory-links";
 import { HomeDemo, InView, RiskField } from "@/app/home-demo";
@@ -28,7 +28,7 @@ async function words() {
   return { lang, t, h: HOME[lang] };
 }
 
-// First what DuoM is, the audit command and a search, then what people use most, then the rest: the order a first-time visitor needs.
+// First what DuoM is and a search, then what people use most, then the rest: the order a first-time visitor needs.
 export async function Landing() {
   const { h, t, lang } = await words();
   return (
@@ -39,10 +39,6 @@ export async function Landing() {
             <div className="space-y-3">
               <h1 className="text-balance text-[30px] font-semibold leading-[1.15] tracking-[-0.04em] sm:text-[46px]">{h.title}</h1>
               <p className="max-w-lg text-pretty text-[15px] leading-relaxed text-muted sm:text-[17px]">{h.sub}</p>
-              <AuditCommand text={h.audit} className="pt-2 sm:pt-4">
-                {" "}
-                <Link href="/check" className="text-fg underline decoration-line underline-offset-2 hover:decoration-fg">{h.paste}</Link>
-              </AuditCommand>
             </div>
             <div className="space-y-3">
             <form action={localePath("/", lang)} role="search" className="flex h-14 items-center gap-3 rounded-card border border-line bg-bg pl-5 pr-1.5 transition-colors focus-within:border-fg/50">

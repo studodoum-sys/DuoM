@@ -186,7 +186,9 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
   return (
     <article className="fade-in space-y-6 pt-4">
       <Crumbs type="mcp" title={s.title} t={t} />
-      <header className="space-y-5 pb-4">
+      {/* Same columns as the page below, so the command stands over the sidebar. */}
+      <header className="grid items-start gap-x-14 gap-y-5 pb-4 md:grid-cols-[minmax(0,1fr)_280px] lg:grid-cols-[minmax(0,1fr)_344px]">
+        <div className="min-w-0 space-y-5">
         <div className="flex flex-wrap items-center gap-x-5 gap-y-4">
           <ServerIcon icon={s.icon} name={s.name} title={s.title} size={72} />
           <div className="min-w-0 flex-1 space-y-1.5">
@@ -216,8 +218,6 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
           </div>
         </div>
         <Description s={s} t={t} />
-        {/* The question first: a bare command here reads as this server's install command. */}
-        <AuditCommand text={t.item.audit} className="flex max-w-xl flex-col-reverse" />
         {canEdit && (
           <details className="text-[13px]">
             <summary className="w-fit cursor-pointer text-muted hover:text-fg">{t.maker.tools}</summary>
@@ -232,6 +232,8 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
             </div>
           </details>
         )}
+        </div>
+        <AuditCommand text={t.item.audit} />
       </header>
 
       <div className="grid gap-x-14 gap-y-10 md:grid-cols-[minmax(0,1fr)_280px] md:grid-rows-[auto_1fr] lg:grid-cols-[minmax(0,1fr)_344px]">
