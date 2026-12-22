@@ -34,7 +34,7 @@ export function ThemeToggle() {
   const [theme, setTheme] = useTheme();
   const { t } = useI18n();
   const dark = theme === "dark" || (theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
-  const label = `${t.menu.theme}: ${t.theme[dark ? "light" : "dark"]}`;
+  const label = dark ? t.theme.toLight : t.theme.toDark;
   return (
     <button type="button" onClick={() => setTheme(dark ? "light" : "dark")} aria-label={label} title={label} className="press grid size-9 place-items-center rounded-btn text-muted hover:bg-surface hover:text-fg">
       <Icon name={dark ? "lightMode" : "darkMode"} size={20} />

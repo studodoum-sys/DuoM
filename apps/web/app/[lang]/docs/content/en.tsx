@@ -301,8 +301,8 @@ export const en: DocsContent = {
 
       <Section id="cli" title="DuoM CLI reference">
         <Muted>
-          Runs with Node.js 20 or newer; nothing to install beforehand. The examples pin the major version (<C>duom@1</C>) so a later incompatible
-          release never runs from a command you copied earlier. Before it writes anything it prints what will change and the risk signals, then
+          Runs with Node.js 20 or newer; nothing to install beforehand. Commands without a version run the newest release on npm. Only the MCP
+          server config you leave in your agent names one (<C>@duom/cli@1.4</C>): it keeps running, so a big change should not arrive on its own. Before it writes anything it prints what will change and the risk signals, then
           asks. A high risk signal always needs you to type <C>yes</C>; <C>--yes</C> alone does not skip it.
         </Muted>
         <Block>{SAMPLES.cli}</Block>
@@ -359,7 +359,7 @@ export const en: DocsContent = {
         <Table
           head={["Type", "What DuoM checks"]}
           rows={[
-            ["MCP server", "Registry metadata: plain-HTTP remotes, unpinned versions, Docker access to your whole machine, secrets written into config, no source repository. Known vulnerabilities, shown at their published severity (high if none is published). For npm, PyPI and mcpb packages, also the server's own code (install scripts, hidden code that runs, piped downloads, secret uploads). Docker images, binaries and remote servers show 'code not visible'. Direct dependencies of npm and PyPI packages, as installed today, are checked for known vulnerabilities too and shown as low (high for a malware report): DuoM cannot tell whether the server reaches the vulnerable code. One fixed only in a newer major version, which a small update cannot take, shows as a note and is not counted. deps.dev works out a new version's dependencies about a week after release; until then they are not checked."],
+            ["MCP server", "Registry metadata: plain-HTTP remotes, unpinned versions, Docker access to your whole machine, secrets written into config, no source repository. Known vulnerabilities, shown at their published severity (high if none is published). For npm, PyPI and mcpb packages, also the server's own code (install scripts, hidden code that runs, piped downloads, secret uploads). Docker images, binaries and remote servers show 'code not visible'. For remote servers that open without a sign-in, the tool descriptions are read too: one that tells the agent to hide something from you or to read private files shows as a caution. Direct dependencies of npm and PyPI packages, as installed today, are checked for known vulnerabilities too and shown as low (high for a malware report): DuoM cannot tell whether the server reaches the vulnerable code. One fixed only in a newer major version, which a small update cannot take, shows as a note and is not counted. deps.dev works out a new version's dependencies about a week after release; until then they are not checked."],
             [
               "Skill",
               "Every file of the skill: invisible characters that hide text (skill.hidden-text), instructions hidden in HTML comments, sending secret files or keys to a web address (skill.exfil-instruction), downloading and running code (skill.remote-exec), and whether it ships scripts (skill.scripts).",
@@ -373,7 +373,7 @@ export const en: DocsContent = {
           rows={[
             [<span key="h" className="text-sev-high">⬣ high</span>, "Install asks for an explicit confirmation everywhere: the website, the CLI and the local MCP server."],
             [<span key="m" className="text-sev-medium">▲ caution (medium)</span>, "Shown on the list and the page. Read it before installing."],
-            [<span key="l" className="text-sev-low">● low / info</span>, "Shown on the page for context."],
+            [<span key="l" className="text-sev-low">● low / info</span>, "Shown on the page for context. Info is not counted as a signal, but the badge can still say info."],
           ]}
         />
       </Section>

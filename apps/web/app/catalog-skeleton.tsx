@@ -22,9 +22,13 @@ function ListFromUrl({ label }: { label: string }) {
     <div role="status" aria-label={label} className="animate-pulse space-y-6 motion-reduce:animate-none">
       <div className="h-[72px] w-full max-w-md rounded-card bg-surface" />
       <div className={`${bar} h-9`} />
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div>
         {Array.from({ length: 8 }, (_, i) => (
-          <div key={i} className="h-[188px] rounded-card border border-line" />
+          <div key={i} className="flex items-center gap-5 border-t border-line py-4 first:border-t-0">
+            <div className="size-11 rounded-[10px] bg-surface" />
+            <div className={`${bar} h-4 w-40`} />
+            <div className={`${bar} h-4 flex-1 max-md:hidden`} />
+          </div>
         ))}
       </div>
     </div>

@@ -285,7 +285,7 @@ export const zh: DocsContent = {
 
       <Section id="cli" title="DuoM CLI 参考">
         <Muted>
-          需要 Node.js 20 或更高版本,无需预先安装。示例固定了主版本(<C>duom@1</C>),所以你以前复制的命令不会运行到不兼容的新版本。写入任何内容前,它会显示将要
+          需要 Node.js 20 或更高版本,无需预先安装。不写版本的命令会运行 npm 上的最新版。只有留在智能体里的 MCP 服务器配置会写明版本(<C>@duom/cli@1.4</C>):它会一直运行,这样大的改动不会自动进来。写入任何内容前,它会显示将要
           改变的内容和风险信号,然后询问你。存在高风险信号时必须手动输入 <C>yes</C>,仅用 <C>--yes</C> 无法跳过。
         </Muted>
         <Block>{SAMPLES.cli}</Block>
@@ -338,7 +338,7 @@ export const zh: DocsContent = {
         <Table
           head={["类型", "DuoM 检查什么"]}
           rows={[
-            ["MCP 服务器", "注册表元数据:明文 HTTP 远程地址、未固定的版本、可访问整台机器的 Docker、写入配置的密钥、没有源码仓库。已知漏洞按公布的严重程度显示，没有公布时显示为高；npm、PyPI 和 mcpb 包还会检查服务器自身的代码(安装脚本、隐藏执行的代码、下载即执行、发送密钥文件)。Docker 镜像、可执行文件和远程服务器显示“无法查看代码”。 也会检查 npm 和 PyPI 包今天安装的直接依赖是否有已知漏洞，并显示为低（恶意软件报告显示为高）。DuoM 无法判断服务器是否真的用到有漏洞的代码。只在更新的主版本中修复的漏洞无法通过小更新获得，因此不计入数量，只作为参考提示显示。deps.dev 大约在发布一周后才计算新版本的依赖，在此之前无法检查。"],
+            ["MCP 服务器", "注册表元数据:明文 HTTP 远程地址、未固定的版本、可访问整台机器的 Docker、写入配置的密钥、没有源码仓库。已知漏洞按公布的严重程度显示，没有公布时显示为高；npm、PyPI 和 mcpb 包还会检查服务器自身的代码(安装脚本、隐藏执行的代码、下载即执行、发送密钥文件)。Docker 镜像、可执行文件和远程服务器显示“无法查看代码”。无需登录即可打开的远程服务器还会读取工具说明，如果其中要求智能体向用户隐瞒内容或读取私密文件，会显示为注意。 也会检查 npm 和 PyPI 包今天安装的直接依赖是否有已知漏洞，并显示为低（恶意软件报告显示为高）。DuoM 无法判断服务器是否真的用到有漏洞的代码。只在更新的主版本中修复的漏洞无法通过小更新获得，因此不计入数量，只作为参考提示显示。deps.dev 大约在发布一周后才计算新版本的依赖，在此之前无法检查。"],
             [
               "技能",
               "技能的每个文件:隐藏文字的不可见字符(skill.hidden-text)、藏在 HTML 注释里的指令、把密钥文件或密钥发送到网址(skill.exfil-instruction)、下载并运行代码(skill.remote-exec),以及是否附带脚本(skill.scripts)。",
@@ -352,7 +352,7 @@ export const zh: DocsContent = {
           rows={[
             [<span key="h" className="text-sev-high">⬣ 高</span>, "在网站、CLI 和本地 MCP 服务器中安装时,都需要明确确认。"],
             [<span key="m" className="text-sev-medium">▲ 注意 (medium)</span>, "显示在列表和页面上。安装前请阅读。"],
-            [<span key="l" className="text-sev-low">● 低 / 信息</span>, "作为参考显示在页面上。"],
+            [<span key="l" className="text-sev-low">● 低 / 信息</span>, "作为参考显示在页面上。信息不计入信号数量，但徽章上可能显示 info。"],
           ]}
         />
       </Section>
@@ -469,9 +469,8 @@ export const zh: DocsContent = {
             账户登录即可在服务器页面上传图标(PNG、JPEG 或 WebP,最大 1 MB)。
           </li>
           <li>
-            <b className="text-fg">README 徽章</b>:如果你的服务器在 <C>io.github.&lt;你的登录名&gt;/</C> 下,用该 GitHub 账户登录,在服务器页面的「README
-            徽章」中点击徽章,即可得到粘贴到 README 的 Markdown 代码。徽章显示该服务器当前的风险信号,信号变化后一天内更新。徽章代码只对服务器所有者显示。公司域名(
-            <C>com.example/</C>)下的服务器暂不支持。
+            <b className="text-fg">README 徽章</b>:在服务器页面的「README 徽章」中点击徽章,即可得到粘贴到 README 的 Markdown 代码,无需登录。徽章显示服务器名称和当前的风险信号,
+            信号变化后一天内更新,点击会打开 DuoM 上该服务器的页面。
           </li>
           <li>
             <b className="text-fg">技能</b>从一组公开仓库导入,每天重新检查。只有当文件夹或仓库采用开放许可证(MIT、Apache-2.0、BSD、ISC、MPL-2.0、CC0、CC-BY、

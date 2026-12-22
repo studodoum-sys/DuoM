@@ -41,7 +41,7 @@ export function InList({ around, children }: { around: CardRow[]; children: Reac
       <div className="min-w-0 lg:col-start-2 lg:row-start-1">{children}</div>
       {around.map((r, i) => (
         <div key={r.name} inert aria-hidden className={`grid min-w-0 opacity-60 [mask-image:linear-gradient(#000_52%,transparent)] ${i > 0 ? "max-lg:hidden" : ""}`}>
-          <ServerCard s={r} sort="popular" badge={false} />
+          <ServerCard s={r} />
         </div>
       ))}
     </div>
@@ -105,7 +105,7 @@ function MyCard({ draft, repo }: { draft: Draft; repo: NonNullable<SubmitState["
     category: "other",
     featured: false,
   };
-  return <ServerCard s={row} sort="popular" badge={false} />;
+  return <ServerCard s={row} />;
 }
 
 type FlowProps = { login: string; start: string; repos: RepoChoice[] | null; listed: Record<string, string>; below: React.ReactNode };

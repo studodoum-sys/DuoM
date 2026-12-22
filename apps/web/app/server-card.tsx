@@ -9,7 +9,7 @@ import { itemHref } from "@/lib/catalog-params";
 import { ago, compact, num } from "@/lib/format";
 import { fmt } from "@/lib/i18n/config";
 import type { Dict } from "@/lib/i18n";
-import { domainVerified, popularityParts } from "@/lib/popularity-score";
+import { domainVerified } from "@/lib/popularity-score";
 import { BundleButton } from "./bundle-button";
 import { useI18n } from "./i18n";
 import { Official } from "./official";
@@ -81,24 +81,6 @@ export function SignalBadge({ count, level, type = "mcp", kinds, codeRead }: { c
   );
 }
 
-// The number at the card's top right is the sort key itself, so it reads in order down the list:
-// popular → the 0-100 score (parts in the tooltip), updated → last update, new → when DUOM first listed it.
-// Stacks and rules are DUOM's own: no outside numbers.
-function metric(s: CardRow, sort: string, t: Dict, lang: string): { text: string; title?: string } {
-  if (sort === "updated") return { text: ago(s.updatedAt, lang) };
-  if (sort === "new") return { text: fmt(t.card.newShort, { ago: ago(s.firstSeenAt, lang) }) };
-  // Skills: their own install count (skills.sh). Repo stars are shared by every skill of a repo, so they never rank here.
-  if (s.type === "skill") return s.installs != null ? { text: fmt(t.card.installsShort, { n: compact(s.installs, lang) }), title: t.card.installsTip } : { text: "" };
-  if (s.type !== "mcp") return { text: "" };
-  const p = popularityParts({
-    stars: s.stars,
-    downloads: s.scoredDownloads ?? s.weeklyDownloads,
-    updatedAt: s.updatedAt,
-    domainVerified: s.type === "mcp" && domainVerified(s.name),
-  });
-  return { text: fmt(t.card.popShort, { n: Math.round(s.popularity) }), title: fmt(t.card.scoreParts, { score: s.popularity, s: p.stars, d: p.downloads, f: p.fresh, v: p.domain }) };
-}
-
 const GITHUB = "M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.81.06 1.23.83 1.23.83.72 1.23 1.88.87 2.34.67.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0Z";
 
 // Who made it, and how the registry knows: a GitHub account, or a DNS/HTTP-verified domain.
@@ -122,75 +104,122 @@ function Maker({ s, t }: { s: CardRow; t: Dict }) {
   );
 }
 
-// Card: icon + name + maker on top, two lines of description, then one quiet line: risk signals first when there are
-// some (the point of DuoM; "no signals" on nearly every card read as boilerplate), then stars and weekly downloads. The sort number shows only for the time sorts, where it is the order itself.
-// The whole card is a link (stretched from the title); installing happens on the item's page.
-export function ServerCard({ s, sort, badge }: { s: CardRow; sort: string; badge: boolean }) {
+const Downloads = ({ n }: { n: number }) => {
   const { t, lang } = useI18n();
-  const m = sort === "popular" ? { text: "" } : metric(s, sort, t, lang);
-  const meta = [
-    s.type === "mcp" && s.signalCount > 0 && (
-      <span key="r" data-tour="risk">
-        <SignalBadge count={s.signalCount} level={s.signalLevel} />
-      </span>
-    ),
-    s.type === "skill" && s.installs != null && <span key="n" title={t.card.installsTip}>{fmt(t.card.installsShort, { n: compact(s.installs, lang) })}</span>,
-    s.type === "skill" && s.category && s.category !== "other" && <span key="c">{t.categories[s.category]}</span>,
-    s.stars != null && s.type !== "skill" && (
-      <span key="s" className="inline-flex items-center gap-0.5">
-        <Icon name="star" size={13} />
-        {fmt(t.card.starsShort, { n: compact(s.stars, lang) })}
-      </span>
-    ),
-    !!s.weeklyDownloads && (
-      <span key="d" className="inline-flex items-center gap-0.5" title={fmt(t.card.downloadsTitle, { n: num(s.weeklyDownloads, lang) })}>
-        <Icon name="download" size={13} />
-        {fmt(t.card.downloadsShort, { n: compact(s.weeklyDownloads, lang) })}
-      </span>
-    ),
-  ].filter(Boolean);
   return (
-    <div data-tour="card" className="fade-in group relative flex min-w-0 flex-col rounded-card border border-line bg-bg p-5 transition-[border-color,box-shadow] duration-200 hover:border-fg/20 hover:shadow-[0_2px_12px_rgb(0_0_0/0.05)]">
-      <div className="flex min-w-0 items-center gap-3.5">
-        <ServerIcon icon={s.icon} name={s.name} title={s.title} size={42} />
-        <div className="min-w-0 flex-1 leading-tight">
-          <div className="flex min-w-0 items-center gap-1.5">
-            <Link href={itemHref(s.name, s.type)} className="truncate text-[16px] font-semibold tracking-[-0.015em] after:absolute after:inset-0 after:rounded-card">
-              {s.title}
-            </Link>
-            {badge && <span className="shrink-0 rounded-[5px] bg-surface px-1.5 text-[10px] font-semibold leading-[16px] text-muted">{t.card.types[s.type] ?? s.type}</span>}
-          </div>
-          <div className="mt-1 flex min-w-0 items-center text-[12.5px] text-muted">
-            <Maker s={s} t={t} />
-            {s.featured && s.type !== "stack" && <Official t={t} className="ml-1.5 text-fg/85" />}
-          </div>
+    <span className="inline-flex items-center gap-0.5" title={fmt(t.card.downloadsTitle, { n: num(n, lang) })}>
+      <Icon name="download" size={13} />
+      {fmt(t.card.downloadsShort, { n: compact(n, lang) })}
+    </span>
+  );
+};
+const Stars = ({ n }: { n: number }) => {
+  const { t, lang } = useI18n();
+  return (
+    <span className="inline-flex items-center gap-0.5">
+      <Icon name="star" size={13} />
+      {fmt(t.card.starsShort, { n: compact(n, lang) })}
+    </span>
+  );
+};
+
+// One line of a list. Name, description and numbers each keep their own column, so any of them can be read straight down;
+// the items have no pictures of their own, and in a grid of boxes only the boxes stood out. A phone stacks the same parts.
+// Risk signals come before the numbers when there are some ("no signals" on nearly every row read as boilerplate). The time
+// sorts show their time first, since it is the order itself. The whole row is a link (stretched from the title).
+export function ServerRow({ s, sort = "popular", badge = false, category = true }: { s: CardRow; sort?: string; badge?: boolean; category?: boolean }) {
+  const { t, lang } = useI18n();
+  const skill = s.type === "skill";
+  const numbers = [
+    sort === "updated" ? ago(s.updatedAt, lang) : sort === "new" ? fmt(t.card.newShort, { ago: ago(s.firstSeenAt, lang) }) : null,
+    skill && s.installs != null && <span title={t.card.installsTip}>{fmt(t.card.installsShort, { n: compact(s.installs, lang) })}</span>,
+    !!s.weeklyDownloads && <Downloads n={s.weeklyDownloads} />,
+    skill && category && s.category && s.category !== "other" && t.categories[s.category],
+    !skill && s.stars != null && <Stars n={s.stars} />,
+  ]
+    .filter(Boolean)
+    .slice(0, 2);
+  const risk = s.type === "mcp" && s.signalCount > 0;
+  return (
+    <li
+      data-tour="card"
+      className="fade-in group relative grid grid-cols-[44px_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 border-t border-line py-4 first:border-t-0 md:grid-cols-[44px_minmax(0,5fr)_minmax(0,9fr)_auto_auto] md:gap-x-5"
+    >
+      <ServerIcon icon={s.icon} name={s.name} title={s.title} size={44} />
+      <div className="min-w-0">
+        <div className="flex min-w-0 items-center gap-1.5">
+          <Link
+            href={itemHref(s.name, s.type)}
+            className="truncate text-[16px] font-semibold tracking-[-0.015em] after:absolute after:inset-y-0 after:-inset-x-3 after:rounded-card after:transition-colors group-hover:after:bg-fg/[0.05]"
+          >
+            {s.title}
+          </Link>
+          {badge && <span className="shrink-0 text-[12px] text-muted">{t.card.types[s.type] ?? s.type}</span>}
         </div>
-        {m.text && (
-          <span className="relative shrink-0 self-start text-[12px] tabular-nums text-muted" title={m.title} suppressHydrationWarning>
-            {m.text}
+        <div className="mt-0.5 flex min-w-0 items-center text-[13px] text-muted">
+          <Maker s={s} t={t} />
+          {s.featured && s.type !== "stack" && <Official t={t} className="ml-1.5 text-fg/85" />}
+        </div>
+      </div>
+      <p className="line-clamp-2 text-pretty text-[14px] leading-[1.55] text-muted max-md:order-1 max-md:col-span-2 max-md:col-start-2">{skill ? plainSummary(s.description) : s.description}</p>
+      {/* Always there on wide screens, empty or not: it holds the column. */}
+      <div className={`flex items-center gap-x-4 text-[13px] tabular-nums text-muted max-md:order-2 max-md:col-span-2 max-md:col-start-2 md:justify-end ${risk || numbers.length ? "" : "max-md:hidden"} ${s.type === "mcp" || badge ? "md:w-[188px]" : skill ? "md:w-[124px]" : ""}`}>
+        {risk && (
+          <span data-tour="risk" className="whitespace-nowrap">
+            <SignalBadge count={s.signalCount} level={s.signalLevel} />
           </span>
         )}
-        {s.type === "skill" && (
+        <div className="flex gap-x-4 whitespace-nowrap md:w-[124px] md:flex-col md:items-end md:gap-y-0.5" suppressHydrationWarning>
+          {numbers.map((x, i) => (
+            <span key={i} className={i ? "" : "text-fg"}>
+              {x}
+            </span>
+          ))}
+        </div>
+      </div>
+      {/* badge: a list of mixed kinds, where only skills have a second button */}
+      <div className={`flex items-center justify-end gap-2 max-md:col-start-3 max-md:row-start-1 ${badge ? "md:w-[68px]" : ""}`}>
+        {skill && (
           // Above the stretched title link, so it downloads instead of opening the page.
           <a
             href={`/api/download/${s.name.split("/").map(encodeURIComponent).join("/")}`}
             download
             title={t.card.download}
             aria-label={`${t.card.download}: ${s.title}`}
-            className="relative z-10 -m-1 shrink-0 self-start rounded-md p-1 text-muted hover:bg-surface hover:text-fg"
+            className="relative z-10 grid size-9 place-items-center rounded-btn text-muted hover:bg-fg/10 hover:text-fg"
           >
             <Icon name="download" size={20} />
           </a>
         )}
+        <BundleButton small item={{ name: s.name, title: s.title, type: s.type, level: s.signalLevel }} />
       </div>
-      <p className="mt-3.5 line-clamp-2 text-[14px] sm:min-h-[2lh] leading-[1.55] text-muted">{s.type === "skill" ? plainSummary(s.description) : s.description}</p>
+    </li>
+  );
+}
+
+// An MCP server as a card, on /submit only: the maker's own entry, and the ones around it.
+export function ServerCard({ s }: { s: CardRow }) {
+  const { t } = useI18n();
+  return (
+    <div className="fade-in group relative flex min-w-0 flex-col rounded-card border border-line bg-bg p-5 transition-[border-color,box-shadow] duration-200 hover:border-fg/20 hover:shadow-[0_2px_12px_rgb(0_0_0/0.05)]">
+      <div className="flex min-w-0 items-center gap-3.5">
+        <ServerIcon icon={s.icon} name={s.name} title={s.title} size={42} />
+        <div className="min-w-0 flex-1 leading-tight">
+          <Link href={itemHref(s.name, s.type)} className="block truncate text-[16px] font-semibold tracking-[-0.015em] after:absolute after:inset-0 after:rounded-card">
+            {s.title}
+          </Link>
+          <div className="mt-1 flex min-w-0 items-center text-[12.5px] text-muted">
+            <Maker s={s} t={t} />
+            {s.featured && <Official t={t} className="ml-1.5 text-fg/85" />}
+          </div>
+        </div>
+      </div>
+      <p className="mt-3.5 line-clamp-2 text-[14px] leading-[1.55] text-muted sm:min-h-[2lh]">{s.description}</p>
       <div className="mt-4 flex min-w-0 items-center gap-3">
         <div className="flex min-w-0 flex-1 items-center gap-3 overflow-hidden whitespace-nowrap text-[12.5px] text-muted">
-          {meta.map((x, i) => (
-            <span key={i} className="flex items-center">
-              {x}
-            </span>
-          ))}
+          {s.signalCount > 0 && <SignalBadge count={s.signalCount} level={s.signalLevel} />}
+          {s.stars != null && <Stars n={s.stars} />}
+          {!!s.weeklyDownloads && <Downloads n={s.weeklyDownloads} />}
         </div>
         <BundleButton small item={{ name: s.name, title: s.title, type: s.type, level: s.signalLevel }} />
       </div>

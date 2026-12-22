@@ -5,10 +5,10 @@ import type { CardRow } from "@/lib/catalog";
 import type { ListParams } from "@/lib/catalog-params";
 import { loadServers } from "./actions";
 import { useI18n } from "./i18n";
-import { ServerCard } from "./server-card";
+import { ServerRow } from "./server-card";
 
 
-// A grid of same-height cards, filled left to right; the next page loads when the sentinel nears the viewport.
+// One row per item; the next page loads when the sentinel nears the viewport.
 // skip: names already shown above the list (the skills tab's shelves), left out of every page.
 export function ServerList({ params, initial, hasMore: initialMore, skip }: { params: ListParams; initial: CardRow[]; hasMore: boolean; skip?: string[] }) {
   const { t } = useI18n();
@@ -45,11 +45,11 @@ export function ServerList({ params, initial, hasMore: initialMore, skip }: { pa
 
   return (
     <>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <ul>
         {rows.filter((r) => !skip?.includes(r.name)).map((s) => (
-          <ServerCard key={s.name} s={s} sort={params.sort} badge={params.type === "all"} />
+          <ServerRow key={s.name} s={s} sort={params.sort} badge={params.type === "all"} />
         ))}
-      </div>
+      </ul>
       <div ref={sentinel} className="py-8 text-center text-[13px] text-muted" aria-live="polite">
         {error ? (
           <button className="text-fg underline" onClick={() => setError(false)}>

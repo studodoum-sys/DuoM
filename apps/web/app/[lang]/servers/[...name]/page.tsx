@@ -140,7 +140,7 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
       ? [[t.topics.metaTopic, <span key="t" className="flex flex-wrap gap-x-2">{topics.map((x) => <Link key={x.slug} href={`/topics/${x.slug}`} className="underline decoration-line underline-offset-2 hover:decoration-fg">{topicLabel(x, lang)}</Link>)}</span>] as [string, React.ReactNode]]
       : []),
     [t.item.metaRuns, s.kinds.map(runLabel).join(", ")],
-    ...(s.duomInstalls ? [[t.item.metaInstalls, fmt(t.item.installsValue, { n: num(s.duomInstalls, lang) })] as [string, React.ReactNode]] : []),
+    ...(s.duomInstalls >= 100 ? [[t.item.metaInstalls, fmt(t.item.installsValue, { n: num(s.duomInstalls, lang) })] as [string, React.ReactNode]] : []),
     ...(json.packages?.length
       ? [[t.item.metaPackage, <span key="p" className="font-mono text-[12px]">{json.packages.map((p) => `${source(p.registryType)} ${p.identifier}`).join(", ")}</span>] as [string, React.ReactNode]]
       : []),
@@ -231,21 +231,26 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
       <div className="grid gap-x-14 gap-y-10 md:grid-cols-[minmax(0,1fr)_280px] md:grid-rows-[auto_1fr] lg:grid-cols-[minmax(0,1fr)_344px]">
         <section className="min-w-0 space-y-3">
           {/* Phones: one line of risk before install, the details right after it. */}
-          <RiskLine count={s.signalCount} level={s.signalLevel} kinds={s.kinds} codeRead={s.codeRead} label={t.signals.title} />
+          <RiskLine count={s.signalCount || s.signals.length} level={s.signalLevel ?? (s.signals.length ? "info" : null)} kinds={s.kinds} codeRead={s.codeRead} label={t.signals.title} />
           <h2 className="text-[20px] font-semibold">{t.item.install}</h2>
           {listed?.version && latest && (
             <p className="text-pretty text-[14px] text-muted">
-              {fmt(t.item.newerRelease, { listed: listed.version, source: source(listed.registryType), latest })}{" "}
-              {inRepo && <>{fmt(t.item.repoAhead, { version: inRepo })} </>}
-              <a href="https://modelcontextprotocol.io/registry/quickstart" target="_blank" rel="noopener noreferrer" className="underline decoration-line underline-offset-2 hover:text-fg">
-                {inRepo ? t.item.repoAheadMaker : t.item.newerReleaseMaker}
-              </a>
+              {fmt(t.item.newerRelease, { listed: listed.version, source: source(listed.registryType), latest })}
             </p>
           )}
           {options.length ? (
             <InstallPanel options={options} highSignals={highSignals} />
           ) : (
             <p className="text-muted">{fmt(t.item.noInstall, { kinds: s.kinds.join(", ") })}</p>
+          )}
+          {/* For the maker, so it stays out of the way of someone installing. */}
+          {listed?.version && latest && (
+            <p className="text-pretty text-[13px] text-muted">
+              {inRepo && <>{fmt(t.item.repoAhead, { version: inRepo })} </>}
+              <a href="https://modelcontextprotocol.io/registry/quickstart" target="_blank" rel="noopener noreferrer" className="underline decoration-line underline-offset-2 hover:text-fg">
+                {inRepo ? t.item.repoAheadMaker : t.item.newerReleaseMaker}
+              </a>
+            </p>
           )}
           {options.length > 0 && <BundleButton item={{ name: s.name, title: s.title, type: s.type, level: s.signalLevel }} />}
           {watchable && <WatchToggle name={s.name} watching={watching} signedIn={!!session} />}

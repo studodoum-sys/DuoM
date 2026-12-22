@@ -5,7 +5,7 @@ function f(lang: string) {
   let x = cache.get(lang);
   if (!x) {
     x = {
-      compact: new Intl.NumberFormat(lang, { notation: "compact", maximumFractionDigits: 1 }),
+      compact: new Intl.NumberFormat(lang, { notation: "compact", maximumFractionDigits: 1, useGrouping: "always" }),
       num: new Intl.NumberFormat(lang),
       rel: new Intl.RelativeTimeFormat(lang, { numeric: "auto" }),
     };

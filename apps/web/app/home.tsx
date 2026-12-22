@@ -5,6 +5,7 @@ import { AUDIT } from "@/app/audit-command";
 import { CopyButton } from "@/app/code";
 import { SEV } from "@/app/advisory-links";
 import { HomeDemo, InView, RiskField } from "@/app/home-demo";
+import { SponsorBand } from "@/app/sponsor-band";
 import { Icon } from "@/app/material-icon";
 import { ServerIcon } from "@/app/server-card";
 import { byline } from "@/lib/byline";
@@ -20,6 +21,14 @@ import { topicLabel, TOPICS } from "@/lib/topics";
 
 type Kind = (typeof TYPES)[number]["id"];
 const h2 = "font-display text-balance text-[34px] font-semibold leading-[1.12] tracking-[-0.04em] sm:text-[56px]";
+
+// One real line for each promise in h.care.
+const CARE = [
+  <><span className="text-sev-high">⬣</span> mcp-remote@0.1.15 <span className="text-muted">CVE-2025-6514</span></>,
+  "npx -y @playwright/mcp@0.0.86",
+  "npx @duom/cli undo",
+  <>GITHUB_TOKEN=<span className="text-muted">••••••••</span></>,
+].map((x, i) => <span key={i}>{x}</span>);
 
 const OFTEN = TOPICS.filter((x) => ["github", "notion", "slack", "figma", "postgresql"].includes(x.slug));
 
@@ -39,6 +48,10 @@ export async function Landing() {
             <div className="space-y-3">
               <h1 className="text-balance text-[30px] font-semibold leading-[1.15] tracking-[-0.04em] sm:text-[46px]">{h.title}</h1>
               <p className="max-w-lg text-pretty text-[15px] leading-relaxed text-muted sm:text-[17px]">{h.sub}</p>
+              <p className="flex flex-wrap gap-2 pt-2">
+                <Link href="/check" className="press btn btn-lg btn-main">{h.checkMine}</Link>
+                <Link href="/docs#risk" className="press btn btn-lg btn-soft">{h.how}</Link>
+              </p>
             </div>
             <div className="space-y-3">
             <form action={localePath("/", lang)} role="search" className="flex h-14 items-center gap-3 rounded-card border border-line bg-bg pl-5 pr-1.5 transition-colors focus-within:border-fg/50">
@@ -60,6 +73,23 @@ export async function Landing() {
         </div>
       </section>
 
+      <section className="grid gap-y-8 lg:grid-cols-12 lg:gap-x-16">
+        <InView className="self-start lg:sticky lg:top-28 lg:col-span-5"><h2 className={h2}>{h.careTitle}</h2></InView>
+        <ul className="divide-y divide-line lg:col-span-7">
+          {h.care.map((x, i) => (
+            <li key={x.name} className="space-y-2 py-7 first:pt-0 last:pb-0 lg:first:pt-3">
+              <h3 className="text-[20px] font-semibold tracking-[-0.02em] sm:text-[24px]">{x.name}</h3>
+              <p className="max-w-xl text-pretty text-[15px] leading-relaxed text-muted sm:text-[16px]">{x.text}</p>
+              <p className="break-words pt-1 font-mono text-[13px] sm:text-[14px]">{CARE[i]}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <Suspense fallback={<div className="h-[800px]" />}>
+        <Risk />
+      </Suspense>
+
       <section className="space-y-8 sm:space-y-12">
         <InView><h2 className={h2}>{h.popular}</h2></InView>
         <Suspense fallback={<div className="h-[272px]" />}>
@@ -77,9 +107,7 @@ export async function Landing() {
         </div>
       </section>
 
-      <Suspense fallback={<div className="h-[800px]" />}>
-        <Risk />
-      </Suspense>
+      <SponsorBand />
 
       <section>
         <InView className="mx-auto max-w-3xl space-y-7 text-center">

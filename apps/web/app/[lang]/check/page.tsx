@@ -1,14 +1,15 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import { Code } from "@/app/code";
+import { checkPicks } from "@/lib/catalog";
 import { langAlternates } from "@/lib/i18n/config";
 import { getLang, getT } from "@/lib/i18n/server";
-import { C } from "../docs/parts";
 import { configFiles } from "../../../../../packages/cli/src/audit.mjs";
-import { Checker } from "./checker";
+import { CheckDesk } from "./desk";
 
 // The same places `duom audit` looks in.
 const places = (platform: "darwin" | "win32") =>
-  configFiles({ home: "~", cwd: ".", platform, env: { ...process.env, APPDATA: "%APPDATA%" } })
+  configFiles({ home: "~", cwd: ".", platform, env: { NODE_ENV: "production", APPDATA: "%APPDATA%" } })
     .filter((x) => x.scope === "user")
     .map((x) => ({ tool: x.tool, file: x.file.replaceAll("\\", "/") }));
 const WIN = places("win32");
@@ -19,49 +20,51 @@ export async function generateMetadata() {
   return { title: c.title, description: c.description, alternates: langAlternates("/check", await getLang()) };
 }
 
+async function popular() {
+  await connection(); // the catalog is read at request time, not while building
+  return checkPicks();
+}
+
+const h2 = "text-balance text-[22px] font-semibold leading-tight tracking-[-0.025em] sm:text-[26px]";
+
 export default async function CheckPage() {
   const { check: c } = await getT();
   return (
-    <div className="pt-10 sm:pt-20">
-      <header className="mx-auto max-w-3xl text-center">
-        <h1 className="font-display text-balance text-[30px] font-semibold leading-[1.15] tracking-[-0.035em] sm:text-[42px]">{c.h1}</h1>
-        <p className="mx-auto mt-3 max-w-2xl text-balance text-[15px] leading-relaxed text-muted sm:text-[17px]">{c.lead}</p>
-      </header>
-      <div className="mx-auto mt-10 max-w-3xl">
-        <Checker />
-        <div className="mt-20 space-y-12 text-[15px] leading-7">
-          <section className="space-y-3">
-            <h2 className="text-xl font-semibold">{c.whereTitle}</h2>
-            <dl className="divide-y divide-line">
-              {PLACES.map((x) => (
-                <div key={x.tool} className="grid gap-x-6 py-3 sm:grid-cols-[140px_1fr]">
-                  <dt className="font-medium">{x.tool}</dt>
-                  <dd className="min-w-0 break-words text-muted">
-                    <C>{x.mac}</C>
-                    {x.win !== x.mac && (
-                      <span className="block">
-                        Windows: <C>{x.win}</C>
-                      </span>
-                    )}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-            <p className="text-[13px] leading-6 text-muted">{c.whereNote}</p>
-          </section>
-          <section className="space-y-3">
-            <h2 className="text-xl font-semibold">{c.allTitle}</h2>
-            <p className="text-muted">{c.allText}</p>
-            <Code text={"npx @duom/cli audit"} />
-            <p className="text-muted">
-              {c.teamText}{" "}
-              <Link href="/docs#pull-requests" className="text-fg underline underline-offset-2">
-                {c.teamLink}
-              </Link>
-            </p>
-          </section>
+    <div className="space-y-20 pt-8 sm:space-y-24 sm:pt-12">
+      <CheckDesk popular={popular()}>
+        <h1 className="font-display text-balance text-[32px] font-semibold leading-[1.12] tracking-[-0.04em] sm:text-[44px]">{c.h1}</h1>
+        <p className="mt-4 text-pretty text-[15px] leading-relaxed text-muted sm:text-[17px]">{c.lead}</p>
+      </CheckDesk>
+      <section className="grid gap-x-12 gap-y-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] xl:gap-x-16">
+        <div className="space-y-3">
+          <h2 className={h2}>{c.allTitle}</h2>
+          <p className="max-w-md text-pretty text-[15px] leading-relaxed text-muted">{c.allText}</p>
         </div>
-      </div>
+        <div className="space-y-4 self-center text-[15px]">
+          <Code text={"npx @duom/cli audit"} />
+          <p className="text-muted">
+            {c.teamText}{" "}
+            <Link href="/docs#pull-requests" className="text-fg underline underline-offset-2">
+              {c.teamLink}
+            </Link>
+          </p>
+        </div>
+      </section>
+      <section className="space-y-6">
+        <h2 className={h2}>{c.whereTitle}</h2>
+        <dl className="grid gap-x-10 gap-y-7 sm:grid-cols-2 lg:grid-cols-3">
+          {PLACES.map((x) => (
+            <div key={x.tool} className="min-w-0 border-t border-line pt-4">
+              <dt className="text-[15px] font-semibold">{x.tool}</dt>
+              <dd className="mt-1 space-y-1 break-words font-mono text-[12px] leading-5 text-muted">
+                <p>{x.mac}</p>
+                {x.win !== x.mac && <p>Windows: {x.win}</p>}
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <p className="max-w-2xl text-pretty text-[13px] leading-6 text-muted">{c.whereNote}</p>
+      </section>
     </div>
   );
 }

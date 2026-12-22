@@ -18,6 +18,7 @@ import { ruleInstall, skillInstall } from "./item-install";
 import { CATEGORIES } from "./categories";
 import { isCurrent } from "./code-scan";
 import { releaseVersion } from "./latest";
+import { peek } from "./skill-peek";
 
 export const PAGE_SIZE = 30;
 
@@ -161,6 +162,29 @@ export async function skillRows() {
     .from(items)
     .where(where({ q: "", type: "skill", run: "", cat: "", sort: "popular", all: false }))
     .orderBy(...ORDER.popular);
+}
+
+// The first lines of these skills' own files, in the reader's language when the page already has a translation.
+export async function skillPeeks(names: string[], lang: string) {
+  "use cache";
+  cacheTag(CATALOG_TAG);
+  cacheLife("days");
+  const db = await getDb();
+  const rows = await db
+    .select({ name: items.name, md: sql<string | null>`left(coalesce(${translations.text}, ${items.readmeMd}), 2400)` })
+    .from(items)
+    .leftJoin(translations, and(eq(translations.name, sql`'doc:' || ${items.name}`), eq(translations.lang, lang)))
+    .where(inArray(items.name, names));
+  return Object.fromEntries(rows.map((r) => [r.name, peek(r.md ?? "")]));
+}
+
+// The servers offered on /check. Some carry a signal, so a first try is not only empty results.
+const CHECK_PICKS = ["io.github.microsoft/playwright-mcp", "io.github.github/github-mcp-server", "com.slack/mcp", "com.notion/mcp", "com.figma.mcp/mcp", "app.linear/linear", "io.github.getsentry/sentry-mcp", "com.supabase/mcp", "com.stripe/mcp"];
+export async function checkPicks() {
+  "use cache";
+  cacheTag(CATALOG_TAG);
+  cacheLife("days");
+  return (await cardsOf(await getDb(), CHECK_PICKS)).map((r) => ({ name: r.name, title: r.title, icon: r.icon }));
 }
 
 // A topic page (/topics/<slug>): the listed MCP servers whose title or short name has the topic's words, official ones

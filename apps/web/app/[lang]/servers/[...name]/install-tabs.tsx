@@ -29,7 +29,9 @@ export function InstallPanel({ options, highSignals }: { options: InstallOption[
   const usable = options.map((o, i) => ({ o, i })).filter(({ o }) => supports(clientId, o));
   const easiest = usable.find(({ o }) => o.launch.type !== "stdio") ?? usable[0];
   const [picked, setPicked] = useState<number | null>(null);
-  const win = useSyncExternalStore(noop, onWindows, () => false);
+  const here = useSyncExternalStore(noop, onWindows, () => false);
+  const [other, setOther] = useState(false); // the command for the other system, for a server set up on another computer or in WSL
+  const win = here !== other;
   const cur = usable.find((x) => x.i === picked) ?? easiest;
 
   useEffect(() => {
@@ -175,8 +177,8 @@ export function InstallPanel({ options, highSignals }: { options: InstallOption[
       <details className="text-[13px] text-muted">
         <summary className="cursor-pointer hover:text-fg">{t.install.otherWays}</summary>
         <div className="mt-3 space-y-3">
-          {(c.deeplink || c.command) && <Code text={c.snippet} label={fmt(t.install.manualConfig, { file: c.file.path.default })} />}
           <Code text={c.duom} label={t.install.cliBackup} />
+          {(c.deeplink || c.command) && <Code text={c.snippet} label={fmt(t.install.manualConfig, { file: c.file.path.default })} />}
           <Code text={o.runs} label={t.install.runsOnLabel} wrap />
         </div>
       </details>
@@ -197,6 +199,11 @@ export function InstallPanel({ options, highSignals }: { options: InstallOption[
         ) : (
           <>
             {c.command && <Code text={win ? forWindows(c.command, c.id) : c.command} beforeCopy={confirmHigh} label={t.install.runInTerminal} />}
+            {c.command && forWindows(c.command, c.id) !== c.command && (
+              <button type="button" onClick={() => setOther(!other)} className="block text-[13px] text-muted underline decoration-line underline-offset-2 hover:text-fg">
+                {win ? t.install.showUnix : t.install.showWindows}
+              </button>
+            )}
             {!c.command && <Code text={c.snippet} beforeCopy={confirmHigh} label={fmt(t.install.addToFile, { file: c.file.path.default })} />}
             <Summary />
           </>

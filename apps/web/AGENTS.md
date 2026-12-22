@@ -19,6 +19,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 ## Borders (DuoM design)
 
 - Separate with space, then a heading, then the surface tone (`bg-surface`), then one hairline. An outlined box is the last resort.
+- Sponsors go in `SponsorBand` (`lib/sponsors.ts`) only: labelled, between sections of the home page and the skills tab. Never in a list, on /check or on an item's page, and never tied to order, signals or badges.
 - Outlined boxes only for text fields. The risk signals are a heading over a hairline like the rest of the sidebar. Never a box inside a box.
 - Buttons use the `btn` classes in globals.css (`btn-main`, `btn-soft`, `btn-quiet`, `btn-danger`; `btn-sm`, `btn-lg`), filters and tabs use `chip`, text fields `rounded-field`: no hand-made button styles. `--radius-btn` sets the shape of all of them.
 - Buttons: filled (`bg-accent`) for the one main action, the surface tone (`bg-surface`, no outline) for secondary ones, plain text for the rest. Danger uses the red tint, never an outline. Outlined pills only for menus that open (language).

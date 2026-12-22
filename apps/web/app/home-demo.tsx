@@ -44,9 +44,26 @@ export function HomeDemo({ text: d, findings, rows, pick }: { text: HomeText["de
   const on = (s: number, from = 0) => scene === s && beat >= from;
   const show = (yes: boolean) => ({ "data-show": yes });
   return (
-    <div ref={root} className="absolute inset-0">
+    <div ref={root} className="absolute inset-0 flex flex-col pt-7 lg:grid lg:grid-cols-[230px_minmax(0,1fr)] lg:gap-10 lg:px-6 lg:pt-0">
       <p className="sr-only">{d.alt}</p>
-      <div aria-hidden data-list={scene === 0} className="demo-view pointer-events-none absolute inset-x-0 top-0 overflow-hidden">
+      {/* Beside the demo on wide screens, tabs above it on phones. The line fills up while its scene plays. */}
+      <ol data-paused={!seen} className="demo-steps mx-6 flex border-b border-line lg:mx-0 lg:block lg:self-center lg:border-b-0 lg:border-l">
+        {d.steps.map((s, i) => (
+          <li key={s.name} className="flex-1">
+            <button
+              type="button"
+              aria-pressed={i === scene}
+              onClick={() => setAt([i, 0])}
+              style={{ "--len": `${SCENES[i].reduce((a, b) => a + b)}ms` } as React.CSSProperties}
+              className="press relative w-full pb-3 pt-2 text-center text-muted transition-colors hover:text-fg aria-pressed:text-fg lg:py-3 lg:pl-6 lg:text-left"
+            >
+              <span className="block text-[15px] font-semibold tracking-[-0.02em] lg:text-[22px] lg:leading-tight">{s.name}</span>
+              <span className="mt-1 hidden text-[14px] leading-snug text-muted lg:block">{s.text}</span>
+            </button>
+          </li>
+        ))}
+      </ol>
+      <div aria-hidden data-list={scene === 0} className="demo-view pointer-events-none relative min-h-0 flex-1 overflow-hidden">
         {/* 1 and 2: the list stops at one server, and that same card is then read. */}
         <div className="demo-scene" {...show(scene < 2)}>
           {rows.map((r, i) => {
@@ -117,19 +134,6 @@ export function HomeDemo({ text: d, findings, rows, pick }: { text: HomeText["de
               ))}
             </ul>
           </div>
-        </div>
-      </div>
-
-      <div className="absolute inset-x-6 bottom-5 sm:bottom-7">
-        <div className="grid grid-cols-4 gap-3 sm:gap-5">
-          {d.steps.map((s, i) => (
-            <button key={s} type="button" aria-pressed={i === scene} onClick={() => setAt([i, 0])} className="group pt-3 text-left text-[13px] text-muted hover:text-fg aria-pressed:text-fg sm:text-[14px]">
-              <span className="mb-2 block h-[2px] overflow-hidden rounded-full bg-line">
-                <span className="demo-bar block h-full origin-left bg-fg" style={{ transform: `scaleX(${i < scene ? 1 : i > scene ? 0 : (beat + 1) / SCENES[i].length})`, transitionDuration: i === scene ? `${SCENES[i][beat]}ms` : "0ms" }} />
-              </span>
-              {s}
-            </button>
-          ))}
         </div>
       </div>
     </div>

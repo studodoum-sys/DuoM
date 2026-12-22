@@ -2,7 +2,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { isBot } from "@/lib/bot";
 import { Suspense } from "react";
-import { countServers, listServers, skillRows } from "@/lib/catalog";
+import { countServers, listServers, skillPeeks, skillRows } from "@/lib/catalog";
 import { pickShelves } from "@/lib/skill-shelves";
 import { SkillShelves } from "@/app/skill-shelves";
 import { isLanding, listHref, parseParams } from "@/lib/catalog-params";
@@ -95,7 +95,7 @@ async function Results({ searchParams }: Pick<PageProps<"/[lang]">, "searchParam
     <div className="space-y-6">
       <CatalogControls params={params} total={total} shelves={!!shelves} makers={skills?.makers} cats={skills?.chips.map((c) => c.id)} />
       {shelves && <SkillShelves {...shelves} />}
-      {shelves && <h2 className="text-[15px] font-semibold">{t.catalog.shelfAll}</h2>}
+      {shelves && <h2 className="text-[22px] font-semibold tracking-[-0.025em] sm:text-[26px]">{t.catalog.shelfAll}</h2>}
       {rows.length === 0 ? (
         <p className="rounded-card border border-line p-6 text-muted">
           {total === 0 && !params.q ? t.catalog.empty : t.catalog.noMatch}
@@ -111,9 +111,10 @@ async function Results({ searchParams }: Pick<PageProps<"/[lang]">, "searchParam
 async function skillShelves(lang: string, translate: boolean) {
   const picked = pickShelves(await skillRows());
   const shown = [...picked.popular, ...picked.cats.flatMap((c) => c.rows)];
-  const byName = new Map((await inLang(shown, lang, translate)).map((r) => [r.name, r]));
+  const [local, peeks] = await Promise.all([inLang(shown, lang, translate), skillPeeks(picked.popular.map((r) => r.name), lang)]);
+  const byName = new Map(local.map((r) => [r.name, r]));
   const tr = (rows: typeof shown) => rows.map((r) => byName.get(r.name) ?? r);
-  return { ...picked, popular: tr(picked.popular), cats: picked.cats.map((c) => ({ ...c, rows: tr(c.rows) })) };
+  return { ...picked, peeks, popular: tr(picked.popular), cats: picked.cats.map((c) => ({ ...c, rows: tr(c.rows) })) };
 }
 
 // The tour, once per account: on the first catalog page a new account opens (its steps point at the list).

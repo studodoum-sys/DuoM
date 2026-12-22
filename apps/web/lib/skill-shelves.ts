@@ -17,7 +17,7 @@ export const makerName = (login: string) => MAKER_NAMES[login] ?? login;
 
 // Rows come most popular first. Popular takes one skill per maker; a category row skips skills already shown above it.
 // Only the largest categories get a row ("other" never); every category stays in the chips.
-export function pickShelves<T extends Shelved>(rows: T[], size = 8, perCat = 4, maxCats = 6) {
+export function pickShelves<T extends Shelved>(rows: T[], size = 6, perCat = 4, maxCats = 6) {
   const shown = new Set<string>();
   const take = (list: T[], n: number) => {
     const seen = new Set<string>();
