@@ -47,7 +47,7 @@ export function HomeDemo({ text: d, findings, rows, pick }: { text: HomeText["de
     <div ref={root} className="absolute inset-0 flex flex-col pt-7 lg:grid lg:grid-cols-[230px_minmax(0,1fr)] lg:gap-10 lg:px-6 lg:pt-0">
       <p className="sr-only">{d.alt}</p>
       {/* Beside the demo on wide screens, tabs above it on phones. The line fills up while its scene plays. */}
-      <ol data-paused={!seen} className="demo-steps mx-6 flex border-b border-line lg:mx-0 lg:block lg:self-center lg:border-b-0 lg:border-l">
+      <ol data-paused={!seen} className="demo-steps pointer-events-auto mx-6 flex border-b border-line lg:mx-0 lg:block lg:self-center lg:border-b-0 lg:border-l">
         {d.steps.map((s, i) => (
           <li key={s.name} className="flex-1">
             <button

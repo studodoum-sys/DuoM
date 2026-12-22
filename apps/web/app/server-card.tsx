@@ -123,6 +123,9 @@ const Stars = ({ n }: { n: number }) => {
   );
 };
 
+// The time sorts show their time: it is the order itself.
+const when = (s: CardRow, sort: string, t: Dict, lang: string) => (sort === "updated" ? ago(s.updatedAt, lang) : sort === "new" ? fmt(t.card.newShort, { ago: ago(s.firstSeenAt, lang) }) : null);
+
 // One line of a list. Name, description and numbers each keep their own column, so any of them can be read straight down;
 // the items have no pictures of their own, and in a grid of boxes only the boxes stood out. A phone stacks the same parts.
 // Risk signals come before the numbers when there are some ("no signals" on nearly every row read as boilerplate). The time
@@ -131,7 +134,7 @@ export function ServerRow({ s, sort = "popular", badge = false, category = true 
   const { t, lang } = useI18n();
   const skill = s.type === "skill";
   const numbers = [
-    sort === "updated" ? ago(s.updatedAt, lang) : sort === "new" ? fmt(t.card.newShort, { ago: ago(s.firstSeenAt, lang) }) : null,
+    when(s, sort, t, lang),
     skill && s.installs != null && <span title={t.card.installsTip}>{fmt(t.card.installsShort, { n: compact(s.installs, lang) })}</span>,
     !!s.weeklyDownloads && <Downloads n={s.weeklyDownloads} />,
     skill && category && s.category && s.category !== "other" && t.categories[s.category],
@@ -197,15 +200,16 @@ export function ServerRow({ s, sort = "popular", badge = false, category = true 
   );
 }
 
-// An MCP server as a card, on /submit only: the maker's own entry, and the ones around it.
-export function ServerCard({ s }: { s: CardRow }) {
-  const { t } = useI18n();
+// An MCP server as a card: the MCP tab, and the maker's own entry on /submit. The whole card is a link (stretched from the title).
+export function ServerCard({ s, sort = "popular" }: { s: CardRow; sort?: string }) {
+  const { t, lang } = useI18n();
+  const time = when(s, sort, t, lang);
   return (
-    <div className="fade-in group relative flex min-w-0 flex-col rounded-card border border-line bg-bg p-5 transition-[border-color,box-shadow] duration-200 hover:border-fg/20 hover:shadow-[0_2px_12px_rgb(0_0_0/0.05)]">
+    <div data-tour="card" className="fade-in group relative flex min-w-0 flex-col rounded-[20px] bg-surface p-5 transition-colors duration-200 hover:bg-line">
       <div className="flex min-w-0 items-center gap-3.5">
-        <ServerIcon icon={s.icon} name={s.name} title={s.title} size={42} />
+        <ServerIcon icon={s.icon} name={s.name} title={s.title} size={44} />
         <div className="min-w-0 flex-1 leading-tight">
-          <Link href={itemHref(s.name, s.type)} className="block truncate text-[16px] font-semibold tracking-[-0.015em] after:absolute after:inset-0 after:rounded-card">
+          <Link href={itemHref(s.name, s.type)} className="block truncate text-[16px] font-semibold tracking-[-0.015em] after:absolute after:inset-0 after:rounded-[20px]">
             {s.title}
           </Link>
           <div className="mt-1 flex min-w-0 items-center text-[12.5px] text-muted">
@@ -213,11 +217,20 @@ export function ServerCard({ s }: { s: CardRow }) {
             {s.featured && <Official t={t} className="ml-1.5 text-fg/85" />}
           </div>
         </div>
+        {time && (
+          <span className="shrink-0 self-start text-[12px] tabular-nums text-muted" suppressHydrationWarning>
+            {time}
+          </span>
+        )}
       </div>
       <p className="mt-3.5 line-clamp-2 text-[14px] leading-[1.55] text-muted sm:min-h-[2lh]">{s.description}</p>
       <div className="mt-4 flex min-w-0 items-center gap-3">
         <div className="flex min-w-0 flex-1 items-center gap-3 overflow-hidden whitespace-nowrap text-[12.5px] text-muted">
-          {s.signalCount > 0 && <SignalBadge count={s.signalCount} level={s.signalLevel} />}
+          {s.signalCount > 0 && (
+            <span data-tour="risk">
+              <SignalBadge count={s.signalCount} level={s.signalLevel} />
+            </span>
+          )}
           {s.stars != null && <Stars n={s.stars} />}
           {!!s.weeklyDownloads && <Downloads n={s.weeklyDownloads} />}
         </div>

@@ -17,20 +17,29 @@ export function CatalogSkeleton({ label }: { label: string }) {
 }
 
 function ListFromUrl({ label }: { label: string }) {
-  if (isLanding(useSearchParams().keys())) return <div className="min-h-screen" />;
+  const q = useSearchParams();
+  if (isLanding(q.keys())) return <div className="min-h-screen" />;
   return (
     <div role="status" aria-label={label} className="animate-pulse space-y-6 motion-reduce:animate-none">
       <div className="h-[72px] w-full max-w-md rounded-card bg-surface" />
       <div className={`${bar} h-9`} />
-      <div>
-        {Array.from({ length: 8 }, (_, i) => (
-          <div key={i} className="flex items-center gap-5 border-t border-line py-4 first:border-t-0">
-            <div className="size-11 rounded-[10px] bg-surface" />
-            <div className={`${bar} h-4 w-40`} />
-            <div className={`${bar} h-4 flex-1 max-md:hidden`} />
-          </div>
-        ))}
-      </div>
+      {q.get("type") === "mcp" ? (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 9 }, (_, i) => (
+            <div key={i} className="h-[186px] rounded-[20px] bg-surface" />
+          ))}
+        </div>
+      ) : (
+        <div>
+          {Array.from({ length: 8 }, (_, i) => (
+            <div key={i} className="flex items-center gap-5 border-t border-line py-4 first:border-t-0">
+              <div className="size-11 rounded-[10px] bg-surface" />
+              <div className={`${bar} h-4 w-40`} />
+              <div className={`${bar} h-4 flex-1 max-md:hidden`} />
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

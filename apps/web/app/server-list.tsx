@@ -5,10 +5,10 @@ import type { CardRow } from "@/lib/catalog";
 import type { ListParams } from "@/lib/catalog-params";
 import { loadServers } from "./actions";
 import { useI18n } from "./i18n";
-import { ServerRow } from "./server-card";
+import { ServerCard, ServerRow } from "./server-card";
 
 
-// One row per item; the next page loads when the sentinel nears the viewport.
+// MCP servers are cards, everything else is one row per item; the next page loads when the sentinel nears the viewport.
 // skip: names already shown above the list (the skills tab's shelves), left out of every page.
 export function ServerList({ params, initial, hasMore: initialMore, skip }: { params: ListParams; initial: CardRow[]; hasMore: boolean; skip?: string[] }) {
   const { t } = useI18n();
@@ -43,13 +43,24 @@ export function ServerList({ params, initial, hasMore: initialMore, skip }: { pa
     return () => io.disconnect();
   }, [params, hasMore, error, rows.length]);
 
+  const shown = rows.filter((r) => !skip?.includes(r.name));
   return (
     <>
-      <ul>
-        {rows.filter((r) => !skip?.includes(r.name)).map((s) => (
-          <ServerRow key={s.name} s={s} sort={params.sort} badge={params.type === "all"} />
-        ))}
-      </ul>
+      {params.type === "mcp" ? (
+        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {shown.map((s) => (
+            <li key={s.name} className="grid min-w-0">
+              <ServerCard s={s} sort={params.sort} />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <ul>
+          {shown.map((s) => (
+            <ServerRow key={s.name} s={s} sort={params.sort} badge={params.type === "all"} />
+          ))}
+        </ul>
+      )}
       <div ref={sentinel} className="py-8 text-center text-[13px] text-muted" aria-live="polite">
         {error ? (
           <button className="text-fg underline" onClick={() => setError(false)}>

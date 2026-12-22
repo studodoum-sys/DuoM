@@ -42,13 +42,14 @@ export async function Landing() {
   const { h, t, lang } = await words();
   return (
     <div className="home-motion space-y-20 pb-16 sm:space-y-28 sm:pb-24">
-      <section className="on-dark full-bleed demo-stage relative -mt-10 overflow-hidden bg-bg text-fg">
-        <div className="mx-auto flex h-full max-w-page flex-col">
-          <div className="grid items-end gap-5 px-6 pt-8 sm:pt-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,460px)] lg:gap-16">
-            <div className="space-y-3">
-              <h1 className="text-balance text-[30px] font-semibold leading-[1.15] tracking-[-0.04em] sm:text-[46px]">{h.title}</h1>
+      {/* The words are the first screen; scrolling fades them out and brings in the demo. */}
+      <div className="on-dark full-bleed relative -mt-10 bg-bg text-fg">
+        <section className="hero-words mx-auto flex max-w-page flex-col justify-center gap-7 px-6 py-8 sm:gap-10">
+          <h1 className="text-balance text-[clamp(38px,6.6vw,84px)] font-semibold leading-[1.1] tracking-[-0.045em]">{h.title}</h1>
+          <div className="grid items-end gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,460px)] lg:gap-16">
+            <div className="space-y-4">
               <p className="max-w-lg text-pretty text-[15px] leading-relaxed text-muted sm:text-[17px]">{h.sub}</p>
-              <p className="flex flex-wrap gap-2 pt-2">
+              <p className="flex flex-wrap gap-2 pt-1">
                 <Link href="/check" className="press btn btn-lg btn-main">{h.checkMine}</Link>
                 <Link href="/docs#risk" className="press btn btn-lg btn-soft">{h.how}</Link>
               </p>
@@ -65,13 +66,13 @@ export async function Landing() {
             </p>
             </div>
           </div>
-          <div className="relative min-h-0 flex-1">
-            <Suspense fallback={null}>
-              <Demo />
-            </Suspense>
-          </div>
-        </div>
-      </section>
+        </section>
+        <section className="demo-stage pointer-events-none relative mx-auto max-w-page">
+          <Suspense fallback={null}>
+            <Demo />
+          </Suspense>
+        </section>
+      </div>
 
       <section className="grid gap-y-8 lg:grid-cols-12 lg:gap-x-16">
         <InView className="self-start lg:sticky lg:top-28 lg:col-span-5"><h2 className={h2}>{h.careTitle}</h2></InView>
