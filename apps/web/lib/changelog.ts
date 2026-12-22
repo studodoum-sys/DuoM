@@ -13,6 +13,69 @@ export type Entry = { id: string; date: string; areas: Area[]; image?: string; d
 
 export const CHANGELOG: Entry[] = [
   {
+    id: "audit-plain-english",
+    date: "2026-12-21",
+    areas: ["cli"],
+    doc: {
+      en: {
+        title: "Audit output that says what to fix",
+        summary: "npx @duom/cli audit now shows each config file as a short tree, with every problem, why it matters and the fix in plain words.",
+        changes: [
+          "Each config file gets its own block: which tool it belongs to and how many MCP servers it has.",
+          "A problem shows its name, why it matters and the fix, such as the exact version to change to.",
+          "A key written in plain text names the field it sits in, never the key itself.",
+          "Answers come from an index, so a run takes under a second instead of about 12.",
+          "Install, undo and remove commands no longer name a CLI version, so npx runs the newest one.",
+        ],
+        steps: [{ text: "Run it in any folder. It only reads your configs and changes nothing:", code: "npx @duom/cli audit" }, { text: "Every detail, including pages and versions:", code: "npx @duom/cli audit --all" }],
+        why: "The old output listed signals and left people to work out what to do. Now each line says what to change.",
+        links: [["/docs#cli", "The DuoM CLI"], ["/check", "Check a config in the browser"]],
+      },
+      ko: {
+        title: "고칠 것을 알려주는 audit 출력",
+        summary: "npx @duom/cli audit가 설정 파일마다 짧은 트리로 보여주고, 문제마다 이유와 고치는 방법을 쉬운 말로 알려줘요.",
+        changes: [
+          "설정 파일마다 따로 묶어서, 어느 도구의 파일인지와 MCP 서버가 몇 개인지 보여줘요.",
+          "문제마다 이름, 왜 중요한지, 고치는 방법(예: 바꿀 정확한 버전)을 보여줘요.",
+          "키가 그대로 적혀 있으면 어느 항목에 있는지만 알려주고, 키 값은 보여주지 않아요.",
+          "미리 만든 색인에서 답을 찾아서, 한 번 실행에 12초쯤 걸리던 것이 1초 안으로 줄었어요.",
+          "설치·되돌리기·제거 명령에 CLI 버전을 적지 않아서, npx가 항상 최신 버전을 실행해요.",
+        ],
+        steps: [{ text: "아무 폴더에서나 실행하세요. 설정을 읽기만 하고 바꾸지 않아요.", code: "npx @duom/cli audit" }, { text: "페이지와 버전까지 모두 보려면:", code: "npx @duom/cli audit --all" }],
+        why: "예전 출력은 신호만 늘어놓아서 무엇을 해야 할지 직접 알아내야 했어요. 이제는 줄마다 무엇을 바꿀지 알려줘요.",
+        links: [["/docs#cli", "DuoM CLI 설명"], ["/check", "브라우저에서 설정 검사"]],
+      },
+      ja: {
+        title: "直すべき点を伝える audit の出力",
+        summary: "npx @duom/cli audit は設定ファイルごとに短いツリーで表示し、問題ごとに理由と直し方を平易な言葉で伝えます。",
+        changes: [
+          "設定ファイルごとにまとめ、どのツールのファイルか、MCP サーバーがいくつあるかを表示します。",
+          "問題ごとに名前、重要な理由、直し方（例: 変更先の正確なバージョン）を表示します。",
+          "キーが平文で書かれている場合は、どの項目にあるかだけを示し、キーの値は表示しません。",
+          "あらかじめ作った索引から答えるため、1 回の実行が約 12 秒から 1 秒未満になりました。",
+          "インストール・取り消し・削除のコマンドに CLI のバージョンを書かないため、npx は常に最新版を実行します。",
+        ],
+        steps: [{ text: "どのフォルダーでも実行できます。設定を読むだけで変更しません。", code: "npx @duom/cli audit" }, { text: "ページやバージョンまですべて見るには:", code: "npx @duom/cli audit --all" }],
+        why: "以前の出力はシグナルを並べるだけで、何をすべきかは自分で考える必要がありました。今は行ごとに何を変えるかを示します。",
+        links: [["/docs#cli", "DuoM CLI の説明"], ["/check", "ブラウザーで設定を確認"]],
+      },
+      zh: {
+        title: "告诉你该修什么的 audit 输出",
+        summary: "npx @duom/cli audit 现在按配置文件显示简短的树，并用平实的语言说明每个问题的原因和修复方法。",
+        changes: [
+          "每个配置文件单独一组，显示它属于哪个工具、有几个 MCP 服务器。",
+          "每个问题显示名称、为什么重要以及修复方法，例如应改成的确切版本。",
+          "明文写着的密钥只说明它在哪个字段，从不显示密钥本身。",
+          "答案来自预先建好的索引，一次运行从约 12 秒缩短到 1 秒以内。",
+          "安装、撤销和删除命令不再写 CLI 版本，因此 npx 总是运行最新版本。",
+        ],
+        steps: [{ text: "在任意文件夹运行。它只读取配置，不做任何更改：", code: "npx @duom/cli audit" }, { text: "查看包括页面和版本在内的全部细节：", code: "npx @duom/cli audit --all" }],
+        why: "以前的输出只列出信号，要用户自己想该怎么做。现在每一行都说明要改什么。",
+        links: [["/docs#cli", "DuoM CLI 说明"], ["/check", "在浏览器中检查配置"]],
+      },
+    },
+  },
+  {
     id: "dependency-vulnerabilities",
     date: "2026-12-19",
     areas: ["safety", "website"],
