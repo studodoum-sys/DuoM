@@ -154,6 +154,11 @@ async function handle(req: Request) {
   return transport.handleRequest(req);
 }
 
-export const GET = handle;
+// No server-to-client stream: this server never sends anything on its own, and each open stream kept Cloud Run running
+// (and billed) for the full 5-minute timeout. 405 is the spec's answer for "not offered"; clients carry on with POST.
+export async function GET() {
+  await connection();
+  return new Response(null, { status: 405, headers: { allow: "POST, DELETE" } });
+}
 export const POST = handle;
 export const DELETE = handle;
