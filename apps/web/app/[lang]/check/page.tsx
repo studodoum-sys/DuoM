@@ -6,6 +6,7 @@ import { langAlternates } from "@/lib/i18n/config";
 import { getLang, getT } from "@/lib/i18n/server";
 import { configFiles } from "../../../../../packages/cli/src/audit.mjs";
 import { CheckDesk } from "./desk";
+import { PathCopy } from "./path-copy";
 
 // The same places `duom audit` looks in.
 const places = (platform: "darwin" | "win32") =>
@@ -42,6 +43,8 @@ export default async function CheckPage() {
         </div>
         <div className="space-y-4 self-center text-[15px]">
           <Code text={"npx @duom/cli audit"} />
+          <p className="pt-2 text-muted">{c.watchText}</p>
+          <Code text={"npx @duom/cli watch"} />
           <p className="text-muted">
             {c.teamText}{" "}
             <Link href="/docs#pull-requests" className="text-fg underline underline-offset-2">
@@ -50,12 +53,18 @@ export default async function CheckPage() {
           </p>
         </div>
       </section>
-      <section className="space-y-6">
-        <h2 className={h2}>{c.whereTitle}</h2>
+      <section id="where" className="scroll-mt-24 space-y-6">
+        <div className="space-y-3">
+          <h2 className={h2}>{c.whereTitle}</h2>
+          <p className="max-w-2xl text-pretty text-[15px] leading-relaxed text-muted">{c.whereHow}</p>
+        </div>
         <dl className="grid gap-x-10 gap-y-7 sm:grid-cols-2 lg:grid-cols-3">
           {PLACES.map((x) => (
             <div key={x.tool} className="min-w-0 border-t border-line pt-4">
-              <dt className="text-[15px] font-semibold">{x.tool}</dt>
+              <dt className="flex items-center justify-between gap-3 text-[15px] font-semibold">
+                {x.tool}
+                <PathCopy mac={x.mac} win={x.win} />
+              </dt>
               <dd className="mt-1 space-y-1 break-words font-mono text-[12px] leading-5 text-muted">
                 <p>{x.mac}</p>
                 {x.win !== x.mac && <p>Windows: {x.win}</p>}

@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { RULES } from "./audit-rules.mjs";
-import { identify, lookup, serversIn, signalsFor } from "./mcp-config.mjs";
+import { fromCommand, goodVersion, identify, lookup, pinnedFor, serversIn, signalsFor } from "./mcp-config.mjs";
 export * from "./mcp-config.mjs";
 
 // Where each tool keeps its MCP servers. scope "project" files live in the folder you run audit in and often go into git.
@@ -57,9 +57,7 @@ export function compareVersions(a, b) {
 // A newer version to move to, or null: the one DuoM lists, unless that has a known vulnerability too, then the clean release
 // DuoM found after it. The version DuoM lists can itself be behind npm or PyPI, so it is never called the newest.
 function betterVersion(f, item) {
-  if (!item || !/^(npm|pypi):/.test(f.id.key ?? "")) return null;
-  const has = (rule) => item.signals.find((s) => s.ruleId === rule);
-  const to = has("code.known-vuln") ? has("code.newer-release")?.evidence?.split("@").pop() : item.version;
+  const to = goodVersion(f, item);
   return compareVersions(f.id.version, to) === -1 ? to : null;
 }
 
@@ -67,8 +65,8 @@ const NPM = "https://www.npmjs.com/package/";
 const OSV = "https://osv.dev/vulnerability/";
 const KNOWN = ["Known security problem", "Attackers can read how to use it."];
 
-// What is wrong with one server, worst first: [{level, title, why, notes: [[label, text]]}]. Low and info signals are not in it.
-function findings(f, r, sig) {
+// What is wrong with one server, worst first, for `report`, `check` and the daily watch: [{level, title, why, notes: [[label, text]]}]. Low and info signals are not in it.
+export function findings(f, r, sig) {
   const to = betterVersion(f, r?.item);
   const pkg = f.id.key?.replace(/^\w+:/, "");
   // As written in the file ("Zotero_MCP==0.18.1"), so it can be found with a search.
@@ -87,10 +85,22 @@ function findings(f, r, sig) {
     } else if (s.severity !== "high" && s.severity !== "medium") continue;
     else if (s.ruleId === "local.remote-vuln") add([KNOWN[0], `mcp-remote, which connects to this server, can be attacked.`], ["Fix", `Change mcp-remote@${f.viaAnswer.version} to the newest version`], ["Newest", `${NPM}mcp-remote`], ["Read more", OSV + f.viaAnswer.vulns[0]]);
     else if (s.ruleId === "local.key") add(["Secret key in a project file", "If this file gets to GitHub, others can use your key."], ["Fix", `Move ${s.evidence} to an environment variable. If you shared the file, replace the key.`]);
-    else add(RULES[s.ruleId] ?? [s.message, ""], ["Fix", "Read the page before you use it again. If you don't trust who made it, remove it."], ["Read more", r?.item?.url]);
+    else if (s.ruleId === "local.withdrawn") add(RULES[s.ruleId], ["Fix", "Look for the server its maker offers now, and change to that one."], ["Read more", s.evidence]);
+    else add(RULES[s.ruleId] ?? [s.message, ""], ["Fix", "Read the page before you use it again. If you don't trust who made it, remove it."], ["Read more", r?.item?.url ?? (r?.release?.vulns?.[0] && OSV + r.release.vulns[0])]);
   }
   if (change && !r?.vulns?.length) out.push({ level: "update", title: "Update available", why: `You use ${f.id.version}, DuoM lists ${to}.`, notes: [change] });
   return out;
+}
+
+// The state of one server that has no problem to show. "Not checked" is never shown as a good result.
+function stateOf(f, r, sig) {
+  const low = sig.find((s) => s.severity === "low");
+  const why = f.id.privateUrl ? "its address may hold a personal key" : !f.id.key ? "not a public package" : !r ? "DuoM did not answer" : !r.item ? "not in DuoM's list" : "";
+  const state = !why
+    ? low ? `no big problems, ${(RULES[low.ruleId]?.[0] ?? low.message).toLowerCase()}` : "no problems found"
+    : r?.vulns && f.id.version ? `partly checked: no known security problems in ${f.id.version}`
+    : r?.release?.vulns ? `partly checked: no known security problems in its newest version, ${r.release.version}` : `not checked: ${why}`;
+  return { why, state };
 }
 
 // accent is the pale yellow of the moving mark in bin/duom.mjs. Everything else is one of the terminal's own colors, so it can
@@ -103,12 +113,12 @@ export const looks = (out = process.stdout, env = process.env) => ({ tty: !!out.
 // Columns a text takes: Korean, Chinese and Japanese letters (in names and paths) two each.
 export const columns = (s) => [...s].reduce((n, c) => n + (/[\u1100-\u115f\u2e80-\ua4cf\uac00-\ud7a3\uf900-\ufaff\ufe30-\ufe6f\uff00-\uff60\uffe0-\uffe6]/.test(c) ? 2 : 1), 0);
 
-const plural = (n, one) => `${n} ${one}${n === 1 ? "" : "s"}`;
+export const plural = (n, one) => `${n} ${one}${n === 1 ? "" : "s"}`;
 
 // The report, as text: a tree for each config file, every problem under the server that has it, and the count last.
 // results: the DuoM answer for each found server (same order); null when DuoM was not asked or did not answer, {item: null} when
 // it does not know the server. all: the command, page and notes of every server as well.
-export function report(found, results, { problems = [], home = homedir(), all = false, offline = null, version = "", tty = false, color = false, width } = {}) {
+export function report(found, results, { problems = [], home = homedir(), all = false, offline = null, tip = "", version = "", tty = false, color = false, width } = {}) {
   const [dot, branch, end, side] = tty ? ["●", "├── ", "└── ", "│   "] : ["*", "|-- ", "`-- ", "|   "];
   const max = width ? Math.max(40, Math.min(width, 100)) - 1 : Infinity; // piped text is not cut into lines
   const paint = (style, s) => (color && style && s ? `\x1b[${COLOR[style]}m${s}\x1b[0m` : s);
@@ -147,12 +157,7 @@ export function report(found, results, { problems = [], home = homedir(), all = 
     const sig = signalsFor(f, r);
     const bad = findings(f, r, sig);
     const has = (id) => sig.find((s) => s.ruleId === id && s.severity === "info");
-    const low = sig.find((s) => s.severity === "low");
-    // "Not checked" is never shown as a good result.
-    const why = f.id.privateUrl ? "its address may hold a personal key" : !f.id.key ? "not a public package" : !r ? "DuoM did not answer" : !r.item ? "not in DuoM's list" : "";
-    const state = !why
-      ? low ? `no big problems, ${(RULES[low.ruleId]?.[0] ?? low.message).toLowerCase()}` : "no problems found"
-      : r?.vulns && f.id.version ? `partly checked: no known security problems in ${f.id.version}` : `not checked: ${why}`;
+    const { why, state } = stateOf(f, r, sig);
     const key = bad.length ? JSON.stringify([f.name, bad]) : "";
     const same = seen.get(key);
     if (key && !same) seen.set(key, placeOf(f));
@@ -210,6 +215,7 @@ export function report(found, results, { problems = [], home = homedir(), all = 
   if (count("unknown")) hint("Not checked: not a sign of danger. Don't remember adding it? Find out what it is, or remove it.");
   if (count("ok")) hint("No problems found: not a promise that it is safe.");
   lines.push("");
+  if (tip) say([tip]);
   if (!all) hint("Use npx @duom/cli audit --all to see every detail.");
   hint("Sent to DuoM: package names, versions and server addresses. Never keys, file paths or settings.");
   lines.push("");
@@ -225,4 +231,44 @@ export async function audit(api, ctx = {}) {
   ctx.onStep?.(`Checking ${plural(found.length, "MCP server")}`);
   const { results, offline } = await lookup(api, found);
   return report(found, results, { ...ctx, problems, offline });
+}
+
+// `duom check`: the same look at an install command before anyone runs it. words: the command as typed, or one quoted text.
+export async function check(api, words, { version = "", color = false } = {}) {
+  const quoted = (w) => (w.includes('"') ? `'${w}'` : /[\s'&|;<>()$]/.test(w) ? `"${w}"` : w);
+  // PowerShell takes the -- out of "claude mcp add name -- npx -y ...", and without it the command fails on -y.
+  const [added] = words[1] === "mcp" && words[2] === "add" && !words.includes("--") ? fromCommand(words.map(quoted).join(" ")) : [];
+  if (added?.server.args?.some((a) => a.startsWith("-"))) words = words.toSpliced(-added.server.args.length - 1, 0, "--");
+  const text = words.length === 1 ? words[0].trim() : words.map(quoted).join(" ");
+  const servers = fromCommand(/^(@[\w.-]+\/)?[\w.-]+(@[\w.-]+)?$/.test(text) ? `npx ${text}` : text);
+  if (!servers.length) throw new Error(`That could not be read as an install command. Paste the one from the server's page, for example:
+  npx @duom/cli check claude mcp add playwright npx @playwright/mcp@latest
+  npx @duom/cli check https://mcp.linear.app/mcp
+Or paste it at https://duom.cloud/check`);
+  const found = servers.map((s) => ({ ...s, tool: "", file: "", where: "", scope: "user", id: identify(s.server) }));
+  const { results, offline } = await lookup(api, found);
+  const paint = (style, s) => (color ? `\x1b[${COLOR[style]}m${s}\x1b[0m` : s);
+  const clean = (s) => String(s).replace(/\p{Cc}/gu, " ");
+  const lines = ["", `${paint("bold", `DuoM Check${version ? ` v${version}` : ""}`)}  ${paint("dim", "looks at an install command before you run it")}`];
+  let high = 0;
+  found.forEach((f, i) => {
+    const r = results[i];
+    const sig = signalsFor(f, r);
+    const bad = findings(f, r, sig);
+    const { why, state } = stateOf(f, r, sig);
+    if (sig.some((s) => s.severity === "high")) high++;
+    lines.push("", `${paint(bad[0]?.level ?? (why ? "bold" : "ok"), clean(f.name))}${bad.length ? "" : `  ${state}`}`, `  ${paint("dim", `Runs: ${clean(f.id.runs)}`)}`);
+    for (const b of bad) {
+      lines.push(`  ${paint(b.level, b.title)}${b.why ? `: ${clean(b.why)}` : ""}`);
+      // The advice of audit is for a server already in use.
+      for (const [label, note] of b.notes) lines.push(`    ${paint("dim", `${label}:`)} ${clean(note).replace("before you use it again. If you don't trust who made it, remove it.", "before you install it. If you don't trust who made it, don't.").replace(/^Remove ".*" now\./, "Do not install it.")}`);
+    }
+    if (r?.item) lines.push(`  ${paint("dim", `Page: ${clean(r.item.url)}`)}`);
+    const fixed = found.length === 1 && pinnedFor(text, f, r, sig);
+    if (fixed) lines.push("", `This command installs whatever is newest each time it starts. To stay on ${r?.item ? "the version DuoM checked" : "the version it has now"}, use:`, `  ${paint("bold", clean(fixed))}`);
+  });
+  lines.push("");
+  if (offline) lines.push(paint("medium", `DuoM could not be reached (${offline}), so this check is not complete. Try again in a moment.`));
+  lines.push(paint("dim", "Nothing was installed or run. No problems found is not a promise that it is safe."), paint("dim", "Sent to DuoM: the package name, version or server address. Never keys, file paths or settings."), "");
+  return { text: lines.join("\n"), high };
 }

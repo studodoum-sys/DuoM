@@ -33,6 +33,37 @@ export function addToml(text, name, snippet) {
   return base + snippet + "\n";
 }
 
+// The hook of `duom watch` in Claude Code's settings.json. Told apart from the user's own hooks by the folder it runs from.
+export const HOOK_DIR = "/.duom/watch/";
+export function addHook(text, command) {
+  let doc;
+  try {
+    doc = text?.trim() ? JSON.parse(text) : {};
+  } catch {
+    throw new Error("Claude Code's settings.json is not plain JSON, so it was left as it is.");
+  }
+  const lists = doc && typeof doc === "object" && !Array.isArray(doc) && (doc.hooks ??= {});
+  const starts = lists && typeof lists === "object" && !Array.isArray(lists) && (lists.SessionStart ??= []);
+  if (!Array.isArray(starts)) throw new Error("Claude Code's settings.json does not look as expected, so it was left as it is.");
+  starts.push({ matcher: "startup", hooks: [{ type: "command", command, timeout: 10 }] });
+  return JSON.stringify(doc, null, 2) + "\n";
+}
+
+export function removeHook(text) {
+  if (!text.includes(HOOK_DIR)) return text;
+  const doc = JSON.parse(text);
+  const ours = (h) => h?.command?.includes?.(HOOK_DIR);
+  const starts = (doc.hooks?.SessionStart ?? []).flatMap((g) => {
+    if (!g.hooks?.some(ours)) return [g];
+    const rest = g.hooks.filter((h) => !ours(h));
+    return rest.length ? [{ ...g, hooks: rest }] : [];
+  });
+  if (starts.length) doc.hooks.SessionStart = starts;
+  else delete doc.hooks?.SessionStart;
+  if (doc.hooks && !Object.keys(doc.hooks).length) delete doc.hooks;
+  return JSON.stringify(doc, null, 2) + "\n";
+}
+
 // The reverse of addJson / addToml / mergeRule: take out only what duom added, keep everything else as it is now.
 export function removeJson(text, key, name) {
   const doc = JSON.parse(text);
@@ -69,7 +100,7 @@ const historyFile = (home) => join(stateDir(home), "history.json");
 const readHistory = (home) => (existsSync(historyFile(home)) ? JSON.parse(readFileSync(historyFile(home), "utf8")) : []);
 
 // Writes `next` to `file`, keeping a backup of the old file and a history entry for undo.
-// `entry` says what was added ({kind: "json", key, name} | {kind: "toml", name} | {kind: "rule", name}), so undo
+// `entry` says what was added ({kind: "json", key, name} | {kind: "toml", name} | {kind: "rule", name} | {kind: "hook"}), so undo
 // removes just that and keeps any edits made to the file since. The backup is a safety copy, not what undo uses.
 export function writeWithBackup(file, next, meta, home = homedir(), entry = null) {
   const existed = existsSync(file);
@@ -112,9 +143,9 @@ function undoOne(e) {
   }
   const text = readFileSync(e.file, "utf8");
   const { kind, key, name } = e.entry;
-  const next = kind === "json" ? removeJson(text, key, name) : kind === "toml" ? removeToml(text, name) : removeRule(text, name);
+  const next = kind === "json" ? removeJson(text, key, name) : kind === "toml" ? removeToml(text, name) : kind === "hook" ? removeHook(text) : removeRule(text, name);
   // A file duom created and that now holds nothing else (an @AGENTS.md line counts as nothing) goes away.
-  const leftover = kind === "json" ? Object.keys(JSON.parse(next)).length : next.replace(/^@AGENTS\.md\s*$/m, "").trim().length;
+  const leftover = kind === "json" || kind === "hook" ? Object.keys(JSON.parse(next)).length : next.replace(/^@AGENTS\.md\s*$/m, "").trim().length;
   if (e.created && !leftover) {
     rmSync(e.file, { force: true });
     return `removed ${e.file}`;

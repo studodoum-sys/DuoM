@@ -158,6 +158,9 @@ ${NPX} add rule/supabase --client claude-code  # CLAUDE.md`,
   cli: `${NPX} add <name> [--client <tool>] [--global] [--option N] [--yes] [--allow-high]
 ${NPX} remove <name>
 ${NPX} undo
+${NPX} check <install command>
+${NPX} audit [--all]
+${NPX} watch [off]
 ${NPX} mcp`,
   check: `name: DuoM Check
 on:

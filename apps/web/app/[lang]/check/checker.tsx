@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { inputCls } from "@/app/field";
 import { useI18n } from "@/app/i18n";
 import { checkServers, outgoing, readPasted, type Checked } from "@/lib/check-config";
@@ -21,23 +21,16 @@ const SOURCE = "https://github.com/studodoum-sys/DuoM/blob/main/";
 const RANK = { high: 3, medium: 2, low: 1, info: 0 };
 const worst = (r: Checked) => Math.max(-1, ...r.signals.map((s) => RANK[s.severity]));
 
-// The pasted config and its form; the answers go up to the report beside it (null: none yet).
-export function Checker({ onResults }: { onResults: (r: Checked[] | null) => void }) {
-  const { t } = useI18n();
-  const c = t.check;
+// What is pasted, and checking it; the answers go to the report beside the form (null: none yet). Kept above the form, so it
+// stays while the other tab is open and the search field can hand a pasted command over.
+export function useChecker(onResults: (r: Checked[] | null) => void) {
+  const c = useI18n().t.check;
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const preview = useMemo(() => {
-    try {
-      const servers = readPasted(text);
-      return servers.length ? outgoing(servers, text === EXAMPLE ? "example" : "web") : "";
-    } catch {
-      return "";
-    }
-  }, [text]);
 
   async function run(pasted: string) {
+    setText(pasted);
     setError("");
     onResults(null);
     let servers;
@@ -48,9 +41,40 @@ export function Checker({ onResults }: { onResults: (r: Checked[] | null) => voi
     }
     if (!servers.length) return setError(c.none);
     setBusy(true);
-    const checked = await checkServers(servers, pasted === EXAMPLE ? "example" : "web").finally(() => setBusy(false));
+    const checked = await checkServers(servers, pasted === EXAMPLE ? "example" : "web", undefined, pasted).finally(() => setBusy(false));
     onResults(checked.sort((a, b) => worst(b) - worst(a)));
   }
+
+  // Read here, never uploaded. Only its servers go into the field: ~/.claude.json also holds the history of every project.
+  async function open(file: File) {
+    const whole = file.size < 50_000_000 ? await file.text() : "";
+    let servers: ReturnType<typeof readPasted> = [];
+    try {
+      servers = readPasted(whole);
+    } catch {
+      return setError(c.unreadable);
+    }
+    if (!servers.length) return setError(c.none);
+    const mcpServers: Record<string, unknown> = {};
+    servers.forEach((s, i) => (mcpServers[s.name in mcpServers ? `${s.name} (${i + 1})` : s.name] = s.server)); // two projects can use the same name
+    await run(JSON.stringify({ mcpServers }, null, 2));
+  }
+
+  return { text, setText, busy, error, run, open };
+}
+
+export function Checker({ form: { text, setText, busy, error, run, open } }: { form: ReturnType<typeof useChecker> }) {
+  const { t } = useI18n();
+  const c = t.check;
+  const file = useRef<HTMLInputElement>(null);
+  const preview = useMemo(() => {
+    try {
+      const servers = readPasted(text);
+      return servers.length ? outgoing(servers, text === EXAMPLE ? "example" : "web") : "";
+    } catch {
+      return "";
+    }
+  }, [text]);
 
   return (
     <>
@@ -67,13 +91,19 @@ export function Checker({ onResults }: { onResults: (r: Checked[] | null) => voi
           id="config"
           value={text}
           onChange={(e) => setText(e.target.value)}
+          onDrop={(e) => {
+            const [dropped] = e.dataTransfer.files;
+            if (!dropped) return;
+            e.preventDefault();
+            void open(dropped);
+          }}
           rows={8}
           required
           spellCheck={false}
           autoComplete="off"
           aria-invalid={error ? true : undefined}
           aria-describedby="config-note"
-          placeholder={'{\n  "mcpServers": { … }\n}'}
+          placeholder={'npx -y @playwright/mcp@latest\n\n{\n  "mcpServers": { … }\n}'}
           className={`${inputCls} resize-y font-mono leading-6`}
         />
         <p id="config-note" role={error ? "alert" : undefined} className={`mt-2 text-[13px] leading-5 ${error ? "text-sev-high" : "text-muted"}`}>
@@ -97,18 +127,34 @@ export function Checker({ onResults }: { onResults: (r: Checked[] | null) => voi
           <button disabled={busy} className="press btn btn-lg btn-main">
             {busy ? c.busy : c.go}
           </button>
+          <input
+            ref={file}
+            type="file"
+            hidden
+            onChange={(e) => {
+              const [chosen] = e.target.files ?? [];
+              e.target.value = ""; // the same file can be chosen again after a change
+              if (chosen) void open(chosen);
+            }}
+          />
+          <button type="button" disabled={busy} onClick={() => file.current?.click()} className="press btn btn-lg btn-soft">
+            {c.openFile}
+          </button>
           <button
             type="button"
             disabled={busy}
-            onClick={() => {
-              setText(EXAMPLE);
-              void run(EXAMPLE);
-            }}
-            className="press btn btn-lg btn-soft"
+            onClick={() => void run(EXAMPLE)}
+            className="press btn btn-lg btn-quiet"
           >
             {c.example}
           </button>
         </div>
+        <p className="mt-3 text-[13px] leading-5 text-muted">
+          {c.openHint}{" "}
+          <a href="#where" className="underline underline-offset-2 hover:text-fg">
+            {c.openLink}
+          </a>
+        </p>
       </form>
     </>
   );

@@ -1,8 +1,8 @@
 import { cacheLife } from "next/cache";
 import { newerOf, RELEASE, repoVersionOf } from "./code-scan";
 
-// The newest release on npm or PyPI. null: it could not be looked up within ms.
-async function fetchRelease(type: string, id: string, ms: number) {
+// The newest release on npm or PyPI, and whether its maker withdrew it. null: it could not be looked up within ms.
+export async function fetchRelease(type: string, id: string, ms: number) {
   const url = type === "npm" ? `https://registry.npmjs.org/${id.replace("/", "%2F")}/latest` : `https://pypi.org/pypi/${encodeURIComponent(id)}/json`;
   const j: unknown = await fetch(url, { headers: { "user-agent": "duom" }, signal: AbortSignal.timeout(ms) })
     .then((r) => (r.ok ? r.json() : null))

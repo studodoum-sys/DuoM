@@ -132,7 +132,7 @@ function build(keyed: boolean) {
       const results = await auditServers(servers.map((s) => ({ ...s, key: agentKey(s.key) })));
       return text({
         results: results.map(({ item, ...r }) => ({ ...r, inCatalog: !!item, ...(item && { name: item.name, title: item.title, page: item.url, highestSignal: item.level, signals: item.signals }) })),
-        note: "vulns: null means not checked (no exact version, not npm or PyPI, or the vulnerability database did not answer). No signals does not mean safe.",
+        note: "vulns: null means not checked (no exact version, not npm or PyPI, or the vulnerability database did not answer). release: the package's newest version; withdrawn means its maker marked it as no longer supported, and its vulns are filled in only for a package outside the catalog with no version given. No signals does not mean safe.",
       });
     },
   );

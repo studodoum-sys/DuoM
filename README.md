@@ -57,7 +57,9 @@ AI coding agents like Claude Code, Cursor and Codex can do more when you give th
   ```bash
   npx @duom/cli add io.github.microsoft/playwright-mcp --client claude-code
   ```
-- **Already have servers?** `npx @duom/cli audit` checks the MCP servers in your AI tools for risk signals and known vulnerabilities, without changing anything. To check without a terminal, paste your config at https://duom.cloud/check.
+- **Already have servers?** `npx @duom/cli audit` checks the MCP servers in your AI tools for risk signals and known vulnerabilities, without changing anything. To check without a terminal, open or paste your config at https://duom.cloud/check.
+- **About to install one?** Put `npx @duom/cli check` in front of the command from its page, such as `npx @duom/cli check claude mcp add playwright npx @playwright/mcp@latest`. It installs nothing and tells you about known vulnerabilities and packages their maker gave up on.
+- **Want to hear about new problems?** `npx @duom/cli watch` checks once a day when Claude Code starts and speaks up only when something is new. `watch off` takes it out.
 - **Changed your mind?** `npx @duom/cli undo` takes back the last install.
 
 **Website:** https://duom.cloud · **CLI:** [`@duom/cli`](https://www.npmjs.com/package/@duom/cli) · **Docs:** https://duom.cloud/docs

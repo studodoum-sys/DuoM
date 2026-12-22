@@ -3,6 +3,7 @@
 import Link from "next/link";
 import type { Ref } from "react";
 import { SEV, withLinks } from "@/app/advisory-links";
+import { CopyButton } from "@/app/code";
 import { useI18n } from "@/app/i18n";
 import { Icon } from "@/app/material-icon";
 import { ServerIcon } from "@/app/server-card";
@@ -17,6 +18,7 @@ export type ReportRow = {
   sub?: string; // version or command, small and in code type
   note?: string; // what the answer is based on, or why there is none
   busy?: boolean;
+  fixed?: string; // the pasted install command with a version written in
   signals: Pick<Signal, "severity" | "message" | "evidence">[];
   onRemove?: () => void;
 };
@@ -94,6 +96,15 @@ export function Report({ rows, title, foot, heading, children }: { rows: ReportR
                   ))}
                   {r.note && <li className="text-[13px] text-muted">{r.note}</li>}
                 </ul>
+              )}
+              {r.fixed && (
+                <div className="mt-4 text-[14px] leading-relaxed">
+                  <p>{t.check.fixedText}</p>
+                  <div className="mt-1 flex items-start gap-2">
+                    <code className="min-w-0 flex-1 whitespace-pre-wrap break-words py-1 font-mono text-[13px] leading-5">{r.fixed}</code>
+                    <CopyButton text={r.fixed} className="hover:bg-line!" />
+                  </div>
+                </div>
               )}
             </div>
           </li>

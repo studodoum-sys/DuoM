@@ -16,6 +16,7 @@ export const RULES = {
   "code.known-vuln": ["Known security problem", "Attackers can read how to use it."],
   "code.dep-vuln": ["Known security problem in a part it uses", "Its maker has to update that part."],
   "code.dep-vuln-major": ["Known security problem in a part it uses", "Its maker has to update that part."],
+  "local.withdrawn": ["No longer supported", "Its maker stopped updating it, so new security problems may never be fixed."],
   "tool.hidden-order": ["Hides things from you", "A description tells your AI to keep something from you or to ignore other orders."],
   "tool.private-files": ["Points at your private files", "A description leads your AI to keys for your servers and accounts."],
 };

@@ -312,7 +312,9 @@ export const en: DocsContent = {
             [<C key="a">add</C>, "Check, show what changes, ask, then install."],
             [<C key="r">remove</C>, "Take out one item you added, however long ago (a stack name removes its members)."],
             [<C key="u">undo</C>, "Show what the last add put in and where, ask, then take it out."],
+            [<C key="ch">check</C>, "Look at a server before you install it: paste a command that starts with claude mcp add or npx, or the server's address. Nothing is installed or run."],
             [<C key="au">audit</C>, "Check the MCP servers already in your AI tools for risk signals and known vulnerabilities. Changes nothing."],
+            [<C key="w">watch</C>, "Check once a day per folder when Claude Code starts, and tell you only about new problems. Adds one hook to Claude Code's settings; watch off takes it out."],
             [<C key="m">mcp</C>, "Start the local MCP server for agents (see Use DuoM from an AI agent)."],
           ]}
         />

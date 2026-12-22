@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { checkServers, outgoing, readPasted } from "./check-config.ts";
+import { checkServers, outgoing, readable, readPasted } from "./check-config.ts";
 
 const names = (t: string) => readPasted(t).map((s) => s.name);
 
@@ -42,6 +42,29 @@ test("sends names, versions and addresses only, and puts each answer on its own 
   assert.deepEqual([out[0].state, out[0].href, out[0].signals[0].severity], ["listed", "/servers/a/x", "high"]);
   assert.equal(out[1].state, "local");
   assert.ok(!JSON.stringify(out).includes("abcd1234") && !JSON.stringify(out).includes("hunter2"));
+});
+
+test("reads an install command or an address too, and tells it from a name", () => {
+  assert.deepEqual(names("claude mcp add playwright npx @playwright/mcp@latest"), ["playwright"]);
+  assert.deepEqual(names("npx -y x-mcp"), ["x-mcp"]);
+  assert.deepEqual(names("https://mcp.linear.app/mcp"), ["mcp.linear.app"]);
+  assert.deepEqual(["playwright", "github mcp", "", '{"theme":"dark"}'].map(readable), [false, false, false, false]);
+  assert.deepEqual(["npx -y x-mcp", '{"a":{"command":"npx"}}'].map(readable), [true, true]);
+});
+
+test("a pasted command comes back with the checked version written in; a config, or a package its maker gave up on, does not", async () => {
+  const ask = async (text: string, more: object) => {
+    const [r] = await checkServers(readPasted(text), "web", async () => Response.json({ results: [{ version: null, vulns: null, item: null, ...more }] }), text);
+    return r;
+  };
+  const listed = { item: { title: "X", version: "1.4.0", url: "https://duom.cloud/servers/a/x", signals: [] } };
+  assert.equal((await ask("claude mcp add x npx x-mcp@latest", listed)).fixed, "claude mcp add x npx x-mcp@1.4.0");
+  assert.equal((await ask('{"x":{"command":"npx","args":["x-mcp"]}}', listed)).fixed, undefined);
+  const release = { version: "2.0.0", withdrawn: false, vulns: [], vulnLevel: null };
+  const unlisted = await ask("npx x-mcp", { release });
+  assert.deepEqual([unlisted.state, unlisted.fixed, unlisted.basis], ["unlisted", "npx x-mcp@2.0.0", { version: "2.0.0", pinned: false }]);
+  const gone = await ask("npx x-mcp", { release: { ...release, withdrawn: true } });
+  assert.deepEqual([gone.fixed, gone.signals[0].severity], [undefined, "medium"]);
 });
 
 test("no answer from DuoM is shown as not checked, not as clean", async () => {

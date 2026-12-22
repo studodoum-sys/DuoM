@@ -42,7 +42,7 @@ function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
 // PIPC guideline's section order. Review it whenever a field, cookie or service is added.
 const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
   ko: {
-    updated: "2026년 12월 19일",
+    updated: "2026년 12월 22일",
     body: (
       <>
         <p>
@@ -107,7 +107,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
             ["후기와 답글 쓰기", "별점, 내용, 쓴 날짜 (이름과 프로필 사진이 함께 공개돼요)", "후기는 별점 필수, 내용 선택. 답글은 내용 필수"],
             ["서버 지켜보기 (12월 26일부터)", "지켜보는 서버 이름, 메일 언어, 마지막으로 알린 상태와 날짜", "선택"],
             ["MCP 서버 등록, 제작자 답변", "GitHub 아이디, 서버 이름, 설명, 패키지나 서버 주소, 위험 신호에 대한 답변 (모두 공개돼요)", "등록할 때 필수, 답변은 선택"],
-            ["설정 검사 (사이트, CLI, GitHub Action, Claude·Codex 연결)", "MCP 서버의 패키지 이름, 버전, 서버 주소. 검사 결과를 만드는 데만 쓰고 저장하지 않으며, 하루 검사 횟수만 세요", "검사할 때만"],
+            ["설정 검사 (사이트, CLI, GitHub Action, Claude·Codex 연결)", "MCP 서버의 패키지 이름, 버전, 서버 주소. 검사 결과를 만드는 데만 쓰고 저장하지 않으며, 하루 검사 횟수만 세요", "검사할 때만 (CLI의 자동 확인을 직접 켜면 폴더마다 하루 한 번)"],
             ["사이트와 API 접속 (접속 기록)", "IP 주소, 브라우저 정보(User-Agent), 요청한 주소(검색어가 들어갈 수 있어요), 시각", "자동 수집"],
             ["이용 제한", "정지 사유, 기간, 처리한 관리자", "운영자가 기록"],
             ["사이트 방문 (방문 통계)", "본 페이지 주소, 들어온 경로, 브라우저 종류, 국가, 페이지 로딩 속도. 쿠키 없이 모으고, 한 사람을 알아볼 수 있는 형태로 남기지 않아요", "자동 수집"],
@@ -155,7 +155,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           국외 이전 시기와 방법: 로그인할 때 네트워크로 전송. 거부 방법: 이메일로 가입하면 Google·GitHub를 거치지 않아요. 사이트를 이용할 때마다 네트워크로 싱가포르 서버에 보내 처리하고, 계정 정보는 일본 서버에, 카탈로그는 싱가포르 서버에 저장해요. 보관 기간은 위 3번과 같아요. 계정을 만들지 않으면 계정 정보는 옮겨지지 않아요. 계정 메일은 이메일 확인과 비밀번호 재설정에만 보내요.
         </p>
         <p>
-          DuoM은 GitHub, npm, PyPI에서 공개 저장소 정보와 다운로드 수를 가져오고, 설정 검사에서는 패키지 이름과 버전을 취약점 데이터베이스 OSV(api.osv.dev, Google 운영)에 물어요. 이때 이용자의 IP 주소나 계정 정보는 보내지 않아요.
+          DuoM은 GitHub, npm, PyPI에서 공개 저장소 정보와 다운로드 수를 가져오고, 설정 검사에서는 패키지 이름을 npm과 PyPI에(최신 버전, 지원 종료 여부), 패키지 이름과 버전을 취약점 데이터베이스 OSV(api.osv.dev, Google 운영)에 물어요. 이때 이용자의 IP 주소나 계정 정보는 보내지 않아요.
           후기에 보이는 프로필 사진은 Google이나 GitHub 서버에서 바로 불러오기 때문에, 그 페이지를 열면 해당 회사가 IP 주소와 브라우저 정보를 받을 수 있어요.
         </p>
 
@@ -225,7 +225,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
         </p>
 
         <p>
-          설정 검사({code("duom audit")}, GitHub Action, 사이트의 {to("/check", "설정 검사")}, Claude·Codex에서 부르는 DuoM)는 MCP 설정에서 패키지 이름, 버전, 서버 주소만 골라 DuoM으로 보내요. 설정 파일 전체, 환경 변수,
+          설정 검사({code("duom audit")}, {code("duom check")}, {code("duom watch")}, GitHub Action, 사이트의 {to("/check", "설정 검사")}, Claude·Codex에서 부르는 DuoM)는 MCP 설정에서 패키지 이름, 버전, 서버 주소만 골라 DuoM으로 보내요. 설정 파일 전체, 환경 변수,
           토큰은 보내지 않아요. Claude나 Codex에서 쓰면 검색어와 검사할 서버 이름이 그 도구를 거쳐 DuoM으로 오고, 대화 내용은 각 회사의 처리방침을 따라요.
         </p>
 
@@ -234,6 +234,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           <li>2026년 12월 5일: 시행</li>
           <li>2026년 12월 12일: 이미 쓰고 있던 Cloudflare(사이트 전송, 보안, 쿠키 없는 방문 통계)를 처리 위탁과 처리 항목에 추가</li>
           <li>2026년 12월 22일: Google Cloud(12월 13일부터 사용)와 Supabase(12월 8일부터 사용)를 처리 위탁에 추가, 접속 기록과 설정 검사 등 빠진 항목 추가 (12월 15일 공지)</li>
+          <li>2026년 12월 22일: 설정 검사가 패키지 이름을 npm과 PyPI에도 묻는다는 내용과 CLI의 자동 확인(직접 켤 때만) 추가. 새로 저장하는 정보는 없어요</li>
           <li>2026년 12월 24일: 카탈로그 데이터베이스 운영을 Neon에서 Supabase(12월 17일부터 사용)로 변경 (12월 17일 공지)</li>
           <li>2026년 12월 26일: 서버 지켜보기(선택)와 지켜보기 메일 추가 (12월 19일 공지)</li>
           <li>바꿀 때는 시행 7일 전까지 이 페이지에 알려요. 중요한 변경은 30일 전까지 알려요.</li>
@@ -242,7 +243,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
     ),
   },
   en: {
-    updated: "December 19, 2026",
+    updated: "December 22, 2026",
     body: (
       <>
         <p>
@@ -306,7 +307,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
             ["Report form", "Email, reason, item, message", "Email, reason and message required, item optional"],
             ["Writing a review or reply", "Rating, text, date (shown publicly with your name and profile picture)", "Reviews: rating required, text optional. Replies: text required"],
             ["Adding an MCP server, maker answers", "GitHub username, server name, description, package or server address, your answer to risk signals (all public)", "Required to add a server; answers optional"],
-            ["Config checks (site, CLI, GitHub Action, Claude and Codex)", "Package names, versions and addresses of the MCP servers. Used only to produce the result and not stored; we count only the number of checks per day", "Only when you run a check"],
+            ["Config checks (site, CLI, GitHub Action, Claude and Codex)", "Package names, versions and addresses of the MCP servers. Used only to produce the result and not stored; we count only the number of checks per day", "Only when you run a check (once a day per folder if you turn on the CLI's daily check)"],
             ["Using the site or API (access logs)", "IP address, browser (User-Agent), requested address (may include a search term), time", "Collected automatically"],
             ["Suspensions", "Reason, period, the admin who acted", "Recorded by the operator"],
             ["Visiting the site (visit statistics)", "Page address, where you came from, browser type, country, page load speed. Collected without cookies and not kept in a form that identifies a person", "Collected automatically"],
@@ -357,7 +358,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           When and how: sent over the network when you sign in. To avoid it, sign up with email; Google and GitHub are then not involved. Whenever you use DuoM, data goes over the network to servers in Singapore; account data is stored in Japan and the catalog in Singapore, for the periods in section 3. If you don't create an account, no account data is transferred. Account emails are sent only to confirm your email and to reset your password.
         </p>
         <p>
-          DuoM fetches public repository data and download counts from GitHub, npm and PyPI, and config checks ask the OSV vulnerability database (api.osv.dev, run by Google) about package names and versions. We don&apos;t send your IP address or account data there.
+          DuoM fetches public repository data and download counts from GitHub, npm and PyPI, and config checks ask npm and PyPI about package names (newest version, whether it is still supported) and the OSV vulnerability database (api.osv.dev, run by Google) about package names and versions. We don&apos;t send your IP address or account data there.
           Profile pictures next to reviews load straight from Google or GitHub, so opening such a page can give that company your IP address and browser.
         </p>
 
@@ -427,7 +428,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
         </p>
 
         <p>
-          Config checks ({code("duom audit")}, the GitHub Action, the {to("/check", "check page")}, and DuoM inside Claude or Codex) pick only package names, versions and server addresses from your MCP config and send those to DuoM. The whole config file,
+          Config checks ({code("duom audit")}, {code("duom check")}, {code("duom watch")}, the GitHub Action, the {to("/check", "check page")}, and DuoM inside Claude or Codex) pick only package names, versions and server addresses from your MCP config and send those to DuoM. The whole config file,
           environment variables and tokens are not sent. In Claude or Codex, the search words and the servers to check reach DuoM through that tool; your conversation is covered by that company&apos;s policy.
         </p>
 
@@ -436,6 +437,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           <li>December 5, 2026: in effect</li>
           <li>December 12, 2026: added Cloudflare (site delivery, security, cookie-free visit statistics), already in use, to processors and data processed</li>
           <li>December 22, 2026: added Google Cloud (in use since December 13) and Supabase (in use since December 8) to processors, and missing items such as access logs and config checks (announced December 15)</li>
+          <li>December 22, 2026: added that config checks also ask npm and PyPI about package names, and the CLI's daily check (only if you turn it on). Nothing new is stored</li>
           <li>December 24, 2026: catalog database moved from Neon to Supabase (in use since December 17; announced December 17)</li>
           <li>December 26, 2026: added watching servers (optional) and watch emails (announced December 19)</li>
           <li>We announce changes on this page at least 7 days before they take effect, 30 days for significant ones.</li>

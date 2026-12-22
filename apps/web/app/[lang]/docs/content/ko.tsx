@@ -315,7 +315,9 @@ export const ko: DocsContent = {
             [<C key="a">add</C>, "검사하고, 바뀔 내용을 보여 주고, 물어본 뒤 설치해요."],
             [<C key="r">remove</C>, "언제 추가했든 내가 추가한 항목 하나를 빼요(스택 이름이면 구성원 전체)."],
             [<C key="u">undo</C>, "마지막 add가 어디에 무엇을 넣었는지 보여 주고, 물어본 뒤 빼요."],
+            [<C key="ch">check</C>, "설치하기 전에 확인해요. claude mcp add나 npx로 시작하는 명령, 서버 주소를 그대로 붙이면 돼요. 설치하거나 실행하지 않아요."],
             [<C key="au">audit</C>, "AI 도구에 이미 있는 MCP 서버의 위험 신호와 알려진 취약점을 확인해요. 아무것도 바꾸지 않아요."],
+            [<C key="w">watch</C>, "Claude Code가 켜질 때 하루 한 번(폴더마다) 확인하고, 새 문제만 알려줘요. Claude Code 설정에 훅 하나를 넣고, watch off가 그걸 다시 빼요."],
             [<C key="m">mcp</C>, "에이전트용 로컬 MCP 서버를 시작해요(AI 에이전트에서 DuoM 쓰기 참고)."],
           ]}
         />

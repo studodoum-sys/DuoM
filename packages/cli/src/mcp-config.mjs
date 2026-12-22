@@ -67,8 +67,9 @@ export function serversIn(cfg, text) {
 }
 
 const base = (cmd) => String(cmd ?? "").split(/[\\/]/).pop().toLowerCase().replace(/\.(cmd|exe|bat|ps1)$/, "");
+// Only a package name: npx also runs a folder, a git address or a file, and a path must never be sent.
 const npmSpec = (s) => {
-  const m = s.match(/^(@[^/@\s]+\/[^@\s]+|[^@\s]+)(?:@(.+))?$/);
+  const m = s.match(/^(@[\w.~-]+\/[\w.~-]+|[\w~-][\w.~-]*)(?:@(.+))?$/);
   return m && { name: m[1].toLowerCase(), version: m[2] };
 };
 const pySpec = (s) => {
@@ -115,7 +116,7 @@ export function identify(server) {
     const f = args.findIndex((a) => a === "--from");
     const spec = f >= 0 ? args[f + 1] : args.find((a, i) => !a.startsWith("-") && !["--with", "--python", "-p", "--index", "--index-url"].includes(args[i - 1]));
     const s = spec && pySpec(spec);
-    return s ? { key: `pypi:${s.name}`, version: s.version, runs } : { runs, local: true };
+    return s ? { key: `pypi:${s.name}`, version: s.version === "latest" ? undefined : s.version, runs } : { runs, local: true };
   }
   if (cmd === "docker" || cmd === "podman") {
     const rest = args[0] === "container" ? args.slice(1) : args;
@@ -130,6 +131,111 @@ export function identify(server) {
     }
   }
   return { runs, local: true };
+}
+
+// The words of every command in a text: quotes, a backslash (or ^ or backtick) at the end of a line, comments, && and ;.
+// A backslash is otherwise kept, so Windows paths stay whole.
+function commandsIn(text) {
+  const out = [[]];
+  let word = null;
+  const end = () => (word !== null && out.at(-1).push(word), (word = null));
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    const cont = /^[\\^`][ \t]*\r?\n/.exec(text.slice(i, i + 80));
+    if (cont) end(), (i += cont[0].length - 1);
+    else if (c === "'" || c === '"') {
+      word ??= "";
+      for (i++; i < text.length && text[i] !== c; i++) word += c === '"' && text[i] === "\\" && /["\\]/.test(text[i + 1] ?? "") ? text[++i] : text[i];
+    } else if (c === "\\" && /["' ]/.test(text[i + 1] ?? "")) word = (word ?? "") + text[++i];
+    else if (/[\n;|&]/.test(c) && !(c === "&" && word !== null && text[i + 1] !== "&")) end(), out.push([]);
+    else if (/\s/.test(c)) end();
+    else if (c === "#" && word === null) while (i + 1 < text.length && text[i + 1] !== "\n") i++;
+    else word = (word ?? "") + c;
+  }
+  end();
+  return out.filter((words) => words.length);
+}
+
+// Options of "<tool> mcp add" that are followed by a value (Claude Code, Codex, Gemini CLI).
+const ADD_FLAGS = new Set("-t --transport -s --scope -e --env -H --header --url --client-id --callback-port --bearer-token-env-var --timeout --description --include-tools --exclude-tools".split(" "));
+const isUrl = (s) => /^https?:\/\/\S+$/i.test(s ?? "");
+const jsonServer = (text, name) => {
+  try {
+    const s = JSON.parse(text);
+    return s && typeof s === "object" ? [{ name: name ?? String(s.name ?? "server"), server: s }] : [];
+  } catch {
+    return [];
+  }
+};
+
+function fromAdd(words) {
+  const env = {};
+  const headers = {};
+  let name, url;
+  const server = (rest) => ({ ...rest, ...(Object.keys(env).length && { env }), ...(Object.keys(headers).length && { headers }) });
+  for (let i = 0; i < words.length; i++) {
+    const w = words[i];
+    const [, flag, inline] = w.match(/^(--?[\w-]+)(?:=(.*))?$/s) ?? [];
+    if (flag && ADD_FLAGS.has(flag)) {
+      const values = [inline ?? words[++i] ?? ""];
+      // Claude Code takes several values after one --env or --header.
+      const more = /^(-e|--env)$/.test(flag) ? /^\w+=/ : /^(-H|--header)$/.test(flag) ? /^[\w-]+:(?!\/\/)/ : null;
+      while (more?.test(words[i + 1] ?? "")) values.push(words[++i]);
+      for (const v of values) {
+        const at = v.search(/^(-e|--env)$/.test(flag) ? /=/ : /:/);
+        if (flag === "--url") url = v;
+        else if (more && at > 0) (/^(-e|--env)$/.test(flag) ? env : headers)[v.slice(0, at)] = v.slice(at + 1).trim();
+      }
+    } else if (w === "--" || (name !== undefined && !flag && !isUrl(w))) {
+      const [command, ...args] = words.slice(w === "--" ? i + 1 : i);
+      return name && command ? [{ name, server: server({ command, args }) }] : [];
+    } else if (flag) continue;
+    else if (name === undefined) name = w;
+    else url = w;
+  }
+  return name && isUrl(url) ? [{ name, server: server({ url }) }] : [];
+}
+
+// The servers an install command would add, as [{name, server}], without running it: "claude mcp add" and the same in Codex and
+// Gemini CLI, "code --add-mcp", the npx, uvx or docker command itself, or the server's address. [] for anything else.
+export function fromCommand(text) {
+  return commandsIn(text).flatMap((words) => {
+    if (/^[$>%]$/.test(words[0])) words = words.slice(1);
+    const env = {};
+    while (/^[A-Za-z_]\w*=/.test(words[0] ?? "")) {
+      const [k, ...v] = words[0].split("=");
+      env[k] = v.join("=");
+      words = words.slice(1);
+    }
+    if (words[1] === "mcp" && words[2] === "add") return fromAdd(words.slice(3));
+    if (words[1] === "mcp" && words[2] === "add-json") {
+      const at = words.findIndex((w) => w.startsWith("{"));
+      return at > 3 ? jsonServer(words[at], words[at - 1]) : [];
+    }
+    const added = words.indexOf("--add-mcp");
+    if (added > 0) return jsonServer(words[added + 1] ?? "");
+    let server = { command: words[0], args: words.slice(1), ...(Object.keys(env).length && { env }) };
+    if (words.length === 1 && isUrl(words[0])) {
+      const page = words[0].match(/^https?:\/\/(?:www\.)?(npmjs\.com\/package|pypi\.org\/project)\/((?:@[\w.-]+\/)?[\w.-]+)/i);
+      if (/^https?:\/\/(www\.)?github\.com\//i.test(words[0])) return []; // a page about the server, not its address
+      server = page ? { command: page[1][0] === "n" ? "npx" : "uvx", args: [page[2]] } : { url: words[0] };
+    }
+    const { key } = identify(server);
+    return key ? [{ name: key.replace(/^\w+:/, "").replace(server.url ? /\/.*$/ : /^$/, ""), server }] : [];
+  });
+}
+
+// The same command with the package's version written in, or null: no version known, one already set, or nothing to set it on.
+export function pinned(text, id, version) {
+  const [, kind, name] = id.key?.match(/^(npm|pypi):(.+)$/) ?? [];
+  if (!kind || !version || id.version) return null;
+  let runner = false; // a server is often named like its package, so only a word after npx or uvx counts
+  for (const m of text.matchAll(/[^\s"']+/g)) {
+    const bare = m[0].replace(/@latest$/, "");
+    if (runner && (kind === "npm" ? npmSpec : pySpec)(m[0])?.name === name) return text.slice(0, m.index) + bare + (kind === "npm" ? "@" : "==") + version + text.slice(m.index + m[0].length);
+    runner ||= /^(npx|bunx|pnpx|uvx|dlx|exec|run)(\.(cmd|exe))?$/i.test(m[0]);
+  }
+  return null;
 }
 
 const SECRET_NAME = /key|token|secret|password|passwd|credential|auth|bearer/i;
@@ -167,6 +273,10 @@ export function signalsFor(f, r) {
   // The version run here was checked itself, and a version pinned here makes the registry's "not pinned" moot.
   const fromDuom = (r?.item?.signals ?? []).filter((s) => !(r.vulns && VERSION_RULES.has(s.ruleId)) && !(f.id.version && s.ruleId === "mcp.unpinned"));
   const vuln = r?.vulns?.length ? [{ ruleId: "local.vuln", severity: r.vulnLevel ?? "high", message: "The version you run has known security vulnerabilities", evidence: `${r.version}: ${r.vulns.slice(0, 5).join(", ")}${r.vulns.length > 5 ? ` +${r.vulns.length - 5}` : ""}` }] : [];
+  const newest = r?.release;
+  if (newest?.withdrawn) vuln.push({ ruleId: "local.withdrawn", severity: "medium", message: "Its maker marked this package as no longer supported, so new security problems may never be fixed", evidence: f.id.key.replace(/^npm:/, "https://www.npmjs.com/package/").replace(/^pypi:/, "https://pypi.org/project/") });
+  // Only for a package DuoM doesn't list, with no version pinned: its newest release is what runs.
+  if (newest?.vulns?.length) vuln.push({ ruleId: "code.known-vuln", severity: newest.vulnLevel ?? "high", message: "The newest release has known security vulnerabilities", evidence: `${newest.version}: ${newest.vulns.slice(0, 5).join(", ")}` });
   const v = f.viaAnswer;
   if (v?.vulns?.length) vuln.push({ ruleId: "local.remote-vuln", severity: v.vulnLevel ?? "high", message: "mcp-remote, which connects to this server, has known security vulnerabilities in the version you run", evidence: `mcp-remote@${v.version}: ${v.vulns.slice(0, 5).join(", ")}` });
   return [...vuln, ...fromDuom, ...localSignals(f.server, f.id, f.scope)].sort((a, b) => RANK[b.severity] - RANK[a.severity]);
@@ -190,4 +300,18 @@ export async function lookup(api, found) {
   const byFound = new Map();
   queries.forEach((x, i) => (x.via ? (x.f.viaAnswer = answers[i] ?? null) : byFound.set(x.f, answers[i] ?? null)));
   return { results: found.map((f) => byFound.get(f) ?? null), offline };
+}
+
+// The version of a listed package to use: the one DuoM lists, or the clean release it found after it when that one has a known vulnerability.
+export function goodVersion(f, item) {
+  if (!item || !/^(npm|pypi):/.test(f.id.key ?? "")) return null;
+  const has = (rule) => item.signals.find((s) => s.ruleId === rule);
+  return (has("code.known-vuln") ? has("code.newer-release")?.evidence?.split("@").pop() : item.version) ?? null;
+}
+
+// An install command with a version written in, or null. Only a version nothing serious is known about is offered, and a
+// command with a key in it is not shown again.
+export function pinnedFor(text, f, r, sig) {
+  if (sig.some((s) => (s.severity === "high" && s.ruleId !== "code.known-vuln") || s.ruleId === "local.key" || s.ruleId === "local.withdrawn")) return null;
+  return pinned(text, f.id, r?.item ? goodVersion(f, r.item) : r?.release?.vulns?.length === 0 ? r.release.version : null);
 }

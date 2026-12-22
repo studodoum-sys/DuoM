@@ -30,15 +30,23 @@ const USAGE = `duom: install MCP servers, skills, rules and stacks with a risk c
                        rules and MCP entries come out of the file, the rest of it stays as it is now
   duom undo [--yes]    show what the last add put in (a whole stack at once) and where, then take it out
                        after you confirm; the history is per computer, so check the folder it names
+  duom check <install command>
+                       look at a server before you install it: paste the command from its page as it is
+                       (claude mcp add ..., npx ..., docker run ..., or the server's address). Nothing is
+                       installed or run. Exits with 1 when it finds a high risk
   duom audit [--all]   check the MCP servers already set up in your AI tools (Claude Code, Claude Desktop,
                        Cursor, VS Code, Windsurf, Gemini CLI, LM Studio, Codex, Grok Build; this folder's
                        project files too) for risk signals and known vulnerabilities. Reads only.
                        --all shows the details of every server
+  duom watch           check them once a day when Claude Code starts, and tell you only about new problems.
+                       Adds one hook to Claude Code's settings.json; duom watch off takes it out
   duom mcp      run the local MCP server (stdio) so an agent can install, or run a server and use it
                 right away, with your approval (keys for those: ~/.duom/keys.env, NAME=value)
 
   DUOM_API_URL  another DuoM site, e.g. a self-hosted one (http://localhost:3000 while developing)
   DUOM_API_KEY  optional API key for higher rate limits`;
+
+const { version } = createRequire(import.meta.url)("../package.json");
 
 async function ask(question) {
   if (!process.stdin.isTTY) return "";
@@ -122,27 +130,60 @@ async function undo(args) {
   console.log(undoLast().map((e) => `Undid ${e.item ?? e.server}: ${e.result}`).join("\n"));
 }
 
+// Something moves while DuoM answers. Only on a real terminal, and on stderr, so piped output stays clean.
+async function moving(work) {
+  const { COLOR } = await import("../src/audit.mjs");
+  const live = process.stderr.isTTY;
+  let step = "";
+  let n = 0;
+  const draw = () => process.stderr.write(`\r\x1b[2K\x1b[${COLOR.accent}m${"|/-\\"[n++ % 4]}\x1b[0m ${step}`.slice(0, (process.stderr.columns || 80) + 15));
+  const timer = live && setInterval(draw, 90);
+  try {
+    return await work((s) => ((step = s), live && draw()));
+  } finally {
+    clearInterval(timer);
+    if (live) process.stderr.write("\r\x1b[2K");
+  }
+}
+
+async function watch(args) {
+  const { turnOff, turnOn } = await import("../src/watch.mjs");
+  if (args[0] === "off") return console.log(turnOff() ? "Turned off. The hook is out of Claude Code's settings and the copy in ~/.duom/watch is deleted." : "It was not on. Nothing was changed.");
+  if (args.length) throw new Error("Usage: duom watch        turn the daily check on\n       duom watch off    turn it off");
+  const { api } = await import("../src/api.mjs");
+  const { already, file, known } = await moving((onStep) => (onStep("Checking what you have now"), turnOn(api)));
+  if (already) return console.log("The daily check is already on. Its copy in ~/.duom/watch is now the version you just ran.\nTurn it off with: npx @duom/cli watch off");
+  console.log(`
+The daily check is on.
+
+When Claude Code starts, once a day in each folder, your MCP servers are checked. You see a message only when there is
+a new problem. ${known ? `The ${known === 1 ? "problem" : `${known} problems`} you have now will not be repeated: npx @duom/cli audit shows ${known === 1 ? "it" : "them"}.` : "There is no problem to show right now."}
+
+  Changed:   ${file} (one hook added, the rest left as it was)
+  It runs:   a copy in ~/.duom/watch, which never downloads or updates itself
+  It sends:  package names, versions and server addresses. Never keys, file paths or settings.
+  Turn off:  npx @duom/cli watch off
+`);
+}
+
 const [cmd, ...rest] = process.argv.slice(2);
 try {
   if (cmd === "add") await add(rest);
   else if (cmd === "undo") await undo(rest);
   else if (cmd === "audit") {
-    const { audit, COLOR, looks } = await import("../src/audit.mjs");
+    const { audit, looks } = await import("../src/audit.mjs");
     const { api } = await import("../src/api.mjs");
-    // Something moves while DuoM answers. Only on a real terminal, and on stderr, so piped output stays clean.
-    const live = process.stderr.isTTY;
-    let step = "";
-    let n = 0;
-    const draw = () => process.stderr.write(`\r\x1b[2K\x1b[${COLOR.accent}m${"|/-\\"[n++ % 4]}\x1b[0m ${step}`.slice(0, (process.stderr.columns || 80) + 15));
-    const timer = live && setInterval(draw, 90);
-    try {
-      const { text } = await audit(api, { ...looks(), all: rest.includes("--all"), version: createRequire(import.meta.url)("../package.json").version, onStep: (s) => ((step = s), live && draw()) });
-      if (live) process.stderr.write("\r\x1b[2K");
-      console.log(text);
-    } finally {
-      clearInterval(timer);
-    }
-  }
+    const { hasClaudeCode, isOn } = await import("../src/watch.mjs");
+    const tip = hasClaudeCode() && !isOn() ? "To be told when a new problem appears, run once: npx @duom/cli watch" : "";
+    console.log((await moving((onStep) => audit(api, { ...looks(), all: rest.includes("--all"), version, tip, onStep }))).text);
+  } else if (cmd === "check") {
+    if (!rest.length) throw new Error("Usage: duom check <install command>\n\n  npx @duom/cli check claude mcp add playwright npx @playwright/mcp@latest");
+    const { check, looks } = await import("../src/audit.mjs");
+    const { api } = await import("../src/api.mjs");
+    const { text, high } = await moving((onStep) => (onStep("Checking the command"), check(api, rest, { ...looks(), version })));
+    console.log(text);
+    if (high) process.exitCode = 1;
+  } else if (cmd === "watch") await watch(rest);
   else if (cmd === "remove") {
     if (!rest[0]) throw new Error("Usage: duom remove <name>");
     const done = removeItem(rest[0]);

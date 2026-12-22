@@ -3,6 +3,7 @@ import { getDb } from "@/db/client";
 import { itemPath } from "./catalog";
 import { osvBatch, osvLevels } from "./code-scan";
 import { looksTest } from "./derive";
+import { fetchRelease } from "./latest";
 import type { Signal } from "./signals";
 import { SITE } from "./site";
 
@@ -21,6 +22,10 @@ const match = (keys: string[]) => {
   where i.type = 'mcp' and i.hidden_at is null and i.status = 'active' and mcp_keys(i.server_json) && ${wanted} and x.k = any(${wanted})`;
 };
 
+// A remote server answers at /mcp and, for older tools, at /sse: the same server, of which the registry often lists one.
+const otherAddress = (key: string) => (/^url:.*\/sse$/.test(key) ? key.replace(/sse$/, "mcp") : /^url:.*\/mcp$/.test(key) ? key.replace(/mcp$/, "sse") : null);
+const packageOf = (key: string, version: string) => ({ package: { name: key.slice(key.indexOf(":") + 1), ecosystem: key.startsWith("npm:") ? ("npm" as const) : ("PyPI" as const) }, version });
+
 type Row = { name: string; title: string; version: string; signals: Signal[]; signal_level: string | null; popularity: number; k: string };
 
 export async function auditServers(servers: { key?: unknown; version?: unknown }[]) {
@@ -28,28 +33,44 @@ export async function auditServers(servers: { key?: unknown; version?: unknown }
     .slice(0, MAX)
     .map((x) => ({ key: String(x?.key ?? ""), version: typeof x?.version === "string" && PINNED.test(x.version) ? x.version : undefined }));
   const keys = [...new Set(asked.map((x) => x.key).filter((k) => KEY.test(k)))];
+  const packages = keys.filter((k) => /^(npm|pypi):/.test(k));
+  const releasing = Promise.all(packages.map((k) => fetchRelease(k.startsWith("npm:") ? "npm" : "pypi", k.slice(k.indexOf(":") + 1), 2500)));
 
   const db = await getDb();
   // Answers match questions by position, so a key DuoM can't read gets an empty answer instead of being left out.
-  const rows = keys.length ? ((await db.execute(match(keys))) as unknown as { rows: Row[] }).rows : [];
+  const rows = keys.length ? ((await db.execute(match([...keys, ...keys.flatMap((k) => otherAddress(k) ?? [])]))) as unknown as { rows: Row[] }).rows : [];
   // A package listed by several registry entries: the most popular one stands for it.
   const best = new Map<string, Row>();
   // A test entry pointing at the same package or address ("Enrich Probe (test entry)" on example.com) never stands for it.
   for (const r of rows) if (looksTest(r.name, r.title)) continue; else if (r.popularity > (best.get(r.k)?.popularity ?? -1)) best.set(r.k, r);
 
+  const listed = (key: string) => best.get(key) ?? best.get(otherAddress(key) ?? "");
+  const releases = await releasing;
+  const release = new Map(packages.map((k, i) => [k, releases[i]]));
+
   // The exact version someone runs can differ from the one DuoM checked, so pinned npm and PyPI versions go to OSV as well.
-  const pinned = asked.flatMap((x, i) => (x.version && KEY.test(x.key) && /^(npm|pypi):/.test(x.key) ? [{ i, q: { package: { name: x.key.slice(x.key.indexOf(":") + 1), ecosystem: x.key.startsWith("npm:") ? ("npm" as const) : ("PyPI" as const) }, version: x.version } }] : []));
-  const vulns = await osvBatch(pinned.map((p) => p.q)).catch(() => pinned.map(() => null));
+  // So does the newest release of a package DuoM doesn't list: with no version pinned, that is what runs.
+  const queries = asked.flatMap((x, i) => {
+    const version = x.version ?? (listed(x.key) ? undefined : release.get(x.key)?.version);
+    return version && release.has(x.key) ? [{ i, q: packageOf(x.key, version) }] : [];
+  });
+  const vulns = await osvBatch(queries.map((p) => p.q)).catch(() => queries.map(() => null));
   const levels = await osvLevels(vulns);
-  const vulnOf = new Map(pinned.map((p, j) => [p.i, { ids: vulns[j], level: vulns[j]?.length ? (levels[j] ?? "high") : null }]));
+  const vulnOf = new Map(queries.map((p, j) => [p.i, { vulns: vulns[j], vulnLevel: vulns[j]?.length ? (levels[j] ?? "high") : null }]));
+  const unasked = { vulns: null, vulnLevel: null };
 
   return asked.map((x, i) => {
-    const r = best.get(x.key);
+    const r = listed(x.key);
+    const newest = release.get(x.key);
+    const found = vulnOf.get(i) ?? unasked;
     return {
       key: x.key,
       version: x.version ?? null,
-      vulns: vulnOf.get(i)?.ids ?? null, // null: not asked (no pinned version) or OSV did not answer
-      vulnLevel: vulnOf.get(i)?.level ?? null, // the worst published severity among them
+      // vulns null: not asked (no pinned version) or OSV did not answer. vulnLevel: the worst published severity among them.
+      ...(x.version ? found : unasked),
+      // The package's newest release. withdrawn: its maker marked it as no longer to be used (deprecated, yanked).
+      // Its vulns are asked only when nothing is pinned and DuoM doesn't list the package.
+      release: newest ? { ...newest, ...(x.version ? unasked : found) } : null,
       item: r
         ? { name: r.name, title: r.title, version: r.version, level: r.signal_level, url: `${SITE}${itemPath(r.name, "mcp")}`, signals: r.signals.map(({ ruleId, severity, message, evidence }) => ({ ruleId, severity, message, evidence })) }
         : null,

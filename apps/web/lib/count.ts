@@ -4,7 +4,7 @@ import { getDb } from "@/db/client";
 import { mcpCalls } from "@/db/schema";
 
 // Who asked for a config check. Installed CLIs send nothing, so "cli" stands for every caller that doesn't say.
-export const CHECK_FROM = ["web", "example", "action", "cli"] as const;
+export const CHECK_FROM = ["web", "example", "action", "cli", "watch"] as const;
 
 // One counter per name per day, written after the response; best-effort, a failed write only loses one count.
 export function count(tool: string) {

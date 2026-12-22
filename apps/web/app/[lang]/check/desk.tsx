@@ -7,9 +7,9 @@ import { useI18n } from "@/app/i18n";
 import { Icon } from "@/app/material-icon";
 import { ServerIcon } from "@/app/server-card";
 import { WatchAll, WatchFromUrl } from "@/app/watch-button";
-import type { Checked } from "@/lib/check-config";
+import { readable, type Checked } from "@/lib/check-config";
 import { fmt } from "@/lib/i18n/config";
-import { Checker } from "./checker";
+import { Checker, useChecker } from "./checker";
 import { Report, worst, type ReportRow } from "./report";
 
 const Pick = z.object({ name: z.string(), title: z.string(), icon: z.string().nullable() });
@@ -50,6 +50,11 @@ export function CheckDesk({ popular, children }: { popular: Promise<Pick[]>; chi
       heading.current?.scrollIntoView({ block: narrow() ? "start" : "nearest" });
     });
 
+  const form = useChecker((r) => {
+    setPasted(r);
+    if (r) jump();
+  });
+
   async function add(p: Pick) {
     setPicked((now) => (now.some((x) => x.name === p.name) ? now : [p, ...now]));
     if (answers[p.name] && answers[p.name] !== "failed") return;
@@ -76,7 +81,8 @@ export function CheckDesk({ popular, children }: { popular: Promise<Pick[]>; chi
           href: r.href,
           sub: r.runs,
           signals: r.signals,
-          note: r.state === "failed" ? c.failed : r.state === "unlisted" ? c.unlisted : r.basis && fmt(r.basis.pinned ? c.basisPinned : c.basisLatest, { v: r.basis.version }),
+          fixed: r.fixed,
+          note: r.state === "failed" ? c.failed : r.state === "unlisted" ? (r.basis && !r.basis.pinned ? fmt(c.unlistedNewest, { v: r.basis.version }) : c.unlisted) : r.basis && fmt(r.basis.pinned ? c.basisPinned : c.basisLatest, { v: r.basis.version }),
         })) ?? null);
   const high = rows?.filter((r) => worst(r) === 3).length ?? 0;
   const done = rows?.every((r) => !r.busy);
@@ -108,6 +114,10 @@ export function CheckDesk({ popular, children }: { popular: Promise<Pick[]>; chi
                 void add(p);
                 if (narrow()) jump(); // beside the report, the cursor stays in the field for the next name
               }}
+              onCommand={(text) => {
+                setTab("paste");
+                void form.run(text);
+              }}
             />
             <h2 className="mb-3 mt-6 text-[13px] text-muted">{c.pickPopular}</h2>
             <Suspense fallback={<ul className={tiles}>{Array.from({ length: 9 }, (_, i) => <li key={i} className="h-14 rounded-card bg-surface max-sm:last:hidden" />)}</ul>}>
@@ -121,12 +131,7 @@ export function CheckDesk({ popular, children }: { popular: Promise<Pick[]>; chi
             <p className="mt-4 text-pretty text-[13px] leading-5 text-muted">{c.pickPrivacy}</p>
           </>
         ) : (
-          <Checker
-            onResults={(r) => {
-              setPasted(r);
-              if (r) jump();
-            }}
-          />
+          <Checker form={form} />
         )}
       </div>
       {rows ? (
@@ -159,7 +164,8 @@ function Tiles({ popular, on, toggle }: { popular: Promise<Pick[]>; on: (name: s
   );
 }
 
-function Search({ onPick }: { onPick: (p: Pick) => void }) {
+// A name to look for; an install command or a config pasted here goes to the other tab, already being checked.
+function Search({ onPick, onCommand }: { onPick: (p: Pick) => void; onCommand: (text: string) => void }) {
   const { t } = useI18n();
   const [q, setQ] = useState("");
   const [hits, setHits] = useState<Hit[]>([]);
@@ -191,9 +197,16 @@ function Search({ onPick }: { onPick: (p: Pick) => void }) {
           setQ(e.target.value);
           if (e.target.value.trim().length < 2) setHits([]);
         }}
+        onPaste={(e) => {
+          const text = e.clipboardData.getData("text");
+          if (!readable(text)) return;
+          e.preventDefault();
+          onCommand(text);
+        }}
         onKeyDown={(e) => {
           if (e.key === "Escape") setHits([]);
-          if (e.key === "Enter" && hits[0]) {
+          if (e.key === "Enter" && readable(q)) onCommand(q);
+          else if (e.key === "Enter" && hits[0]) {
             e.preventDefault();
             pick(hits[0]);
           }

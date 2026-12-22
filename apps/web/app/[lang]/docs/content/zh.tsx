@@ -295,7 +295,9 @@ export const zh: DocsContent = {
             [<C key="a">add</C>, "检查、显示变更、询问,然后安装。"],
             [<C key="r">remove</C>, "移除你添加过的某一项,无论多久以前(组合名称会移除其所有成员)。"],
             [<C key="u">undo</C>, "显示上一次 add 在哪里添加了什么,询问后再移除。"],
+            [<C key="ch">check</C>, "在安装前检查：直接粘贴以 claude mcp add 或 npx 开头的命令，或服务器地址。不会安装或运行任何东西。"],
             [<C key="au">audit</C>, "检查 AI 工具中已有的 MCP 服务器的风险信号和已知漏洞。不做任何修改。"],
+            [<C key="w">watch</C>, "Claude Code 启动时每个文件夹每天检查一次，只提醒新问题。会在 Claude Code 设置中加入一个钩子，watch off 会将其移除。"],
             [<C key="m">mcp</C>, "启动供智能体使用的本地 MCP 服务器(见“在 AI 智能体中使用 DuoM”)。"],
           ]}
         />
