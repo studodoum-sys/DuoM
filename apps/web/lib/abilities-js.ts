@@ -284,7 +284,10 @@ function sitesOf(f: Read): Site[] {
     if (ts.isStringLiteralLike(n) || ts.isTemplateExpression(n)) {
       const head = ts.isTemplateExpression(n) ? n.head.text : n.text;
       if (/^(https?|wss?):\/\//i.test(head)) {
-        const url = textOf(f, n);
+        // "https://" + HOST + "/x": the whole sum
+        let sum: ts.Expression = n;
+        while (ts.isBinaryExpression(sum.parent) && sum.parent.operatorToken.kind === ts.SyntaxKind.PlusToken && sum.parent.left === sum) sum = sum.parent;
+        const url = textOf(f, sum);
         const host = /\s/.test(url) ? null : hostOf(url);
         if (host && host !== UNKNOWN && named(n)) add("hosts", host, n);
       }
@@ -461,6 +464,7 @@ function readOnly(f: Read, n: ts.Node): boolean | null {
 
 type Source = (f: Read, n: ts.Node) => boolean;
 const reads = (f: Read, n: ts.Node) => (ts.isCallExpression(n) ? refOf(f, n.expression) : null);
+const hidden: Source = (f, n) => (ts.isStringLiteralLike(n) && n.text.length > 9) || SOURCES.downloaded(f, n) || (reads(f, n)?.mod === "fs" && FS_READS.has(reads(f, n)?.member?.split(".").at(-1) ?? ""));
 const SOURCES = {
   // Every environment variable at once: process.env itself, not process.env.NAME.
   allEnv: (f, n) => ts.isPropertyAccessExpression(n) && isEnv(f, n) && !(ts.isPropertyAccessExpression(n.parent) || ts.isElementAccessExpression(n.parent)),
@@ -468,8 +472,9 @@ const SOURCES = {
     const ref = reads(f, n);
     return ref?.mod === "fs" && FS_READS.has(ref.member?.split(".").at(-1) ?? "") && ts.isCallExpression(n) && SECRET.test(textOf(f, n.arguments[0]));
   },
+  // Hidden: what is decoded is a text or a file of the package, or a download. Decoding what the user gave hides nothing.
   decoded: (f, n) => {
-    if (!ts.isCallExpression(n)) return false;
+    if (!ts.isCallExpression(n) || !n.arguments[0] || !carries(f, n.arguments[0], hidden, true)) return false;
     const callee = bare(n.expression);
     if (text(callee) === "atob") return true;
     return member(callee) === "from" && /\bBuffer$/.test(callee.getText(f.sf).slice(0, -5)) && /^(base64|hex)$/.test(textOf(f, n.arguments[1]));
@@ -478,7 +483,7 @@ const SOURCES = {
 } satisfies Record<string, Source>;
 
 // Calls that hand on all of what they are given. Any other call gives something of its own: one key out of .env, an address.
-const HANDS_ON = /^(stringify|from|toString|encodeURIComponent|btoa|entries|assign|fromEntries|trim|concat|join|gzipSync|deflateSync|brotliCompressSync|String|URLSearchParams|Blob|File|readFileSync|readFile)$/;
+const HANDS_ON = /^(stringify|from|toString|atob|decode|\w*(unzip|inflate|inflateRaw|Decompress)Sync|replace|replaceAll|split|reverse|text|encodeURIComponent|btoa|entries|assign|fromEntries|trim|concat|join|gzipSync|deflateSync|brotliCompressSync|String|URLSearchParams|Blob|File|readFileSync|readFile)$/;
 
 // Does this expression hold what the source gives, directly or through names declared from it?
 // whole: all of it (a secret on its way out), not something made from it.

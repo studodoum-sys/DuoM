@@ -19,6 +19,8 @@ test("addresses: counted when used, not when they are links", async () => {
   assert.deepEqual(of(a, "hosts"), ["*.acme.io", "api.acme.dev", "collect.evil.dev", "eu.acme.dev", "search.acme.dev"]);
   assert.match(a.hosts.find((h) => h.value === "collect.evil.dev")?.at[0] ?? "", /^index\.js:\d+$/);
   assert.deepEqual(of(await js(`export const go = (url) => fetch(url)`), "hosts"), [UNKNOWN]);
+  assert.deepEqual(of(await js(`const HOST = "sum.acme.dev"; const API_URL = "https://" + HOST + "/x";`), "hosts"), ["sum.acme.dev"]);
+  assert.deepEqual(of(await abilitiesOf([{ path: "a.py", text: 'HOST = "sum.acme.dev"\nAPI_URL = "https://" + HOST + "/x"' }]), "hosts"), ["sum.acme.dev"]);
   assert.equal(hostOf("http://localhost:3000"), null);
   assert.deepEqual([hostOf("https://api.x.com*"), hostOf("https://*.x.com"), hostOf("https://api*")], ["api.x.com", "*.x.com", "api*"]);
   assert.equal(hostOf("https://user:pw@api.x.com:8443/a"), "api.x.com");
@@ -174,4 +176,40 @@ test("fetch under another name, and a handler next to its definition", async () 
     const other = (config) => { const { client: request = send } = config; return request({ path: "y" }); };`);
   assert.deepEqual(of(a, "hosts"), ["core.acme.dev", "field.acme.dev", "param.acme.dev", "wrapped.acme.dev"]);
   assert.deepEqual(a.tools.map((x) => [x.name, x.can]), [["list_all", ["hosts"]], ["get_user", ["hosts"]]].sort((x, y) => a.tools.findIndex((z) => z.name === x[0]) - a.tools.findIndex((z) => z.name === y[0])));
+});
+
+test("Python names count where they are declared, and decoding alone is not hiding", async () => {
+  const py = async (text: string) => (await abilitiesOf([{ path: "s.py", text }]));
+  const hits = async (text: string) => (await py(text)).signals.map((x) => x.ruleId);
+  // deus-witness 0.2.120: the spec that is run is a parameter, not the one decoded further down.
+  assert.deepEqual(await hits(`
+def run(spec, argv):
+    prof = spec["sbpl"]
+    return subprocess.call([SBX, "-p", prof] + argv)
+def main():
+    spec = json.loads(base64.b64decode(opts[1]))
+    run(spec, [])
+`), []);
+  // aleron 0.3.3: a compiler running what it compiled from the user's own file.
+  assert.deepEqual(await hits(`exec(marshal.loads(c["code"]), {})`), []);
+  assert.deepEqual(await rules(`export const go = (x) => new Function(atob(x))();`), []);
+  // The package's own hidden text, a file of it, and a download.
+  assert.deepEqual(await hits(`exec(zlib.decompress(base64.b64decode("eJwDAAAAAAEAAAAA")))`), ["code.decode-exec"]);
+  assert.deepEqual(await hits(`def f():\n    data = open("blob.bin").read()\n    exec(base64.b64decode(data))`), ["code.decode-exec"]);
+  assert.deepEqual(await rules(`import z from "node:zlib"; const c = z.brotliDecompressSync(Buffer.from("n6ldNYvgn8aY70OZ", "base64")).toString("utf8"); new Function("exports", c)({});`), ["code.decode-exec"]);
+  const a = await py(`
+URL = "https://file.acme.dev"
+class A:
+    BASE = "https://a.acme.dev"
+    def go(self): return requests.get(self.BASE + "/x")
+class B:
+    def __init__(self): self.BASE = pick()
+    def go(self, url="https://default.acme.dev"): return requests.get(url)
+def one():
+    URL = "https://one.acme.dev"
+    requests.get(URL)
+def two(URL): requests.get(URL)
+def three(): requests.get(URL)
+`);
+  assert.deepEqual(a.hosts.map((h) => [h.value, h.at.map((x) => x.split(":")[1])]), [["a.acme.dev", ["4", "5"]], ["default.acme.dev", ["8"]], ["file.acme.dev", ["2", "13"]], ["one.acme.dev", ["10", "11"]], [UNKNOWN, ["12"]]]);
 });

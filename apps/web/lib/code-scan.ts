@@ -71,7 +71,8 @@ export function scanPackage(files: CodeFile[], scripts: Record<string, string> =
 
 // Python: the same signals in Python terms. Run checks use the line with its strings blanked; the command itself
 // (curl ... | sh) and secret paths are read from the full line, as for npm.
-const PY_DECODE_RUN = /\b(exec|eval)\s*\(\s*(base64\.\w*decode|b64decode|zlib\.decompress|marshal\.loads|bytes\.fromhex|codecs\.decode)\s*\(/;
+// marshal.loads alone is how a compiler runs what it compiled (aleron 0.3.3); around a decoder or a written-out text it hides something.
+const PY_DECODE_RUN = /\b(exec|eval)\s*\(\s*(base64\.\w*decode|b64decode|zlib\.decompress|marshal\.loads(?=\s*\(\s*(base64|b64decode|zlib|b?""))|bytes\.fromhex|codecs\.decode)\s*\(/;
 const PY_RUNS = /\b(subprocess\.(run|call|Popen|check_output|check_call)|os\.(system|popen)|asyncio\.create_subprocess_(shell|exec))\s*\(/;
 const PY_READS = /\bopen\s*\(|\.read_(text|bytes)\s*\(/;
 const PY_SENDS = /\b(requests|httpx)\.(post|put)\s*\(|\burlopen\s*\(/;

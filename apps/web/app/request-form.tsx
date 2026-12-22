@@ -102,7 +102,8 @@ function ItemInput({ defaultValue, placeholder, ...p }: { id: string; defaultVal
   const [q, setQ] = useState(defaultValue ?? "");
   const [opts, setOpts] = useState<{ name: string; title: string }[]>([]);
   useEffect(() => {
-    if (q.trim().length < 2) return;
+    // An item page fills the name in: nothing to suggest, and crawlers open that link hundreds of times an hour.
+    if (q.trim().length < 2 || q === defaultValue) return;
     const ctl = new AbortController();
     const timer = setTimeout(() => {
       loadServers({ type: "all", all: true, q: q.trim() }, 0)
@@ -113,7 +114,7 @@ function ItemInput({ defaultValue, placeholder, ...p }: { id: string; defaultVal
       clearTimeout(timer);
       ctl.abort();
     };
-  }, [q]);
+  }, [q, defaultValue]);
   return (
     <>
       <input {...p} name="item" list={`${p.id}-list`} value={q} onChange={(e) => setQ(e.target.value)} placeholder={placeholder} autoComplete="off" className={inputCls} />

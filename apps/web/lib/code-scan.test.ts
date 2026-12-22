@@ -80,6 +80,8 @@ test("python scan: decode-and-run, piped download, secret upload, pyarmor, sdist
     true,
   );
   assert.deepEqual(ids(s), ["code.decode-exec", "code.exfil", "code.install-script", "code.obfuscated", "code.pipe-run"]);
+  const run = (text: string) => ids(scanPython([{ path: "a.py", text }], false));
+  assert.deepEqual([run('exec(marshal.loads(c["code"]), {})'), run("exec(marshal.loads(zlib.decompress(x)))"), run('exec(marshal.loads(b"\\xe3\\x00"))')], [[], ["code.decode-exec"], ["code.decode-exec"]]);
 });
 
 test("python scan: docstrings, comments, tests and wheels stay quiet", () => {

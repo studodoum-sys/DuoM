@@ -16,7 +16,8 @@ const WRITES = /^(shutil\.(copy\w*|move)|os\.(rename|replace))$/;
 const EVALS = /^(eval|exec|builtins\.(eval|exec)|runpy\.run_\w+)$/;
 const DECODES = /^(base64\.\w*decode|zlib\.decompress|marshal\.loads|bytes\.fromhex|codecs\.decode|binascii\.(unhexlify|a2b_\w+))$/;
 
-// A name given two different values is ambiguous: null.
+// values: what each name was given, kept as "place:name", the place being where its function starts ("" for the file itself)
+// or, for self.name, its class. A name given two different values there is ambiguous: null.
 type Read = { path: string; src: string; lines: number[]; mods: Map<string, string>; values: Map<string, SyntaxNode | null> };
 
 const kids = (n: SyntaxNode) => {
@@ -102,7 +103,7 @@ function textOf(f: Read, n: SyntaxNode | null | undefined, depth = 0): string {
     case "VariableName": {
       const s = code(f, n);
       if (s === "__file__") return OWN;
-      const v = f.values.get(s);
+      const v = valueOf(f, s, n);
       return v ? go(v) : UNKNOWN;
     }
     case "BinaryExpression": {
@@ -116,9 +117,9 @@ function textOf(f: Read, n: SyntaxNode | null | undefined, depth = 0): string {
     }
     case "MemberExpression": {
       const name = nameOf(f, n);
-      // self.base_url, set once in the file
+      // self.base_url, set once in its class
       const own = /^self\.(\w+)$/.exec(name)?.[1];
-      if (own) return go(f.values.get(`self.${own}`));
+      if (own) return go(valueOf(f, `self.${own}`, n));
       return /\.(parent|parents)$/.test(name) || n.lastChild?.name === "Subscript" ? go(n.firstChild) : UNKNOWN;
     }
     case "CallExpression": {
@@ -139,9 +140,29 @@ function textOf(f: Read, n: SyntaxNode | null | undefined, depth = 0): string {
   return UNKNOWN;
 }
 
+const IN_FUNCTION = /^(FunctionDefinition|LambdaExpression)$/;
+// What a name was given, seen from where it is used: in its function, in the ones around it, then in the file.
+function valueOf(f: Read, name: string, n: SyntaxNode): SyntaxNode | null {
+  const own = name.startsWith("self.");
+  for (let p = n.parent; p; p = p.parent) {
+    const v = (own ? p.name === "ClassDefinition" : IN_FUNCTION.test(p.name)) ? f.values.get(`${p.from}:${name}`) : undefined;
+    if (v !== undefined) return v;
+  }
+  return f.values.get(`:${name}`) ?? null;
+}
+
 function declare(path: string, src: string, top: SyntaxNode): Read {
   const f: Read = { path, src, lines: [0], mods: new Map(), values: new Map() };
   for (let i = src.indexOf("\n"); i >= 0; i = src.indexOf("\n", i + 1)) f.lines.push(i + 1);
+  const put = (name: string, n: SyntaxNode, v: SyntaxNode | null) => {
+    let p = n.parent;
+    while (p && !IN_FUNCTION.test(p.name) && p.name !== "ClassDefinition") p = p.parent;
+    // BASE = "..." in a class body is read as self.BASE.
+    if (p?.name === "ClassDefinition") name = `self.${name}`;
+    else if (name.startsWith("self.")) while (p && p.name !== "ClassDefinition") p = p.parent;
+    const key = `${p?.from ?? ""}:${name}`;
+    f.values.set(key, f.values.has(key) ? null : v);
+  };
   walk(top, (n) => {
     if (n.name === "ImportStatement") {
       const m = code(f, n).replace(/\\\r?\n|[()]/g, " ").replace(/#.*$/gm, "").match(/^\s*(?:from\s+(\S+)\s+)?import\s+([\s\S]+)$/);
@@ -158,7 +179,15 @@ function declare(path: string, src: string, top: SyntaxNode): Read {
       const value = parts.at(-1);
       if (!target || !value || parts.filter((p) => p.name === "AssignOp").length !== 1 || parts.some((p) => p.name === ",")) return;
       const name = target.name === "VariableName" ? code(f, target) : /^self\.\w+$/.test(code(f, target)) ? code(f, target) : null;
-      if (name && value !== target) f.values.set(name, f.values.has(name) ? null : value);
+      if (name && value !== target) put(name, target, value);
+    } else if (n.name === "ParamList") {
+      // def get(path, base="https://..."): a parameter hides the file's own name, and stands for its default.
+      for (const p of kids(n)) {
+        if (p.name !== "VariableName" || p.prevSibling?.name === "AssignOp") continue;
+        let v = p.nextSibling;
+        while (v && !/^(AssignOp|,|\))$/.test(v.name)) v = v.nextSibling;
+        put(code(f, p), p, v?.name === "AssignOp" ? v.nextSibling : null);
+      }
     }
   });
   return f;
@@ -188,7 +217,10 @@ function sitesOf(f: Read, top: SyntaxNode): Site[] {
   walk(top, (n) => {
     if (n.name === "String" || n.name === "FormatString") {
       if (!/^[a-zA-Z]*["']+(https?|wss?):\/\//.test(f.src.slice(n.from, n.from + 16))) return;
-      const url = textOf(f, n);
+      // "https://" + HOST + "/x": the whole sum
+      let sum = n;
+      while (sum.parent?.name === "BinaryExpression" && sum.parent.from === n.from && code(f, sum.nextSibling ?? n) === "+") sum = sum.parent;
+      const url = textOf(f, sum);
       const host = /\s/.test(url) ? null : hostOf(url);
       if (host && host !== UNKNOWN && named(n)) add("hosts", host, n);
     } else if (n.name === "MemberExpression" && n.lastChild?.name === "Subscript" && nameOf(f, n.firstChild) === "os.environ") {
@@ -229,7 +261,7 @@ function sitesOf(f: Read, top: SyntaxNode): Site[] {
 }
 // self.client.get("/users"): the base_url its client was made with.
 const baseOf = (f: Read, call: SyntaxNode) => {
-  const made = f.values.get(nameOf(f, call.firstChild).split(".").slice(0, -1).join("."));
+  const made = valueOf(f, nameOf(f, call.firstChild).split(".").slice(0, -1).join("."), call);
   return made?.name === "CallExpression" ? textOf(f, argsOf(f, made).named.get("base_url")) : UNKNOWN;
 };
 // ["git", "status"] -> "git"
@@ -346,7 +378,7 @@ function toolsIn(f: Read, top: SyntaxNode): Pick<Unit, "tools" | "chosen"> {
 }
 
 // Calls that hand on all of what they are given (see HANDS_ON in abilities-js.ts).
-const HANDS_ON = /(^|\.)(dumps|str|dict|b64encode|urlencode|encode|decode|read|read_text|read_bytes|open|compress|copy|items|bytes)$/;
+const HANDS_ON = /(^|\.)(dumps|str|dict|b64encode|urlencode|encode|\w*decode|read|read_text|read_bytes|open|\w*compress|loads|fromhex|unhexlify|replace|strip|join|copy|items|bytes)$/;
 type Source = (f: Read, n: SyntaxNode) => boolean;
 const allEnv: Source = (f, n) => n.name === "MemberExpression" && nameOf(f, n) === "os.environ" && n.parent?.name !== "MemberExpression";
 const secretFile: Source = (f, n) => {
@@ -355,7 +387,9 @@ const secretFile: Source = (f, n) => {
   if (/^(open|io\.open)$/.test(name)) return SECRET.test(textOf(f, argsOf(f, n).by[0]));
   return /\.(read_text|read_bytes)$/.test(name) && SECRET.test(textOf(f, n.firstChild?.firstChild));
 };
-const decoded: Source = (f, n) => n.name === "CallExpression" && DECODES.test(nameOf(f, n.firstChild));
+// Hidden: what is decoded is a text or a file of the package, or a download. Decoding what the user gave hides nothing.
+const decoded: Source = (f, n) => n.name === "CallExpression" && DECODES.test(nameOf(f, n.firstChild)) && argsOf(f, n).by.slice(0, 1).some((a) => carries(f, a, hidden, true));
+const hidden: Source = (f, n) => (/String$/.test(n.name) && n.to - n.from > 11) || downloaded(f, n) || (n.name === "CallExpression" && /^(open|io\.open)$|\.read_(text|bytes)$/.test(nameOf(f, n.firstChild)));
 const downloaded: Source = (f, n) => n.name === "CallExpression" && HTTP.test(nameOf(f, n.firstChild)) && HTTP_CALL.test(nameOf(f, n.firstChild));
 
 function carries(f: Read, n: SyntaxNode, source: Source, whole: boolean, depth = 0): boolean {
@@ -365,7 +399,7 @@ function carries(f: Read, n: SyntaxNode, source: Source, whole: boolean, depth =
   if (whole && n.name === "MemberExpression" && n.lastChild?.name === "Subscript") return false;
   if (whole && (n.name === "ConditionalExpression" || (n.name === "BinaryExpression" && !n.getChild("ArithOp")))) return false;
   if (n.name === "VariableName" && depth < 6) {
-    const v = f.values.get(code(f, n));
+    const v = valueOf(f, code(f, n), n);
     if (v && v.from !== n.from && carries(f, v, source, whole, depth + 1)) return true;
   }
   for (let c = n.firstChild; c; c = c.nextSibling) if (carries(f, c, source, whole, depth)) return true;

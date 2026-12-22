@@ -9,7 +9,7 @@ import { getFile, hasFile, putFile } from "./file-store.ts";
 import type { ServerJson } from "./install-config.ts";
 import type { PackageType } from "./package-fetch.ts";
 
-const READER = 5;
+const READER = 6;
 
 const found = z.array(z.object({ value: z.string(), at: z.array(z.string()) }));
 const Reading = z.object({

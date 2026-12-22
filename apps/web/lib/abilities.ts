@@ -109,7 +109,8 @@ export async function abilitiesOf(files: CodeFile[]): Promise<Abilities> {
     const at = new Map<string, string[]>();
     const each = (u: Unit, s: Site) => {
       const places = at.get(s.value) ?? [];
-      if (places.length < KEEP_AT) at.set(s.value, [...places, u.where(s.pos)]);
+      const here = u.where(s.pos);
+      if (places.length < KEEP_AT && !places.includes(here)) at.set(s.value, [...places, here]);
     };
     for (const u of units) for (const s of u.sites) if (s.kind === kind) each(u, s);
     return [...at].map(([value, places]) => ({ value, at: places })).sort((a, b) => Number(a.value === UNKNOWN) - Number(b.value === UNKNOWN) || a.value.localeCompare(b.value));

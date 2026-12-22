@@ -30,11 +30,12 @@ export async function readPackage(type: PackageType, id: string, code: PackageCo
 // work: each takes the servers whose place in the list falls to it.
 export async function refreshReadings(db: Db, minutes: number, [mine, runs]: [number, number] = [0, 1], newest = 3000, flag = addSignals) {
   const until = Date.now() + minutes * 60_000;
-  const packages = sql<ServerJson["packages"]>`(select jsonb_agg(jsonb_build_object('registryType', p->'registryType', 'identifier', p->'identifier', 'version', p->'version')) from jsonb_array_elements(${items.serverJson}->'packages') p)`;
-  // The database picks this run's share, so four runs do not each download the whole list.
-  const all = db.select({ name: items.name, packages: packages.as("packages"), place: sql<number>`(row_number() over (order by ${items.popularity} desc, ${items.name}) - 1)::int`.as("place") }).from(items)
+  // The database picks this run's share, so four runs do not each download the whole list, and opens only that share's
+  // entries (outside the ranking: inside it, each run opened all of them, 83 s).
+  const all = db.select({ name: items.name, serverJson: items.serverJson, place: sql<number>`(row_number() over (order by ${items.popularity} desc, ${items.name}) - 1)::int`.as("place") }).from(items)
     .where(and(eq(items.type, "mcp"), isNull(items.hiddenAt), sql`${items.kinds} && array['npm', 'pypi']::text[]`)).as("ranked");
-  const rows = await db.select().from(all).where(sql`${all.place} % ${runs}::int = ${mine}::int`).orderBy(all.place);
+  const packages = sql<ServerJson["packages"]>`(select jsonb_agg(jsonb_build_object('registryType', p->'registryType', 'identifier', p->'identifier', 'version', p->'version')) from jsonb_array_elements(${all.serverJson}->'packages') p)`;
+  const rows = await db.select({ name: all.name, packages, place: all.place }).from(all).where(sql`${all.place} % ${runs}::int = ${mine}::int`).orderBy(all.place);
   const out = { read: 0, had: 0, failed: 0, flagged: 0, servers: rows.length, reached: 0 };
   let i = 0;
   await Promise.all(Array.from({ length: 6 }, async () => {
