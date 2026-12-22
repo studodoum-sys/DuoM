@@ -2,7 +2,7 @@ import { Reviews } from "@/app/reviews";
 import Link from "next/link";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
+import { type ReactNode, Suspense } from "react";
 import { getServer, httpsOnly, itemMeta, itemPath } from "@/lib/catalog";
 import { AuditCommand } from "@/app/audit-command";
 import { Code } from "@/app/code";
@@ -48,11 +48,28 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/servers/[.
   return itemMeta(name, p.lang);
 }
 
-export default function ServerPage({ params }: PageProps<"/[lang]/servers/[...name]">) {
+export default async function ServerPage({ params }: PageProps<"/[lang]/servers/[...name]">) {
+  const t = await getT();
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<p className="min-h-screen pt-4 text-muted">{t.common.loading}</p>}>
       <Detail params={params} />
     </Suspense>
+  );
+}
+
+// A line whose answer comes from another site: it appears when the answer does.
+const Later = ({ children }: { children: Promise<Awaited<ReactNode>> }) => <Suspense fallback={null}>{children}</Suspense>;
+
+async function About({ server, base, lang, bot, none }: { server: Parameters<typeof getReadme>[0]; base: NonNullable<ReturnType<typeof readmeBase>>; lang: string; bot: boolean; none: string }) {
+  const readme = await getReadme(server, !bot);
+  if (!readme) return <p className="text-muted">{none}</p>;
+  const doc = await docInLang(server.name, readme, lang, !bot);
+  return (
+    <TranslatedDoc
+      original={<Readme md={readme} base={base} />}
+      translated={doc.translated ? <Readme md={doc.md} base={base} /> : undefined}
+      pending={doc.pending}
+    />
   );
 }
 
@@ -76,13 +93,10 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
   const base = readmeBase(s.repoUrl, subfolder);
   // Registry entries only: a server its maker added here takes its version from the package itself.
   const listed = bot || s.source !== "official" ? undefined : json.packages?.find((p) => (p.registryType === "npm" || p.registryType === "pypi") && p.version);
-  const [readme, session, latest] = await Promise.all([
-    getReadme({ ...s, subfolder }, !bot),
-    getSession(),
-    listed?.version ? newerRelease(listed.registryType, listed.identifier, listed.version) : null,
-  ]);
-  const doc = readme ? await docInLang(s.name, readme, lang, !bot) : null;
-  const inRepo = listed?.version && latest && base ? await repoServerVersion(base.raw, listed.identifier, listed.version, latest) : null;
+  // Not awaited: npm, PyPI and GitHub can take 4 seconds, and the page is on screen meanwhile.
+  const old = listed?.version ? { type: listed.registryType, id: listed.identifier, version: listed.version } : null;
+  const latest = old && newerRelease(old.type, old.id, old.version);
+  const session = await getSession();
   const watchable = !bot && s.listed && (await watchEnabled()) && installedPackage(json) !== null;
   const watching = watchable && session ? (await watchedNames([s.name])).length > 0 : false;
   const canEdit = canEditServer(session?.user as { role?: string; githubLogin?: string } | undefined, s.name);
@@ -233,10 +247,14 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
           {/* Phones: one line of risk before install, the details right after it. */}
           <RiskLine count={s.signalCount || s.signals.length} level={s.signalLevel ?? (s.signals.length ? "info" : null)} kinds={s.kinds} codeRead={s.codeRead} label={t.signals.title} />
           <h2 className="text-[20px] font-semibold">{t.item.install}</h2>
-          {listed?.version && latest && (
-            <p className="text-pretty text-[14px] text-muted">
-              {fmt(t.item.newerRelease, { listed: listed.version, source: source(listed.registryType), latest })}
-            </p>
+          {old && latest && (
+            <Later>
+              {latest.then((v) => v && (
+                <p className="text-pretty text-[14px] text-muted">
+                  {fmt(t.item.newerRelease, { listed: old.version, source: source(old.type), latest: v })}
+                </p>
+              ))}
+            </Later>
           )}
           {options.length ? (
             <InstallPanel options={options} highSignals={highSignals} />
@@ -244,13 +262,21 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
             <p className="text-muted">{fmt(t.item.noInstall, { kinds: s.kinds.join(", ") })}</p>
           )}
           {/* For the maker, so it stays out of the way of someone installing. */}
-          {listed?.version && latest && (
-            <p className="text-pretty text-[13px] text-muted">
-              {inRepo && <>{fmt(t.item.repoAhead, { version: inRepo })} </>}
-              <a href="https://modelcontextprotocol.io/registry/quickstart" target="_blank" rel="noopener noreferrer" className="underline decoration-line underline-offset-2 hover:text-fg">
-                {inRepo ? t.item.repoAheadMaker : t.item.newerReleaseMaker}
-              </a>
-            </p>
+          {old && latest && (
+            <Later>
+              {latest.then(async (v) => {
+                if (!v) return null;
+                const inRepo = base && (await repoServerVersion(base.raw, old.id, old.version, v));
+                return (
+                  <p className="text-pretty text-[13px] text-muted">
+                    {inRepo && <>{fmt(t.item.repoAhead, { version: inRepo })} </>}
+                    <a href="https://modelcontextprotocol.io/registry/quickstart" target="_blank" rel="noopener noreferrer" className="underline decoration-line underline-offset-2 hover:text-fg">
+                      {inRepo ? t.item.repoAheadMaker : t.item.newerReleaseMaker}
+                    </a>
+                  </p>
+                );
+              })}
+            </Later>
           )}
           {options.length > 0 && <BundleButton item={{ name: s.name, title: s.title, type: s.type, level: s.signalLevel }} />}
           {watchable && <WatchToggle name={s.name} watching={watching} signedIn={!!session} />}
@@ -269,16 +295,12 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
           </div>
           {tools && tools.total > 0 && <ToolList tools={tools} />}
           <h2 className="pt-10 text-[20px] font-semibold">{t.item.about}</h2>
-          {readme && base ? (
-            <TranslatedDoc
-              original={<Readme md={readme} base={base} />}
-              translated={doc?.translated ? <Readme md={doc.md} base={base} /> : undefined}
-              pending={!!doc?.pending}
-            />
+          {base ? (
+            <Suspense fallback={<p className="min-h-[60vh] text-muted">{t.common.loading}</p>}>
+              <About server={{ ...s, subfolder }} base={base} lang={lang} bot={bot} none={t.item.noReadme} />
+            </Suspense>
           ) : (
-            <p className="text-muted">
-              {base ? t.item.noReadme : t.item.githubOnly}
-            </p>
+            <p className="text-muted">{t.item.githubOnly}</p>
           )}
         </section>
 

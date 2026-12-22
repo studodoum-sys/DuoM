@@ -4,6 +4,7 @@ import { z } from "zod";
 import { cacheLife, cacheTag, revalidateTag } from "next/cache";
 import { notFound } from "next/navigation";
 import { getDb, type Db } from "@/db/client";
+import { getFile, putFile } from "./file-store";
 import { OG_IMAGE } from "./site";
 import { DEFAULT_LOCALE, fmt, hasLocale, localePath } from "./i18n/config";
 import { getDict } from "./i18n";
@@ -13,7 +14,7 @@ import { itemHref, RUNS, type ListParams } from "./catalog-params";
 import { installOptions } from "./install-config";
 import { TESTY_SQL } from "./derive";
 import { searchPhrase, searchWords } from "./search-words";
-import { pickTopic, TOPICS, wordPattern } from "./topics";
+import { pickTopic, type Topic, TOPICS, topicsOf, wordPattern } from "./topics";
 import { ruleInstall, skillInstall } from "./item-install";
 import { CATEGORIES } from "./categories";
 import { isCurrent } from "./code-scan";
@@ -61,9 +62,9 @@ function where(p: ListParams) {
 // One repo, many servers (Babylon.js publishes 7 from one repo): they share its stars, tie on popularity and used to fill
 // the top of the list side by side. A repo's third MCP server onward drops 20 points in the popular order only; nothing is hidden.
 const REPO = sql`case when ${items.type} = 'mcp' and ${items.repoUrl} is not null then lower(regexp_replace(${items.repoUrl}, '(\\.git)?/*$', '')) else ${items.name} end`;
-// Stored by rankRepos() (the daily job, before the lists are refreshed), so a list reads it in index order instead of ranking every row.
+// Stored by rankRepos() (saveLists, the daily job), so a list reads it in index order instead of ranking every row.
 // shortcut: ranked across the whole catalog, not within a filtered list, and a server hidden mid-day keeps its siblings' scores until the next run.
-export async function rankRepos(db: Db) {
+async function rankRepos(db: Db) {
   // Rewrites tens of thousands of rows after a big job: past the database's 2-minute default (it timed out on 2026-12-19).
   await db.transaction(async (tx) => {
     await tx.execute(sql`set local statement_timeout = '10min'`);
@@ -129,9 +130,56 @@ const CARD = {
 // items_list_index, and read the cards of those names only.
 async function cardsOf(db: Db, names: string[]) {
   if (!names.length) return [];
-  const found = new Map((await db.select(CARD).from(items).where(inArray(items.name, names))).map((r) => [r.name, r]));
+  const found = new Map((await db.select(CARD).from(items).where(and(inArray(items.name, names), isNull(items.hiddenAt)))).map((r) => [r.name, r]));
   return names.flatMap((n) => found.get(n) ?? []);
 }
+
+// What pages would otherwise work out from every row: the counts, each topic's servers and the checked list. On the free database server
+// that took 1 to 58 seconds, and every new server instance starts with an empty cache, so visitors waited for it. The daily
+// `lists` job (scripts/job.ts) saves it as one file; only names and counts, so the cards themselves are always read fresh.
+const LISTS_FILE = "catalog-lists.json";
+const PICKED = z.object({ names: z.array(z.string()), total: z.number(), official: z.number(), high: z.number() });
+const LISTS = z.object({
+  counts: z.array(z.object({ type: z.string(), category: z.string(), level: z.string().nullable(), n: z.number() })),
+  topics: z.record(z.string(), PICKED),
+  checked: z.array(z.object({ category: z.string(), servers: z.array(z.object({ name: z.string(), version: z.string() })) })),
+});
+type Lists = z.infer<typeof LISTS>;
+
+// null: no file, or it could not be read. The page then works its own part out, as before the file existed.
+async function savedLists(): Promise<Lists | null> {
+  "use cache";
+  cacheTag(CATALOG_TAG);
+  try {
+    const file = await getFile(LISTS_FILE);
+    if (file) {
+      const lists = LISTS.parse(JSON.parse(new TextDecoder().decode(file)));
+      cacheLife("days");
+      return lists;
+    }
+  } catch (e) {
+    console.error("catalog lists not read", String(e));
+  }
+  cacheLife("minutes");
+  return null;
+}
+
+export async function saveLists(db: Db) {
+  await rankRepos(db);
+  const topics = await pickedTopics(db, TOPICS);
+  const checked = await pickedChecked(db);
+  if (!checked.length) throw new Error("no checked servers: npm and PyPI did not answer"); // the file of the day before stays
+  const lists: Lists = { counts: await countsOf(db), topics, checked };
+  await putFile(LISTS_FILE, new TextEncoder().encode(JSON.stringify(lists)), "application/json");
+  return { counts: lists.counts.length, topics: Object.keys(topics).length, checked: checked.reduce((a, c) => a + c.servers.length, 0) };
+}
+
+const countsOf = (db: Db) =>
+  db
+    .select({ type: items.type, category: items.category, level: items.signalLevel, n: count() })
+    .from(items)
+    .where(where({ q: "", type: "all", run: "", cat: "", sort: "popular", all: false }))
+    .groupBy(items.type, items.category, items.signalLevel);
 
 // spread: the skills tab shows every maker's most popular skill, then every maker's second, and so on. One repo holds the
 // top 15 places by popularity, so the plain order was one face repeated. The API keeps the plain order.
@@ -195,15 +243,24 @@ export async function topicServers(slug: string) {
   cacheLife("days");
   const topic = TOPICS.find((t) => t.slug === slug);
   if (!topic) return { rows: [], total: 0, official: 0, high: 0 };
-  const text = sql`lower(${items.title} || ' / ' || translate(regexp_replace(${items.name}, '^.*/', ''), '._-', '   '))`;
   const db = await getDb();
-  const names = await db
-    .select({ name: items.name })
+  const { names, ...counts } = (await savedLists())?.topics[slug] ?? (await pickedTopics(db, [topic]))[slug];
+  return { rows: await cardsOf(db, names), ...counts };
+}
+
+// One pass over the list for all of them: a pass is seconds of the database's small CPU.
+async function pickedTopics(db: Db, topics: Topic[]): Promise<Lists["topics"]> {
+  const text = sql`lower(${items.title} || ' / ' || translate(regexp_replace(${items.name}, '^.*/', ''), '._-', '   '))`;
+  const rows = await db
+    .select({ name: items.name, title: items.title, ownerName: items.ownerName, featured: items.featured, signalLevel: items.signalLevel })
     .from(items)
-    .where(and(where({ q: "", type: "mcp", run: "", cat: "", sort: "popular", all: false }), sql`${text} ~ ${wordPattern(topic.words)}`, topic.not ? sql`not ${text} ~ ${topic.not}` : undefined))
+    .where(and(where({ q: "", type: "mcp", run: "", cat: "", sort: "popular", all: false }), sql`${text} ~ ${wordPattern(topics.map((t) => t.words).join("|"))}`))
     .orderBy(desc(items.featured), ...ORDER.popular);
-  const rows = await cardsOf(db, names.map((r) => r.name));
-  return { rows: pickTopic(rows), total: rows.length, official: rows.filter((r) => r.featured).length, high: rows.filter((r) => r.signalLevel === "high").length };
+  const found = rows.map((r) => ({ ...r, topics: topicsOf(r.name, r.title) }));
+  return Object.fromEntries(topics.map((t) => {
+    const mine = found.filter((r) => r.topics.includes(t));
+    return [t.slug, { names: pickTopic(mine).map((r) => r.name), total: mine.length, official: mine.filter((r) => r.featured).length, high: mine.filter((r) => r.signalLevel === "high").length }];
+  }));
 }
 
 // The DuoM-checked list (/checked): per category, the most popular listed MCP servers with no risk signal, whose
@@ -215,6 +272,14 @@ export async function checkedServers() {
   cacheTag(CATALOG_TAG);
   cacheLife("days");
   const db = await getDb();
+  const picked = (await savedLists())?.checked ?? (await pickedChecked(db));
+  const cards = new Map((await cardsOf(db, picked.flatMap((c) => c.servers.map((s) => s.name)))).map((r) => [r.name, r]));
+  return picked
+    .map((c) => ({ category: c.category, servers: c.servers.flatMap((s) => { const card = cards.get(s.name); return card?.signalCount === 0 ? [{ ...card, version: s.version }] : []; }) }))
+    .filter((c) => c.servers.length);
+}
+
+async function pickedChecked(db: Db): Promise<Lists["checked"]> {
   const rows = await db
     .select({ name: items.name, category: items.category, ownerName: items.ownerName, title: items.title, packages: sql<unknown>`${items.serverJson}->'packages'` })
     .from(items)
@@ -236,10 +301,7 @@ export async function checkedServers() {
       return { category: c.id, servers: ok.flatMap((x) => (x ? [x] : [])).slice(0, CHECKED_MAX) };
     }),
   );
-  const cards = new Map((await cardsOf(db, picked.flatMap((c) => c.servers.map((s) => s.name)))).map((r) => [r.name, r]));
-  return picked
-    .map((c) => ({ category: c.category, servers: c.servers.flatMap((s) => { const card = cards.get(s.name); return card ? [{ ...card, version: s.version }] : []; }) }))
-    .filter((c) => c.servers.length);
+  return picked.filter((c) => c.servers.length);
 }
 
 // Other skills by the same maker, most popular first, for the skill page.
@@ -260,6 +322,9 @@ export async function countServers(p: ListParams) {
   "use cache";
   cacheTag(CATALOG_TAG);
   cacheLife("days"); // jobs call revalidateCatalog() when the data changes, so a long life only saves database wake-ups
+  // Plain tabs and categories come from the day's file; a search or another filter is counted here.
+  const lists = p.q || p.run || p.by || p.all ? null : await savedLists();
+  if (lists) return lists.counts.filter((c) => (p.type === "all" || c.type === p.type) && (!p.cat || c.category === p.cat)).reduce((a, c) => a + c.n, 0);
   const db = await getDb();
   const [{ n }] = await db.select({ n: count() }).from(items).where(where(p));
   return n;
@@ -383,21 +448,20 @@ export async function homePicks() {
   cacheTag(CATALOG_TAG);
   cacheLife("days");
   const db = await getDb();
-  const [picked, risk] = await Promise.all([
-    getItems([...HOME_TOOLS, "stack/nextjs-vercel", "rule/react"]),
-    db.select({ level: items.signalLevel, n: count() }).from(items).where(where({ q: "", type: "mcp", run: "", cat: "", sort: "popular", all: false })).groupBy(items.signalLevel),
-  ]);
+  const [picked, lists] = await Promise.all([getItems([...HOME_TOOLS, "stack/nextjs-vercel", "rule/react"]), savedLists()]);
+  const risk = (lists?.counts ?? (await countsOf(db))).filter((c) => c.type === "mcp");
+  const sum = (rows: typeof risk) => rows.reduce((a, r) => a + r.n, 0);
   const stack = picked.get("stack/nextjs-vercel");
   const rule = picked.get("rule/react")?.content;
   const names = stack?.content?.kind === "stack" ? stack.content.members : [];
   const found = await getItems(names);
   const small = (from: typeof picked, list: string[]) => list.flatMap((n) => from.get(n) ?? []).map((r) => ({ name: r.name, type: r.type, title: r.title, icon: r.icon }));
-  const level = (l: string) => risk.find((r) => r.level === l)?.n ?? 0;
+  const level = (l: string) => sum(risk.filter((r) => r.level === l));
   return {
     tools: small(picked, HOME_TOOLS),
     stack: { title: stack?.title ?? "", members: small(found, names) },
     rule: rule?.kind === "rule" ? rule.body : "",
-    risk: { total: risk.reduce((a, r) => a + r.n, 0), high: level("high"), medium: level("medium"), low: level("low") },
+    risk: { total: sum(risk), high: level("high"), medium: level("medium"), low: level("low") },
   };
 }
 

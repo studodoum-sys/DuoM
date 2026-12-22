@@ -154,8 +154,8 @@ export async function translateInBackground(db: Db, rows: WithText[], lang: stri
 }
 
 // Job: the most popular listed items that still lack a translation, BATCH per Gemini request, for as long as `budgetMs`
-// allows. Each batch is stored as soon as it is back, so a timeout or a quota error keeps what was done. One query per
-// batch walks the popularity index and stops at BATCH (NOT EXISTS hits the translations primary key).
+// allows. Each batch is stored as soon as it is back, so a timeout or a quota error keeps what was done. The list is read
+// once per run: it takes 20 seconds of the database's small CPU, and reading it per batch was the database's largest load.
 // nulls last: Postgres puts NULL first in a descending sort, which sent unranked items ahead of the most used skills.
 const BATCH = 40; // bigger batches hit the free tiers' per-minute token limits
 export async function translateTop(db: Db, lang: string, budgetMs = 230_000) {
@@ -168,20 +168,17 @@ export async function translateTop(db: Db, lang: string, budgetMs = 230_000) {
   );
   const end = Date.now() + budgetMs;
   let translated = 0;
-  // A batch Gemini answers badly (wrong length) is stepped over (offset), so one odd text can't block the rest;
+  // A batch Gemini answers badly (wrong length) is stepped over, so one odd text can't block the rest;
   // three bad batches in a row means stop for now.
   let misses = 0;
   let badBatches = 0;
-  let skip = 0;
-  while (Date.now() < end && misses < 3) {
-    const todo = await db.select({ name: items.name, description: items.description }).from(items).where(untranslated).orderBy(sql`${items.type} = 'mcp'`, sql`${items.installs} desc nulls last`, sql`${items.popularity} desc nulls last`).limit(BATCH).offset(skip);
-    if (!todo.length) break;
+  const todo = await db.select({ name: items.name, description: items.description }).from(items).where(untranslated).orderBy(sql`${items.type} = 'mcp'`, sql`${items.installs} desc nulls last`, sql`${items.popularity} desc nulls last`).limit(BATCH * 25);
+  for (let i = 0; i < todo.length && Date.now() < end && misses < 3; i += BATCH) {
     try {
-      const n = await translateMissing(db, todo, lang, BATCH);
+      const n = await translateMissing(db, todo.slice(i, i + BATCH), lang, BATCH);
       translated += n;
       misses = n ? 0 : misses + 1;
       if (!n) badBatches++;
-      if (!n) skip += BATCH;
     } catch (e) {
       // Quota or outage: report it without `remaining`, so the nightly loop moves on.
       return { translated, error: String(e) };

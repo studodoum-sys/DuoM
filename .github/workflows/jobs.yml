@@ -109,6 +109,15 @@ jobs:
           # Direct dependencies from deps.dev (a week's turn of the catalog, plus new versions), then OSV for them and the servers.
           node_modules/.bin/tsx scripts/job.ts deps || echo "::warning::deps failed"
           node_modules/.bin/tsx scripts/job.ts vulns
+      # The popular order, and the counts and lists pages show ready-made (lib/catalog.ts saveLists): last, from what the jobs above left.
+      - name: Lists
+        if: ${{ !cancelled() && env.DATABASE_URL != '' && env.SYNC_ONLY != 'true' }}
+        working-directory: apps/web
+        run: |
+          URL=$(printf %s "$URL" | LC_ALL=C tr -cd 'A-Za-z0-9:/._-' | sed 's#/*$##')
+          SECRET=$(printf %s "$SECRET" | LC_ALL=C tr -cd '[:graph:]')
+          node_modules/.bin/tsx scripts/job.ts lists
+          curl -sS --fail-with-body -m 310 -X POST -H "authorization: Bearer $SECRET" "$URL/api/internal/revalidate"; echo
       # Watch emails: after the vulnerability check, so a new advisory reaches watchers the same night. The site sends
       # nothing while WATCH_ENABLED is off (it answers {off: true}).
       - name: Watch emails

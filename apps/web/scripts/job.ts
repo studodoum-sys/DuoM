@@ -1,7 +1,8 @@
 // Runs a catalog job outside Vercel (a laptop or GitHub Actions), so it uses none of Vercel's function CPU.
-// npx tsx --env-file=.env.deploy scripts/job.ts <sync|sync-full|icons|popularity|content|skills-big|code|tools|deps|vulns|readme|translate-ko|translate-ja|translate-zh> [rounds]
+// npx tsx --env-file=.env.deploy scripts/job.ts <sync|sync-full|icons|popularity|content|skills-big|code|tools|deps|vulns|readme|lists|translate-ko|translate-ja|translate-zh> [rounds]
 // The site shows the results after POST /api/internal/revalidate (the daily workflow calls it last).
 import { getDb } from "@/db/client";
+import { saveLists } from "@/lib/catalog";
 import { seedContent } from "@/lib/content/seed";
 import { SKILL_SOURCES } from "@/lib/content/skill-sources";
 import { importSkillRepo } from "@/lib/content/skills";
@@ -30,7 +31,7 @@ let r: { remaining?: number; error?: string; stopped?: string } = {};
 const until = Date.now() + 35 * 60_000;
 for (let i = 1; i <= Number(rounds) && Date.now() < until; i++) {
   r = (
-    job.startsWith("sync") ? await syncRegistry(db, job === "sync-full") : job.startsWith("translate-") ? await translateTop(db, job.slice(10), 5 * 60_000) : job === "icons" ? await refreshIcons(db, 500, i === 1 && process.env.RETRY_ICONS === "true") : job === "popularity" ? await refreshPopularity(db, 3000) : job === "content" ? await seedContent(db) : job === "skills-big" ? await bigSkills() : job === "code" ? await refreshCodeSignals(db) : job === "tools" ? await refreshTools(db) : job === "deps" ? await refreshDeps(db) : job === "vulns" ? await refreshVulns(db) : job === "readme" ? await refreshReadmes(db) : (() => { throw new Error(`unknown job ${job}`); })()) as { remaining?: number };
+    job.startsWith("sync") ? await syncRegistry(db, job === "sync-full") : job.startsWith("translate-") ? await translateTop(db, job.slice(10), 5 * 60_000) : job === "icons" ? await refreshIcons(db, 500, i === 1 && process.env.RETRY_ICONS === "true") : job === "popularity" ? await refreshPopularity(db, 3000) : job === "content" ? await seedContent(db) : job === "skills-big" ? await bigSkills() : job === "code" ? await refreshCodeSignals(db) : job === "tools" ? await refreshTools(db) : job === "deps" ? await refreshDeps(db) : job === "vulns" ? await refreshVulns(db) : job === "readme" ? await refreshReadmes(db) : job === "lists" ? await saveLists(db) : (() => { throw new Error(`unknown job ${job}`); })()) as { remaining?: number };
   console.log(job, i, JSON.stringify(r).slice(0, 200));
   if (!r.remaining || r.error || r.stopped) break;
 }

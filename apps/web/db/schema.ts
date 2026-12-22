@@ -97,6 +97,8 @@ export const items = pgTable(
       .where(sql`${t.status} = 'active' and ${t.hiddenAt} is null and ${t.listed}`),
     // A maker's servers by name prefix (lower(name) like 'io.github.<login>/%'): sign-in, Settings and Add MCP read it; without it each read scanned every row (about 3 s).
     index("items_name_lower_prefix").on(sql`lower(${t.name}) text_pattern_ops`),
+    // A maker's skills (every skill page and maker page asks): without it each read went through every skill.
+    index("items_skill_owner").on(t.ownerName).where(sql`${t.type} = 'skill'`),
     // The admin list of servers added by their makers: without it each page load read the whole table (about 15 s).
     index("items_user_added").on(t.firstSeenAt.desc()).where(sql`${t.source} = 'user'`),
     // The servers whose code check is due (lib/code-scan.ts refreshCodeSignals and refreshVulns): each batch of 300 and each count of what is left read the whole table (about 15 s each).
