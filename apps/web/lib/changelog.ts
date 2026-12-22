@@ -13,6 +13,73 @@ export type Entry = { id: string; date: string; areas: Area[]; image?: string; d
 
 export const CHANGELOG: Entry[] = [
   {
+    id: "what-the-code-does",
+    date: "2026-12-22",
+    areas: ["safety", "website", "cli"],
+    doc: {
+      en: {
+        title: "See what a server's code does, and what an update changes",
+        summary: "Server pages now list what the package's code does, line by line. Compare any two versions of an npm or PyPI package before you update.",
+        changes: [
+          "Pages of npm and PyPI servers show what the code does: addresses it connects to, settings it reads, programs it runs, files it writes or deletes, and the npm account that published it. Each item opens its line.",
+          "Every tool found in the code says what the code behind it can do, such as deleting files or running programs.",
+          "The new compare page shows what a newer version does that the older one did not, with a new publisher, a new install script and new risk signals first.",
+          "Changed tool descriptions are marked word by word, because your agent follows them.",
+          "npx @duom/cli diff does the same in the terminal, and ends with an error when there is a new high risk.",
+          "New high risk signals: sending all environment variables away, running downloaded code, and a hidden copy of every email to an address written in the code.",
+        ],
+        steps: [{ text: "Before you update a server, name the version you have:", code: "npx @duom/cli diff tavily-mcp@0.2.9" }],
+        why: "A server you checked once can do something else after an update. Packages are read, never run, and popular ones come first, so some pages do not show it yet. Not listed does not mean it does not happen.",
+        links: [["/compare", "Compare two versions"], ["/docs#code", "What is read, and what is not"]],
+      },
+      ko: {
+        title: "서버 코드가 하는 일과, 업데이트로 달라지는 점",
+        summary: "서버 페이지에서 패키지 코드가 하는 일을 줄 단위로 볼 수 있어요. 업데이트하기 전에 npm·PyPI 패키지의 두 버전도 비교해 보세요.",
+        changes: [
+          "npm·PyPI 서버 페이지에 코드가 하는 일이 나와요. 접속하는 주소, 읽는 설정값, 실행하는 프로그램, 쓰고 지우는 파일, 배포한 npm 계정이에요. 항목을 누르면 그 줄이 열려요.",
+          "코드에서 찾은 기능마다 그 코드가 할 수 있는 일을 알려 줘요. 파일 지우기나 프로그램 실행 같은 것이에요.",
+          "새 비교 페이지는 새 버전이 전에 하지 않던 일을 보여 줘요. 처음 보는 배포 계정, 새 설치 스크립트, 새 위험 신호가 먼저 나와요.",
+          "바뀐 기능 설명은 단어 단위로 표시해요. AI가 그 설명을 보고 움직이기 때문이에요.",
+          "npx @duom/cli diff로 터미널에서도 비교할 수 있어요. 새 고위험 신호가 있으면 오류로 끝나요.",
+          "높은 위험 신호가 늘었어요. 환경 변수 전체를 밖으로 보내는 것, 내려받은 코드를 실행하는 것, 모든 메일의 숨은 사본을 코드에 적힌 주소로 보내는 것이에요.",
+        ],
+        steps: [{ text: "서버를 업데이트하기 전에, 지금 쓰는 버전을 적어 실행하세요.", code: "npx @duom/cli diff tavily-mcp@0.2.9" }],
+        why: "한 번 확인한 서버도 업데이트하면 다른 일을 할 수 있어요. 패키지는 실행하지 않고 읽기만 하고, 인기 있는 것부터 읽어서 아직 안 나오는 페이지도 있어요. 여기에 없다고 해서 하지 않는다는 뜻은 아니에요.",
+        links: [["/compare", "두 버전 비교"], ["/docs#code", "읽는 것과 읽지 않는 것"]],
+      },
+      ja: {
+        title: "サーバーのコードがすることと、更新で変わること",
+        summary: "サーバーのページで、パッケージのコードがすることを行単位で見られます。更新する前に npm・PyPI パッケージの2つのバージョンを比べられます。",
+        changes: [
+          "npm・PyPI サーバーのページに、コードがすることを表示します。接続先、読み取る設定値、実行するプログラム、書き込みや削除をするファイル、公開した npm アカウントです。項目を押すとその行が開きます。",
+          "コードで見つけた機能ごとに、そのコードができることを示します。ファイルの削除やプログラムの実行などです。",
+          "新しい比較ページは、新しいバージョンが以前はしていなかったことを表示します。初めての公開アカウント、新しいインストールスクリプト、新しいリスクシグナルが先に出ます。",
+          "変わった機能の説明は単語ごとに示します。AI がその説明に従って動くためです。",
+          "npx @duom/cli diff でターミナルからも比べられます。新しい高リスクのシグナルがあればエラーで終わります。",
+          "高リスクのシグナルが増えました。すべての環境変数の外部送信、ダウンロードしたコードの実行、コードに書かれたアドレスへの全メールの隠しコピーです。",
+        ],
+        steps: [{ text: "サーバーを更新する前に、今のバージョンを付けて実行します。", code: "npx @duom/cli diff tavily-mcp@0.2.9" }],
+        why: "一度確認したサーバーも、更新すると別のことをする場合があります。パッケージは実行せずに読むだけで、人気のものから読むため、まだ表示されないページもあります。ここにないことも、行われる場合があります。",
+        links: [["/compare", "2つのバージョンを比較"], ["/docs#code", "読むものと読まないもの"]],
+      },
+      zh: {
+        title: "看清服务器的代码会做什么，以及更新会带来什么变化",
+        summary: "服务器页面现在逐行列出软件包代码会做的事。更新之前，还可以比较任意 npm 或 PyPI 软件包的两个版本。",
+        changes: [
+          "npm 和 PyPI 服务器的页面会显示代码会做什么：连接的地址、读取的设置、运行的程序、写入或删除的文件，以及发布它的 npm 账号。点击条目可以打开对应的代码行。",
+          "对代码中找到的每个功能，都会说明它背后的代码能做什么，例如删除文件或运行程序。",
+          "新的比较页面显示新版本会做而旧版本不会做的事。新的发布账号、新的安装脚本和新的风险信号排在最前。",
+          "功能说明的变化会逐词标出，因为 AI 会按照这些说明行动。",
+          "用 npx @duom/cli diff 也可以在终端中比较。如果出现新的高风险，命令会以错误结束。",
+          "新增高风险信号：把全部环境变量发送出去、运行下载的代码，以及把每封邮件的密送副本发到代码中写死的地址。",
+        ],
+        steps: [{ text: "更新服务器之前，写上你现在使用的版本并运行：", code: "npx @duom/cli diff tavily-mcp@0.2.9" }],
+        why: "检查过的服务器，更新后也可能做别的事。软件包只会被读取，不会被运行，并且先读取热门的，所以有些页面暂时还没有显示。没有列出并不代表不会发生。",
+        links: [["/compare", "比较两个版本"], ["/docs#code", "读取什么，不读取什么"]],
+      },
+    },
+  },
+  {
     id: "check-before-install",
     date: "2026-12-22",
     areas: ["cli", "website", "safety"],

@@ -160,8 +160,10 @@ ${NPX} remove <name>
 ${NPX} undo
 ${NPX} check <install command>
 ${NPX} audit [--all]
+${NPX} diff <package>@<version> [<newer version>]
 ${NPX} watch [off]
 ${NPX} mcp`,
+  diff: `${NPX} diff tavily-mcp@0.2.9`,
   check: `name: DuoM Check
 on:
   pull_request:

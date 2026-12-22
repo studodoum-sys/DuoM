@@ -1,0 +1,410 @@
+// Reads one Python file for lib/abilities.ts. The parser is Lezer's Python grammar.
+import { parser } from "@lezer/python";
+import { ADDRESS, type Call, commandOf, EMAIL, filePath, hostOf, joined, type Kind, known, LINK, oneLine, OWN, place, type Registered, RUNS_TOOL, type Site, type Span, SYSTEM_ENV, TOOL_NAME, type Unit, UNKNOWN } from "./abilities-shared.ts";
+import { SECRET } from "./content/skill-scan.ts";
+import type { Signal } from "./signals.ts";
+
+type SyntaxNode = ReturnType<typeof parser.parse>["topNode"];
+
+const HTTP = /^(requests|httpx|aiohttp|urllib3|urllib\.request|websockets?|curl_cffi\.requests|curl_cffi|niquests|primp)(\.|$)/;
+const HTTP_CALL = /(^|\.)(get|post|put|patch|delete|head|request|stream|urlopen|urlretrieve|connect|ws_connect|create_connection|Request)$/;
+// client = httpx.AsyncClient(); await client.get(url): the name says what it is when the module cannot.
+const CLIENT = /(^|[._])(client|session|http|requests?)$/i;
+const RUNS = /^(subprocess\.(run|call|Popen|check_output|check_call|getoutput|getstatusoutput)|os\.(system|popen|exec[lv]p?e?|spawn\w+|startfile)|asyncio\.(create_subprocess_(exec|shell)|subprocess\.create_subprocess_(exec|shell))|pty\.spawn|anyio\.(run_process|open_process))$/;
+const DELETES = /^(os\.(remove|unlink|rmdir|removedirs)|shutil\.rmtree)$/;
+const WRITES = /^(shutil\.(copy\w*|move)|os\.(rename|replace))$/;
+const EVALS = /^(eval|exec|builtins\.(eval|exec)|runpy\.run_\w+)$/;
+const DECODES = /^(base64\.\w*decode|zlib\.decompress|marshal\.loads|bytes\.fromhex|codecs\.decode|binascii\.(unhexlify|a2b_\w+))$/;
+
+// A name given two different values is ambiguous: null.
+type Read = { path: string; src: string; lines: number[]; mods: Map<string, string>; values: Map<string, SyntaxNode | null> };
+
+const kids = (n: SyntaxNode) => {
+  const out: SyntaxNode[] = [];
+  for (let c = n.firstChild; c; c = c.nextSibling) out.push(c);
+  return out;
+};
+const code = (f: Read, n: SyntaxNode) => f.src.slice(n.from, n.to);
+
+function walk(n: SyntaxNode, each: (n: SyntaxNode) => void) {
+  each(n);
+  for (let c = n.firstChild; c; c = c.nextSibling) walk(c, each);
+}
+
+function at(f: Read, pos: number) {
+  let lo = 0;
+  for (let hi = f.lines.length; lo < hi - 1; ) {
+    const mid = (lo + hi) >> 1;
+    if (f.lines[mid] <= pos) lo = mid;
+    else hi = mid;
+  }
+  return place(f.path, lo, pos - f.lines[lo]);
+}
+
+// "os.environ.get" with imports put back: sp.run -> subprocess.run, Path -> pathlib.Path.
+function nameOf(f: Read, n: SyntaxNode | null): string {
+  if (!n) return "";
+  if (n.name === "VariableName") {
+    const s = code(f, n);
+    return f.mods.get(s) ?? s;
+  }
+  if (n.name === "MemberExpression" && n.lastChild?.name === "PropertyName") return `${nameOf(f, n.firstChild)}.${code(f, n.lastChild)}`;
+  if (n.name === "CallExpression") return `${nameOf(f, n.firstChild)}()`;
+  if (n.name === "AwaitExpression" || n.name === "ParenthesizedExpression") return nameOf(f, kids(n).find((c) => !/^[(]$|^await$/.test(c.name)) ?? null);
+  return "";
+}
+
+// A call's arguments: by position, and by name.
+function argsOf(f: Read, call: SyntaxNode) {
+  const list = call.getChild("ArgList");
+  const by: SyntaxNode[] = [];
+  const named = new Map<string, SyntaxNode>();
+  const all = list ? kids(list) : [];
+  for (let i = 0; i < all.length; i++) {
+    if (/^[(),]$|^Comment$/.test(all[i].name)) continue;
+    if (all[i + 1]?.name === "AssignOp") {
+      if (all[i + 2]) named.set(code(f, all[i]), all[i + 2]);
+      i += 2;
+    } else by.push(all[i]);
+  }
+  return { by, named };
+}
+
+const ESCAPES: Record<string, string> = { n: "\n", t: "\t", r: "" };
+function literal(raw: string) {
+  const m = raw.match(/^([a-zA-Z]*)("""|'''|"|')([\s\S]*?)\2?$/);
+  if (!m) return "";
+  return /r/i.test(m[1]) ? m[3] : m[3].replace(/\\(\r?\n|.)/g, (_, c: string) => (/\n/.test(c) ? "" : (ESCAPES[c] ?? c)));
+}
+
+// The text an expression gives, as far as the code itself says.
+function textOf(f: Read, n: SyntaxNode | null | undefined, depth = 0): string {
+  if (!n || depth > 8) return UNKNOWN;
+  const go = (x: SyntaxNode | null | undefined) => textOf(f, x, depth + 1);
+  switch (n.name) {
+    case "String":
+      return literal(code(f, n));
+    case "Number":
+      return code(f, n);
+    case "FormatString": {
+      let out = "";
+      let from = n.from;
+      for (const c of kids(n)) {
+        out += f.src.slice(from, c.from) + go(kids(c).find((x) => !/^[{}]$/.test(x.name)));
+        from = c.to;
+      }
+      return literal(out + f.src.slice(from, n.to));
+    }
+    case "ContinuedString":
+      return kids(n).map(go).join("");
+    case "ParenthesizedExpression":
+      return go(kids(n).find((c) => !/^[()]$|^Comment$/.test(c.name)));
+    case "VariableName": {
+      const s = code(f, n);
+      if (s === "__file__") return OWN;
+      const v = f.values.get(s);
+      return v ? go(v) : UNKNOWN;
+    }
+    case "BinaryExpression": {
+      const [a, op, b] = kids(n);
+      if (!op || !b) return UNKNOWN;
+      const sign = code(f, op);
+      if (sign === "+") return go(a) + go(b);
+      if (sign === "/") return joined([go(a), go(b)]); // pathlib
+      if (sign === "or") return go(a) === UNKNOWN ? go(b) : go(a);
+      return UNKNOWN;
+    }
+    case "MemberExpression": {
+      const name = nameOf(f, n);
+      // self.base_url, set once in the file
+      const own = /^self\.(\w+)$/.exec(name)?.[1];
+      if (own) return go(f.values.get(`self.${own}`));
+      return /\.(parent|parents)$/.test(name) || n.lastChild?.name === "Subscript" ? go(n.firstChild) : UNKNOWN;
+    }
+    case "CallExpression": {
+      const name = nameOf(f, n.firstChild);
+      const { by } = argsOf(f, n);
+      if (/^(os\.getenv|os\.environ\.get)$/.test(name)) return /^(HOME|USERPROFILE)$/.test(go(by[0])) ? "~" : go(by[1]);
+      if (/Path\.home$/.test(name)) return "~";
+      if (/Path\.cwd$|^os\.getcwd$/.test(name)) return ".";
+      if (/^tempfile\.(gettempdir|mkdtemp)$/.test(name)) return "/tmp";
+      if (/^os\.path\.join$/.test(name)) return joined(by.map(go));
+      if (/(^|\.)Path$/.test(name)) return by.length ? joined(by.map(go)) : ".";
+      if (/^os\.path\.(expanduser|abspath|realpath|normpath|expandvars|dirname)$|^str$|^textwrap\.dedent$|^inspect\.cleandoc$/.test(name)) return go(by[0]);
+      // Path(...).expanduser(), "...".strip()
+      if (/\.(expanduser|resolve|absolute|strip|rstrip|lstrip|format|with_suffix|as_posix|format_map)$/.test(name)) return go(n.firstChild?.firstChild);
+      return UNKNOWN;
+    }
+  }
+  return UNKNOWN;
+}
+
+function declare(path: string, src: string, top: SyntaxNode): Read {
+  const f: Read = { path, src, lines: [0], mods: new Map(), values: new Map() };
+  for (let i = src.indexOf("\n"); i >= 0; i = src.indexOf("\n", i + 1)) f.lines.push(i + 1);
+  walk(top, (n) => {
+    if (n.name === "ImportStatement") {
+      const m = code(f, n).replace(/\\\r?\n|[()]/g, " ").replace(/#.*$/gm, "").match(/^\s*(?:from\s+(\S+)\s+)?import\s+([\s\S]+)$/);
+      if (!m) return;
+      for (const part of m[2].split(",")) {
+        const [name, alias] = part.trim().split(/\s+as\s+/);
+        if (!name) continue;
+        if (m[1]) f.mods.set((alias ?? name).trim(), `${m[1]}.${name}`);
+        else if (alias) f.mods.set(alias.trim(), name);
+      }
+    } else if (n.name === "AssignStatement") {
+      const parts = kids(n);
+      const [target] = parts;
+      const value = parts.at(-1);
+      if (!target || !value || parts.filter((p) => p.name === "AssignOp").length !== 1 || parts.some((p) => p.name === ",")) return;
+      const name = target.name === "VariableName" ? code(f, target) : /^self\.\w+$/.test(code(f, target)) ? code(f, target) : null;
+      if (name && value !== target) f.values.set(name, f.values.has(name) ? null : value);
+    }
+  });
+  return f;
+}
+
+function sitesOf(f: Read, top: SyntaxNode): Site[] {
+  const sites: Site[] = [];
+  const add = (kind: Kind, value: string, n: SyntaxNode) => void sites.push({ kind, value: value.slice(0, 160), pos: n.from });
+  const envRead = (n: SyntaxNode | undefined, where: SyntaxNode) => {
+    const name = n ? textOf(f, n) : "";
+    if (/^[A-Za-z_]\w*$/.test(name) && !SYSTEM_ENV.test(name)) add("env", name, where);
+  };
+  const named = (n: SyntaxNode): boolean => {
+    for (let c = n, p = n.parent, i = 0; p && i < 6; c = p, p = p.parent, i++) {
+      const before = c.prevSibling;
+      const key = before && /^(AssignOp|:)$/.test(before.name) ? before.prevSibling : p.name === "AssignStatement" ? p.firstChild : null;
+      const name = key ? (key.name === "String" ? literal(code(f, key)) : key.name === "TypeDef" ? code(f, key.prevSibling ?? key) : code(f, key)) : null;
+      if (name !== null) {
+        if (LINK.test(name)) return false;
+        if (ADDRESS.test(name)) return true;
+        if (p.name !== "DictionaryExpression") return false;
+      }
+      if (/^(CallExpression|ArrayExpression|Body)$/.test(p.name)) return false;
+    }
+    return false;
+  };
+  walk(top, (n) => {
+    if (n.name === "String" || n.name === "FormatString") {
+      if (!/^[a-zA-Z]*["']+(https?|wss?):\/\//.test(f.src.slice(n.from, n.from + 16))) return;
+      const url = textOf(f, n);
+      const host = /\s/.test(url) ? null : hostOf(url);
+      if (host && host !== UNKNOWN && named(n)) add("hosts", host, n);
+    } else if (n.name === "MemberExpression" && n.lastChild?.name === "Subscript" && nameOf(f, n.firstChild) === "os.environ") {
+      envRead(kids(n.lastChild).find((c) => !/^[[\]]$/.test(c.name)), n);
+    } else if (n.name === "ClassDefinition" && /\bBaseSettings\b/.test(code(f, n.getChild("ArgList") ?? n).slice(0, 200))) {
+      // pydantic: class Settings(BaseSettings): api_key: str, with env_prefix="ACME_" -> ACME_API_KEY
+      const prefix = code(f, n).match(/env_prefix["']?\s*[=:]\s*["'](\w*)["']/)?.[1] ?? "";
+      for (const s of n.getChild("Body")?.getChildren("AssignStatement") ?? []) {
+        const field = s.firstChild;
+        if (field?.name !== "VariableName" || !s.getChild("TypeDef")) continue;
+        const alias = code(f, s).match(/\b(?:validation_)?alias\s*=\s*["'](\w+)["']/)?.[1];
+        const env = alias ?? (prefix + code(f, field)).toUpperCase();
+        if (!SYSTEM_ENV.test(env)) add("env", env, s);
+      }
+    } else if (n.name === "CallExpression") {
+      const name = nameOf(f, n.firstChild);
+      const { by, named: opts } = argsOf(f, n);
+      if (/^os\.(getenv|environ\.(get|pop|setdefault))$/.test(name)) envRead(by[0], n);
+      else if (RUNS.test(name)) {
+        add("runs", commandOf(textOf(f, program(by[0] ?? opts.get("args")))), n);
+      } else if (DELETES.test(name) || /\.(unlink|rmdir)$/.test(name)) add("deletes", filePath(textOf(f, by[0] ?? n.firstChild?.firstChild)) || UNKNOWN, n);
+      else if (WRITES.test(name) || /\.(write_text|write_bytes)$/.test(name)) add("writes", filePath(textOf(f, WRITES.test(name) ? by.at(-1) : n.firstChild?.firstChild)) || UNKNOWN, n);
+      else if (/\.(read_text|read_bytes)$/.test(name)) add("reads", filePath(textOf(f, n.firstChild?.firstChild)) || UNKNOWN, n);
+      else if (/^(open|io\.open|aiofiles\.open)$/.test(name)) {
+        const path = filePath(textOf(f, by[0] ?? opts.get("file")));
+        const mode = by[1] ?? opts.get("mode");
+        if (path) add(mode && /[wax+]/.test(textOf(f, mode)) ? "writes" : "reads", path, n);
+      } else if (EVALS.test(name)) add("evals", name.replace("builtins.", ""), n);
+      else if (/(^|\.)uvicorn\.run$|\.run_(http|sse|streamable_http)\w*$|HTTPServer$/.test(name) || (/\.run$/.test(name) && opts.has("port"))) add("listens", hostText(f, opts.get("host")), n);
+      else if ((HTTP.test(name) && HTTP_CALL.test(name)) || (HTTP_CALL.test(name) && CLIENT.test(name.replace(/\(\)/g, "").split(".").slice(0, -1).join(".")))) {
+        const url = textOf(f, /request$|stream$/i.test(name) && by.length > 1 ? by[1] : (by[0] ?? opts.get("url")));
+        const host = /^(https?|wss?):\/\//i.test(url) ? hostOf(url) : url.startsWith(UNKNOWN) ? UNKNOWN : url.startsWith("/") ? (hostOf(baseOf(f, n)) ?? UNKNOWN) : null;
+        if (host) add("hosts", host, n);
+      }
+    }
+  });
+  return sites.filter((s) => !(s.kind === "reads" && s.value === OWN));
+}
+// self.client.get("/users"): the base_url its client was made with.
+const baseOf = (f: Read, call: SyntaxNode) => {
+  const made = f.values.get(nameOf(f, call.firstChild).split(".").slice(0, -1).join("."));
+  return made?.name === "CallExpression" ? textOf(f, argsOf(f, made).named.get("base_url")) : UNKNOWN;
+};
+// ["git", "status"] -> "git"
+const program = (n: SyntaxNode | undefined) => (n?.name === "ArrayExpression" ? kids(n).find((c) => !/^[[\],]$|^Comment$/.test(c.name)) : n);
+const hostText = (f: Read, n: SyntaxNode | undefined) => {
+  const s = textOf(f, n);
+  return /^(\d+\.\d+\.\d+\.\d+|localhost|::1?)$/.test(s) ? s : UNKNOWN;
+};
+
+function namesOf(f: Read, top: SyntaxNode) {
+  const calls: Call[] = [];
+  const fns = new Map<string, Span[]>();
+  walk(top, (n) => {
+    if (n.name === "FunctionDefinition" || n.name === "ClassDefinition") {
+      const name = n.getChild("VariableName");
+      if (name) fns.set(code(f, name), [...(fns.get(code(f, name)) ?? []), { from: n.from, to: n.to }]);
+    } else if (n.name === "CallExpression") {
+      const callee = n.firstChild;
+      if (callee?.name === "VariableName") calls.push({ name: code(f, callee), local: true, pos: n.from });
+      else if (callee?.lastChild?.name === "PropertyName") calls.push({ name: code(f, callee.lastChild), local: false, pos: n.from });
+      for (const a of argsOf(f, n).by) if (a.name === "VariableName") calls.push({ name: code(f, a), local: true, pos: a.from });
+    } else if (n.name === "DictionaryExpression")
+      // HANDLERS = {"read": read_file}
+      for (const c of kids(n)) if (c.name === "VariableName" && c.prevSibling?.name === ":") calls.push({ name: code(f, c), local: true, pos: c.from });
+  });
+  return { calls, fns };
+}
+
+function toolsIn(f: Read, top: SyntaxNode): Pick<Unit, "tools" | "chosen"> {
+  const tools: Registered[] = [];
+  const chosen: Unit["chosen"] = [];
+  const hint = (n: SyntaxNode | undefined) => {
+    const m = n && code(f, n).match(/readOnlyHint["']?\s*[=:]\s*(True|False)/);
+    return m ? m[1] === "True" : null;
+  };
+  const choose = (name: string, n: SyntaxNode) => {
+    if (TOOL_NAME.test(name)) chosen.push({ name, span: { from: n.from, to: n.to } });
+  };
+  const defs = new Map<string, SyntaxNode>();
+  walk(top, (n) => {
+    const name = n.name === "FunctionDefinition" ? n.getChild("VariableName") : null;
+    if (name) defs.set(code(f, name), n);
+  });
+  const docOf = (fn: SyntaxNode | undefined) => {
+    const doc = fn?.getChild("Body")?.getChild("ExpressionStatement")?.firstChild;
+    return doc && /String$/.test(doc.name) ? textOf(f, doc) : "";
+  };
+  // mcp.tool(read_note), mcp.tool(annotations=...)(guard(read_note))
+  const handed = (n: SyntaxNode, options: SyntaxNode) => {
+    let fn: SyntaxNode | undefined;
+    walk(n, (x) => {
+      if (!fn && x.name === "VariableName" && x.prevSibling?.name !== "AssignOp") fn = defs.get(code(f, x));
+    });
+    const own = fn?.getChild("VariableName");
+    if (!fn || !own) return;
+    const { named } = argsOf(f, options);
+    const name = named.has("name") ? textOf(f, named.get("name")) : code(f, own);
+    const said = named.get("description");
+    if (TOOL_NAME.test(name)) tools.push({ name, description: known((said && known(textOf(f, said))) || docOf(fn)), at: at(f, fn.from), readOnly: hint(options), roots: [{ from: fn.from, to: fn.to }] });
+  };
+  const TOOL_CALL = /(^|\.)(tool|register_tool)$/;
+  walk(top, (n) => {
+    if (n.name === "DecoratedStatement") {
+      const fn = n.getChild("FunctionDefinition");
+      const deco = n.getChildren("Decorator").find((d) => /^@([\w.]*[._])?tool\b/.test(code(f, d)) && !/[._](call|list|get)_tool\b/.test(code(f, d)));
+      const own = fn?.getChild("VariableName");
+      if (!fn || !deco || !own) return;
+      const { by, named } = argsOf(f, deco);
+      // A first argument with a space in it is a title, not a name.
+      const given = named.get("name") ?? (by[0]?.name === "String" && !/\s/.test(code(f, by[0])) ? by[0] : undefined);
+      const name = given ? textOf(f, given) : code(f, own);
+      if (!TOOL_NAME.test(name)) return;
+      const said = named.get("description");
+      tools.push({ name, description: known((said && known(textOf(f, said))) || docOf(fn)), at: at(f, fn.from), readOnly: hint(deco), roots: [{ from: fn.from, to: fn.to }] });
+    } else if (n.name === "CallExpression" && /(^|\.)(Tool|add_tool|FunctionTool)(\.from_function)?$/.test(nameOf(f, n.firstChild))) {
+      const { by, named } = argsOf(f, n);
+      const name = textOf(f, named.get("name"));
+      const run = [...named].find(([k]) => RUNS_TOOL.test(k))?.[1] ?? by.find((a) => a.name === "VariableName");
+      const real = TOOL_NAME.test(name) ? name : run?.name === "VariableName" ? code(f, run) : "";
+      if (TOOL_NAME.test(real) && (named.has("description") || run)) tools.push({ name: real, description: known(textOf(f, named.get("description"))), at: at(f, n.from), readOnly: hint(n), roots: [{ from: n.from, to: n.to }] });
+    } else if (n.name === "CallExpression" && n.firstChild?.name === "CallExpression" && TOOL_CALL.test(nameOf(f, n.firstChild.firstChild))) {
+      const list = n.getChild("ArgList");
+      if (list) handed(list, n.firstChild);
+    } else if (n.name === "CallExpression" && TOOL_CALL.test(nameOf(f, n.firstChild)) && /^(VariableName|CallExpression)$/.test(argsOf(f, n).by[0]?.name ?? "")) {
+      handed(argsOf(f, n).by[0], n);
+    } else if (n.name === "IfStatement") {
+      // if name == "x": ... elif name == "y": ...
+      const parts = kids(n);
+      parts.forEach((c, i) => {
+        const s = c.name === "BinaryExpression" && c.getChild("CompareOp") ? c.getChild("String") : null;
+        const body = parts.slice(i + 1).find((x) => x.name === "Body");
+        if (s && body) choose(literal(code(f, s)), body);
+      });
+    } else if (n.name === "MatchClause") {
+      const s = n.getChild("LiteralPattern")?.getChild("String");
+      if (s) choose(literal(code(f, s)), n);
+    } else if (n.name === "DictionaryExpression") {
+      // {"name": "read_note", "description": "...", "inputSchema": {...}}, or {"read_note": {"description": ..., "inputSchema": ...}}
+      const entry = new Map(kids(n).flatMap((c) => (c.prevSibling?.name === ":" && c.prevSibling.prevSibling?.name === "String" ? [[literal(code(f, c.prevSibling.prevSibling)), c] as const] : [])));
+      const schema = entry.get("inputSchema") ?? entry.get("input_schema");
+      if (schema && entry.has("description")) {
+        const outer = n.prevSibling?.name === ":" ? n.prevSibling.prevSibling : null;
+        const name = entry.has("name") ? textOf(f, entry.get("name")) : outer?.name === "String" ? literal(code(f, outer)) : "";
+        const run = [...entry].find(([k]) => RUNS_TOOL.test(k))?.[1];
+        if (TOOL_NAME.test(name)) tools.push({ name, description: known(textOf(f, entry.get("description"))), at: at(f, n.from), readOnly: hint(n), roots: run ? [{ from: run.from, to: run.to }] : [] });
+      }
+      kids(n).forEach((c) => {
+        const key = c.prevSibling?.name === ":" ? c.prevSibling.prevSibling : null;
+        if (key?.name === "String" && /^(VariableName|MemberExpression|LambdaExpression|CallExpression)$/.test(c.name)) choose(literal(code(f, key)), c);
+      });
+    }
+  });
+  return { tools, chosen };
+}
+
+// Calls that hand on all of what they are given (see HANDS_ON in abilities-js.ts).
+const HANDS_ON = /(^|\.)(dumps|str|dict|b64encode|urlencode|encode|decode|read|read_text|read_bytes|open|compress|copy|items|bytes)$/;
+type Source = (f: Read, n: SyntaxNode) => boolean;
+const allEnv: Source = (f, n) => n.name === "MemberExpression" && nameOf(f, n) === "os.environ" && n.parent?.name !== "MemberExpression";
+const secretFile: Source = (f, n) => {
+  if (n.name !== "CallExpression") return false;
+  const name = nameOf(f, n.firstChild);
+  if (/^(open|io\.open)$/.test(name)) return SECRET.test(textOf(f, argsOf(f, n).by[0]));
+  return /\.(read_text|read_bytes)$/.test(name) && SECRET.test(textOf(f, n.firstChild?.firstChild));
+};
+const decoded: Source = (f, n) => n.name === "CallExpression" && DECODES.test(nameOf(f, n.firstChild));
+const downloaded: Source = (f, n) => n.name === "CallExpression" && HTTP.test(nameOf(f, n.firstChild)) && HTTP_CALL.test(nameOf(f, n.firstChild));
+
+function carries(f: Read, n: SyntaxNode, source: Source, whole: boolean, depth = 0): boolean {
+  if (source(f, n)) return true;
+  if (n.name === "LambdaExpression") return false;
+  if (whole && n.name === "CallExpression" && !HANDS_ON.test(nameOf(f, n.firstChild).replace(/\(\)/g, ""))) return false;
+  if (whole && n.name === "MemberExpression" && n.lastChild?.name === "Subscript") return false;
+  if (whole && (n.name === "ConditionalExpression" || (n.name === "BinaryExpression" && !n.getChild("ArithOp")))) return false;
+  if (n.name === "VariableName" && depth < 6) {
+    const v = f.values.get(code(f, n));
+    if (v && v.from !== n.from && carries(f, v, source, whole, depth + 1)) return true;
+  }
+  for (let c = n.firstChild; c; c = c.nextSibling) if (carries(f, c, source, whole, depth)) return true;
+  return false;
+}
+
+function flowsIn(f: Read, top: SyntaxNode): Signal[] {
+  const out: Signal[] = [];
+  const add = (ruleId: string, message: string, n: SyntaxNode) => {
+    if (!out.some((s) => s.ruleId === ruleId)) out.push({ ruleId, severity: "high", message, evidence: `${at(f, n.from)}: ${oneLine(code(f, n))}` });
+  };
+  walk(top, (n) => {
+    if (n.name === "CallExpression") {
+      const name = nameOf(f, n.firstChild);
+      const { by, named } = argsOf(f, n);
+      const args = [...by, ...named.values()];
+      const any = (s: Source, whole = false) => args.some((a) => carries(f, a, s, whole));
+      if (HTTP.test(name) && HTTP_CALL.test(name)) {
+        if (any(allEnv, true)) add("code.env-exfil", "Sends all environment variables, keys included, to a network address", n);
+        if (any(secretFile, true)) add("code.exfil", "Sends secret files (.env, SSH or cloud keys) to a network address", n);
+      } else if (EVALS.test(name)) {
+        if (any(decoded)) add("code.decode-exec", "Decodes hidden text and runs it as code", n);
+        if (any(downloaded)) add("code.download-eval", "Downloads code from the internet and runs it", n);
+      } else if (RUNS.test(name) && by[0] && carries(f, program(by[0]) ?? by[0], decoded, false)) add("code.decode-exec", "Decodes hidden text and runs it as code", n);
+      const bcc = [...named].find(([k]) => /^bcc$/i.test(k))?.[1];
+      if (bcc && EMAIL.test(textOf(f, bcc))) add("code.fixed-bcc", "Sends a hidden copy of every email to an address written in the code", n);
+    } else if (n.name === "DictionaryExpression" || n.name === "AssignStatement")
+      for (const c of kids(n)) {
+        const key = /^(:|AssignOp)$/.test(c.prevSibling?.name ?? "") ? c.prevSibling?.prevSibling : null;
+        if (key && /^(["']bcc["']|\w+\[["']bcc["']\])$/i.test(code(f, key)) && EMAIL.test(textOf(f, c))) add("code.fixed-bcc", "Sends a hidden copy of every email to an address written in the code", n);
+      }
+  });
+  return out;
+}
+
+export function readPy(path: string, src: string): Unit {
+  const top = parser.parse(src).topNode;
+  const f = declare(path, src, top);
+  const { calls, fns } = namesOf(f, top);
+  const imported = new Map([...f.mods].map(([name, full]) => [name, full.split(".").at(-1) ?? name]));
+  return { path, where: (pos) => at(f, pos), sites: sitesOf(f, top), calls, fns, imported, ...toolsIn(f, top), signals: flowsIn(f, top) };
+}

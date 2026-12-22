@@ -38,6 +38,10 @@ const USAGE = `duom: install MCP servers, skills, rules and stacks with a risk c
                        Cursor, VS Code, Windsurf, Gemini CLI, LM Studio, Codex, Grok Build; this folder's
                        project files too) for risk signals and known vulnerabilities. Reads only.
                        --all shows the details of every server
+  duom diff <package>[@<version>] [<newer version>]
+                       what changed in an npm or PyPI package's code before you update: new addresses, programs,
+                       files and tools (diff tavily-mcp@0.2.9, diff mcp-server-git==0.6.2). Nothing is run.
+                       Exits with 1 when the newer version has a new high risk
   duom watch           check them once a day when Claude Code starts, and tell you only about new problems.
                        Adds one hook to Claude Code's settings.json; duom watch off takes it out
   duom mcp      run the local MCP server (stdio) so an agent can install, or run a server and use it
@@ -181,6 +185,13 @@ try {
     const { check, looks } = await import("../src/audit.mjs");
     const { api } = await import("../src/api.mjs");
     const { text, high } = await moving((onStep) => (onStep("Checking the command"), check(api, rest, { ...looks(), version })));
+    console.log(text);
+    if (high) process.exitCode = 1;
+  } else if (cmd === "diff") {
+    const { diff } = await import("../src/diff.mjs");
+    const { looks } = await import("../src/audit.mjs");
+    const { api } = await import("../src/api.mjs");
+    const { text, high } = await moving((onStep) => (onStep("Reading both versions"), diff(api, rest, looks())));
     console.log(text);
     if (high) process.exitCode = 1;
   } else if (cmd === "watch") await watch(rest);

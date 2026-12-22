@@ -88,7 +88,7 @@ export function findings(f, r, sig) {
     else if (s.ruleId === "local.withdrawn") add(RULES[s.ruleId], ["Fix", "Look for the server its maker offers now, and change to that one."], ["Read more", s.evidence]);
     else add(RULES[s.ruleId] ?? [s.message, ""], ["Fix", "Read the page before you use it again. If you don't trust who made it, remove it."], ["Read more", r?.item?.url ?? (r?.release?.vulns?.[0] && OSV + r.release.vulns[0])]);
   }
-  if (change && !r?.vulns?.length) out.push({ level: "update", title: "Update available", why: `You use ${f.id.version}, DuoM lists ${to}.`, notes: [change] });
+  if (change && !r?.vulns?.length) out.push({ level: "update", title: "Update available", why: `You use ${f.id.version}, DuoM lists ${to}.`, notes: [change, ["What changed", `npx @duom/cli diff ${f.id.key}@${f.id.version} ${to}`]] });
   return out;
 }
 

@@ -19,6 +19,7 @@ import { ago, dateLong, num } from "@/lib/format";
 import { fmt } from "@/lib/i18n/config";
 import { getLang, getT } from "@/lib/i18n/server";
 import { docInLang, inLang } from "@/lib/translate-page";
+import { CodePanel } from "@/app/code-panel";
 import { ToolList } from "@/app/tool-list";
 import { TranslatedDoc } from "@/app/translated-doc";
 import { Description } from "@/app/description";
@@ -34,6 +35,7 @@ import { canEditServer } from "@/lib/permissions";
 import { domainVerified, popularityParts } from "@/lib/popularity-score";
 import { getReadme, readmeBase } from "@/lib/readme";
 import { newerRelease, repoServerVersion } from "@/lib/latest";
+import { compareHref } from "@/lib/versions";
 import { PINNED } from "@/lib/code-scan";
 import { IconEditor } from "./icon-editor";
 import { NoteEditor } from "./note-editor";
@@ -94,7 +96,7 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
   // Registry entries only: a server its maker added here takes its version from the package itself.
   const listed = bot || s.source !== "official" ? undefined : json.packages?.find((p) => (p.registryType === "npm" || p.registryType === "pypi") && p.version);
   // Not awaited: npm, PyPI and GitHub can take 4 seconds, and the page is on screen meanwhile.
-  const old = listed?.version ? { type: listed.registryType, id: listed.identifier, version: listed.version } : null;
+  const old = listed?.version ? { type: listed.registryType === "npm" ? ("npm" as const) : ("pypi" as const), id: listed.identifier, version: listed.version } : null;
   const latest = old && newerRelease(old.type, old.id, old.version);
   const session = await getSession();
   const watchable = !bot && s.listed && (await watchEnabled()) && installedPackage(json) !== null;
@@ -251,7 +253,10 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
             <Later>
               {latest.then((v) => v && (
                 <p className="text-pretty text-[14px] text-muted">
-                  {fmt(t.item.newerRelease, { listed: old.version, source: source(old.type), latest: v })}
+                  {fmt(t.item.newerRelease, { listed: old.version, source: source(old.type), latest: v })}{" "}
+                  <Link href={compareHref(old, { from: old.version, to: v })} prefetch={false} rel="nofollow" className="text-fg underline decoration-line underline-offset-2 hover:decoration-fg">
+                    {t.code.compareNewer}
+                  </Link>
                 </p>
               ))}
             </Later>
@@ -293,6 +298,9 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
             {checksBlock}
             {makerNote}
           </div>
+          <Suspense fallback={null}>
+            <CodePanel json={json} tools={!!tools} />
+          </Suspense>
           {tools && tools.total > 0 && <ToolList tools={tools} />}
           <h2 className="pt-10 text-[20px] font-semibold">{t.item.about}</h2>
           {base ? (

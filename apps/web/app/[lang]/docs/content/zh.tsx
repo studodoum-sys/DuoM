@@ -21,6 +21,7 @@ export const zh: DocsContent = {
     ["cli", "DuoM CLI 参考"],
     ["pull-requests", "检查拉取请求"],
     ["risk", "风险信号"],
+    ["code", "代码会做什么"],
     ["sign-in", "账户与登录"],
     ["api-keys", "API 密钥"],
     ["agents", "在 AI 智能体中使用 DuoM"],
@@ -297,6 +298,7 @@ export const zh: DocsContent = {
             [<C key="u">undo</C>, "显示上一次 add 在哪里添加了什么,询问后再移除。"],
             [<C key="ch">check</C>, "在安装前检查：直接粘贴以 claude mcp add 或 npx 开头的命令，或服务器地址。不会安装或运行任何东西。"],
             [<C key="au">audit</C>, "检查 AI 工具中已有的 MCP 服务器的风险信号和已知漏洞。不做任何修改。"],
+            [<C key="di">diff</C>, "更新之前，显示 npm 或 PyPI 软件包两个版本之间代码的变化。不会运行任何东西。"],
             [<C key="w">watch</C>, "Claude Code 启动时每个文件夹每天检查一次，只提醒新问题。会在 Claude Code 设置中加入一个钩子，watch off 会将其移除。"],
             [<C key="m">mcp</C>, "启动供智能体使用的本地 MCP 服务器(见“在 AI 智能体中使用 DuoM”)。"],
           ]}
@@ -357,6 +359,25 @@ export const zh: DocsContent = {
             [<span key="l" className="text-sev-low">● 低 / 信息</span>, "作为参考显示在页面上。信息不计入信号数量，但徽章上可能显示 info。"],
           ]}
         />
+      </Section>
+
+      <Section id="code" title="代码会做什么，以及有什么变化">
+        <Muted>
+          对列表中的每个 npm 和 PyPI 服务器，DuoM 会下载软件包并在不运行的情况下读取代码。找到的内容显示在服务器页面上，点击条目可以打开对应的代码行：连接的地址、读取的设置（注册信息中没有写明的会单独列出）、运行的程序、写入、删除或读取的文件、把文本当代码运行的地方、安装时运行的内容，以及发布它的 npm 账号。对每个功能，还会跟踪它背后的代码（包括其他文件），说明这些代码能做什么。
+        </Muted>
+        <Muted>
+          它也会跨行跟踪数据的去向。全部环境变量或机密文件被放进请求（<C>code.env-exfil</C>、<C>code.exfil</C>），隐藏或下载的文本被当作代码运行（<C>code.decode-exec</C>、<C>code.download-eval</C>），以及把每封邮件的密送副本发到代码中写死的地址（<C>code.fixed-bcc</C>），都是高风险信号。
+        </Muted>
+        <Muted>
+          <Link href="/compare" className="underline">
+            比较两个版本
+          </Link>
+          ，可以在更新之前比较任意 npm 或 PyPI 软件包的两个版本，也可以使用下面的命令。首先显示新的风险信号、以前不是维护者的发布账号、消失的签名、新的安装脚本和以前没有的行为；然后显示其余所有差异，功能说明的变化会逐词标出。
+        </Muted>
+        <Block>{SAMPLES.diff}</Block>
+        <Muted>
+          有些内容看不到：运行时才生成的值只会显示为“运行时才决定”，原生程序、Docker 镜像和之后才下载的代码不会被读取。先读取热门服务器，新版本通常在发布后的第二天夜里读取。没有列出并不代表不会发生。
+        </Muted>
       </Section>
 
       <Section id="sign-in" title="账户与登录">
@@ -447,6 +468,7 @@ export const zh: DocsContent = {
             [<C key="2">GET /api/v1/items/&#123;name&#125;</C>, "单个项目:所有者、仓库、许可证、文件(技能)、成员(组合)、带依据的风险信号、安装选项(MCP)。"],
             [<C key="3">GET /api/v1/install/&#123;name&#125;?client=</C>, "安装到某个工具时会改变什么。与 CLI 使用的数据相同。"],
             [<C key="4">GET /api/v1/servers</C>, <span key="4b">仅 MCP 服务器;参数与 <C>/items</C> 相同。</span>],
+            [<C key="5">GET /api/v1/changes?package=npm:&#123;name&#125;&amp;from=&amp;to=</C>, "两个版本之间代码的变化：先看什么，然后是全部内容，附文件和行号。省略时，to 为最新版本，from 为它的前一个版本。每分钟最多新读取 10 个。"],
           ]}
         />
         <Table

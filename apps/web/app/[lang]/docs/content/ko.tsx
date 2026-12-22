@@ -21,6 +21,7 @@ export const ko: DocsContent = {
     ["cli", "DuoM CLI 레퍼런스"],
     ["pull-requests", "풀 리퀘스트 검사"],
     ["risk", "위험 신호"],
+    ["code", "코드가 하는 일"],
     ["sign-in", "계정과 로그인"],
     ["api-keys", "API 키"],
     ["agents", "AI 에이전트에서 DuoM 쓰기"],
@@ -317,6 +318,7 @@ export const ko: DocsContent = {
             [<C key="u">undo</C>, "마지막 add가 어디에 무엇을 넣었는지 보여 주고, 물어본 뒤 빼요."],
             [<C key="ch">check</C>, "설치하기 전에 확인해요. claude mcp add나 npx로 시작하는 명령, 서버 주소를 그대로 붙이면 돼요. 설치하거나 실행하지 않아요."],
             [<C key="au">audit</C>, "AI 도구에 이미 있는 MCP 서버의 위험 신호와 알려진 취약점을 확인해요. 아무것도 바꾸지 않아요."],
+            [<C key="di">diff</C>, "업데이트하기 전에 npm·PyPI 패키지의 두 버전 사이에 코드가 어떻게 달라졌는지 보여 줘요. 아무것도 실행하지 않아요."],
             [<C key="w">watch</C>, "Claude Code가 켜질 때 하루 한 번(폴더마다) 확인하고, 새 문제만 알려줘요. Claude Code 설정에 훅 하나를 넣고, watch off가 그걸 다시 빼요."],
             [<C key="m">mcp</C>, "에이전트용 로컬 MCP 서버를 시작해요(AI 에이전트에서 DuoM 쓰기 참고)."],
           ]}
@@ -380,6 +382,25 @@ export const ko: DocsContent = {
             [<span key="l" className="text-sev-low">● 낮음 / 정보</span>, "참고용으로 페이지에 표시돼요. 정보는 신호 개수에 넣지 않지만, 배지에는 info라고 나올 수 있어요."],
           ]}
         />
+      </Section>
+
+      <Section id="code" title="코드가 하는 일과 달라진 점">
+        <Muted>
+          목록에 있는 npm·PyPI 서버마다 DuoM이 패키지를 받아서 코드를 실행하지 않고 읽어요. 찾은 내용은 서버 페이지에 나오고, 항목을 누르면 그 코드가 있는 줄이 열려요. 접속하는 주소, 읽는 설정값(등록 정보에 적혀 있지 않은 것은 따로 표시), 실행하는 프로그램, 쓰고 지우고 읽는 파일, 글자를 코드로 실행하는 곳, 설치할 때 실행되는 것, 배포한 npm 계정을 찾아요. 기능마다 연결된 코드를 다른 파일까지 따라가서, 그 코드가 할 수 있는 일도 알려 줘요.
+        </Muted>
+        <Muted>
+          값이 여러 줄을 거쳐 어디로 가는지도 따라가요. 환경 변수 전체나 비밀 파일이 요청에 실려 나가는 경우(<C>code.env-exfil</C>, <C>code.exfil</C>), 숨겨진 글자나 내려받은 글자를 코드로 실행하는 경우(<C>code.decode-exec</C>, <C>code.download-eval</C>), 코드에 적힌 주소로 모든 메일의 숨은 사본을 보내는 경우(<C>code.fixed-bcc</C>)는 높은 위험 신호예요.
+        </Muted>
+        <Muted>
+          <Link href="/compare" className="underline">
+            두 버전 비교
+          </Link>
+          에서 업데이트하기 전에 npm·PyPI 패키지의 두 버전을 비교할 수 있어요. 아래 명령으로도 돼요. 새 위험 신호, 전에 관리자가 아니던 계정의 배포, 없어진 서명, 새 설치 스크립트, 전에 없던 동작을 먼저 보여 줘요. 그다음에 나머지 차이를 모두 보여 주고, 바뀐 기능 설명은 단어 단위로 표시해요.
+        </Muted>
+        <Block>{SAMPLES.diff}</Block>
+        <Muted>
+          알 수 없는 것도 있어요. 실행 중에 만들어지는 값은 &quot;실행할 때 정해지는&quot; 것으로만 나와요. 네이티브 프로그램, Docker 이미지, 나중에 내려받는 코드는 읽지 않아요. 인기 서버부터 읽고, 새 버전은 보통 나온 다음 날 밤에 읽어요. 여기에 없다고 해서 하지 않는다는 뜻은 아니에요.
+        </Muted>
       </Section>
 
       <Section id="sign-in" title="계정과 로그인">
@@ -474,6 +495,7 @@ export const ko: DocsContent = {
             [<C key="2">GET /api/v1/items/&#123;name&#125;</C>, "항목 하나: 소유자, 저장소, 라이선스, 파일(스킬), 구성원(스택), 근거가 담긴 위험 신호, 설치 옵션(MCP)."],
             [<C key="3">GET /api/v1/install/&#123;name&#125;?client=</C>, "한 도구에 설치하면 바뀌는 것. CLI가 쓰는 것과 같은 데이터예요."],
             [<C key="4">GET /api/v1/servers</C>, <span key="4b">MCP 서버만. 매개변수는 <C>/items</C>와 같아요.</span>],
+            [<C key="5">GET /api/v1/changes?package=npm:&#123;name&#125;&amp;from=&amp;to=</C>, "두 버전 사이에 코드에서 달라진 점: 먼저 볼 것, 그다음 전부를 파일과 줄 번호와 함께 줘요. 빼면 to는 최신 버전, from은 그 바로 전 버전이에요. 새로 읽는 것은 1분에 10개까지예요."],
           ]}
         />
         <Table

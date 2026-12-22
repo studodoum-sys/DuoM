@@ -2,7 +2,6 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { AwsClient } from "aws4fetch";
 import { eq } from "drizzle-orm";
-import sharp from "sharp";
 import { getDb } from "@/db/client";
 import { files } from "@/db/schema";
 
@@ -53,6 +52,14 @@ export async function putFile(name: string, body: Uint8Array, contentType: strin
   await db.insert(files).values({ name, type: contentType, body }).onConflictDoUpdate({ target: files.name, set: { type: contentType, body } });
 }
 
+// R2 only: elsewhere files are read again rather than looked up.
+export async function hasFile(name: string) {
+  if (!r2) return false;
+  const res = await r2.fetch(r2Url(name), { method: "HEAD", signal: AbortSignal.timeout(5000) });
+  if (!res.ok && res.status !== 404) throw new Error(`R2 head ${name}: ${res.status}`);
+  return res.ok;
+}
+
 export async function getFile(name: string): Promise<Uint8Array<ArrayBuffer> | null> {
   if (r2) {
     const stored = await r2Get(name);
@@ -74,6 +81,7 @@ export async function getFile(name: string): Promise<Uint8Array<ArrayBuffer> | n
 export async function shrinkIcon(body: Uint8Array, type: string): Promise<Uint8Array> {
   if (type !== "png" && type !== "jpg" && type !== "webp") return body;
   try {
+    const { default: sharp } = await import("sharp"); // only here: every page that reads a file loads this module
     const img = sharp(Buffer.from(body), { limitInputPixels: 4096 * 4096 });
     const { width = 0, height = 0 } = await img.metadata();
     if (width <= 128 && height <= 128) return body;

@@ -1,5 +1,6 @@
 // Runs a catalog job outside Vercel (a laptop or GitHub Actions), so it uses none of Vercel's function CPU.
-// npx tsx --env-file=.env.deploy scripts/job.ts <sync|sync-full|icons|popularity|content|skills-big|code|tools|deps|vulns|readme|lists|translate-ko|translate-ja|translate-zh> [rounds]
+// npx tsx --env-file=.env.deploy scripts/job.ts <sync|sync-full|icons|popularity|content|skills-big|code|readings|tools|deps|vulns|readme|lists|translate-ko|translate-ja|translate-zh> [rounds]
+// readings <minutes> <i/n>: what the packages' code can do; n runs side by side share the list, this one is number i (from 0).
 // The site shows the results after POST /api/internal/revalidate (the daily workflow calls it last).
 import { getDb } from "@/db/client";
 import { saveLists } from "@/lib/catalog";
@@ -9,11 +10,12 @@ import { importSkillRepo } from "@/lib/content/skills";
 import { refreshCodeSignals, refreshDeps, refreshTools, refreshVulns } from "@/lib/code-scan";
 import { refreshIcons } from "@/lib/icons";
 import { refreshPopularity } from "@/lib/popularity";
+import { refreshReadings } from "@/lib/read-package";
 import { refreshReadmes } from "@/lib/readme";
 import { syncRegistry } from "@/lib/sync";
 import { translateTop } from "@/lib/translate";
 
-const [job, rounds = "1"] = process.argv.slice(2);
+const [job, rounds = "1", share = "0/1"] = process.argv.slice(2);
 // Skill repos too big for a Vercel function. A failed repo is reported (exit 2, a warning) and the others still import.
 async function bigSkills() {
   const db = await getDb();
@@ -31,7 +33,7 @@ let r: { remaining?: number; error?: string; stopped?: string } = {};
 const until = Date.now() + 35 * 60_000;
 for (let i = 1; i <= Number(rounds) && Date.now() < until; i++) {
   r = (
-    job.startsWith("sync") ? await syncRegistry(db, job === "sync-full") : job.startsWith("translate-") ? await translateTop(db, job.slice(10), 5 * 60_000) : job === "icons" ? await refreshIcons(db, 500, i === 1 && process.env.RETRY_ICONS === "true") : job === "popularity" ? await refreshPopularity(db, 3000) : job === "content" ? await seedContent(db) : job === "skills-big" ? await bigSkills() : job === "code" ? await refreshCodeSignals(db) : job === "tools" ? await refreshTools(db) : job === "deps" ? await refreshDeps(db) : job === "vulns" ? await refreshVulns(db) : job === "readme" ? await refreshReadmes(db) : job === "lists" ? await saveLists(db) : (() => { throw new Error(`unknown job ${job}`); })()) as { remaining?: number };
+    job.startsWith("sync") ? await syncRegistry(db, job === "sync-full") : job.startsWith("translate-") ? await translateTop(db, job.slice(10), 5 * 60_000) : job === "icons" ? await refreshIcons(db, 500, i === 1 && process.env.RETRY_ICONS === "true") : job === "popularity" ? await refreshPopularity(db, 3000) : job === "content" ? await seedContent(db) : job === "skills-big" ? await bigSkills() : job === "code" ? await refreshCodeSignals(db) : job === "readings" ? await refreshReadings(db, Number(rounds), [Number(share.split("/")[0]), Number(share.split("/")[1])]) : job === "tools" ? await refreshTools(db) : job === "deps" ? await refreshDeps(db) : job === "vulns" ? await refreshVulns(db) : job === "readme" ? await refreshReadmes(db) : job === "lists" ? await saveLists(db) : (() => { throw new Error(`unknown job ${job}`); })()) as { remaining?: number };
   console.log(job, i, JSON.stringify(r).slice(0, 200));
   if (!r.remaining || r.error || r.stopped) break;
 }

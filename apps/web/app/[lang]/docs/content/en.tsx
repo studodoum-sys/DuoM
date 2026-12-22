@@ -21,6 +21,7 @@ export const en: DocsContent = {
     ["cli", "DuoM CLI reference"],
     ["pull-requests", "Check pull requests"],
     ["risk", "Risk signals"],
+    ["code", "What the code does"],
     ["sign-in", "Accounts and sign-in"],
     ["api-keys", "API keys"],
     ["agents", "Use DuoM from an AI agent"],
@@ -314,6 +315,7 @@ export const en: DocsContent = {
             [<C key="u">undo</C>, "Show what the last add put in and where, ask, then take it out."],
             [<C key="ch">check</C>, "Look at a server before you install it: paste a command that starts with claude mcp add or npx, or the server's address. Nothing is installed or run."],
             [<C key="au">audit</C>, "Check the MCP servers already in your AI tools for risk signals and known vulnerabilities. Changes nothing."],
+            [<C key="di">diff</C>, "Show what changed in the code between two versions of an npm or PyPI package before you update. Nothing is run."],
             [<C key="w">watch</C>, "Check once a day per folder when Claude Code starts, and tell you only about new problems. Adds one hook to Claude Code's settings; watch off takes it out."],
             [<C key="m">mcp</C>, "Start the local MCP server for agents (see Use DuoM from an AI agent)."],
           ]}
@@ -378,6 +380,26 @@ export const en: DocsContent = {
             [<span key="l" className="text-sev-low">● low / info</span>, "Shown on the page for context. Info is not counted as a signal, but the badge can still say info."],
           ]}
         />
+      </Section>
+
+      <Section id="code" title="What the code does, and what changed">
+        <Muted>
+          For every listed npm and PyPI server, DuoM downloads the package and reads its code without running it. The server&apos;s page shows what it found, and each item opens the line it came from: the addresses it connects to, the settings it reads (and which of them its registry entry does not mention), the programs it runs, the files it writes, deletes or reads, text it runs as code, what runs on install, and the npm account that published it. For each tool it follows the code behind it, through other files too, and says what that code can do.
+        </Muted>
+        <Muted>
+          It also follows values across lines. All environment variables or a secret file that end up in a request (<C>code.env-exfil</C>, <C>code.exfil</C>), hidden or downloaded text that is run as code (<C>code.decode-exec</C>, <C>code.download-eval</C>), and an address written in the code that gets a hidden copy of every email (<C>code.fixed-bcc</C>) are high risk signals.
+        </Muted>
+        <Muted>
+          <Link href="/compare" className="underline">
+            Compare two versions
+          </Link>
+          {" "}
+          of any npm or PyPI package before you update, or run the command below. New risk signals, a publisher who was not among the maintainers before, a lost signature, a new install script and things it never did before come first. Then come all other differences, with changed tool descriptions marked word by word.
+        </Muted>
+        <Block>{SAMPLES.diff}</Block>
+        <Muted>
+          What this cannot see: a value put together while the program runs shows only as &quot;decided while it runs&quot;, and native programs, Docker images and code downloaded later are not read. Popular servers are read first, and a new version usually the night after it comes out. Not listed does not mean it does not happen.
+        </Muted>
       </Section>
 
       <Section id="sign-in" title="Accounts and sign-in">
@@ -472,6 +494,7 @@ export const en: DocsContent = {
             [<C key="2">GET /api/v1/items/&#123;name&#125;</C>, "One item: owner, repository, license, files (skills), members (stacks), risk signals with evidence, install options (MCP)."],
             [<C key="3">GET /api/v1/install/&#123;name&#125;?client=</C>, "What an install changes for one tool. Same data the CLI uses."],
             [<C key="4">GET /api/v1/servers</C>, <span key="4b">MCP servers only; same parameters as <C>/items</C>.</span>],
+            [<C key="5">GET /api/v1/changes?package=npm:&#123;name&#125;&amp;from=&amp;to=</C>, "What changed in the code between two versions: what to look at first, then everything, with file and line. Left out, to is the newest release and from the one before it. 10 new readings a minute."],
           ]}
         />
         <Table

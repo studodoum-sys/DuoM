@@ -58,6 +58,7 @@ Claude Code、Cursor、Codex 这样的 AI 编程智能体,装上扩展工具后�
   npx @duom/cli add io.github.microsoft/playwright-mcp --client claude-code
   ```
 - **已经在用服务器?** 用 `npx @duom/cli audit` 检查 AI 工具中 MCP 服务器的风险信号和已知漏洞,不做任何修改。 不想用终端的话,可在 https://duom.cloud/zh/check 打开或粘贴配置。
+- **准备更新?** 用 `npx @duom/cli diff tavily-mcp@0.2.9` 查看该版本之后代码的变化:新的连接地址、运行的程序、文件、功能及其说明。也可在 https://duom.cloud/zh/compare 查看。
 - **正准备安装?** 在页面给出的命令前加上 `npx @duom/cli check`,例如 `npx @duom/cli check claude mcp add playwright npx @playwright/mcp@latest`。它不会安装任何东西,只告诉你已知漏洞,以及作者是否已停止支持该软件包。
 - **只想知道新问题?** 运行一次 `npx @duom/cli watch`。Claude Code 启动时每天检查一次,只在有新问题时提醒。用 `watch off` 关闭。
 - **改主意了?** 用 `npx @duom/cli undo` 撤销刚才的安装。

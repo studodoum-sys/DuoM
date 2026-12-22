@@ -226,7 +226,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
 
         <p>
           설정 검사({code("duom audit")}, {code("duom check")}, {code("duom watch")}, GitHub Action, 사이트의 {to("/check", "설정 검사")}, Claude·Codex에서 부르는 DuoM)는 MCP 설정에서 패키지 이름, 버전, 서버 주소만 골라 DuoM으로 보내요. 설정 파일 전체, 환경 변수,
-          토큰은 보내지 않아요. Claude나 Codex에서 쓰면 검색어와 검사할 서버 이름이 그 도구를 거쳐 DuoM으로 오고, 대화 내용은 각 회사의 처리방침을 따라요.
+          토큰은 보내지 않아요. {to("/compare", "버전 비교")}와 {code("duom diff")}는 비교할 패키지 이름과 버전을 보내요. DuoM은 공개 패키지에서 읽은 내용을 다시 읽지 않으려고 보관하지만, 누가 비교했는지는 저장하지 않아요. Claude나 Codex에서 쓰면 검색어와 검사할 서버 이름이 그 도구를 거쳐 DuoM으로 오고, 대화 내용은 각 회사의 처리방침을 따라요.
         </p>
 
         <h2>12. 시행일과 변경 이력</h2>
@@ -235,6 +235,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           <li>2026년 12월 12일: 이미 쓰고 있던 Cloudflare(사이트 전송, 보안, 쿠키 없는 방문 통계)를 처리 위탁과 처리 항목에 추가</li>
           <li>2026년 12월 22일: Google Cloud(12월 13일부터 사용)와 Supabase(12월 8일부터 사용)를 처리 위탁에 추가, 접속 기록과 설정 검사 등 빠진 항목 추가 (12월 15일 공지)</li>
           <li>2026년 12월 22일: 설정 검사가 패키지 이름을 npm과 PyPI에도 묻는다는 내용과 CLI의 자동 확인(직접 켤 때만) 추가. 새로 저장하는 정보는 없어요</li>
+          <li>2026년 12월 22일: 버전 비교가 패키지 이름과 버전을 보낸다는 내용 추가. 새로 저장하는 개인정보는 없어요</li>
           <li>2026년 12월 24일: 카탈로그 데이터베이스 운영을 Neon에서 Supabase(12월 17일부터 사용)로 변경 (12월 17일 공지)</li>
           <li>2026년 12월 26일: 서버 지켜보기(선택)와 지켜보기 메일 추가 (12월 19일 공지)</li>
           <li>바꿀 때는 시행 7일 전까지 이 페이지에 알려요. 중요한 변경은 30일 전까지 알려요.</li>
@@ -429,7 +430,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
 
         <p>
           Config checks ({code("duom audit")}, {code("duom check")}, {code("duom watch")}, the GitHub Action, the {to("/check", "check page")}, and DuoM inside Claude or Codex) pick only package names, versions and server addresses from your MCP config and send those to DuoM. The whole config file,
-          environment variables and tokens are not sent. In Claude or Codex, the search words and the servers to check reach DuoM through that tool; your conversation is covered by that company&apos;s policy.
+          environment variables and tokens are not sent. {to("/compare", "Comparing versions")} and {code("duom diff")} send the package name and the versions to compare. DuoM keeps what it read in the public package so it is not read twice, but not who asked. In Claude or Codex, the search words and the servers to check reach DuoM through that tool; your conversation is covered by that company&apos;s policy.
         </p>
 
         <h2>12. Effective date and history</h2>
@@ -438,6 +439,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           <li>December 12, 2026: added Cloudflare (site delivery, security, cookie-free visit statistics), already in use, to processors and data processed</li>
           <li>December 22, 2026: added Google Cloud (in use since December 13) and Supabase (in use since December 8) to processors, and missing items such as access logs and config checks (announced December 15)</li>
           <li>December 22, 2026: added that config checks also ask npm and PyPI about package names, and the CLI's daily check (only if you turn it on). Nothing new is stored</li>
+          <li>December 22, 2026: added that comparing versions sends the package name and versions. No new personal data is stored</li>
           <li>December 24, 2026: catalog database moved from Neon to Supabase (in use since December 17; announced December 17)</li>
           <li>December 26, 2026: added watching servers (optional) and watch emails (announced December 19)</li>
           <li>We announce changes on this page at least 7 days before they take effect, 30 days for significant ones.</li>

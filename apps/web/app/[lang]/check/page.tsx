@@ -51,6 +51,12 @@ export default async function CheckPage() {
               {c.teamLink}
             </Link>
           </p>
+          <p className="text-muted">
+            {c.diffText}{" "}
+            <Link href="/compare" className="text-fg underline underline-offset-2">
+              {c.diffLink}
+            </Link>
+          </p>
         </div>
       </section>
       <section id="where" className="scroll-mt-24 space-y-6">

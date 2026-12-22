@@ -5,7 +5,8 @@ import { and, eq, inArray, isNull, or, sql, desc, ne } from "drizzle-orm";
 import type { Db } from "../db/client";
 import { items } from "../db/schema.ts";
 import { PIPE_RUN, SECRET, SENDER } from "./content/skill-scan.ts";
-import { untar } from "./content/tar.ts";
+import type { CodeFile } from "./abilities-shared.ts";
+import { fetchPackage, type PackageType } from "./package-fetch.ts";
 import { unzip } from "./zip.ts";
 import { createHash } from "node:crypto";
 import { z } from "zod";
@@ -14,8 +15,6 @@ import type { ServerJson } from "./install-config.ts";
 import { scanMetadata, type Signal } from "./signals.ts";
 import { fetchTools, openRemote } from "./tools.ts";
 import { type Dep, type DepVuln, depKey, depSignals, fixedOnlyInNewerMajor, resolveDeps } from "./deps.ts";
-
-export type CodeFile = { path: string; text: string };
 
 const CODE = /\.(c|m)?js$|(?<!\.d)\.ts$/i;
 const INSTALL_HOOKS = ["preinstall", "install", "postinstall"];
@@ -29,7 +28,8 @@ const READS = /\b(readFile|readFileSync|createReadStream)\s*\(/;
 const NOT_RUN = /(^|\/)(tests?|__tests__|spec|fixtures?|examples?|demo)(\/|$)|\.(test|spec)\.[cm]?[jt]s$|(^|\/)demo\.[cm]?js$/i;
 const COMMENT_LINE = /^\s*(\/\/|\*|\/\*)/;
 const STRINGS = /(["'`])(?:\\.|(?!\1)[^\\])*\1/g;
-const QUOTED = /(["'])(?:\\.|(?!\1)[^\\])*\1/g;
+// Written out so a text of several megabytes on one line (a bundled font or model) does not use up the regex stack.
+const QUOTED = /"[^"\\]*(?:\\.[^"\\]*)*"|'[^'\\]*(?:\\.[^'\\]*)*'/g;
 const TICK = /(?<!\\)`/g;
 const OPENS_TPL = /(?<!\\)`\s*[{[]?\s*$/;
 const cut = (s: string) => (s.length > 120 ? `${s.slice(0, 117)}...` : s).trim();
@@ -108,51 +108,15 @@ const getJson = async (url: string, init?: RequestInit) => {
   return res?.ok ? res.json().catch(() => null) : null;
 };
 
-// A download whose body times out becomes an empty buffer, which each reader below returns as null (not read).
-const MAX_TARBALL = 15 * 1024 * 1024;
-async function npmCode(id: string, version?: string): Promise<Signal[] | null> {
-  const meta = await getJson(`https://registry.npmjs.org/${id.replace("/", "%2F")}/${encodeURIComponent(version || "latest")}`);
-  const url: string | undefined = meta?.dist?.tarball;
-  if (!url?.startsWith("https://registry.npmjs.org/")) return null;
-  const res = await fetch(url, { signal: AbortSignal.timeout(60_000) }).catch(() => null);
-  if (!res?.ok || Number(res.headers.get("content-length") ?? 0) > MAX_TARBALL) return null;
-  const gz = new Uint8Array((await res.arrayBuffer().catch(() => null)) ?? new ArrayBuffer(0));
-  if (!gz.length || gz.length > MAX_TARBALL) return null;
-  let files;
+// null: the package could not be downloaded, is over the size limits, or holds code the scanner can't take.
+async function packageSignals(type: PackageType, id: string, version?: string): Promise<Signal[] | null> {
+  const p = await fetchPackage(type, id, version);
   try {
-    files = untar(gz, 80 * 1024 * 1024).files;
-  } catch {
-    return null; // larger than the limit, or not a gzip tar
-  }
-  const dec = new TextDecoder();
-  const code = files.filter((f) => CODE.test(f.path) && f.data.length < 5_000_000 && !/\/node_modules\//.test(f.path)).map((f) => ({ path: f.path.replace(/^package\//, ""), text: dec.decode(f.data) }));
-  return scanPackage(code, meta.scripts ?? {});
-}
-
-// The file uvx installs: a pure-Python wheel, else any wheel, else the source archive (which runs setup.py to install).
-type PypiFile = { packagetype: string; filename: string; url: string; size: number };
-export async function pypiCode(name: string, version?: string): Promise<Signal[] | null> {
-  const meta = await getJson(`https://pypi.org/pypi/${encodeURIComponent(name)}/${version ? `${encodeURIComponent(version)}/` : ""}json`);
-  const files: PypiFile[] = meta?.urls ?? [];
-  const wheels = files.filter((f) => f.packagetype === "bdist_wheel");
-  const file = wheels.find((f) => f.filename.endsWith("py3-none-any.whl")) ?? wheels[0] ?? files.find((f) => f.packagetype === "sdist" && f.filename.endsWith(".tar.gz"));
-  if (!file?.url.startsWith("https://files.pythonhosted.org/") || file.size > MAX_TARBALL) return null;
-  const res = await fetch(file.url, { signal: AbortSignal.timeout(60_000) }).catch(() => null);
-  if (!res?.ok) return null;
-  const buf = new Uint8Array((await res.arrayBuffer().catch(() => null)) ?? new ArrayBuffer(0));
-  if (!buf.length || buf.length > MAX_TARBALL) return null;
-  const sdist = file.packagetype === "sdist";
-  let entries: { path: string; data: Uint8Array }[] | null;
-  try {
-    entries = sdist ? untar(buf, 80 * 1024 * 1024).files : unzip(buf, 80 * 1024 * 1024);
-  } catch {
+    return p && (type === "npm" ? scanPackage(p.files, p.scripts) : scanPython(p.files, p.sdist));
+  } catch (e) {
+    console.warn(`${type}:${id} could not be read: ${String(e)}`);
     return null;
   }
-  if (!entries) return null;
-  const dec = new TextDecoder();
-  const code = entries.filter((f) => f.path.endsWith(".py") && f.data.length < 5_000_000)
-    .map((f) => ({ path: sdist ? f.path.replace(/^[^/]+\//, "") : f.path, text: dec.decode(f.data) }));
-  return scanPython(code, sdist);
 }
 
 // An MCP bundle (.mcpb) is a zip of the server and its dependencies, from a GitHub or GitLab release. Only the server's own
@@ -401,6 +365,7 @@ export async function refreshCodeSignals(db: Db, limit = 300, only?: string) {
   const fixed = await fixedReleases(queries.map((x) => x.q), vulns);
   const levels = await osvLevels(vulns);
   const ks = byRow(queries);
+  const { savedReading } = await import("./reading.ts"); // here, not at the top: node's test runner can't follow its "@/db"
   let flagged = 0;
   let i = 0;
   await Promise.all(Array.from({ length: 6 }, async () => {
@@ -410,8 +375,12 @@ export async function refreshCodeSignals(db: Db, limit = 300, only?: string) {
       // codeRead: some package's own code was actually read. Docker, nuget, cargo and failed downloads leave it false.
       let read = false;
       const take = (s: Signal[] | null) => void (s && ((read = true), out.push(...s)));
-      for (const p of pkgs[n].filter((p) => p.registryType === "npm")) take(await npmCode(p.identifier, p.version));
-      for (const p of pkgs[n].filter((p) => p.registryType === "pypi")) take(await pypiCode(p.identifier, p.version));
+      for (const p of pkgs[n]) {
+        const type = p.registryType === "npm" ? "npm" : "pypi";
+        take(await packageSignals(type, p.identifier, p.version));
+        // The deeper reading (lib/reading.ts) follows values across lines; it may have been here first.
+        if (p.version) out.push(...((await savedReading(type, p.identifier, p.version))?.signals.filter((s) => !out.some((o) => o.ruleId === s.ruleId)) ?? []));
+      }
       // Platform builds of one bundle hold the same code: the first is enough.
       const bundle = (rows[n].serverJson?.packages ?? []).find((p) => p.registryType === "mcpb");
       if (bundle) take(await mcpbCode(bundle.identifier, (bundle as { fileSha256?: string }).fileSha256));

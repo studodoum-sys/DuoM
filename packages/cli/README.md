@@ -9,6 +9,7 @@ npx @duom/cli add io.github.github/github-mcp-server rule/nextjs skill/anthropic
 npx @duom/cli undo
 npx @duom/cli check claude mcp add playwright npx @playwright/mcp@latest
 npx @duom/cli audit
+npx @duom/cli diff tavily-mcp@0.2.9
 npx @duom/cli watch
 ```
 
@@ -27,6 +28,10 @@ Put `npx @duom/cli check` in front of the install command from any page: `claude
 ## Check what you already have (audit)
 
 `duom audit` reads the MCP servers already set up in Claude Code, Claude Desktop, Cursor, VS Code, Windsurf, Gemini CLI, LM Studio, Codex and Grok Build (and this folder's project files), and shows for each one DuoM's risk signals, known vulnerabilities in the exact version you run, keys written in plain text, and versions that are not pinned. It changes nothing. Every problem is shown under the server that has it, with how to fix it; `--all` adds the command, DuoM page and notes of every server. Only package names, pinned versions and server addresses are sent to DuoM; an address that looks like it holds a personal token is not sent at all.
+
+## See what an update changes (diff)
+
+`npx @duom/cli diff tavily-mcp@0.2.9` compares that version of an npm package with the newest one; name a second version to compare with that instead, and write `pypi:mcp-server-fetch@2025.1.17` for a PyPI package. DuoM reads both versions without running them and lists what the newer one does that the older one did not, with file and line: addresses, settings, programs, files, install scripts, tools and their descriptions, a new publisher. What to look at first comes first. It exits with 1 when the newer version has a new high risk signal. Something it does not list can still happen: code that is put together while it runs, native programs and later downloads are not read.
 
 ## Hear only about new problems (watch)
 

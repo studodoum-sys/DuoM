@@ -12,6 +12,7 @@ const body = `# DuoM
 - Local MCP gateway: \`npx -y --prefer-online @duom/cli@1.4 mcp\`. Lets an agent search, install items, and start a catalog server and call its tools after the user approves it.
 - [DuoM checked](${SITE}/checked) ([Markdown](${SITE}/checked.md)): per category, popular MCP servers with no risk signals, package code read, and an up-to-date registry version.
 - [Config checker](${SITE}/check): a person pastes an MCP config and sees each server's risk signals and known vulnerabilities. No sign-in.
+- [Compare versions](${SITE}/compare): what changed in the code between two versions of an npm or PyPI package (new addresses, programs, files, settings, tools and tool descriptions, publisher), with file and line. Also \`npx @duom/cli diff <package>@<version>\`.
 - [Servers by topic](${SITE}/topics): MCP servers for GitHub, PostgreSQL, Slack, browsers and more, official ones first, with risk signals.
 - [DuoM Check](https://github.com/marketplace/actions/duom-check): GitHub Action that checks MCP config files in pull requests, \`uses: studodoum-sys/DuoM@v1\`.
 - [CLI on npm](https://www.npmjs.com/package/@duom/cli): \`npx @duom/cli add <name> --client <claude-code|cursor|codex|gemini|vscode|lmstudio|grok>\`, \`npx @duom/cli undo\`.
@@ -21,6 +22,7 @@ const body = `# DuoM
 - ${SITE}/api/v1/items?q=<words>&type=<mcp|skill|stack|rule|all>: search, ranked by popularity
 - ${SITE}/api/v1/items/<name>: one item with its risk signals
 - ${SITE}/api/v1/install/<name>?client=<client>: install plan
+- ${SITE}/api/v1/changes?package=<npm:name|pypi:name>&from=<version>&to=<version>: what changed in the code between two versions
 
 An API key (DUOM_API_KEY, Authorization: Bearer) is optional and only raises rate limits.
 

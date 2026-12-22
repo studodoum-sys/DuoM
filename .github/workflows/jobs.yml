@@ -109,6 +109,15 @@ jobs:
           # Direct dependencies from deps.dev (a week's turn of the catalog, plus new versions), then OSV for them and the servers.
           node_modules/.bin/tsx scripts/job.ts deps || echo "::warning::deps failed"
           node_modules/.bin/tsx scripts/job.ts vulns
+      # What each package's code can do (lib/abilities.ts), for the server pages and for comparing versions: the ones no run has
+      # read yet, the most popular first. Reading is CPU work, so four runs side by side share the list.
+      - name: Package readings
+        if: ${{ !cancelled() && env.DATABASE_URL != '' && env.R2_BUCKET != '' && env.SYNC_ONLY != 'true' }}
+        working-directory: apps/web
+        run: |
+          pids=""
+          for i in 0 1 2 3; do node_modules/.bin/tsx scripts/job.ts readings 45 "$i/4" & pids="$pids $!"; done
+          for p in $pids; do wait "$p" || echo "::warning::readings failed"; done
       # The popular order, and the counts and lists pages show ready-made (lib/catalog.ts saveLists): last, from what the jobs above left.
       - name: Lists
         if: ${{ !cancelled() && env.DATABASE_URL != '' && env.SYNC_ONLY != 'true' }}

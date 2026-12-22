@@ -59,6 +59,8 @@ test("code scan: obfuscation, and minified lines are not read line by line", () 
   const obf = Array.from({ length: 120 }, (_, i) => `var _0x${(0x1a2b + i).toString(16)}=1;`).join("");
   assert.deepEqual(ids(scanPackage([{ path: "a.js", text: obf }])), ["code.obfuscated"]);
   assert.deepEqual(scanPackage([{ path: "b.min.js", text: "x".repeat(3000) + "eval(atob(p))" }]), []);
+  // A font or model written into the code as one long text: 2026-12-22 this used up the regex stack and ended the run.
+  assert.deepEqual(scanPackage([{ path: "c.js", text: `const font = "${"x".repeat(9_000_000)}"; const b = \`\n\`;` }]), []);
   assert.deepEqual(scanPackage([{ path: "types.d.ts", text: "eval(atob(p))" }]), []);
   // A security tool's comments, tests and example strings are not code that runs.
   assert.deepEqual(scanPackage([{ path: "src/rules.js", text: "// flags `eval(atob(p))`\nconst bad = \"<img onerror=eval(atob('x'))>\";" }]), []);

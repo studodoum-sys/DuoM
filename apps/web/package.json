@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.1",
+    "@lezer/python": "1.1.22",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "aws4fetch": "^1.0.20",
     "better-auth": "^1.7.29",
@@ -31,6 +32,7 @@
     "rehype-sanitize": "^6.0.0",
     "remark-gfm": "^4.0.1",
     "sharp": "0.35.6",
+    "typescript": "^5",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -44,8 +46,7 @@
     "eslint": "^10",
     "eslint-config-next": "16.5.0",
     "tailwindcss": "4.3.3",
-    "tsx": "^4.23.15",
-    "typescript": "^5"
+    "tsx": "^4.23.15"
   },
   "packageManager": "pnpm@10.33.0"
 }
