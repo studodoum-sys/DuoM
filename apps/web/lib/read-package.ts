@@ -31,7 +31,7 @@ export async function readPackage(type: PackageType, id: string, code: PackageCo
 export async function refreshReadings(db: Db, minutes: number, [mine, runs]: [number, number] = [0, 1], newest = 3000, flag = addSignals) {
   const until = Date.now() + minutes * 60_000;
   // The database picks this run's share, so four runs do not each download the whole list, and opens only that share's
-  // entries (outside the ranking: inside it, each run opened all of them, 83 s).
+  // entries. Still about a minute: ranking reads every row.
   const all = db.select({ name: items.name, serverJson: items.serverJson, place: sql<number>`(row_number() over (order by ${items.popularity} desc, ${items.name}) - 1)::int`.as("place") }).from(items)
     .where(and(eq(items.type, "mcp"), isNull(items.hiddenAt), sql`${items.kinds} && array['npm', 'pypi']::text[]`)).as("ranked");
   const packages = sql<ServerJson["packages"]>`(select jsonb_agg(jsonb_build_object('registryType', p->'registryType', 'identifier', p->'identifier', 'version', p->'version')) from jsonb_array_elements(${all.serverJson}->'packages') p)`;

