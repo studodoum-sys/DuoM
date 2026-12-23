@@ -3,15 +3,17 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
+import { avatarUrl } from "@/lib/format";
 import { useI18n } from "./i18n";
 import { ThemePicker } from "./theme";
 import { useMenu } from "./use-menu";
 import { Icon as MIcon } from "@/app/material-icon";
 
 export function Avatar({ name, image, size = 32 }: { name: string; image?: string | null; size?: number }) {
-  if (image)
+  const src = avatarUrl(image);
+  if (src)
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={image} alt="" width={size} height={size} referrerPolicy="no-referrer" className="rounded-full" />;
+    return <img src={src} alt="" width={size} height={size} referrerPolicy="no-referrer" className="rounded-full" />;
   return (
     <span style={{ width: size, height: size, fontSize: size * 0.42 }} className="flex items-center justify-center rounded-full bg-surface font-semibold text-fg">
       {(name.trim()[0] ?? "?").toUpperCase()}

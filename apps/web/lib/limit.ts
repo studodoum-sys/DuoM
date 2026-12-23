@@ -12,6 +12,9 @@ export function hit(id: string, limit: number, windowMs = 60_000) {
   return ++w.n <= limit;
 }
 
+// Searches and form posts always reach the database (about 0.3 s each), so one address gets two a second.
+export const tooManySearches = (ip: string) => !hit(`search:${ip}`, 120);
+
 // Programs that walk the server pages one by one kept both free databases awake (2026-12-16: ~30 pages a minute under a
 // two-year-old Chrome's name, and as many from a crawler nobody here asked for). 100 an hour is far above what a person
 // opens. Search engines and Claude are never limited: being found there is what the pages are for.

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState, useState, useTransition } from "react";
 import { useI18n } from "@/app/i18n";
+import { avatarUrl } from "@/lib/format";
 import { deleteReview, reportReply, reportReview, saveReply, saveReview, type ReplyState, type ReviewState } from "./review-actions";
 
 // Ratings are not a risk signal, so no color: filled stars in the text color, empty ones faint.
@@ -156,8 +157,9 @@ export function ReportReview({ id, reply }: { id: number; reply?: boolean }) {
 // Profile picture from Google or GitHub, else the first letter of the name on the surface tone.
 export function Avatar({ name, image, size = 32 }: { name: string; image: string | null; size?: number }) {
   const style = { width: size, height: size };
+  const src = avatarUrl(image);
   // eslint-disable-next-line @next/next/no-img-element
-  if (image?.startsWith("https://")) return <img src={image} alt="" style={style} referrerPolicy="no-referrer" className="shrink-0 rounded-full bg-surface object-cover" />;
+  if (src) return <img src={src} alt="" style={style} referrerPolicy="no-referrer" className="shrink-0 rounded-full bg-surface object-cover" />;
   return (
     <span aria-hidden style={{ ...style, fontSize: size * 0.42 }} className="grid shrink-0 place-items-center rounded-full bg-surface font-semibold text-muted">
       {(name.trim()[0] ?? "?").toUpperCase()}

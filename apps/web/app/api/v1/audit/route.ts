@@ -1,6 +1,7 @@
 import { connection } from "next/server";
-import { badRequest, guard, ok } from "@/lib/api-guard";
+import { badRequest, guard, ok, tooLarge } from "@/lib/api-guard";
 import { auditServers } from "@/lib/audit";
+import { auditBody, cappedBody } from "@/lib/body";
 import { CHECK_FROM, count } from "@/lib/count";
 
 // POST /api/v1/audit {servers: [{key, version?}]}: the MCP servers already set up on someone's computer (`npx @duom/cli
@@ -9,8 +10,10 @@ export async function POST(req: Request) {
   await connection();
   const g = await guard(req);
   if (g instanceof Response) return g;
-  const body = await req.json().catch(() => null);
-  if (!Array.isArray(body?.servers)) return badRequest("Send {servers: [{key, version?}]}");
+  const sent = await cappedBody(req).catch(() => "");
+  if (sent === null) return tooLarge();
+  const body = auditBody(sent);
+  if (!body) return badRequest("Send {servers: [{key, version?}]}");
   const results = await auditServers(body.servers);
   if (results.length) count(`check:${CHECK_FROM.find((f) => f === body.from) ?? "cli"}`);
   return ok({ results });

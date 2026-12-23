@@ -1,15 +1,16 @@
 import { lookup } from "node:dns/promises";
-import { isIP } from "node:net";
+import { BlockList, isIP } from "node:net";
 
 // Fetches a URL taken from registry data without letting it reach this server's own network:
 // https only, public IPs only (checked on every redirect hop), a size cap and a timeout.
 // shortcut: DNS is checked before connecting, so a rebinding DNS server could still switch IPs; run icon jobs on a host with no private services before going public.
 
-const PRIVATE = [
-  /^127\./, /^10\./, /^192\.168\./, /^172\.(1[6-9]|2\d|3[01])\./, /^169\.254\./, /^0\./, /^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./,
-  /^::1$/, /^f[cd]/i, /^fe80/i, /^::ffff:(127|10|192\.168|169\.254)\./i, /^::$/,
-];
-export const isPrivateIp = (ip: string) => PRIVATE.some((r) => r.test(ip));
+// Everything that is not the public internet. An IPv4 address written as IPv6 (::ffff:127.0.0.1) is checked against the
+// IPv4 ranges by BlockList itself.
+const PRIVATE = new BlockList();
+for (const [net, bits] of [["0.0.0.0", 8], ["10.0.0.0", 8], ["100.64.0.0", 10], ["127.0.0.0", 8], ["169.254.0.0", 16], ["172.16.0.0", 12], ["192.0.0.0", 24], ["192.168.0.0", 16], ["198.18.0.0", 15], ["224.0.0.0", 3]] as const) PRIVATE.addSubnet(net, bits, "ipv4");
+for (const [net, bits] of [["::", 96], ["64:ff9b::", 32], ["2002::", 16], ["fc00::", 7], ["fe80::", 9], ["ff00::", 8]] as const) PRIVATE.addSubnet(net, bits, "ipv6");
+export const isPrivateIp = (ip: string) => PRIVATE.check(ip, isIP(ip) === 6 ? "ipv6" : "ipv4");
 
 export async function publicHost(u: URL) {
   if (u.protocol !== "https:") return false;

@@ -26,7 +26,12 @@ export function ago(d: Date, lang = "en") {
 }
 
 // Only same-site paths: `next` comes from the URL, so it must not send people off to another site.
-export const safeNext = (next?: string | null) => (next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : "/");
+// Parsed the way a browser does, which drops tabs and line breaks: "/<tab>/evil.example" is another site.
+export const safeNext = (next?: string | null) => (next?.startsWith("/") && URL.canParse(next, "https://duom.invalid") && new URL(next, "https://duom.invalid").host === "duom.invalid" ? next : "/");
+
+// The picture sign-in with Google or GitHub gave. An account can name any address as its picture through the auth API, and
+// a review would then send every reader's address there.
+export const avatarUrl = (image?: string | null) => (image && /^https:\/\/(avatars\.githubusercontent|lh\d\.googleusercontent)\.com\//.test(image) ? image : null);
 
 // "2026년 11월 12일" / "November 12, 2026": the exact day, shown next to the relative time.
 const dates = new Map<string, Intl.DateTimeFormat>();

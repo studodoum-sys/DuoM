@@ -38,5 +38,6 @@ export const KEY_REQUIRED = {
   message: "Searching skills, stacks and rules through the API needs a free DuoM API key (installing them does not): sign in at https://duom.cloud/account/keys and send it as Authorization: Bearer <key> (CLI and local MCP: set DUOM_API_KEY).",
 };
 export const keyRequired = () => json(KEY_REQUIRED, 401);
+export const tooLarge = () => json({ error: "too_large" }, 413);
 export const notFound = () => json({ error: "not_found" }, 404);
 export const badRequest = (error: string) => json({ error }, 400);

@@ -2,7 +2,8 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { connection } from "next/server";
 import { z } from "zod";
-import { guard, KEY_REQUIRED } from "@/lib/api-guard";
+import { guard, KEY_REQUIRED, tooLarge } from "@/lib/api-guard";
+import { cappedBody, jsonArrayLength } from "@/lib/body";
 import { countServers, getItem, installPlan, listServers, publicItem } from "@/lib/catalog";
 import { parseParams, RUNS, SORTS, TYPES } from "@/lib/catalog-params";
 import { auditServers } from "@/lib/audit";
@@ -145,13 +146,21 @@ const agentKey = (k: string) => {
   return /^url:/i.test(key) ? urlKey(key.slice(4)) : /^pypi:/i.test(key) ? key.toLowerCase().replaceAll("_", "-") : key.toLowerCase();
 };
 
+// One request may carry several calls, and the limit above counts requests: the SDK's own cap (100) would turn 30 a minute
+// into 3,000 searches.
+const MAX_CALLS = 5;
+
 async function handle(req: Request) {
   await connection();
   const g = await guard(req);
   if (g instanceof Response) return g;
+  const body = req.method === "POST" ? await cappedBody(req) : undefined;
+  if (body === null) return tooLarge();
+  if (body && jsonArrayLength(body) > MAX_CALLS)
+    return Response.json({ jsonrpc: "2.0", id: null, error: { code: -32600, message: `At most ${MAX_CALLS} calls in one request` } }, { status: 400 });
   const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
   await build(!!g.userId).connect(transport);
-  return transport.handleRequest(req);
+  return transport.handleRequest(new Request(req.url, { method: req.method, headers: req.headers, body }));
 }
 
 // No server-to-client stream: this server never sends anything on its own, and each open stream kept Cloud Run running

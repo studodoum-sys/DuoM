@@ -153,7 +153,7 @@ export async function osvBatch(queries: Query[]): Promise<(string[] | null)[]> {
 // An advisory's published severity as a signal level. Python's own database (PYSEC) and malware reports (MAL) carry none.
 type Level = "high" | "medium" | "low";
 const LEVELS: Record<string, Level> = { CRITICAL: "high", HIGH: "high", MODERATE: "medium", MEDIUM: "medium", LOW: "low" };
-const ADVISORY = z.object({ id: z.string(), aliases: z.array(z.string()).nullish(), database_specific: z.object({ severity: z.unknown() }).nullish() });
+const ADVISORY = z.object({ id: z.string(), aliases: z.array(z.string()).nullish(), database_specific: z.object({ severity: z.unknown().optional() }).nullish() });
 
 // The worst level among one version's advisories. One without a severity counts as high, unless it is another name for a
 // rated one. null: an advisory could not be read.

@@ -19,6 +19,8 @@ on:
         type: boolean
         default: false
 concurrency: catalog-jobs
+permissions:
+  contents: read
 jobs:
   run:
     runs-on: ubuntu-latest
@@ -41,7 +43,8 @@ jobs:
       RETRY_ICONS: ${{ inputs.retry_icons || false }}
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+      # By commit, not by tag: this job holds every secret, and a tag can be moved to other code.
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: pnpm }
       - name: Install

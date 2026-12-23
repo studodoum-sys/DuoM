@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { BOT } from "@/lib/bot";
 import { clientIp } from "@/lib/client-ip";
-import { tooManyPages } from "@/lib/limit";
+import { tooManyPages, tooManySearches } from "@/lib/limit";
 import { DEFAULT_LOCALE, hasLocale, LANG_COOKIE, LANG_HEADER, localePath, pickLocale } from "@/lib/i18n/config";
 
 // Every page lives under app/[lang]. English is at the plain address (/docs); Korean, Japanese and Chinese at their own
@@ -15,6 +15,8 @@ export function proxy(req: NextRequest) {
   // Whole pages only: clicks and link prefetches inside the site are the browser's own fetches ("empty").
   if ((first === "servers" || (hasLocale(first) && second === "servers")) && (dest === null || dest === "document") && tooManyPages(ua, dest, clientIp(req.headers)))
     return new NextResponse("Too many pages opened from here in the last hour. Please try again later.\n지난 한 시간 동안 페이지를 너무 많이 열었어요. 잠시 뒤 다시 시도해 주세요.\n\nFor bulk access use the API: https://duom.cloud/docs", { status: 429, headers: { "Retry-After": "3600", "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
+  if ((req.method === "POST" || req.nextUrl.searchParams.has("q")) && tooManySearches(clientIp(req.headers)))
+    return new NextResponse("Too many searches from here in the last minute. Please try again in a minute.\n지난 1분 동안 검색을 너무 많이 했어요. 1분 뒤 다시 시도해 주세요.", { status: 429, headers: { "Retry-After": "60", "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
   // robots.txt keeps crawlers off the Japanese and Chinese server pages (~100,000 renders); this turns away the ones
   // that ignore it before any page work is done.
   if ((first === "ja" || first === "zh") && second === "servers" && BOT.test(ua))

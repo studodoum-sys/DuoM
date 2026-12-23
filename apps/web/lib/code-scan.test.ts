@@ -133,6 +133,6 @@ test("vulnerability level: the worst published severity; unrated counts as high 
   assert.equal(vulnLevel([ghsa("GHSA-1", "MODERATE"), ghsa("GHSA-2", "CRITICAL")]), "high");
   assert.equal(vulnLevel([ghsa("GHSA-1", "LOW", ["CVE-1"]), { id: "PYSEC-1", aliases: ["CVE-1"] }]), "low");
   assert.equal(vulnLevel([{ id: "PYSEC-1", aliases: ["CVE-1"] }, ghsa("GHSA-1", "LOW", ["CVE-1"])]), "low");
-  assert.equal(vulnLevel([ghsa("GHSA-1", "LOW"), { id: "MAL-1" }]), "high"); // malware reports have no severity
+  assert.equal(vulnLevel([ghsa("GHSA-1", "LOW"), { id: "MAL-1", database_specific: { "malicious-packages-origins": [] } }]), "high"); // malware reports have no severity
   assert.equal(vulnLevel([ghsa("GHSA-1", "LOW"), null]), null);
 });
