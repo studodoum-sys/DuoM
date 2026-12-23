@@ -895,7 +895,7 @@ export const ko: Dict = {
     next: "다음: 이메일 인증",
     verifyH: "이메일을 확인해 주세요",
     otherEmail: "다른 이메일 쓰기",
-    notVerified: "아직 이메일 인증을 마치지 않은 계정이에요. {email}(으)로 6자리 코드를 보냈어요.",
+    notVerified: "아직 이메일 인증을 마치지 않은 계정이에요. {email}로 6자리 코드를 보냈어요.",
     doneH: "DuoM에 오신 걸 환영해요",
     doneBody: "가입이 끝났어요. 이제 무료 API 키를 만들면 에이전트가 스킬, 스택, 규칙도 쓸 수 있어요.",
     doneKeys: "API 키 만들기",

@@ -38,7 +38,7 @@ const primary = "press btn btn-lg btn-main w-full";
 
 // Sign-in (/sign-in) and sign-up (/sign-up), one column: the email first, then the next step. Sign-in asks for the
 // password; sign-up asks for a password, the consents and Cloudflare's human check, then the 6-digit code mailed to the
-// address (with mail set up, an unconfirmed email account can't sign in), then goes on to the API keys page. What was
+// address (with mail set up, an unconfirmed email account can't sign in), then goes on to the site. What was
 // typed stays when anything fails or the user goes back; leaving the page starts it over.
 type Step = "email" | "password" | "code";
 
@@ -96,7 +96,17 @@ export function SignInForm({ github, google, mail, next, kind, turnstile }: { gi
     },
     [],
   );
-  const sendCode = () => authClient.emailOtp.sendVerificationOtp({ email: addr, type: "email-verification" });
+  // A reset code, not a plain confirmation: the address may have an account already, and the password typed here is the one that
+  // must open it from now on.
+  const sendCode = () => authClient.emailOtp.sendVerificationOtp({ email: addr, type: "forget-password" });
+  async function askCode(text: string) {
+    setBusy(true);
+    const sent = await sendCode();
+    setBusy(false);
+    if (sent.error) return setError(s.tryLater);
+    setNote(fmt(text, { email: addr }));
+    setStep("code");
+  }
   const emailMsg = (p: string | null | undefined) => (p === "format" ? s.emailFormat : p === "mailbox" ? s.emailMailbox : p === "domain" ? s.emailDomain : "");
 
   function toPassword(e: React.FormEvent) {
@@ -132,7 +142,9 @@ export function SignInForm({ github, google, mail, next, kind, turnstile }: { gi
       setBusy(false);
       if (up) setAgain((n) => n + 1); // a Turnstile token works once
       const c = res.error.code ?? "";
-      if (c.startsWith("EMAIL_")) return setStep("email"), setEmailError(emailMsg(c.slice(6).toLowerCase()));
+      // lib/auth.ts's own codes only: better-auth has others that start the same (EMAIL_NOT_VERIFIED, below).
+      const bad = c.startsWith("EMAIL_") && emailMsg(c.slice(6).toLowerCase());
+      if (bad) return setStep("email"), setEmailError(bad);
       if (c.startsWith("USER_ALREADY_EXISTS"))
         return (
           setStep("email"),
@@ -146,20 +158,10 @@ export function SignInForm({ github, google, mail, next, kind, turnstile }: { gi
           )
         );
       // An email account that never confirmed its address: send a new code and ask for it.
-      if (!up && res.error.status === 403 && mail) {
-        await sendCode();
-        setNote(fmt(s.notVerified, { email: addr }));
-        return setStep("code");
-      }
+      if (!up && res.error.status === 403 && mail) return askCode(s.notVerified);
       return setError(res.error.status === 429 ? s.tryLater : up ? s.signUpFailed : s.failed);
     }
-    if (up && mail) {
-      const sent = await sendCode();
-      setBusy(false);
-      if (sent.error) return setError(s.tryLater);
-      setNote(fmt(s.codeSent, { email: addr }));
-      return setStep("code");
-    }
+    if (up && mail) return askCode(s.codeSent);
     setBusy(false);
     finish(up ? first : to);
   }
@@ -167,15 +169,13 @@ export function SignInForm({ github, google, mail, next, kind, turnstile }: { gi
   async function checkCode(otp: string) {
     setBusy(true);
     setError("");
-    const res = await authClient.emailOtp.verifyEmail({ email: addr, otp });
-    if (res.error) {
-      setBusy(false);
-      setCode("");
-      return setError(res.error.status === 429 ? s.tryLater : s.badCode);
-    }
-    // Usually signed in by the confirmation itself; signing in again covers servers set up without it.
-    if (!(await authClient.getSession()).data) await authClient.signIn.email({ email: addr, password });
+    const res = await authClient.emailOtp.resetPassword({ email: addr, otp, password });
+    const bad = res.error ?? (await authClient.signIn.email({ email: addr, password })).error;
     setBusy(false);
+    if (bad) {
+      setCode("");
+      return setError(res.error && bad.status !== 429 ? s.badCode : s.tryLater);
+    }
     finish(first);
   }
 

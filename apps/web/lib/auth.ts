@@ -11,6 +11,7 @@ import { emailProblem } from "./email-check.ts";
 import { fmt } from "./i18n/config";
 import { codeMailHtml, mailConfigured, mailT, sendMail } from "./mail";
 import { makerPrefix } from "./maker";
+import { dropUnfinished } from "./unfinished.ts";
 
 export const githubConfigured = () => !!(process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET);
 export const googleConfigured = () => !!(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
@@ -20,24 +21,30 @@ function create() {
   const superAdmins = (process.env.SUPER_ADMIN_GITHUB_IDS ?? "").split(",").map((s) => s.trim()).filter(Boolean);
   // Or by Google account email (see the account hook for why only Google-verified addresses count).
   const adminEmails = (process.env.SUPER_ADMIN_EMAILS ?? "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
+  // Without mail set up nobody confirms an address, so there an unconfirmed account is not an unfinished one.
+  const startOver = async (email: unknown) => void (mailConfigured() && typeof email === "string" && (await dropUnfinished(accountsDbNow(), email)));
   return betterAuth({
     database: drizzleAdapter(accountsDbNow(), { provider: "pg", schema }),
     // Email and password works with no setup, so sign-in is never blocked on an OAuth app.
     // With mail set up, an email account must confirm its address with the 6-digit code before it can sign in (sign-up,
     // step 3), so nobody signs up with someone else's address. Cloudflare Turnstile (below) checks it's a person first.
     emailAndPassword: { enabled: true, minPasswordLength: 10, maxPasswordLength: 128, revokeSessionsOnPasswordReset: true, requireEmailVerification: mailConfigured() },
-    emailVerification: { autoSignInAfterVerification: true },
+    // The form asks for the code itself (app/auth-buttons.tsx). Left on, sign-up mailed one of its own just before, and the second
+    // code made the first one wrong.
+    emailVerification: { autoSignInAfterVerification: true, sendOnSignUp: false },
     socialProviders: {
       // Google: callback <BETTER_AUTH_URL>/api/auth/callback/google (Google Cloud Console → OAuth client, type Web application).
       // Only providers with keys are registered, so an unset one is simply absent instead of a broken button.
       // Profile picture kept current on every sign-in (the user hook below keeps the name and email set on DuoM).
-      ...(googleConfigured() && { google: { clientId: process.env.GOOGLE_CLIENT_ID!, clientSecret: process.env.GOOGLE_CLIENT_SECRET!, overrideUserInfoOnSignIn: true } }),
+      // mapProfileToUser changes nothing: it is the one place that knows the address before its account is looked up.
+      ...(googleConfigured() && { google: { clientId: process.env.GOOGLE_CLIENT_ID!, clientSecret: process.env.GOOGLE_CLIENT_SECRET!, overrideUserInfoOnSignIn: true, mapProfileToUser: async (p) => (await startOver(p.email), {}) } }),
       ...(githubConfigured() && { github: {
         clientId: process.env.GITHUB_CLIENT_ID ?? "",
         clientSecret: process.env.GITHUB_CLIENT_SECRET ?? "",
         // Picture kept current on every sign-in. The login is not taken from here: better-auth drops profile values for
         // input: false fields, and githubLogin must stay one users cannot set. The session hook below looks it up.
         overrideUserInfoOnSignIn: true,
+        mapProfileToUser: async (p) => (await startOver(p.email), {}),
       } }),
     },
     session: { expiresIn: 30 * 24 * 3600 },
@@ -61,6 +68,7 @@ function create() {
         if (ctx.path !== "/sign-up/email" && ctx.path !== "/email-otp/send-verification-otp") return;
         const problem = await emailProblem(String(ctx.body?.email ?? ""));
         if (problem) throw new APIError("BAD_REQUEST", { code: `EMAIL_${problem.toUpperCase()}`, message: "This email address can't receive mail." });
+        if (ctx.path === "/sign-up/email") await startOver(ctx.body?.email);
       }),
     },
     databaseHooks: {
@@ -128,7 +136,9 @@ function create() {
               async sendVerificationOTP({ email, otp, type }, ctx) {
                 const d = mailT(ctx?.request);
                 const t = d.mail;
-                const reset = type === "forget-password";
+                // The sign-up form's code is a reset code too (app/auth-buttons.tsx). It reads as one only when the address already has an account.
+                const signUp = ctx?.path === "/email-otp/send-verification-otp" && !(await ctx.context.internalAdapter.findUserByEmail(email))?.user.emailVerified;
+                const reset = type === "forget-password" && !signUp;
                 // The code is in the subject, as Vercel does, so it shows in the inbox and notification without opening the mail.
                 await sendMail(
                   email,
