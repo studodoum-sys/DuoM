@@ -72,7 +72,7 @@ async function Body({ searchParams }: { searchParams: PageProps<"/[lang]/submit"
       <>
         <Heading title={s.h1} sub={session ? s.connect : s.lead} />
         <InList around={await neighbors(lang, prefix)}>
-          <div className="flex h-full flex-col items-center justify-center gap-4 rounded-card bg-surface px-5 py-8 text-center">
+          <div className="flex h-full flex-col items-center justify-center gap-4 rounded-[20px] border border-fg/20 bg-surface px-5 py-8 text-center">
             <p className="text-[15px] font-medium">{s.spot}</p>
             {githubConfigured() && <GitHubButton link={!!session} />}
             {!session && (

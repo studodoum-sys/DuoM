@@ -205,7 +205,7 @@ export function ServerCard({ s, sort = "popular" }: { s: CardRow; sort?: string 
   const { t, lang } = useI18n();
   const time = when(s, sort, t, lang);
   return (
-    <div data-tour="card" className="fade-in group relative flex min-w-0 flex-col rounded-[20px] bg-surface p-5 transition-colors duration-200 hover:bg-line">
+    <div data-tour="card" className="fade-in group relative flex min-w-0 flex-col rounded-[20px] border border-fg/20 bg-surface p-[19px] transition-colors duration-200 hover:border-fg/35 hover:bg-line">
       <div className="flex min-w-0 items-center gap-3.5">
         <ServerIcon icon={s.icon} name={s.name} title={s.title} size={44} />
         <div className="min-w-0 flex-1 leading-tight">

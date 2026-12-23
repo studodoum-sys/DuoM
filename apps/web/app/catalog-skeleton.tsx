@@ -26,7 +26,7 @@ function ListFromUrl({ label }: { label: string }) {
       {q.get("type") === "mcp" ? (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 9 }, (_, i) => (
-            <div key={i} className="h-[186px] rounded-[20px] bg-surface" />
+            <div key={i} className="h-[186px] rounded-[20px] border border-fg/20 bg-surface" />
           ))}
         </div>
       ) : (
