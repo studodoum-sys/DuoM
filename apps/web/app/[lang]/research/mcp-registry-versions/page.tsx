@@ -158,7 +158,10 @@ const BODY: Record<"en" | "ko", ReactNode> = {
         <Link href="/check" className="text-fg underline">DuoM Check</Link> to see which of your pinned versions have known vulnerabilities. Nothing is
         stored. Each server page on DuoM shows the same check, updated daily.
       </p>
-      <p>Questions or corrections: studio.mcp.duom@gmail.com.</p>
+      <p>
+        Questions or corrections: studio.mcp.duom@gmail.com. Another study:{" "}
+        <Link href="/research/mcp-server-code" className="text-fg underline">What can MCP server code do on your computer?</Link>
+      </p>
     </>
   ),
   ko: (
@@ -233,7 +236,10 @@ const BODY: Record<"en" | "ko", ReactNode> = {
         <strong>MCP 서버를 쓴다면:</strong> MCP 설정을 <Link href="/ko/check" className="text-fg underline">DuoM 검사</Link>에 붙여 넣으면 고정해 둔 버전
         중 알려진 취약점이 있는 것을 알려 줘요. 아무것도 저장하지 않아요. DuoM의 각 서버 페이지에도 같은 검사가 매일 반영돼요.
       </p>
-      <p>질문이나 정정: studio.mcp.duom@gmail.com</p>
+      <p>
+        질문이나 정정: studio.mcp.duom@gmail.com. 다른 조사:{" "}
+        <Link href="/ko/research/mcp-server-code" className="text-fg underline">MCP 서버 코드는 내 컴퓨터에서 무엇을 할 수 있을까?</Link>
+      </p>
     </>
   ),
 };
