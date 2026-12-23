@@ -147,8 +147,8 @@ function describe(f: Found, r: Answered): Checked {
     pin: f.id.key && !r ? undefined : unpinned(f, r, known),
     answer: r && { gone: r.gone, needs: r.item?.needs, address: r.item?.address },
     // Which version the answer is about: the one pinned in the config, or else DuoM's newest (a package only; a remote server has no version to pin).
-    // The catalog name, when it can be watched (a listed package; app/watch-actions.ts checks again).
-    watch: r?.item && /^(npm|pypi):/.test(f.id.key ?? "") ? decodeURIComponent(new URL(r.item.url).pathname.replace(/^\/(?:[a-z]{2}\/)?servers\//, "")) : undefined,
+    // The catalog name and the pinned version, when it can be watched (parsePick in lib/watch.ts; app/watch-actions.ts checks again).
+    watch: r?.item && /^(npm|pypi):/.test(f.id.key ?? "") ? `${decodeURIComponent(new URL(r.item.url).pathname.replace(/^\/(?:[a-z]{2}\/)?servers\//, ""))}@${r.version ? `${f.id.key}@${r.version}` : ""}` : undefined,
     basis: /^(npm|pypi):/.test(f.id.key ?? "") && about ? { version: about, pinned: "version" in f.id && about === f.id.version } : undefined,
   };
 }

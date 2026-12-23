@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { watchEnabled, watchedNames } from "@/app/watch-actions";
+import { watchEnabled, watchedServers } from "@/app/watch-actions";
 import { getSession } from "@/lib/auth";
 import { getItems, watchPicks } from "@/lib/catalog";
 import { getT } from "@/lib/i18n/server";
@@ -23,7 +23,7 @@ export default function MyServersPage() {
 async function Mine() {
   if (!(await getSession())) redirect("/sign-in?next=/account/servers");
   if (!(await watchEnabled())) redirect("/account");
-  const names = await watchedNames();
+  const names = (await watchedServers()).map((w) => w.name);
   const [found, popular] = await Promise.all([getItems(names), watchPicks()]);
   const servers = await Promise.all(myServers(names, found).map(async (s) => ({ ...s, gains: s.problem?.to && !s.problem.malware ? await gainsBetween(s.problem.pkg, s.problem.from, s.problem.to) : null })));
   return <MyServers servers={servers} popular={popular} />;

@@ -7,7 +7,7 @@ import { getServer, httpsOnly, itemMeta, itemPath, relatedTo } from "@/lib/catal
 import { Code } from "@/app/code";
 import { BundleButton } from "@/app/bundle-button";
 import { WatchToggle } from "@/app/watch-button";
-import { watchEnabled, watchedNames } from "@/app/watch-actions";
+import { watchEnabled, watchedServers } from "@/app/watch-actions";
 import { openRemote } from "@/lib/tools";
 import { installedPackage } from "@/lib/watch";
 import { SITE } from "@/lib/site";
@@ -134,7 +134,7 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
   const latest = old && newerRelease(old.type, old.id, old.version);
   const session = await getSession();
   const watchable = !bot && s.listed && (await watchEnabled()) && installedPackage(json) !== null;
-  const watching = watchable && session ? (await watchedNames([s.name])).length > 0 : false;
+  const watching = watchable && session ? (await watchedServers([s.name])).length > 0 : false;
   const canEdit = canEditServer(session?.user as { role?: string; githubLogin?: string } | undefined, s.name);
 
   const safe = safetyAnswer(s, t.safe, lang);

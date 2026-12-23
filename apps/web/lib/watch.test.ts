@@ -1,12 +1,28 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { changes, distinct, installedPackage, shortTitle, watchFrom, watchKey, watchSubject } from "./watch.ts";
+import { advisoryIds, changes, distinct, installedPackage, keyOf, parsePick, parts, pinnedVersion, shortTitle, watchFrom, watchKey, watchSubject } from "./watch.ts";
 
 test("key lists advisory ids and the newer major", () => {
-  assert.equal(watchKey([{ ruleId: "code.known-vuln", evidence: "a@1.0.0: GHSA-2, GHSA-1" }], "1.0.0", "3.1.0"), "adv:GHSA-1,GHSA-2|major:3");
-  assert.equal(watchKey([{ ruleId: "code.known-vuln", evidence: "a@1.0.0: GHSA-1, GHSA-2 +4" }], "1.0.0", null), "adv:GHSA-1,GHSA-2|major:");
-  assert.equal(watchKey(null, "1.0.0", "1.4.0"), "adv:|major:");
-  assert.equal(watchKey(null, "1.0.0", null, "adv:|major:2"), "adv:|major:2"); // failed lookup keeps the old major
+  assert.deepEqual(advisoryIds([{ ruleId: "code.known-vuln", evidence: "a@1.0.0: GHSA-1, GHSA-2 +4" }, { ruleId: "code.eval", evidence: "x: y" }]), ["GHSA-1", "GHSA-2"]);
+  assert.equal(watchKey(["GHSA-2", "GHSA-1"], "1.0.0", "3.1.0"), "adv:GHSA-1,GHSA-2|major:3|seen:3.1.0|told:");
+  assert.equal(watchKey([], "1.0.0", "1.4.0", "adv:|major:|seen:1.2.0|told:1.2.0"), "adv:|major:|seen:1.2.0|told:"); // only an email moves seen
+  assert.equal(watchKey(null, "1.0.0", null, "adv:GHSA-1|major:2"), "adv:GHSA-1|major:2|seen:|told:"); // failed lookups keep what was known
+});
+
+test("a key from before releases were compared still reads, and a new one reads back", () => {
+  assert.deepEqual(parts("adv:GHSA-1|major:2"), { adv: ["GHSA-1"], major: 2, seen: "", told: "" });
+  assert.deepEqual(parts(keyOf({ adv: ["A", "B"], major: 0, seen: "1.5.0-rc.1", told: "1.5.0-rc.1" })), { adv: ["A", "B"], major: 0, seen: "1.5.0-rc.1", told: "1.5.0-rc.1" });
+});
+
+test("a pinned version counts only for the package that is watched", () => {
+  assert.deepEqual(parsePick("io.github.x/y"), { name: "io.github.x/y" });
+  assert.deepEqual(parsePick("io.github.x/y@"), { name: "io.github.x/y", pin: null });
+  assert.deepEqual(parsePick("io.github.x/y@npm:@x/y@1.2.3"), { name: "io.github.x/y", pin: { key: "npm:@x/y", version: "1.2.3" } });
+  assert.deepEqual(parsePick("x/y@npm:y@1|2"), { name: "x/y", pin: null });
+  assert.equal(parsePick("@x/y@1.2.3"), null);
+  assert.equal(pinnedVersion({ key: "pypi:mcp-server-x", version: "1.0.0" }, { type: "pypi", id: "MCP_server.x" }), "1.0.0");
+  assert.equal(pinnedVersion({ key: "pypi:y", version: "1.0.0" }, { type: "npm", id: "y" }), null);
+  assert.equal(pinnedVersion(undefined, { type: "npm", id: "y" }), null);
 });
 
 test("only new advisories and a higher major fire", () => {
@@ -29,17 +45,19 @@ test("the installed package is the first npm or PyPI one with a version", () => 
 });
 
 test("the subject names the server and what happened", () => {
-  const t = { subject: "Changes in {title} and {more} more", subjectAdvisory: "New security problem in {title}", subjectMajor: "{title}: version {major} is out" };
+  const t = { subject: "Changes in {title} and {more} more", subjectAdvisory: "New security problem in {title}", subjectMajor: "{title}: version {major} is out", subjectNews: "{title} {v} does something new" };
   const adv = { title: "A\nB", advisories: ["GHSA-1"], major: 3 }, big = { title: "x".repeat(80), advisories: [], major: 2 };
   assert.equal(watchSubject(t, [adv]), "New security problem in A B");
   assert.equal(watchSubject(t, [big]), `${"x".repeat(59)}…: version 2 is out`);
   assert.equal(watchSubject(t, [adv, big, big]), "Changes in A B and 2 more");
+  assert.equal(watchSubject(t, [{ title: "A", advisories: [], major: null, news: { to: "2.1.0" } }]), "A 2.1.0 does something new");
 });
 
 test("the sign-in page knows which servers someone was about to watch", () => {
   assert.deepEqual(watchFrom("/servers/io.github.microsoft/playwright-mcp?watch=1"), ["io.github.microsoft/playwright-mcp"]);
   assert.deepEqual(watchFrom("/check?watch=a%2Fb%2Cc%2Fd"), ["a/b", "c/d"]);
   assert.deepEqual(watchFrom("/fixed?watch=io.a%2Fgit"), ["io.a/git"]);
+  assert.deepEqual(watchFrom("/check?watch=a%2Fb%40npm%3A%40x%2Fy%401.2.3%2Cc%2Fd%40"), ["a/b", "c/d"]); // a pinned version, and a config that pins none
   for (const other of ["/", "/servers/a/b", "/servers/a/b?watch=2", "/check", "/check?watch=", "/account?watch=1"]) assert.deepEqual(watchFrom(other), [], other);
 });
 

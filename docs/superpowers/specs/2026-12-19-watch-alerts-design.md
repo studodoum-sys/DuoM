@@ -92,3 +92,10 @@ Reuse `codeMailHtml`'s frame; swap the header image for the new logo (`duom-logo
 - Exact component split, file names, the signed-link format, and how the sign-in redirect carries the names.
 - Batch size for the endpoint.
 - Wording, within the mockup (duom-study/mock/watch-mail.html) and the rules above.
+
+## Added for 2027-01-02: new behavior, and the version in the config
+
+- A release that starts doing something new is a third reason for an email (`news()` in `lib/changes.ts`): a new high or medium signal, a publisher who could not publish before, lost provenance, something new at install time, the first run/delete/eval/request, an address of another site, a program that is not housekeeping. Not: newly written files, and tools that gained something the server already did.
+- Measured 2026-12-23 on 80 popular npm servers, 30 days apart: 20 would have caused an email. In 3 of 10 checked addresses the code only links to it, so the text says "new address", never "contacts".
+- The older side is the release the user knows (`seen` in `sentKey`): the newest one when they started watching, then the one last emailed. A release with nothing new does not move it, so small steps add up.
+- `watches.version` is the version pinned in the config pasted into /check, kept only when it is of the watched package; advisories and majors are then about that version (OSV is asked directly). null: the registry's version, as before. Pressing Watch again after a new check replaces it.

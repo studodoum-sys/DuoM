@@ -1,5 +1,5 @@
 import nodemailer, { type Transporter } from "nodemailer";
-import { localePath, pickLocale, type Locale } from "./i18n/config.ts";
+import { fmt, localePath, pickLocale, type Locale } from "./i18n/config.ts";
 import type { Dict } from "./i18n/en.ts";
 import { dateLong } from "./format.ts";
 import { FIX_GRACE, type LateFix } from "./maker.ts";
@@ -144,10 +144,33 @@ export function makerMail(fixes: MakerFix[], stopUrl: string, now = Date.now()) 
   };
 }
 
-export type WatchChange = { name: string; title: string; pkg: string; advisories: string[]; fixed: string | null; level: "high" | "medium" | "low"; major: number | null; installed: string };
-type WatchMailText = { lead: string; advisory: string; fix: string; major: string; view: string; promise: string; manage: string; stop: string; contact: string };
+// own: installed is the version in the user's config, not the registry's. fixed: the newest release, when nothing is known
+// against it. news: what version `to` starts doing (lib/changes.ts), compare: the page that shows it.
+export type WatchChange = { name: string; title: string; pkg: string; advisories: string[]; fixed: string | null; level: "high" | "medium" | "low"; major: number | null; installed: string; own: boolean; news: { to: string; lines: string[]; compare: string } | null };
+type WatchMailText = { lead: string; advisory: string; fix: string; fixOwn: string; major: string; majorOwn: string; news: string; compare: string; yours: string; basis: string; view: string; promise: string; manage: string; stop: string; contact: string };
+const pkgLine = (t: WatchMailText, c: WatchChange) => (c.own ? `${c.pkg}, ${t.yours}` : c.pkg);
+const fixLine = (t: WatchMailText, c: WatchChange) => (c.advisories.length && c.fixed ? fmt(c.own ? t.fixOwn : t.fix, { v: c.fixed, installed: c.installed }) : "");
+const majorLine = (t: WatchMailText, c: WatchChange) => (c.own ? t.majorOwn : t.major).replace("{major}", String(c.major)).replace("{installed}", c.installed);
 
-// The daily watch email: one block per changed server between hairlines, the risk word in color, a button to its page.
+export function watchMailText(p: { title: string; t: WatchMailText; lang: Locale; changes: WatchChange[]; stopUrl: string }) {
+  const { t } = p;
+  const url = (path: string) => SITE + localePath(path, p.lang);
+  const blocks = p.changes.map((c) =>
+    [
+      `${c.title} (${pkgLine(t, c)})`,
+      ...(c.advisories.length ? [t.advisory.replace("{ids}", c.advisories.join(", "))] : []),
+      ...(fixLine(t, c) ? [fixLine(t, c)] : []),
+      ...(c.major !== null ? [majorLine(t, c)] : []),
+      ...(c.news ? [`${t.news.replace("{v}", c.news.to)}:`, ...c.news.lines.map((l) => `- ${l}`), url(c.news.compare)] : []),
+      url(`/servers/${c.name}`),
+    ].join("\n"),
+  );
+  const basis = p.changes.some((c) => c.own) ? [`${t.basis.replace(/<\/?a>/g, "")} ${url("/check")}`] : [];
+  return [p.title, ...blocks, ...basis, `${t.stop}: ${p.stopUrl}`].join("\n\n");
+}
+
+// The daily watch email: one block per changed server between hairlines, the risk word in color, a button to where the
+// change can be looked at: the comparison for new behavior, else the server's page.
 export function watchMailHtml(p: { title: string; t: WatchMailText; levels: Record<WatchChange["level"], string>; date: string; lang: Locale; changes: WatchChange[]; stopUrl: string }) {
   const { t } = p;
   const word = (l: WatchChange["level"]) => `<span style="color:${{ high: "#dc2626", medium: "#b45309", low: "#2563eb" }[l]};font-weight:600;text-transform:capitalize">${p.levels[l]}</span> `;
@@ -156,24 +179,27 @@ export function watchMailHtml(p: { title: string; t: WatchMailText; levels: Reco
     .map((c) => {
       const lines = [
         c.advisories.length ? word(c.level) + t.advisory.replace("{ids}", ids(c.advisories)) : "",
-        c.advisories.length && c.fixed ? esc(t.fix.replaceAll("{v}", c.fixed)) : "",
-        c.major !== null ? word("medium") + esc(t.major.replace("{major}", String(c.major)).replace("{installed}", c.installed)) : "",
+        esc(fixLine(t, c)),
+        c.major !== null ? word("medium") + esc(majorLine(t, c)) : "",
+        c.news ? `<strong style="font-weight:600">${esc(t.news.replace("{v}", c.news.to))}</strong>${c.news.lines.map((l) => `<br>${esc(l)}`).join("")}` : "",
       ].filter(Boolean);
       const page = SITE + localePath(`/servers/${c.name}`, p.lang);
+      const go = c.news ? `${button(SITE + localePath(c.news.compare, p.lang), t.compare)} &nbsp; <a href="${page}" style="color:#000000;text-decoration:underline">${t.view}</a>` : button(page, t.view);
       return (
         `<hr style="${LINE}"><p style="margin:0;font-size:16px;font-weight:600">${esc(c.title)}</p>` +
-        `<p style="margin:0 0 10px;font-family:${mono};font-size:12px;color:#666666">${esc(c.pkg)}</p>` +
+        `<p style="margin:0 0 10px;font-family:${mono};font-size:12px;color:#666666">${esc(pkgLine(t, c))}</p>` +
         lines.map((l) => para(l, "margin:0 0 10px")).join("") +
-        `<p style="margin:16px 0 0">${button(page, t.view)}</p>`
+        `<p style="margin:16px 0 0">${go}</p>`
       );
     })
     .join("");
   const lead = esc(t.lead.replace("{date}", p.date));
+  const basis = p.changes.some((c) => c.own) ? `${t.basis.replace("<a>", `<a href="${SITE + localePath("/check", p.lang)}" style="color:#666666;text-decoration:underline">`)}<br>` : "";
   const manage = SITE + localePath("/account", p.lang);
   return frame({
     title: esc(p.title),
     preheader: lead,
-    footer: `${t.promise}<br><a href="${manage}" style="color:#666666;text-decoration:underline">${t.manage}</a> · <a href="${esc(p.stopUrl)}" style="color:#666666;text-decoration:underline">${t.stop}</a> · ${contactLine(t.contact)}`,
+    footer: `${basis}${t.promise}<br><a href="${manage}" style="color:#666666;text-decoration:underline">${t.manage}</a> · <a href="${esc(p.stopUrl)}" style="color:#666666;text-decoration:underline">${t.stop}</a> · ${contactLine(t.contact)}`,
     body: para(lead, "margin:0") + blocks,
   });
 }

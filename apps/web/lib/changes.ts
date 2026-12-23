@@ -108,6 +108,39 @@ export function telling(x: Changes, t: Dict): Telling[] {
   ];
 }
 
+// The same maker's other address (www. beside api.) is not news. On these, every customer has the part before the name.
+// shortcut: a short list instead of the whole public suffix list; add a host here when two strangers' addresses count as one.
+const SHARED = /(^|\.)((co|com|org|net|gov|ac|or|go|ne)\.[a-z]{2}|(workers|pages|fly|deno)\.dev|(vercel|netlify|web|run|herokuapp|firebaseapp|onrender|railway|ngrok-free|streamlit)\.app|(github|gitlab|ngrok)\.io|(herokuapp|amazonaws|onrender|appspot|firebaseapp|googleapis|cloudfunctions|firebaseio)\.com|(azurewebsites|cloudfront|windows|azureedge)\.net|supabase\.co|hf\.space)$/;
+const site = (host: string) => {
+  const two = host.split(".").slice(-2).join(".");
+  return SHARED.test(two) || SHARED.test(host.split(".").slice(-3).join(".")) ? host : two;
+};
+// Programs that only look at or stop the server's own processes, or open a page in the browser.
+const HOUSEKEEPING = /^(ps|kill|pkill|pgrep|taskkill|tasklist|where|which|uname|sysctl|stat|lsof|netstat|open|xdg-open|explorer|start|sleep|echo|true|log)(\.exe)?$/i;
+const some = (list: string[]) => list.slice(0, 3).join(", ") + (list.length > 3 ? ` +${list.length - 3}` : "");
+
+// What a watcher is told about a new release: only what the server starts to do. Not: files it now writes, and tools
+// that gained something the server already did (code moved to a shared file gives it to every tool at once).
+// before: the older reading, for the places it already went.
+export function news(x: Changes, before: Pick<Reading, "hosts">, t: Dict): string[] {
+  const [c, m] = [t.compare, t.watch.mail];
+  const known = new Set(before.hosts.map((h) => site(h.value)));
+  const named = (k: "hosts" | "runs") => x.added[k].map((f) => f.value).filter((v) => v !== UNKNOWN);
+  const hosts = named("hosts").filter((h, i, all) => !known.has(site(h)) && all.findIndex((x) => site(x) === site(h)) === i);
+  const runs = named("runs").filter((r) => !HOUSEKEEPING.test(r));
+  // Said by name below when there is a name.
+  const kinds = (["runs", "deletes", "evals", "hosts"] as const).filter((k) => x.first.includes(k) && !(k === "runs" && runs.length) && !(k === "hosts" && hosts.length));
+  return [
+    ...x.signals.added.filter((s) => s.severity === "high" || s.severity === "medium").map((s) => t.signals.messages[s.message] ?? s.message),
+    ...(x.publisher ? [fmt(c.publisher, x.publisher)] : []),
+    ...(x.lostProvenance ? [c.provenance] : []),
+    ...(x.install.length ? [fmt(c.install, { list: some(x.install) })] : []),
+    ...(kinds.length ? [fmt(c.newKind, { can: canText(kinds, t) })] : []),
+    ...(hosts.length ? [fmt(m.newHosts, { list: some(hosts) })] : []),
+    ...(runs.length ? [fmt(m.newRuns, { list: some(runs) })] : []),
+  ];
+}
+
 export type Piece = { text: string; is: "same" | "added" | "removed" };
 const MAX_WORDS = 700;
 // The words of a description that went and came, in reading order: a changed sentence in a long text is easy to miss.

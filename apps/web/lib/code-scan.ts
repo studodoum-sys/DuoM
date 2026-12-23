@@ -313,7 +313,7 @@ async function fixedReleases(queries: Query[], vulns: (string[] | null)[]): Prom
   }));
   return fixes;
 }
-const ECO = { npm: "npm", pypi: "PyPI" } as const;
+export const ECO = { npm: "npm", pypi: "PyPI" } as const;
 
 // One OSV query per pinned npm or PyPI package; i is the row it belongs to.
 const osvQueries = (rows: { serverJson: Pick<ServerJson, "packages"> | null }[]) =>

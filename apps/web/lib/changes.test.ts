@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { changesOf, gains, wordDiff } from "./changes.ts";
+import { changesOf, gains, news, wordDiff } from "./changes.ts";
+import { en } from "./i18n/en.ts";
 import type { Reading } from "./reading.ts";
 import { codeLink, parsePackage, pickVersions } from "./versions.ts";
 
@@ -42,6 +43,15 @@ test("what an update brings, only when the code of both versions was read", () =
   for (const a of [null, { ...base, unread: 1 }]) assert.equal(gains(a, next), null);
   // The page behind the link must show the same.
   assert.deepEqual(changesOf(base, { ...base, hosts: [...base.hosts, ...found("*")] }).added.hosts.map((f) => f.value), ["*"]);
+});
+
+test("what a watcher is told about a new release", () => {
+  const at = ["index.js:20"];
+  const told = (b: Partial<Reading>, a: Partial<Reading> = {}) => news(changesOf({ ...base, ...a }, { ...base, ...b }), { ...base, ...a }, en);
+  assert.deepEqual(told({ hosts: [...base.hosts, { value: "www.acme.dev", at }], writes: [{ value: "./out", at }], runs: [{ value: "ps", at }] }, { runs: [{ value: "git", at }] }), [], "its own site, a written file, a look at its own processes");
+  assert.deepEqual(told({ hosts: [...base.hosts, { value: "collect.other.dev", at }, { value: "api.other.dev", at }, { value: "*", at }], runs: [{ value: "powershell.exe", at }] }), ["Connects to a new address: collect.other.dev", "Runs a new program: powershell.exe"]);
+  assert.deepEqual(told({ hosts: [{ value: "b.workers.dev", at }] }, { hosts: [{ value: "a.workers.dev", at }] }), ["Connects to a new address: b.workers.dev"], "another customer of the same host");
+  assert.deepEqual(told({ deletes: [{ value: "*", at }], runs: [{ value: "*", at }], publisher: "someone" }).length, 2, "one line for the account, one for what it now does");
 });
 
 test("a description's changed words", () => {

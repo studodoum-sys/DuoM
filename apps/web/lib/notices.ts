@@ -7,7 +7,7 @@ import { itemPath } from "./catalog";
 import { parts } from "./watch";
 
 const MAX = 20;
-type Event = { item: string; at: Date } & ({ kind: "reply"; detail: string } | { kind: "advisory"; detail: string } | { kind: "major"; detail: string });
+type Event = { item: string; at: Date } & ({ kind: "reply"; detail: string } | { kind: "advisory"; detail: string } | { kind: "major"; detail: string } | { kind: "news"; detail: string });
 export type Notice = Event & { title: string; href: string };
 
 export async function noticeEvents(userId: string): Promise<Event[]> {
@@ -25,9 +25,9 @@ export async function noticeEvents(userId: string): Promise<Event[]> {
   const all: Event[] = [
     ...replies.map((r) => ({ kind: "reply" as const, item: r.item, at: r.at, detail: r.body.slice(0, 120) })),
     ...watched.flatMap((w): Event[] => {
-      const { adv, major } = parts(w.key);
-      if (!w.at || (!adv.length && !major)) return [];
-      return [adv.length ? { kind: "advisory", item: w.item, at: w.at, detail: adv.slice(0, 3).join(", ") } : { kind: "major", item: w.item, at: w.at, detail: String(major) }];
+      const { adv, major, told } = parts(w.key);
+      if (!w.at || (!adv.length && !major && !told)) return [];
+      return [told ? { kind: "news", item: w.item, at: w.at, detail: told } : adv.length ? { kind: "advisory", item: w.item, at: w.at, detail: adv.slice(0, 3).join(", ") } : { kind: "major", item: w.item, at: w.at, detail: String(major) }];
     }),
   ];
   return all.sort((a, b) => b.at.getTime() - a.at.getTime()).slice(0, MAX);

@@ -19,7 +19,7 @@ import { Icon } from "@/app/material-icon";
 import { RemoveWatch } from "@/app/watch-button";
 import { getItems } from "@/lib/catalog";
 import { picturesOpen } from "@/lib/picture-rules";
-import { watchEnabled, watchedNames } from "@/app/watch-actions";
+import { watchEnabled, watchedServers } from "@/app/watch-actions";
 
 export async function generateMetadata() {
   // A form, not content: item pages link here with ?next= / ?item=, so each would show up as a duplicate.
@@ -126,9 +126,9 @@ async function Body({ t }: { t: T }) {
       : [],
     watchEnabled().then(async (on) => {
       if (!on) return null;
-      const names = await watchedNames();
-      const found = await getItems(names);
-      return names.map((name) => ({ name, title: found.get(name)?.title ?? name }));
+      const list = await watchedServers();
+      const found = await getItems(list.map((w) => w.name));
+      return list.map((w) => ({ ...w, title: found.get(w.name)?.title ?? w.name }));
     }),
   ]);
   const hasPassword = accounts.some((a) => a.providerId === "credential");
@@ -179,7 +179,7 @@ async function Body({ t }: { t: T }) {
                 {watched.map((w) => (
                   <li key={w.name} className="flex min-w-0 items-baseline justify-between gap-4">
                     <Link href={`/servers/${w.name}`} className="truncate hover:underline">
-                      {w.title} <span className="font-mono text-[13px] text-muted max-sm:hidden">{w.name}</span>
+                      {w.title} {w.version && <span className="text-[13px] text-muted">{w.version}</span>} <span className="font-mono text-[13px] text-muted max-sm:hidden">{w.name}</span>
                     </Link>
                     <RemoveWatch name={w.name} />
                   </li>

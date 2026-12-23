@@ -188,8 +188,9 @@ test("the warnings of the config itself stay when nothing could be looked up", a
 
 test("says which version each package answer is about: the pinned one, or DuoM's newest when none is pinned", async () => {
   const two = readPasted('{"mcpServers":{"a":{"command":"npx","args":["-y","pkg-a"]},"b":{"command":"npx","args":["-y","pkg-b@2.0.0"]}}}');
-  const out = await checkServers(two, "web", async () => Response.json({ results: [{ version: null, vulns: null, item: { title: "A", version: "1.4.0", url: "https://duom.cloud/servers/a", signals: [] } }, { version: "2.0.0", vulns: [], item: null }] }));
+  const out = await checkServers(two, "web", async () => Response.json({ results: [{ version: null, vulns: null, item: { title: "A", version: "1.4.0", url: "https://duom.cloud/servers/a", signals: [] } }, { version: "2.0.0", vulns: [], item: { title: "B", version: "2.1.0", url: "https://duom.cloud/ko/servers/io.github.b/b", signals: [] } }] }));
   assert.deepEqual(out.map((r) => r.basis), [{ version: "1.4.0", pinned: false }, { version: "2.0.0", pinned: true }]);
+  assert.deepEqual(out.map((r) => r.watch), ["a@", "io.github.b/b@npm:pkg-b@2.0.0"]);
 });
 
 test("a problem only the package's maker has published keeps that on its way to the page", async () => {

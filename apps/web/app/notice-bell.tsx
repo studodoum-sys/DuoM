@@ -85,8 +85,8 @@ export function NoticeBell({ times }: { times: number[] }) {
                         <span className="shrink-0 text-[12px] text-muted">{ago(x.at, lang)}</span>
                         {x.at.getTime() > before && <span className="sr-only">{n.unread}</span>}
                       </span>
-                      <span className="block text-[13px] leading-5 text-muted">{x.kind === "major" ? fmt(n.major, { v: x.detail }) : n[x.kind]}</span>
-                      {x.kind !== "major" && <span className="block truncate text-[12px] leading-5 text-muted">{x.detail}</span>}
+                      <span className="block text-[13px] leading-5 text-muted">{x.kind === "major" || x.kind === "news" ? fmt(n[x.kind], { v: x.detail }) : n[x.kind]}</span>
+                      {x.kind !== "major" && x.kind !== "news" && <span className="block truncate text-[12px] leading-5 text-muted">{x.detail}</span>}
                     </Link>
                   </li>
                 ))}

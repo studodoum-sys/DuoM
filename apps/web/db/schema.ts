@@ -272,13 +272,15 @@ export const mcpCalls = pgTable("mcp_calls", { day: text().notNull(), tool: text
 ]);
 
 // Servers a user watches (lib/watch.ts, app/watch-actions.ts): an email when one gets a new advisory or falls a major version
-// behind. Only the names the user picked and the language of the page they picked them on; sentKey is the state last
-// emailed (or the state at watch time, so nothing already seen is sent).
+// behind, or does something new. Only the names the user picked, the version their config pins (null: none, so the
+// registry's is watched) and the language of the page they picked them on; sentKey is the state last emailed (or the
+// state at watch time, so nothing already seen is sent).
 export const watches = pgTable(
   "watches",
   {
     userId: text().notNull().references(() => user.id, { onDelete: "cascade" }),
     itemName: text().notNull(),
+    version: text(),
     lang: text().notNull(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     sentKey: text().notNull(),
