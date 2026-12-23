@@ -42,12 +42,18 @@ function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
 // PIPC guideline's section order. Review it whenever a field, cookie or service is added.
 const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
   ko: {
-    updated: "2026년 12월 22일",
+    updated: "2026년 12월 23일",
     body: (
       <>
         <p>
           DuoM은 개인정보 보호법에 따라 이용자의 개인정보를 보호하고 관련 고충을 처리하기 위해 이 처리방침을 둬요.
           둘러보기, 검색, 설치에는 계정이 필요 없어요. 광고 추적기는 쓰지 않고, 방문 통계는 쿠키를 쓰지 않는 Cloudflare Web Analytics로만 봐요.
+        </p>
+
+        <h2>2027년 1월 2일부터 추가되는 내용</h2>
+        <p>
+          서버 지켜보기에 두 가지를 더해요. 검사 화면에서 지켜보기를 누르면, 붙여 넣은 설정에 고정된 그 서버의 버전도 저장해서 그 버전을 기준으로 알려요.
+          새 버전의 코드에 전에 없던 동작이나 주소가 생겼을 때도 메일을 보내요. 메일은 그대로 하루 한 통까지예요. 설정 파일은 저장하지 않아요.
         </p>
 
         <h2>2026년 12월 26일부터 추가되는 내용</h2>
@@ -84,7 +90,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
             ["MCP 서버 등록과 제작자 답변", "본인 저장소 확인(GitHub 아이디), 서버 페이지에 공개"],
             ["설정 검사", "설정에 있는 MCP 서버의 위험 신호와 알려진 취약점 찾기"],
             ["제품 소식 메일", "동의한 사람에게만 소식 안내"],
-            ["지켜보기 메일", "지켜보는 서버에 새 보안 권고나 새 주 버전이 생기면 하루 한 통까지 알림 (12월 26일부터)"],
+            ["지켜보기 메일", "지켜보는 서버에 새 보안 권고나 새 주 버전이 생기면 하루 한 통까지 알림 (12월 26일부터). 새 버전의 코드에 전에 없던 동작이 생겨도 알림 (1월 2일부터)"],
             ["신고와 삭제 요청", "신고 내용 확인, 처리 결과 회신, 위험 항목 숨김"],
             ["제작자 대기 명단", "제작자 계정이 열릴 때 안내"],
             ["아이콘 업로드", "본인 서버 확인(GitHub 아이디), 아이콘 표시"],
@@ -105,7 +111,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
             ["제작자 대기 명단", "이메일, 하는 일 소개", "이메일 필수, 소개 선택"],
             ["아이콘 업로드", "올린 이미지", "선택"],
             ["후기와 답글 쓰기", "별점, 내용, 쓴 날짜 (이름과 프로필 사진이 함께 공개돼요)", "후기는 별점 필수, 내용 선택. 답글은 내용 필수"],
-            ["서버 지켜보기 (12월 26일부터)", "지켜보는 서버 이름, 메일 언어, 마지막으로 알린 상태와 날짜", "선택"],
+            ["서버 지켜보기 (12월 26일부터)", "지켜보는 서버 이름, 메일 언어, 마지막으로 알린 상태와 날짜. 설정에 고정된 버전 (1월 2일부터)", "선택"],
             ["MCP 서버 등록, 제작자 답변", "GitHub 아이디, 서버 이름, 설명, 패키지나 서버 주소, 위험 신호에 대한 답변 (모두 공개돼요)", "등록할 때 필수, 답변은 선택"],
             ["설정 검사 (사이트, CLI, GitHub Action, Claude·Codex 연결)", "MCP 서버의 패키지 이름, 버전, 서버 주소. 검사 결과를 만드는 데만 쓰고 저장하지 않으며, 하루 검사 횟수만 세요", "검사할 때만 (CLI의 자동 확인을 직접 켜면 폴더마다 하루 한 번)"],
             ["사이트와 API 접속 (접속 기록)", "IP 주소, 브라우저 정보(User-Agent), 요청한 주소(검색어가 들어갈 수 있어요), 시각", "자동 수집"],
@@ -237,6 +243,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           <li>2026년 12월 22일: 설정 검사가 패키지 이름을 npm과 PyPI에도 묻는다는 내용과 CLI의 자동 확인(직접 켤 때만) 추가. 새로 저장하는 정보는 없어요</li>
           <li>2026년 12월 22일: 버전 비교가 패키지 이름과 버전을 보낸다는 내용 추가. 새로 저장하는 개인정보는 없어요</li>
           <li>2026년 12월 24일: 카탈로그 데이터베이스 운영을 Neon에서 Supabase(12월 17일부터 사용)로 변경 (12월 17일 공지)</li>
+          <li>2027년 1월 2일: 지켜보는 서버의 설정에 고정된 버전 저장, 새 동작 알림 추가 (2026년 12월 23일 공지)</li>
           <li>2026년 12월 26일: 서버 지켜보기(선택)와 지켜보기 메일 추가 (12월 19일 공지)</li>
           <li>바꿀 때는 시행 7일 전까지 이 페이지에 알려요. 중요한 변경은 30일 전까지 알려요.</li>
         </ul>
@@ -244,12 +251,18 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
     ),
   },
   en: {
-    updated: "December 22, 2026",
+    updated: "December 23, 2026",
     body: (
       <>
         <p>
           DuoM keeps this policy to protect your personal data and handle complaints about it, following Korea&apos;s
           Personal Information Protection Act. Browsing, searching and installing need no account. We use no ad trackers; visit statistics come only from Cloudflare Web Analytics, which sets no cookies.
+        </p>
+
+        <h2>What we add from January 2, 2027</h2>
+        <p>
+          Watching servers gets two additions. When you press Watch on the check page, we also store the version of that server pinned in the config you pasted, and tell you about that version.
+          We also email you when the code of a new release does something, or names an address, that it did not before. Still at most one email a day. We do not store your config file.
         </p>
 
         <h2>What is added on December 26, 2026</h2>
@@ -287,7 +300,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
             ["Adding MCP servers, maker answers", "Checking the repository is yours (GitHub username), showing them on the server's page"],
             ["Config checks", "Finding risk signals and known vulnerabilities in the MCP servers you set up"],
             ["Product news emails", "Sent only to people who opted in"],
-            ["Watch emails", "At most one email a day when a server you watch gets a new security advisory or a new major version (from December 26)"],
+            ["Watch emails", "At most one email a day when a server you watch gets a new security advisory or a new major version (from December 26), or when a new release's code does something it did not do before (from January 2)"],
             ["Reports and takedowns", "Reviewing reports, replying, hiding dangerous items"],
             ["Maker waitlist", "Telling you when maker accounts open"],
             ["Icon uploads", "Checking the server is yours (GitHub username), showing the icon"],
@@ -300,7 +313,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           head={["Where", "Data", "Required?"]}
           rows={[
             ["Email sign-up", "Email, password (stored only as a one-way hash), name (if you enter one in Settings), whether you want product news", "Email and password required, name and product news optional"],
-            ["Watching servers (from December 26)", "Names of the servers you watch, email language, the state and date we last told you about", "Optional"],
+            ["Watching servers (from December 26)", "Names of the servers you watch, email language, the state and date we last told you about. The version pinned in your config (from January 2)", "Optional"],
             ["Google sign-in", "Name, email, profile picture, Google account id, sign-in tokens issued by Google", "Required"],
             ["GitHub sign-in", "Name, email, profile picture, GitHub username, GitHub numeric id, sign-in tokens issued by GitHub", "Required"],
             ["Every sign-in", "Session token, IP address, browser (User-Agent), expiry", "Required"],
@@ -441,6 +454,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           <li>December 22, 2026: added that config checks also ask npm and PyPI about package names, and the CLI's daily check (only if you turn it on). Nothing new is stored</li>
           <li>December 22, 2026: added that comparing versions sends the package name and versions. No new personal data is stored</li>
           <li>December 24, 2026: catalog database moved from Neon to Supabase (in use since December 17; announced December 17)</li>
+          <li>January 2, 2027: added storing the version pinned in your config for a watched server, and emails about new behavior (announced December 23, 2026)</li>
           <li>December 26, 2026: added watching servers (optional) and watch emails (announced December 19)</li>
           <li>We announce changes on this page at least 7 days before they take effect, 30 days for significant ones.</li>
         </ul>

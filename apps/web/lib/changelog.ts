@@ -13,6 +13,65 @@ export type Entry = { id: string; date: string; areas: Area[]; image?: string; d
 
 export const CHANGELOG: Entry[] = [
   {
+    id: "watch-new-behavior-notice",
+    date: "2026-12-23",
+    areas: ["website", "safety"],
+    doc: {
+      en: {
+        title: "Coming January 2: know when an update does something new",
+        summary: "From January 2, watch emails also tell you when a new release starts doing something it did not do before, and they follow the version in your config.",
+        changes: [
+          "New reasons for an email: the code of a new release has a new address, runs a new program, deletes files for the first time, or was published by an account that could not publish it before.",
+          "Watch from your Check results and DuoM follows the version pinned in your config, not only the one the registry lists.",
+          "Still at most one email a day, each with a link to the lines that changed.",
+          "The privacy policy says what is stored from January 2: the version pinned in your config, next to the server name. Your config file is not stored.",
+        ],
+        steps: [{ text: "After January 2, paste your config into Check and press Watch under the results." }],
+        why: "We compared 80 popular servers with their release of 30 days ago: 20 had a change this email would tell you about. A version number does not.",
+        links: [["/privacy", "Privacy policy"], ["/compare", "Compare two versions"]],
+      },
+      ko: {
+        title: "1월 2일부터: 업데이트가 새로운 일을 하면 알려 드려요",
+        summary: "1월 2일부터 지켜보기 메일이 두 가지를 더 알려 드려요. 새 버전이 전에 없던 일을 시작했을 때, 그리고 내 설정에 적힌 버전에 일이 생겼을 때예요.",
+        changes: [
+          "새 버전의 코드에 새 주소가 생기거나, 새 프로그램을 실행하거나, 처음으로 파일을 지우거나, 전에 없던 계정이 배포하면 메일로 알려 드려요.",
+          "검사 결과에서 지켜보기를 누르면 레지스트리의 버전이 아니라 내 설정에 고정된 버전을 기준으로 지켜봐요.",
+          "메일은 그대로 하루에 한 통까지이고, 달라진 코드 줄을 볼 수 있는 링크가 있어요.",
+          "개인정보 처리방침에 1월 2일부터 저장하는 항목(서버 이름 옆에 설정에 고정된 버전)을 적었어요. 설정 파일은 저장하지 않아요.",
+        ],
+        steps: [{ text: "1월 2일 이후 검사에 설정을 붙여 넣고, 결과 아래의 지켜보기를 누르세요." }],
+        why: "인기 서버 80개를 30일 전 버전과 비교해 보니 20개에 알려 드릴 만한 변화가 있었어요. 버전 번호만 봐서는 알 수 없어요.",
+        links: [["/privacy", "개인정보 처리방침"], ["/compare", "두 버전 비교"]],
+      },
+      ja: {
+        title: "1月2日から：アップデートで新しい動作が増えたらお知らせ",
+        summary: "1月2日から、新しいバージョンがこれまでにない動作を始めたときもウォッチメールでお知らせし、設定に書かれたバージョンを基準にします。",
+        changes: [
+          "新しいバージョンのコードに新しいアドレスがある、新しいプログラムを実行する、初めてファイルを削除する、以前は公開できなかったアカウントが公開した、というときにメールでお知らせします。",
+          "チェック結果からウォッチすると、レジストリのバージョンではなく、設定で固定したバージョンを基準にします。",
+          "メールはこれまでどおり1日1通までで、変わったコードの行を見られるリンクが付きます。",
+          "プライバシーポリシーに、1月2日から保存する項目（サーバー名と、設定で固定したバージョン）を記載しました。設定ファイルは保存しません。",
+        ],
+        steps: [{ text: "1月2日以降、チェックに設定を貼り付けて、結果の下のウォッチを押してください。" }],
+        why: "人気のサーバー80件を30日前のバージョンと比べたところ、20件にお知らせすべき変化がありました。バージョン番号だけでは分かりません。",
+        links: [["/privacy", "プライバシーポリシー"], ["/compare", "2つのバージョンを比較"]],
+      },
+      zh: {
+        title: "1月2日起：更新带来新行为时通知你",
+        summary: "从1月2日起，新版本开始做以前没做过的事时，关注邮件也会通知你，并以你配置中的版本为准。",
+        changes: [
+          "新版本的代码里出现新地址、运行新程序、第一次删除文件，或由以前无权发布的账号发布时，会发邮件通知你。",
+          "在检查结果中点击关注后，以你配置中固定的版本为准，而不只是注册表列出的版本。",
+          "邮件仍然每天最多一封，并附有查看代码变化的链接。",
+          "隐私政策已写明从1月2日起保存的内容：服务器名称旁边，你配置中固定的版本。不保存配置文件。",
+        ],
+        steps: [{ text: "1月2日之后，在检查页面粘贴配置，然后点击结果下方的关注。" }],
+        why: "我们把 80 个热门服务器与 30 天前的版本比较，其中 20 个有值得通知你的变化。只看版本号是看不出来的。",
+        links: [["/privacy", "隐私政策"], ["/compare", "比较两个版本"]],
+      },
+    },
+  },
+  {
     id: "what-the-code-does",
     date: "2026-12-22",
     areas: ["safety", "website", "cli"],
