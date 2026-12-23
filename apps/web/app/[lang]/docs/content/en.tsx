@@ -525,7 +525,7 @@ export const en: DocsContent = {
           </li>
           <li>
             <b className="text-fg">README badge</b>: open the server&apos;s page and click the badge under &quot;README badge&quot; to get the Markdown to paste into
-            your README. No sign-in is needed. The badge names its server and shows its current risk signals, follows them within a day, and links to the
+            your README. No sign-in is needed. The badge shows the server&apos;s current risk signals, follows them within a day, and links to the
             server&apos;s page here.
           </li>
           <li>

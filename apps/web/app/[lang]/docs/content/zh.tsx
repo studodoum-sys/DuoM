@@ -499,7 +499,7 @@ export const zh: DocsContent = {
             账户登录即可在服务器页面上传图标(PNG、JPEG 或 WebP,最大 1 MB)。
           </li>
           <li>
-            <b className="text-fg">README 徽章</b>:在服务器页面的「README 徽章」中点击徽章,即可得到粘贴到 README 的 Markdown 代码,无需登录。徽章显示服务器名称和当前的风险信号,
+            <b className="text-fg">README 徽章</b>:在服务器页面的「README 徽章」中点击徽章,即可得到粘贴到 README 的 Markdown 代码,无需登录。徽章显示该服务器当前的风险信号,
             信号变化后一天内更新,点击会打开 DuoM 上该服务器的页面。
           </li>
           <li>

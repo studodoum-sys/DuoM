@@ -526,7 +526,7 @@ export const ko: DocsContent = {
           </li>
           <li>
             <b className="text-fg">README 배지</b>: 서버 페이지의 &quot;README 배지&quot;에서 배지를 누르면 README에 붙여 넣을 Markdown 코드가 나와요. 로그인은 필요
-            없어요. 배지에는 서버 이름과 현재 위험 신호가 나오고, 신호가 바뀌면 하루 안에 따라 바뀌어요. 누르면 DuoM의 그 서버 페이지로 이동해요.
+            없어요. 배지에는 그 서버의 현재 위험 신호가 나오고, 신호가 바뀌면 하루 안에 따라 바뀌어요. 누르면 DuoM의 그 서버 페이지로 이동해요.
           </li>
           <li>
             <b className="text-fg">스킬</b>은 공개 저장소 목록에서 가져오고 매일 다시 확인해요. 폴더나 저장소에 오픈 라이선스(MIT, Apache-2.0, BSD,
