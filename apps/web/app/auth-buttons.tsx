@@ -96,8 +96,8 @@ export function SignInForm({ github, google, mail, next, kind, turnstile }: { gi
     },
     [],
   );
-  // A reset code, not a plain confirmation: the address may have an account already, and the password typed here is the one that
-  // must open it from now on.
+  // A reset code, not a plain confirmation: a stranger may sign up with this address before the code is typed, and the password typed
+  // with the code is the one that must count. An address with an account gets no code at all (lib/auth.ts).
   const sendCode = () => authClient.emailOtp.sendVerificationOtp({ email: addr, type: "forget-password" });
   async function askCode(text: string) {
     setBusy(true);
@@ -200,6 +200,23 @@ export function SignInForm({ github, google, mail, next, kind, turnstile }: { gi
     </p>
   );
 
+  // On sign-up, for people who have an account already.
+  const known = (
+    <>
+      <Link href={`/sign-in${q}`} className="text-fg underline">
+        {s.signIn}
+      </Link>
+      {mail && (
+        <>
+          {" · "}
+          <Link href="/forgot-password" className="text-fg underline">
+            {s.forgot}
+          </Link>
+        </>
+      )}
+    </>
+  );
+
   if (step === "code")
     return (
       <div key="code" className="step-in space-y-6">
@@ -229,6 +246,11 @@ export function SignInForm({ github, google, mail, next, kind, turnstile }: { gi
             {s.otherEmail}
           </button>
         </p>
+        {up && (
+          <p className="text-pretty text-[13px] leading-relaxed text-muted">
+            {s.knownNote} {known}
+          </p>
+        )}
       </div>
     );
 
@@ -364,9 +386,13 @@ export function SignInForm({ github, google, mail, next, kind, turnstile }: { gi
       )}
       <p className="text-[14px] text-muted">
         {up ? s.haveAccount : s.newHere}{" "}
-        <Link href={`${up ? "/sign-in" : "/sign-up"}${q}`} className="text-fg underline">
-          {up ? s.signIn : s.signUpLink}
-        </Link>
+        {up ? (
+          known
+        ) : (
+          <Link href={`/sign-up${q}`} className="text-fg underline">
+            {s.signUpLink}
+          </Link>
+        )}
       </p>
     </div>
   );

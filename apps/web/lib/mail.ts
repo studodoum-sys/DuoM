@@ -1,6 +1,6 @@
 import nodemailer, { type Transporter } from "nodemailer";
-import { getDict } from "./i18n";
 import { localePath, pickLocale, type Locale } from "./i18n/config";
+import type { Dict } from "./i18n/en";
 import { CONTACT_EMAIL, SITE } from "./site";
 
 // Account emails (sign-up code, password reset code). Two ways, the first one set wins:
@@ -34,9 +34,9 @@ export async function sendMail(to: string, subject: string, text: string, html?:
 }
 
 // The reader's language, as the site picks it (lang cookie, then Accept-Language): auth endpoints get no route params.
-export function mailT(request?: Request) {
+export function mailLang(request?: Request) {
   const cookie = request?.headers.get("cookie")?.match(/(?:^|;\s*)lang=([^;]+)/)?.[1];
-  return getDict(pickLocale(cookie, request?.headers.get("accept-language") ?? null));
+  return pickLocale(cookie, request?.headers.get("accept-language") ?? null);
 }
 
 const font = "-apple-system,BlinkMacSystemFont,'Segoe UI','Apple SD Gothic Neo','Malgun Gothic',sans-serif";
@@ -76,6 +76,25 @@ export function codeMailHtml(p: { title: string; lead: string; code: string; exp
       `<p style="margin:8px 0 24px;font-family:${mono};font-size:28px;line-height:1;font-weight:700;letter-spacing:4px">${p.code}</p>` +
       para(`${p.expires} ${p.ignore}`, "margin:0"),
   });
+}
+
+// Signing up with an address that has an account: its owner is told, and nothing in this mail can change the account.
+export function knownMail(d: Dict, lang: Locale) {
+  const t = d.mail, signIn = SITE + localePath("/sign-in", lang), forgot = SITE + localePath("/forgot-password", lang);
+  return {
+    subject: t.knownTitle,
+    text: `${t.knownLead}\n\n${t.knownWays}\n\n${d.signIn.signIn}: ${signIn}\n${d.signIn.forgot}: ${forgot}\n\n${t.ignore}`,
+    html: frame({
+      title: t.knownTitle,
+      preheader: t.knownLead,
+      footer: contactLine(d.footer.contact),
+      body:
+        para(t.knownLead) +
+        para(t.knownWays) +
+        para(`${button(signIn, d.signIn.signIn)} &nbsp; <a href="${forgot}" style="color:#000000;text-decoration:underline">${d.signIn.forgot}</a>`, "margin:24px 0") +
+        para(t.ignore, "margin:0"),
+    }),
+  };
 }
 
 export type WatchChange = { name: string; title: string; pkg: string; advisories: string[]; high: boolean; major: number | null; installed: string };

@@ -9,7 +9,8 @@ import { accountsDbNow, getAccountsDb, getDb } from "@/db/client";
 import * as schema from "@/db/schema";
 import { emailProblem } from "./email-check.ts";
 import { fmt } from "./i18n/config";
-import { codeMailHtml, mailConfigured, mailT, sendMail } from "./mail";
+import { getDict } from "./i18n";
+import { codeMailHtml, knownMail, mailConfigured, mailLang, sendMail } from "./mail";
 import { makerPrefix } from "./maker";
 import { dropUnfinished } from "./unfinished.ts";
 
@@ -134,11 +135,17 @@ function create() {
               overrideDefaultEmailVerification: true,
               disableSignUp: true, // codes never create accounts; sign-up goes through the form (password + terms)
               async sendVerificationOTP({ email, otp, type }, ctx) {
-                const d = mailT(ctx?.request);
+                const lang = mailLang(ctx?.request);
+                const d = getDict(lang);
                 const t = d.mail;
-                // The sign-up form's code is a reset code too (app/auth-buttons.tsx). It reads as one only when the address already has an account.
-                const signUp = ctx?.path === "/email-otp/send-verification-otp" && !(await ctx.context.internalAdapter.findUserByEmail(email))?.user.emailVerified;
-                const reset = type === "forget-password" && !signUp;
+                // Only "Forgot password?" may change the password of an account in use. When the sign-up form asks for a code for one, its
+                // owner gets a mail that says so, without the code. For a new address the form's code is a reset code too (app/auth-buttons.tsx).
+                const form = ctx?.path === "/email-otp/send-verification-otp";
+                if (form && (await ctx.context.internalAdapter.findUserByEmail(email))?.user.emailVerified) {
+                  const m = knownMail(d, lang);
+                  return sendMail(email, m.subject, m.text, m.html);
+                }
+                const reset = type === "forget-password" && !form;
                 // The code is in the subject, as Vercel does, so it shows in the inbox and notification without opening the mail.
                 await sendMail(
                   email,
