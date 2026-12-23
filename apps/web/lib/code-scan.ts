@@ -181,6 +181,12 @@ export async function osvLevels(vulns: (string[] | null)[]): Promise<(Level | nu
   return vulns.map((v) => (v?.length ? vulnLevel(v.map((id) => got.get(id))) : null));
 }
 
+// The other ids of each advisory; none for one OSV did not answer about.
+export async function osvAliases(ids: string[]) {
+  const got = await osvAdvisories(ids);
+  return new Map(ids.map((id) => [id, ADVISORY.safeParse(got.get(id)).data?.aliases ?? []]));
+}
+
 // Each advisory's full record, 10 at a time; null where OSV did not answer.
 async function osvAdvisories(ids: string[]) {
   const got = new Map<string, unknown>();

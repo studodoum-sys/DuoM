@@ -13,6 +13,7 @@ export const parts = (key: string) => {
 
 // signals: the item's code signals; installed: the version the registry installs; newest: the newest npm/PyPI release,
 // null when the lookup failed (then the major from the previous key stands, so a failed lookup neither fires nor clears it).
+// shortcut: a signal names at most 5 advisories ("+4" for the rest), so a new one past the fifth is not noticed; ask OSV here once more than a few servers have that many.
 export function watchKey(signals: { ruleId: string; evidence: string }[] | null, installed: string | null, newest: string | null, previous?: string): string {
   const adv = (signals ?? [])
     .filter((s) => s.ruleId === "code.known-vuln")
@@ -27,6 +28,17 @@ export function watchKey(signals: { ruleId: string; evidence: string }[] | null,
 export function changes(oldKey: string, newKey: string): { advisories: string[]; major: number | null } {
   const [o, n] = [parts(oldKey), parts(newKey)];
   return { advisories: n.adv.filter((id) => !o.adv.includes(id)), major: n.major > o.major ? n.major : null };
+}
+
+// One vulnerability can have several ids (GHSA and PYSEC), published days apart: only the first one is news.
+export function distinct(ids: string[], known: string[], aliases: Map<string, string[]>): string[] {
+  const seen = new Set(known.flatMap((id) => [id, ...(aliases.get(id) ?? [])]));
+  return ids.filter((id) => {
+    const all = [id, ...(aliases.get(id) ?? [])];
+    const isNew = !all.some((x) => seen.has(x));
+    all.forEach((x) => seen.add(x));
+    return isNew;
+  });
 }
 
 type Pkg = { registryType?: string; identifier?: string; version?: string };

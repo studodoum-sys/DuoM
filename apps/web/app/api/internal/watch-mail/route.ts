@@ -3,6 +3,7 @@ import { getAccountsDb } from "@/db/client";
 import { user, watches } from "@/db/schema";
 import { watchEnabled } from "@/app/watch-actions";
 import { getItems } from "@/lib/catalog";
+import { osvAliases } from "@/lib/code-scan";
 import { reportError } from "@/lib/error-mail";
 import { dateLong } from "@/lib/format";
 import { getDict } from "@/lib/i18n";
@@ -11,7 +12,7 @@ import { authorized } from "@/lib/internal-auth";
 import { newerRelease } from "@/lib/latest";
 import { mailConfigured, sendMail, watchMailHtml, type WatchChange } from "@/lib/mail";
 import { SITE } from "@/lib/site";
-import { changes, installedPackage, watchKey } from "@/lib/watch";
+import { changes, distinct, installedPackage, parts, watchKey } from "@/lib/watch";
 import { stopToken } from "@/lib/watch-link";
 
 export const maxDuration = 300;
@@ -46,9 +47,13 @@ export async function POST(req: Request) {
       if (!it || !pkg) continue; // hidden, delisted or no package any more: nothing to say
       const key = watchKey(it.codeSignals, pkg.version, await newerRelease(pkg.type, pkg.id, pkg.version), r.sentKey);
       const c = changes(r.sentKey, key);
+      if (c.advisories.length) {
+        const known = parts(r.sentKey).adv;
+        c.advisories = distinct(c.advisories, known, await osvAliases([...c.advisories, ...known]));
+      }
       if (!c.advisories.length && c.major === null) continue;
-      const high = (it.codeSignals ?? []).some((s) => s.ruleId === "code.known-vuln" && s.severity === "high");
-      changed.push({ name: it.name, title: it.title ?? it.name, pkg: `${pkg.id} ${pkg.version}`, installed: pkg.version, high, key, ...c });
+      const s = (it.codeSignals ?? []).find((s) => s.ruleId === "code.known-vuln")?.severity;
+      changed.push({ name: it.name, title: it.title ?? it.name, pkg: `${pkg.id} ${pkg.version}`, installed: pkg.version, level: s === "medium" || s === "low" ? s : "high", key, ...c });
     }
     if (!changed.length) continue;
     if (mailedToday + sent >= CAP) {
@@ -59,9 +64,9 @@ export async function POST(req: Request) {
     const w = getDict(lang).watch;
     const title = changed.length === 1 ? w.mail.subjectOne : w.mail.subject.replace("{n}", String(changed.length));
     const stopUrl = `${SITE}${localePath("/watch/stop", lang)}?t=${encodeURIComponent(stopToken(userId))}`;
-    const text = [title, "", ...changed.map((c) => `${c.title} (${c.pkg}): ${[c.advisories.join(", "), c.major !== null ? `major ${c.major}` : ""].filter(Boolean).join("; ")}\n${SITE}${localePath(`/servers/${c.name}`, lang)}`), "", `${w.mail.stop}: ${stopUrl}`].join("\n");
+    const text = [title, "", ...changed.map((c) => `${c.title} (${c.pkg})\n${[c.advisories.length ? w.mail.advisory.replace("{ids}", c.advisories.join(", ")) : "", c.major !== null ? w.mail.major.replace("{major}", String(c.major)).replace("{installed}", c.installed) : ""].filter(Boolean).join("\n")}\n${SITE}${localePath(`/servers/${c.name}`, lang)}`), "", `${w.mail.stop}: ${stopUrl}`].join("\n");
     try {
-      await sendMail(rs[0].email, title, text, watchMailHtml({ title, t: w.mail, date: dateLong(new Date(), lang), lang, changes: changed, stopUrl }));
+      await sendMail(rs[0].email, title, text, watchMailHtml({ title, t: w.mail, levels: getDict(lang).signals.severity, date: dateLong(new Date(), lang), lang, changes: changed, stopUrl }));
     } catch (e) {
       await reportError(e, { routePath: "/api/internal/watch-mail", routeType: "route" });
       continue; // not marked: tomorrow's run tries again

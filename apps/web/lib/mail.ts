@@ -57,7 +57,7 @@ function frame(p: { title: string; preheader: string; body: string; footer: stri
 <body style="margin:0;padding:0;background:#ffffff;-webkit-text-size-adjust:100%">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">${p.preheader}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff"><tr><td align="center" style="padding:40px 20px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:465px;font-family:${font};color:#000000;font-size:14px;line-height:24px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:465px;font-family:${font};color:#000000;font-size:14px;line-height:24px;word-break:keep-all;overflow-wrap:anywhere">
 <tr><td style="font-size:20px;line-height:28px;font-weight:600;padding:0 0 20px">${p.title}</td></tr>
 <tr><td>${p.body}</td></tr>
 <tr><td><hr style="${LINE}"><p style="margin:0;font-size:12px;line-height:20px;color:#666666">${p.footer}</p></td></tr>
@@ -97,19 +97,19 @@ export function knownMail(d: Dict, lang: Locale) {
   };
 }
 
-export type WatchChange = { name: string; title: string; pkg: string; advisories: string[]; high: boolean; major: number | null; installed: string };
-type WatchMailText = { lead: string; high: string; warn: string; advisory: string; major: string; view: string; promise: string; manage: string; stop: string; contact: string };
+export type WatchChange = { name: string; title: string; pkg: string; advisories: string[]; level: "high" | "medium" | "low"; major: number | null; installed: string };
+type WatchMailText = { lead: string; advisory: string; major: string; view: string; promise: string; manage: string; stop: string; contact: string };
 
 // The daily watch email: one block per changed server between hairlines, the risk word in color, a button to its page.
-export function watchMailHtml(p: { title: string; t: WatchMailText; date: string; lang: Locale; changes: WatchChange[]; stopUrl: string }) {
+export function watchMailHtml(p: { title: string; t: WatchMailText; levels: Record<WatchChange["level"], string>; date: string; lang: Locale; changes: WatchChange[]; stopUrl: string }) {
   const { t } = p;
-  const word = (high: boolean) => `<span style="color:${high ? "#dc2626" : "#b45309"};font-weight:600">${high ? t.high : t.warn}</span> `;
-  const ids = (a: string[]) => a.map((id) => `<a href="https://github.com/advisories/${encodeURIComponent(id)}" style="color:#000000">${esc(id)}</a>`).join(", ");
+  const word = (l: WatchChange["level"]) => `<span style="color:${{ high: "#dc2626", medium: "#b45309", low: "#2563eb" }[l]};font-weight:600;text-transform:capitalize">${p.levels[l]}</span> `;
+  const ids = (a: string[]) => a.map((id) => `<a href="https://osv.dev/vulnerability/${encodeURIComponent(id)}" style="color:#000000">${esc(id)}</a>`).join(", ");
   const blocks = p.changes
     .map((c) => {
       const lines = [
-        c.advisories.length ? word(c.high) + t.advisory.replace("{ids}", ids(c.advisories)) : "",
-        c.major !== null ? word(false) + esc(t.major.replace("{major}", String(c.major)).replace("{installed}", c.installed)) : "",
+        c.advisories.length ? word(c.level) + t.advisory.replace("{ids}", ids(c.advisories)) : "",
+        c.major !== null ? word("medium") + esc(t.major.replace("{major}", String(c.major)).replace("{installed}", c.installed)) : "",
       ].filter(Boolean);
       const page = SITE + localePath(`/servers/${c.name}`, p.lang);
       return (

@@ -105,8 +105,6 @@ export const en = {
       subject: "{n} watched servers changed",
       subjectOne: "A server you watch changed",
       lead: "We checked your watched servers on {date}. See whether your setup needs a change.",
-      high: "High",
-      warn: "Warning",
       advisory: "New security advisory {ids} was published for this version.",
       major: "Version {major} is out, but the registry still installs {installed}. If you pinned a version in your config, update it yourself.",
       view: "Open server page",

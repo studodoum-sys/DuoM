@@ -59,21 +59,26 @@ export function WatchFromUrl() {
   return n === null ? null : <p className="mb-6 text-[14px] leading-6">{fmt(t.watch.started, { n })}</p>;
 }
 
-// On a server page.
+// On a server page. Not signed in: sign in, and come back to ?watch=1, which watches it (pressing twice would be missed).
 export function WatchToggle({ name, watching, signedIn }: { name: string; watching: boolean; signedIn: boolean }) {
   const { t, lang } = useI18n();
   const router = useRouter();
   const [on, setOn] = useState(watching);
   const [busy, start] = useTransition();
+  useEffect(() => {
+    if (new URLSearchParams(location.search).get("watch") !== "1") return;
+    history.replaceState(null, "", location.pathname);
+    if (signedIn) void watchServers([name], lang).then((r) => "error" in r || setOn(true));
+  }, [signedIn, name, lang]);
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pt-1 text-[14px] text-muted">
-      <p>{t.watch.hint}</p>
+      <p className="text-pretty">{t.watch.hint}</p>
     <button
       disabled={busy}
       aria-pressed={on}
       onClick={() =>
         start(async () => {
-          if (!signedIn) return router.push(signIn(`/servers/${name}`));
+          if (!signedIn) return router.push(signIn(`/servers/${name}?watch=1`));
           if (on) await unwatch(name);
           else if ("error" in (await watchServers([name], lang))) return;
           setOn(!on);

@@ -105,8 +105,6 @@ export const ko: Dict = {
       subject: "지켜보는 서버 {n}개에 변화가 있어요",
       subjectOne: "지켜보는 서버에 변화가 있어요",
       lead: "{date} 확인 결과예요. 설정을 바꿔야 하는지 아래에서 확인해 보세요.",
-      high: "높음",
-      warn: "주의",
       advisory: "이 버전에 새 보안 권고 {ids}가 공개됐어요.",
       major: "{major} 버전이 나왔는데 레지스트리는 아직 {installed} 버전을 설치해요. 설정에 버전을 고정했다면 직접 올려야 해요.",
       view: "서버 페이지 보기",

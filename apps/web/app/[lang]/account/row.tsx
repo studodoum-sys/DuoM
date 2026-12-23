@@ -6,7 +6,7 @@ export function Row({ label, hint, action, below, children }: { label: string; h
     <li className="py-5">
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-1.5 sm:grid-cols-[170px_minmax(0,1fr)_auto]">
         <p className="col-span-2 self-start text-[14px] leading-6 text-muted sm:col-span-1 sm:text-[15px]">{label}</p>
-        <div className="min-w-0 text-[16px] leading-6">
+        <div className={`min-w-0 text-[16px] leading-6 ${action ? "" : "col-span-2"}`}>
           {children}
           {hint && <p className={`text-pretty text-[14px] text-muted ${children ? "mt-0.5" : ""}`}>{hint}</p>}
         </div>
