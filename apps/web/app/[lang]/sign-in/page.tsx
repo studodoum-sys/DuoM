@@ -7,6 +7,7 @@ import { mailConfigured } from "@/lib/mail";
 import { rich } from "@/lib/i18n/rich";
 import { getT } from "@/lib/i18n/server";
 import { SignInForm } from "@/app/auth-buttons";
+import { AuthFrame } from "@/app/auth-frame";
 
 export async function generateMetadata() {
   // A form, not content: item pages link here with ?next= / ?item=, so each would show up as a duplicate.
@@ -17,21 +18,15 @@ export default function SignInPage({ searchParams }: PageProps<"/[lang]/sign-in"
   return <AuthPage kind="in" searchParams={searchParams} />;
 }
 
-// The sign-in and sign-up pages: one narrow column, the mark and name on top, the form, then the terms line.
+// The sign-in and sign-up pages: the form, then the terms line.
 export async function AuthPage({ kind, searchParams }: { kind: "in" | "up"; searchParams: PageProps<"/[lang]/sign-in">["searchParams"] }) {
   const t = await getT();
   return (
-    <div className="mx-auto max-w-[380px] space-y-8 pb-16 pt-6 sm:pt-12">
-      <div className="flex justify-center">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/duom-logo-white.png" alt="DuoM" width={1016} height={264} className="logo-dark h-11 w-auto sm:h-12" />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/duom-logo-black.png" alt="DuoM" width={1016} height={264} className="logo-light hidden h-11 w-auto sm:h-12" />
-      </div>
+    <AuthFrame>
       <Suspense fallback={<div className="h-96" />}>
         <Form kind={kind} searchParams={searchParams} />
       </Suspense>
-      <p className="text-center text-[12px] leading-relaxed text-muted">
+      <p className="text-[12px] leading-relaxed text-muted">
         {rich(t.signIn.agree, {
           terms: (
             <Link href="/terms" className="underline">
@@ -45,7 +40,7 @@ export async function AuthPage({ kind, searchParams }: { kind: "in" | "up"; sear
           ),
         })}
       </p>
-    </div>
+    </AuthFrame>
   );
 }
 

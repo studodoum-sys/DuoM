@@ -10,6 +10,7 @@ import { getLang, getT } from "@/lib/i18n/server";
 import { mailConfigured } from "@/lib/mail";
 import { SignInLink, VerifyEmail } from "@/app/auth-buttons";
 import { revokeKeyAction } from "./actions";
+import { Split } from "@/app/split";
 import { KeysWorkspace, RevokeButton } from "./create-form";
 
 export async function generateMetadata() {
@@ -20,15 +21,18 @@ export async function generateMetadata() {
 export default async function KeysPage() {
   const t = await getT();
   return (
-    <div className="space-y-8 pt-4">
-      <header className="max-w-2xl space-y-3">
-        <h1 className="text-2xl font-semibold">{t.keys.h1}</h1>
-        <p className="text-muted">{t.keys.intro}</p>
-      </header>
-      <Suspense fallback={<div className="h-64 rounded-card border border-line" />}>
+    <Split
+      side={
+        <div className="space-y-4">
+          <h1 className="page-title">{t.keys.h1}</h1>
+          <p className="text-pretty text-[15px] leading-relaxed text-muted">{t.keys.intro}</p>
+        </div>
+      }
+    >
+      <Suspense fallback={<div className="h-64" />}>
         <Keys />
       </Suspense>
-    </div>
+    </Split>
   );
 }
 
@@ -36,8 +40,8 @@ async function Keys() {
   const [session, t, lang] = await Promise.all([getSession(), getT(), getLang()]);
   if (!session)
     return (
-      <div className="rounded-card border border-line p-6">
-        <p className="mb-4 text-muted">{t.keys.signInPrompt}</p>
+      <div className="space-y-5 lg:pt-2">
+        <p className="text-[18px] font-medium">{t.keys.signInPrompt}</p>
         <SignInLink next="/account/keys" label={t.nav.signIn} className="press btn btn-main" />
       </div>
     );
@@ -51,38 +55,32 @@ async function Keys() {
   const list = (
     <section className="space-y-3">
       {keys.length === 0 ? (
-        <p className="rounded-card border border-dashed border-line p-8 text-center text-muted">{t.keys.none}</p>
+        <p className="py-6 text-[14px] text-muted">{t.keys.none}</p>
       ) : (
-        <div className="overflow-x-auto rounded-card border border-line">
-          <table className="w-full min-w-[760px] text-left text-[14px]" suppressHydrationWarning>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[720px] text-left text-[14px]" suppressHydrationWarning>
             <thead className="border-b border-line text-[13px] text-muted">
               <tr>
                 {[t.keys.name, t.keys.status, t.keys.secretKey, t.keys.created, t.keys.expires, t.keys.lastUsed].map((h) => (
-                  <th key={h} scope="col" className="px-4 py-3 font-normal">
+                  <th key={h} scope="col" className="py-3 pr-4 font-normal">
                     {h}
                   </th>
                 ))}
-                <th scope="col" className="w-12 px-2 py-3">
+                <th scope="col" className="w-10 py-3">
                   <span className="sr-only">{t.keys.revoke}</span>
                 </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
               {keys.map((k) => (
-                <tr key={k.id} className="hover:bg-surface/60">
-                  <td className="px-4 py-3 font-medium">{k.name}</td>
-                  <td className="px-4 py-3">
-                    {k.expired ? (
-                      <span className="rounded-md bg-sev-medium/15 px-2 py-0.5 text-[12px] font-medium text-sev-medium">{t.keys.expired}</span>
-                    ) : (
-                      <span className="rounded-md bg-surface px-2 py-0.5 text-[12px] font-medium text-fg">{t.keys.active}</span>
-                    )}
-                  </td>
-                  <td className="px-4 py-3 font-mono text-[13px] text-muted">{k.prefix}…</td>
-                  <td className="px-4 py-3">{day(k.createdAt)}</td>
-                  <td className="px-4 py-3">{k.expiresAt ? day(k.expiresAt) : t.keys.noExpiry}</td>
-                  <td className="px-4 py-3">{k.lastUsedAt ? ago(k.lastUsedAt, lang) : t.common.never}</td>
-                  <td className="px-2 py-3">
+                <tr key={k.id} className={k.expired ? "text-muted" : ""}>
+                  <td className="py-3 pr-4 font-medium">{k.name}</td>
+                  <td className="py-3 pr-4">{k.expired ? t.keys.expired : t.keys.active}</td>
+                  <td className="py-3 pr-4 font-mono text-[13px] text-muted">{k.prefix}…</td>
+                  <td className="py-3 pr-4">{day(k.createdAt)}</td>
+                  <td className="py-3 pr-4">{k.expiresAt ? day(k.expiresAt) : t.keys.noExpiry}</td>
+                  <td className="py-3 pr-4">{k.lastUsedAt ? ago(k.lastUsedAt, lang) : t.common.never}</td>
+                  <td className="py-3">
                     <form action={revokeKeyAction}>
                       <input type="hidden" name="id" value={k.id} />
                       <RevokeButton name={k.name} />

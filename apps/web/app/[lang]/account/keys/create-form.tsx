@@ -31,7 +31,7 @@ export function KeysWorkspace({ site, list, canCreate }: { site: string; list: R
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-[18px] font-semibold">{t.keys.yourKeys}</h2>
+        <h2 className="text-[20px] font-semibold tracking-[-0.02em]">{t.keys.yourKeys}</h2>
         <button
           disabled={!canCreate}
           onClick={() => dialog.current?.showModal()}
@@ -64,7 +64,7 @@ export function KeysWorkspace({ site, list, canCreate }: { site: string; list: R
                 {EXPIRY.map(([v, label]) => (
                   <label key={v} className="cursor-pointer">
                     <input type="radio" name="expires" value={v} defaultChecked={v === "90"} className="peer sr-only" />
-                    <span className="press block rounded-btn border border-line px-4 py-1.5 text-[13px] text-muted peer-checked:border-fg peer-checked:text-fg peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-accent">
+                    <span className="press chip peer-checked:bg-fg peer-checked:text-bg peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-accent">
                       {label}
                     </span>
                   </label>
@@ -99,7 +99,7 @@ function NewKey({ keyText, onDone }: { keyText: string; onDone: () => void }) {
   return (
     <div className="fade-in space-y-4 p-6">
       <h2 className="text-[16px] font-semibold">{t.keys.newKey}</h2>
-      <div className="flex items-center gap-2 rounded-lg border border-line bg-bg py-1.5 pl-3 pr-1.5">
+      <div className="flex items-center gap-2 rounded-field bg-surface py-1.5 pl-3 pr-1.5">
         <code ref={keyRef} className="min-w-0 flex-1 break-all font-mono text-[14px]">
           {keyText}
         </code>
@@ -122,7 +122,7 @@ function UsePanel({ site, keyText }: { site: string; keyText: string }) {
   const [tab, setTab] = useState(snippets[0].id);
   const s = snippets.find((x) => x.id === tab)!;
   return (
-    <aside className="min-w-0 space-y-3 rounded-card border border-line bg-surface p-5">
+    <aside className="min-w-0 space-y-3">
       <h2 className="text-[16px] font-semibold">{t.keys.useIt}</h2>
       <p className="text-[13px] text-muted">{t.keys.filledIn}</p>
       <div role="tablist" aria-label={t.keys.whereAria} className="flex flex-wrap gap-1.5">

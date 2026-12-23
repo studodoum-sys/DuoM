@@ -1,7 +1,7 @@
 import { useId } from "react";
 
 export const inputCls =
-  "w-full rounded-xl border border-line bg-bg px-4 py-2.5 text-[15px] text-fg placeholder:text-muted/70 focus:border-fg/60 focus:outline-none aria-[invalid=true]:border-sev-high";
+  "w-full rounded-field border border-line bg-bg px-4 py-2.5 text-[15px] text-fg placeholder:text-muted focus:border-fg/60 focus:outline-none aria-[invalid=true]:border-sev-high";
 
 // A visible label above the control, "(required)" / "(optional)" after it, a hint, and the error under the field.
 // The child gets id / aria-invalid / aria-describedby from a render prop, so any input, textarea or select fits.

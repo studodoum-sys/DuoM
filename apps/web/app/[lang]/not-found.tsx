@@ -12,7 +12,7 @@ export default async function NotFound() {
   return (
     <div className="mx-auto max-w-[560px] py-20 sm:py-28">
       <title>{`${t.missing.title} · DuoM`}</title>
-      <h1 className="text-balance text-[28px] font-semibold tracking-[-0.02em] sm:text-[34px]">{t.missing.title}</h1>
+      <h1 className="page-title">{t.missing.title}</h1>
       <p className="mt-3 text-pretty text-[16px] leading-relaxed text-muted">{t.missing.body}</p>
       <form action={localePath("/", lang)} role="search" className="mt-8 flex h-14 items-center gap-3 rounded-card border border-line bg-bg pl-5 pr-1.5 transition-colors focus-within:border-fg/50">
         <Icon name="search" size={20} className="shrink-0 text-muted" />

@@ -18,7 +18,7 @@ export function RequestForm({ kind, item, email, placeholder, done }: { kind: "w
 
   if (state.ok)
     return (
-      <div role="status" className="space-y-2 rounded-card border border-line bg-surface px-5 py-4">
+      <div role="status" className="space-y-2 rounded-card bg-surface px-5 py-4">
         <p className="text-[15px] font-semibold">{state.updated ? r.updated : done}</p>
         {state.ticket && <p className="text-muted">{rich(fmt(r.ticket, { id: state.ticket }), state.ticket)}</p>}
         {kind === "report" && <p className="text-muted">{r.responseTime}</p>}
@@ -42,7 +42,7 @@ export function RequestForm({ kind, item, email, placeholder, done }: { kind: "w
             </legend>
             <div className="grid gap-1.5 sm:grid-cols-2">
               {REPORT_REASONS.map((id) => (
-                <label key={id} className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-line px-3 py-2 text-[14px] has-[:checked]:border-fg/60 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent">
+                <label key={id} className="flex cursor-pointer items-center gap-2.5 rounded-field bg-surface px-3 py-2.5 text-[14px] hover:bg-line has-[:checked]:bg-line has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent">
                   <input type="radio" name="reason" value={id} defaultChecked={v?.reason === id} className="peer sr-only" />
                   <span aria-hidden className="grid h-4 w-4 place-items-center rounded-full border border-muted peer-checked:border-accent peer-checked:[&>span]:block">
                     <span className="hidden h-2 w-2 rounded-full bg-accent" />

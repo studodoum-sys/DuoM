@@ -29,9 +29,9 @@ export async function generateMetadata({ searchParams }: { searchParams: Search 
 export default async function ComparePage({ searchParams }: { searchParams: Search }) {
   const { compare: c, common } = await getT();
   return (
-    <div className="mx-auto max-w-[860px] pb-10 pt-6 sm:pt-10">
-      <h1 className="text-balance text-[32px] font-extrabold leading-[1.1] tracking-[-0.03em] sm:text-[44px]">{c.h1}</h1>
-      <p className="mt-4 text-pretty text-[17px] leading-relaxed text-muted">{c.lead}</p>
+    <div className="max-w-[1000px] pb-10 pt-2 sm:pt-6">
+      <h1 className="page-title">{c.h1}</h1>
+      <p className="mt-3 max-w-2xl text-pretty text-[15px] leading-relaxed text-muted">{c.lead}</p>
       <Suspense fallback={<p className="mt-8 min-h-[60vh] text-muted">{common.loading}</p>}>
         <Desk searchParams={searchParams} />
       </Suspense>
@@ -68,7 +68,7 @@ async function Desk({ searchParams }: { searchParams: Search }) {
   return (
     <>
       <Form action="/compare" className="mt-8 space-y-4">
-        <div className={`grid gap-4 ${picked?.from ? "sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_auto]" : "sm:grid-cols-[minmax(0,1fr)_auto]"} sm:items-end`}>
+        <div className={`grid gap-4 ${picked?.from ? "sm:grid-cols-[minmax(0,3fr)_minmax(0,1fr)_minmax(0,1fr)_auto]" : "sm:grid-cols-[minmax(0,1fr)_auto]"} sm:items-end`}>
           <div className="min-w-0 space-y-1.5">
             <label htmlFor="package" className={label}>{c.package}</label>
             <input key={text} id="package" name="package" required defaultValue={text} placeholder={c.placeholder} autoComplete="off" autoCapitalize="none" spellCheck={false} aria-invalid={!!wrong && !picked} aria-describedby={wrong ? "wrong" : undefined} className={`${field} font-mono placeholder:font-sans placeholder:text-muted`} />

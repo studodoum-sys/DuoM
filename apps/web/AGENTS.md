@@ -24,4 +24,6 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - Buttons use the `btn` classes in globals.css (`btn-main`, `btn-soft`, `btn-quiet`, `btn-danger`; `btn-sm`, `btn-lg`), filters and tabs use `chip`, text fields `rounded-field`: no hand-made button styles. `--radius-btn` sets the shape of all of them.
 - Buttons: filled (`bg-accent`) for the one main action, the surface tone (`bg-surface`, no outline) for secondary ones, plain text for the rest. Danger uses the red tint, never an outline. Outlined pills only for menus that open (language).
 - States (connected, you, author, maker) are quiet text, never a bordered chip: something that cannot be clicked must not look clickable.
+- Page titles use `page-title` (one size and weight). A page starts at the left edge of the page column: a list or a form that needs explaining uses `Split` (app/split.tsx), what the page is on the left, the content on the right. Only one-action pages (submit, not found) are centered. Sign-in, sign-up and forgotten password use `AuthFrame` (app/auth-frame.tsx).
+- Don't put a section's content into big filled boxes either (owner, 2026-12-23): text and pictures stand on the page itself, like the four kinds on the home page.
 - Color only for risk signals and the red count on the bell; ratings are white and grey.

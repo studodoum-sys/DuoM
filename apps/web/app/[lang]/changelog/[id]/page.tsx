@@ -5,6 +5,7 @@ import { langAlternates } from "@/lib/i18n/config";
 import { CHANGELOG } from "@/lib/changelog";
 import { Code } from "@/app/code";
 import { Icon } from "@/app/material-icon";
+import { Split } from "@/app/split";
 
 export function generateStaticParams() {
   return CHANGELOG.map((e) => ({ id: e.id }));
@@ -42,15 +43,14 @@ export default async function ChangelogEntry({ params }: PageProps<"/[lang]/chan
   const h2 = "text-[20px] font-semibold tracking-[-0.01em]";
 
   return (
-    <article className="mx-auto max-w-[760px] pb-20 pt-6 sm:pt-10">
-      <Link href="/changelog" className="inline-flex items-center gap-1 rounded-full py-1 pr-2 text-[13px] text-muted transition-colors hover:text-fg">
-        <Icon name="arrowBack" size={16} />
-        {c.back}
-      </Link>
-
-      <header className="mt-8">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-[13px] text-muted">
-          <time dateTime={e.date} className="tabular-nums">
+    <Split
+      side={
+        <div className="space-y-4 text-[13px] text-muted">
+          <Link href="/changelog" className="inline-flex items-center gap-1 py-1 pr-2 hover:text-fg">
+            <Icon name="arrowBack" size={16} />
+            {c.back}
+          </Link>
+          <time dateTime={e.date} className="block tabular-nums">
             {date}
           </time>
           <ul className="flex flex-wrap gap-1.5">
@@ -63,8 +63,12 @@ export default async function ChangelogEntry({ params }: PageProps<"/[lang]/chan
             ))}
           </ul>
         </div>
-        <h1 className="mt-4 text-balance text-[32px] font-extrabold leading-[1.1] tracking-[-0.03em] sm:text-[44px]">{d.title}</h1>
-        <p className="mt-4 text-pretty text-[17px] leading-relaxed text-muted sm:text-[18px]">{d.summary}</p>
+      }
+    >
+      <article className="max-w-[760px]">
+      <header>
+        <h1 className="page-title">{d.title}</h1>
+        <p className="mt-3 text-pretty text-[17px] leading-relaxed text-muted">{d.summary}</p>
       </header>
 
       {e.image && (
@@ -149,6 +153,7 @@ export default async function ChangelogEntry({ params }: PageProps<"/[lang]/chan
           </Link>
         )}
       </nav>
-    </article>
+      </article>
+    </Split>
   );
 }

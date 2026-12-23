@@ -2,6 +2,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { ServerIcon } from "@/app/server-card";
+import { Split } from "@/app/split";
 import { isBot } from "@/lib/bot";
 import { CHECKED_MAX, checkedServers, itemPath } from "@/lib/catalog";
 import { num } from "@/lib/format";
@@ -18,24 +19,29 @@ export default async function CheckedPage() {
   const t = await getT();
   const c = t.checked;
   return (
-    <div className="mx-auto max-w-[860px] pb-10 pt-6 sm:pt-10">
-      <h1 className="text-balance text-[32px] font-extrabold leading-[1.1] tracking-[-0.03em] sm:text-[44px]">{c.h1}</h1>
-      <p className="mt-4 text-pretty text-[17px] leading-relaxed text-muted">{fmt(c.lead, { max: CHECKED_MAX })}</p>
-      <ul className="mt-4 list-disc space-y-1 pl-5 text-[15px] leading-7 text-muted">
-        {c.rules.map((r) => (
-          <li key={r}>{r}</li>
-        ))}
-      </ul>
-      <p className="mt-4 text-[15px] text-muted">
-        {c.note}{" "}
-        <a href="/checked.md" className="text-fg underline underline-offset-2">
-          {c.markdown}
-        </a>
-      </p>
-      <Suspense fallback={<p className="mt-10 min-h-[60vh] text-muted">{t.common.loading}</p>}>
+    <Split
+      side={
+        <div className="space-y-4 text-pretty text-[14px] leading-6 text-muted">
+          <h1 className="page-title text-fg">{c.h1}</h1>
+          <p className="text-[15px] leading-relaxed">{fmt(c.lead, { max: CHECKED_MAX })}</p>
+          <ul className="list-disc space-y-1.5 pl-5">
+            {c.rules.map((r) => (
+              <li key={r}>{r}</li>
+            ))}
+          </ul>
+          <p>
+            {c.note}{" "}
+            <a href="/checked.md" className="text-fg underline underline-offset-2">
+              {c.markdown}
+            </a>
+          </p>
+        </div>
+      }
+    >
+      <Suspense fallback={<p className="min-h-[60vh] text-muted">{t.common.loading}</p>}>
         <Lists />
       </Suspense>
-    </div>
+    </Split>
   );
 }
 
@@ -45,7 +51,7 @@ async function Lists() {
   const translated = await inLang(groups.flatMap((g) => g.servers), lang, !bot);
   const byName = new Map(translated.map((s) => [s.name, s]));
   return groups.map((g) => (
-    <section key={g.category} className="mt-14">
+    <section key={g.category} className="mt-14 first:mt-0">
       <h2 className="flex items-baseline justify-between gap-4 text-[20px] font-semibold tracking-[-0.01em]">
         <Link href={`/?type=mcp&cat=${g.category}`} className="hover:underline">
           {t.categories[g.category]}

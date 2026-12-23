@@ -16,6 +16,13 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   // .data holds the database and stored icons: runtime data, never part of a build trace.
   outputFileTracingExcludes: { "/**": ["./.data/**/*"] },
+  // Addresses people type or cut short: a list exists for both, the page itself does not.
+  async redirects() {
+    return ["", "/:lang(ko|ja|zh)"].flatMap((lang) => [
+      { source: `${lang}/servers`, destination: `${lang || "/"}?type=mcp`, permanent: false },
+      { source: `${lang}/research`, destination: `${lang}/research/mcp-registry-versions`, permanent: false },
+    ]);
+  },
   // Pages can't be framed by another site (clickjacking on account and admin buttons). Icons and the API set their own headers.
   async headers() {
     return [

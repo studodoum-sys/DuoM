@@ -6,6 +6,7 @@ import { AREAS, type Area } from "@/lib/changelog";
 import { fmt } from "@/lib/i18n/config";
 import { useI18n } from "@/app/i18n";
 import { Icon } from "@/app/material-icon";
+import { Split } from "@/app/split";
 
 type Item = { id: string; date: string; areas: Area[]; title: string; summary: string; text: string };
 
@@ -45,10 +46,9 @@ export function ChangelogList({ entries }: { entries: Item[] }) {
   const date = (d: string) => new Intl.DateTimeFormat(lang, { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${d}T00:00:00Z`));
 
   return (
-    <div className="grid gap-10 pb-16 pt-6 sm:pt-10 lg:grid-cols-[300px_1fr] lg:gap-20">
-      <aside className="space-y-6 lg:sticky lg:top-[97px] lg:self-start">
+    <Split side={<div className="space-y-6">
         <div>
-          <h1 className="text-[36px] font-extrabold leading-[1.1] tracking-[-0.03em] sm:text-[44px]">{c.title}</h1>
+          <h1 className="page-title">{c.title}</h1>
           <p className="mt-3 text-[15px] leading-relaxed text-muted">{c.lead}</p>
         </div>
         <label className="flex h-11 items-center gap-2.5 rounded-field border border-line bg-bg px-4 transition-colors focus-within:border-fg/50">
@@ -77,7 +77,7 @@ export function ChangelogList({ entries }: { entries: Item[] }) {
                 >
                   {on && <Icon name="check" size={14} />}
                   {c.areas[a]}
-                  <span className={`tabular-nums ${on ? "text-bg/70" : "text-muted/70"}`}>{count(a)}</span>
+                  <span className={`tabular-nums ${on ? "text-bg/70" : ""}`}>{count(a)}</span>
                 </button>
               );
             })}
@@ -93,10 +93,10 @@ export function ChangelogList({ entries }: { entries: Item[] }) {
             )}
           </p>
         </div>
-      </aside>
+      </div>}>
 
       {shown.length === 0 ? (
-        <div className="self-start rounded-card border border-dashed border-line px-6 py-10 text-center text-[14px] text-muted">
+        <div className="rounded-card bg-surface px-6 py-10 text-center text-[14px] text-muted">
           <p>{c.empty}</p>
           <button type="button" onClick={clear} className="press btn btn-sm btn-soft mt-4">
             {c.reset}
@@ -147,6 +147,6 @@ export function ChangelogList({ entries }: { entries: Item[] }) {
           ))}
         </ol>
       )}
-    </div>
+    </Split>
   );
 }

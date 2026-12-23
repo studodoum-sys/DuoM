@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { BundleButton } from "@/app/bundle-button";
 import { Icon } from "@/app/material-icon";
 import { ServerIcon, SignalBadge } from "@/app/server-card";
+import { Split } from "@/app/split";
 import { isBot } from "@/lib/bot";
 import { itemPath, topicServers } from "@/lib/catalog";
 import { compact, num } from "@/lib/format";
@@ -35,12 +36,20 @@ export default async function TopicPage({ params }: PageProps<"/[lang]/topics/[s
   const h2 = "text-[20px] font-semibold tracking-[-0.01em]";
   const link = "text-fg underline underline-offset-2";
   return (
-    <div className="mx-auto max-w-[860px] pb-10 pt-6 sm:pt-10">
-      <Link href="/topics" className="text-[13px] text-muted hover:text-fg">
-        {c.indexTitle}
-      </Link>
-      <h1 className="mt-3 text-balance text-[32px] font-extrabold leading-[1.1] tracking-[-0.03em] sm:text-[44px]">{fmt(c.h1, { topic: topicLabel(topic, lang) })}</h1>
-      <Suspense fallback={<p className="mt-4 min-h-[60vh] text-muted">{t.common.loading}</p>}>
+    <Split
+      side={
+        <>
+          <Link href="/topics" className="text-[13px] text-muted hover:text-fg">
+            {c.indexTitle}
+          </Link>
+          <h1 className="page-title mt-3">{fmt(c.h1, { topic: topicLabel(topic, lang) })}</h1>
+          <Suspense fallback={null}>
+            <Summary topic={topic} />
+          </Suspense>
+        </>
+      }
+    >
+      <Suspense fallback={<p className="min-h-[60vh] text-muted">{t.common.loading}</p>}>
         <Servers topic={topic} />
       </Suspense>
       <div className="mt-16 grid gap-10 text-[15px] leading-7 text-muted sm:grid-cols-2">
@@ -71,22 +80,29 @@ export default async function TopicPage({ params }: PageProps<"/[lang]/topics/[s
           ))}
         </ul>
       </section>
-    </div>
+    </Split>
+  );
+}
+
+async function Summary({ topic }: { topic: Topic }) {
+  await connection(); // DB rows hold Date objects: render at request time
+  const [{ total, official, high }, { topics: c }, lang] = await Promise.all([topicServers(topic.slug), getT(), getLang()]);
+  return (
+    <p className="mt-3 text-pretty text-[15px] leading-relaxed text-muted">
+      {[fmt(c.listed, { n: num(total, lang), topic: topicLabel(topic, lang) }), official ? fmt(c.official, { n: official }) : c.noOfficial, high ? fmt(c.high, { n: high }) : ""].join(" ")}
+    </p>
   );
 }
 
 async function Servers({ topic }: { topic: Topic }) {
   await connection(); // DB rows hold Date objects: render at request time
-  const [{ rows: raw, total, official, high }, t, lang, bot] = await Promise.all([topicServers(topic.slug), getT(), getLang(), isBot()]);
+  const [{ rows: raw }, t, lang, bot] = await Promise.all([topicServers(topic.slug), getT(), getLang(), isBot()]);
   const rows = await inLang(raw, lang, !bot);
   const c = t.topics;
   const q = topic.slug.replaceAll("-", " ");
   return (
     <>
-      <p className="mt-4 text-pretty text-[17px] leading-relaxed text-muted">
-        {[fmt(c.listed, { n: num(total, lang), topic: topicLabel(topic, lang) }), official ? fmt(c.official, { n: official }) : c.noOfficial, high ? fmt(c.high, { n: high }) : ""].join(" ")}
-      </p>
-      <ol className="mt-8 divide-y divide-line">
+      <ol className="divide-y divide-line [&>li:first-child]:pt-0">
         {rows.map((s) => {
           const remote = s.kinds.includes("remote");
           const local = s.kinds.some((k) => k !== "remote");

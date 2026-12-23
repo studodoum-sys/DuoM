@@ -10,7 +10,7 @@ export function ErrorScreen({ lang, error, retry }: { lang: Locale; error: unkno
   const digest = error instanceof Error && "digest" in error && typeof error.digest === "string" ? error.digest : null;
   return (
     <div role="alert" className="mx-auto max-w-[560px] py-20 sm:py-28">
-      <h1 className="text-[28px] font-semibold tracking-[-0.02em] sm:text-[34px]">{t.title}</h1>
+      <h1 className="page-title">{t.title}</h1>
       <p className="mt-3 text-[16px] leading-relaxed text-muted">{t.body}</p>
       <div className="mt-8 flex flex-wrap gap-2">
         <button onClick={retry} className="press btn btn-main">{t.retry}</button>

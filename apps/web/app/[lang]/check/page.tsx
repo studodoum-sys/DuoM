@@ -31,10 +31,10 @@ const h2 = "text-balance text-[22px] font-semibold leading-tight tracking-[-0.02
 export default async function CheckPage() {
   const { check: c } = await getT();
   return (
-    <div className="space-y-20 pt-8 sm:space-y-24 sm:pt-12">
+    <div className="space-y-20 pt-2 sm:space-y-24 sm:pt-6">
       <CheckDesk popular={popular()}>
-        <h1 className="font-display text-balance text-[32px] font-semibold leading-[1.12] tracking-[-0.04em] sm:text-[44px]">{c.h1}</h1>
-        <p className="mt-4 text-pretty text-[15px] leading-relaxed text-muted sm:text-[17px]">{c.lead}</p>
+        <h1 className="page-title">{c.h1}</h1>
+        <p className="mt-4 text-pretty text-[15px] leading-relaxed text-muted">{c.lead}</p>
       </CheckDesk>
       <section className="grid gap-x-12 gap-y-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] xl:gap-x-16">
         <div className="space-y-3">

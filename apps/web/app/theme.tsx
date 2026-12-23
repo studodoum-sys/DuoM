@@ -43,11 +43,11 @@ export function ThemeToggle() {
 }
 
 // Dark / Light / System, as a segmented control.
-export function ThemePicker({ className = "" }: { className?: string }) {
+export function ThemePicker({ className = "", plain = false }: { className?: string; plain?: boolean }) {
   const [theme, setTheme] = useTheme();
   const { t } = useI18n();
   return (
-    <div role="radiogroup" aria-label={t.menu.theme} className={`flex rounded-btn bg-surface p-0.5 ${className}`}>
+    <div role="radiogroup" aria-label={t.menu.theme} className={`flex ${plain ? "gap-5" : "rounded-btn bg-surface p-0.5"} ${className}`}>
       {THEMES.map((id) => (
         <button
           key={id}
@@ -55,7 +55,7 @@ export function ThemePicker({ className = "" }: { className?: string }) {
           role="radio"
           aria-checked={theme === id}
           onClick={() => setTheme(id)}
-          className={`press flex-1 whitespace-nowrap rounded-sm px-2.5 py-1 text-[13px] ${theme === id ? "bg-line text-fg" : "text-muted hover:text-fg"}`}
+          className={`press whitespace-nowrap ${plain ? "text-[15px]" : "flex-1 rounded-sm px-2.5 py-1 text-[13px]"} ${theme === id ? (plain ? "font-medium underline underline-offset-4" : "bg-line text-fg") : "text-muted hover:text-fg"}`}
         >
           {t.theme[id]}
         </button>

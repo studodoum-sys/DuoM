@@ -87,7 +87,7 @@ export function CatalogControls({ params, total, makers, cats = CATS, shelves }:
       <div aria-hidden className={`fixed inset-x-0 top-0 z-50 h-0.5 origin-left bg-fg transition-transform duration-700 ${pending ? "scale-x-75" : "scale-x-0 duration-0"}`} />
       <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4 pt-2">
         <div className="min-w-0 max-w-2xl space-y-1.5">
-          <h1 className="text-balance text-[26px] font-semibold leading-tight tracking-[-0.02em] sm:text-[32px]">{shown.q ? fmt(t.catalog.resultsFor, { q: shown.q }) : t.catalog.kinds[kind].name}</h1>
+          <h1 className="page-title">{shown.q ? fmt(t.catalog.resultsFor, { q: shown.q }) : t.catalog.kinds[kind].name}</h1>
           {!shown.q && (
             <p className="text-pretty text-[15px] leading-relaxed text-muted">
               {t.catalog.kinds[kind].text}{" "}

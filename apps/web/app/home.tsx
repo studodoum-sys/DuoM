@@ -4,7 +4,7 @@ import { connection } from "next/server";
 import { AUDIT } from "@/app/audit-command";
 import { CopyButton } from "@/app/code";
 import { SEV } from "@/app/advisory-links";
-import { HomeDemo, InView, RiskField } from "@/app/home-demo";
+import { HomeDemo, InView, Kinds, RiskField } from "@/app/home-demo";
 import { SponsorBand } from "@/app/sponsor-band";
 import { Icon } from "@/app/material-icon";
 import { ServerIcon } from "@/app/server-card";
@@ -40,6 +40,12 @@ async function words() {
 // First what DuoM is and a search, then what people use most, then the rest: the order a first-time visitor needs.
 export async function Landing() {
   const { h, t, lang } = await words();
+  const kind = (id: Kind, scene: React.ReactNode) => ({
+    href: `/?type=${id}`,
+    ...t.catalog.kinds[id],
+    count: <Suspense fallback={t.catalog.kinds[id].name}><Count id={id} /></Suspense>,
+    scene: <Suspense fallback={null}>{scene}</Suspense>,
+  });
   return (
     <div className="home-motion space-y-20 pb-16 sm:space-y-28 sm:pb-24">
       {/* The words are the first screen; scrolling fades them out and brings in the demo. */}
@@ -100,12 +106,7 @@ export async function Landing() {
 
       <section className="space-y-8 sm:space-y-12">
         <InView><h2 className={`${h2} max-w-4xl`}>{h.kindsTitle}</h2></InView>
-        <div className="grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-12">
-          <Panel id="mcp" wide><Suspense fallback={null}><Chat /></Suspense></Panel>
-          <Panel id="skill"><Suspense fallback={null}><Skills /></Suspense></Panel>
-          <Panel id="rule"><Suspense fallback={null}><RuleFile /></Suspense></Panel>
-          <Panel id="stack" wide><Suspense fallback={null}><Layers /></Suspense></Panel>
-        </div>
+        <Kinds items={[kind("mcp", <Chat />), kind("skill", <Skills />), kind("rule", <RuleFile />), kind("stack", <Layers />)]} />
       </section>
 
       <SponsorBand />
@@ -129,33 +130,13 @@ export async function Landing() {
   );
 }
 
-// One of the four kinds: a working picture of it on top, what it is underneath.
-async function Panel({ id, wide = false, children }: { id: Kind; wide?: boolean; children: React.ReactNode }) {
-  const { t } = await words();
-  return (
-    <InView className={wide ? "lg:col-span-7" : "lg:col-span-5"}>
-      <Link href={`/?type=${id}`} className="rise group flex h-full flex-col overflow-hidden rounded-[28px] bg-surface">
-        <div aria-hidden className="relative h-[360px] overflow-hidden sm:h-[430px]">{children}</div>
-        <div className="flex flex-1 flex-col gap-2 p-6 sm:p-8">
-          <h3 className="font-display text-[26px] font-semibold leading-tight tracking-[-0.03em] sm:text-[32px]">{t.catalog.kinds[id].name}</h3>
-          <p className="max-w-lg flex-1 text-pretty text-[16px] leading-relaxed text-muted sm:text-[17px]">{t.catalog.kinds[id].text}</p>
-          <p className="flex items-center gap-1 pt-2 text-[15px] font-semibold group-hover:underline">
-            <Suspense fallback={t.catalog.kinds[id].name}><Count id={id} /></Suspense>
-            <Icon name="chevronRight" size={18} />
-          </p>
-        </div>
-      </Link>
-    </InView>
-  );
-}
-
 // MCP: one request, and the servers that each do a part of it.
 async function Chat() {
   await connection();
   const { h } = await words();
   const { tools } = await homePicks();
   return (
-    <div className="flex h-full flex-col justify-center gap-6 px-6 sm:gap-8 sm:px-12">
+    <div className="flex h-full flex-col justify-center gap-6 sm:gap-8">
       <p className="flex gap-3 text-[19px] font-medium leading-snug tracking-[-0.02em] sm:gap-4 sm:text-[27px]">
         <span className="text-muted">&gt;</span>
         <span className="max-w-[20em] text-pretty">{h.chat.ask}<span className="demo-caret blink" /></span>
@@ -180,20 +161,23 @@ async function Chat() {
 async function Skills() {
   await connection();
   const { h, t, lang } = await words();
-  const top = spreadOwners(await skillRows()).slice(0, 14);
+  const top = spreadOwners(await skillRows()).slice(0, 20);
+  // Two columns that pass each other; phones show the first.
   return (
-    <div className="climb-view h-full px-6 sm:px-8">
-      <ul className="climb">
-        {[...top, ...top].map((r, n) => (
-          <li key={n} className="flex items-center gap-4 pb-6">
-            <ServerIcon icon={r.icon} name={r.name} title={r.title} size={56} />
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-[17px] font-semibold sm:text-[19px]">{r.title}</span>
-              <span className="block truncate text-[14px] text-muted">{byline(t, r)}{r.installs ? `, ${fmt(h.installs, { n: compact(r.installs, lang) })}` : ""}</span>
-            </span>
-          </li>
-        ))}
-      </ul>
+    <div className="climb-view grid h-full gap-8 sm:grid-cols-2">
+      {[top.slice(0, 10), top.slice(10)].map((col, c) => (
+        <ul key={c} className={`climb ${c ? "climb-down hidden sm:block" : ""}`}>
+          {[...col, ...col].map((r, n) => (
+            <li key={n} className="flex items-center gap-4 pb-6">
+              <ServerIcon icon={r.icon} name={r.name} title={r.title} size={56} />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[17px] font-semibold">{r.title}</span>
+                <span className="block truncate text-[14px] text-muted">{byline(t, r)}{r.installs ? `, ${fmt(h.installs, { n: compact(r.installs, lang) })}` : ""}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      ))}
     </div>
   );
 }
@@ -203,7 +187,7 @@ async function RuleFile() {
   await connection();
   const lines = (await homePicks()).rule.split("\n").filter((l) => l.startsWith("- ")).slice(0, 7);
   return (
-    <div className="fade-down h-full px-6 pt-8 sm:px-8 sm:pt-10">
+    <div className="fade-down h-full pt-2">
       <p className="pb-5 font-mono text-[14px] text-muted">AGENTS.md</p>
       <ul className="space-y-3.5 text-[15px] leading-relaxed sm:text-[17px]">
         {lines.map((l, i) => <li key={l} style={{ "--i": i } as React.CSSProperties} className="beat">{l}</li>)}
@@ -219,7 +203,7 @@ async function Layers() {
   const { stack } = await homePicks();
   const parts = stack.members.filter((m, i, all) => m.icon && all.findIndex((x) => x.icon === m.icon) === i).slice(0, 5);
   return (
-    <div className="grid h-full items-center sm:grid-cols-[1fr_minmax(0,300px)] sm:gap-6 sm:pr-10">
+    <div className="grid h-full items-center sm:grid-cols-[1fr_minmax(0,260px)] sm:gap-6">
       <div className="grid h-full place-items-center">
         <ul className="layers">
           {parts.map((m, i) => (

@@ -68,7 +68,7 @@ export async function ItemDetail({ name: pending }: { name: Promise<string> }) {
           <div className="flex flex-wrap items-center gap-x-5 gap-y-4">
             <ServerIcon icon={s.icon} name={s.name} title={s.title} size={72} />
             <div className="min-w-0 flex-1 space-y-1.5">
-              <h1 className="text-balance text-[26px] font-semibold leading-tight sm:text-[34px]">{s.title}</h1>
+              <h1 className="page-title">{s.title}</h1>
               <p className="flex flex-wrap items-center gap-x-3 text-muted">
                 {byline(t, s)}
                 {s.featured && <Official t={t} className="text-fg" />}
@@ -96,7 +96,7 @@ export async function ItemDetail({ name: pending }: { name: Promise<string> }) {
           <ServerIcon icon={s.icon} name={s.name} title={s.title} size={72} />
           <div className="min-w-0 flex-1 space-y-1.5">
             <div className="flex items-baseline justify-between gap-4">
-              <h1 className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[26px] font-semibold leading-tight sm:text-[34px]">
+              <h1 className="flex flex-wrap items-center gap-x-3 gap-y-1 page-title">
                 {s.title}
                 <span className="rounded border border-line px-1.5 text-[12px] font-normal leading-5 text-muted">{t.card.types[s.type]}</span>
               </h1>

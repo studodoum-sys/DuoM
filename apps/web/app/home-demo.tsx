@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { SEV } from "@/app/advisory-links";
 import { Icon } from "@/app/material-icon";
@@ -161,8 +162,50 @@ export function InView({ className = "", children }: { className?: string; child
   return <div ref={ref} data-seen={seen} className={`in-view ${className}`}>{children}</div>;
 }
 
+// The four kinds of things in the catalog. On wide screens scrolling walks through them (.kinds in globals.css).
+export function Kinds({ items }: { items: { href: string; name: string; text: string; count: React.ReactNode; scene: React.ReactNode }[] }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [at, setAt] = useState(0);
+  useEffect(() => {
+    const pick = () => {
+      const el = ref.current;
+      const stage = el?.firstElementChild;
+      if (!el || !stage) return;
+      const room = el.offsetHeight - stage.clientHeight;
+      const gone = stage.getBoundingClientRect().top - el.getBoundingClientRect().top;
+      if (room > 0) setAt(Math.min(items.length - 1, Math.floor((gone / room) * items.length)));
+    };
+    pick();
+    addEventListener("scroll", pick, { passive: true });
+    return () => removeEventListener("scroll", pick);
+  }, [items.length]);
+  return (
+    <div ref={ref} className="kinds" style={{ "--n": items.length } as React.CSSProperties}>
+      <ul className="kinds-stage space-y-20 lg:space-y-0">
+        {items.map((x, i) => (
+          <li key={x.href} data-at={i < at ? "before" : i === at ? "now" : "after"}>
+            <Link href={x.href} onFocus={() => setAt(i)} className="group block">
+              <h3 className="font-display text-[32px] font-semibold leading-tight tracking-[-0.035em] sm:text-[48px]">{x.name}</h3>
+              <div className="kinds-more">
+                <div>
+                  <p className="max-w-md text-pretty pt-3 text-[16px] leading-relaxed text-muted sm:text-[18px]">{x.text}</p>
+                  <p className="flex items-center gap-1 pt-3 text-[15px] font-semibold group-hover:underline">
+                    {x.count}
+                    <Icon name="chevronRight" size={18} />
+                  </p>
+                </div>
+              </div>
+            </Link>
+            <div aria-hidden className="kinds-scene mt-6 h-[360px] sm:h-[460px]">{x.scene}</div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 // One dot for each listed MCP server, the ones with a risk signal in its color, and a light that keeps passing over them.
-export function RiskField({ total, high, medium, low }: { total: number; high: number; medium: number; low: number }) {
+export function RiskField({ total, high, medium, low, className = "h-[300px] w-full sm:h-[440px]" }: { total: number; high: number; medium: number; low: number; className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const el = ref.current;
@@ -211,6 +254,7 @@ export function RiskField({ total, high, medium, low }: { total: number; high: n
     const size = () => {
       el.width = el.clientWidth * devicePixelRatio;
       el.height = el.clientHeight * devicePixelRatio;
+      if (!el.width || !el.height) return; // hidden (sign-in on phones): drawing an empty canvas throws
       base = layer(0.2);
       lit = layer(0.75);
       ctx.drawImage(base, 0, 0);
@@ -225,5 +269,5 @@ export function RiskField({ total, high, medium, low }: { total: number; high: n
     o.observe(el);
     return () => { r.disconnect(); o.disconnect(); cancelAnimationFrame(frame); };
   }, [total, high, medium, low]);
-  return <canvas ref={ref} aria-hidden className="block h-[300px] w-full sm:h-[440px]" />;
+  return <canvas ref={ref} aria-hidden className={`block ${className}`} />;
 }

@@ -31,7 +31,7 @@ export default async function MakersPage() {
       </div>
       <article className="max-w-3xl space-y-12">
         <header className="space-y-3">
-          <h1 className="text-3xl font-semibold tracking-[-0.02em]">{t.makers.h1}</h1>
+          <h1 className="page-title">{t.makers.h1}</h1>
           <p className="text-[16px] leading-7 text-muted">{c.lead}</p>
           <p className="flex flex-wrap items-center gap-x-4 gap-y-3 py-2 text-[14px] text-muted">
             <Link href="/submit" className="press btn btn-main">

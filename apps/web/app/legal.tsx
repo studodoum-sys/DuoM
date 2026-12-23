@@ -22,11 +22,11 @@ export async function Legal({ title, updated, children }: { title: string; updat
       <div className="contents lg:block lg:sticky lg:top-[89px] lg:max-h-[calc(100vh-3rem)] lg:self-start lg:overflow-y-auto">{toc.length > 0 && <DocsToc items={toc} />}</div>
       <article className="max-w-3xl space-y-4 text-[15px] leading-7 [&_h2]:pt-8 [&_h2]:text-xl [&_h2]:font-semibold [&_h3]:pt-2 [&_h3]:text-[15px] [&_h3]:font-semibold [&_li]:ml-5 [&_li]:list-disc [&_li]:text-muted [&_li+li]:mt-1.5 [&_p]:text-muted [&_strong]:text-fg [&_code]:rounded [&_code]:bg-surface [&_code]:px-1 [&_code]:font-mono [&_code]:text-[13px] [&_code]:text-fg [&_table]:w-full [&_table]:border-collapse [&_table]:text-[13px] [&_td]:border [&_td]:border-line [&_td]:px-3 [&_td]:py-2 [&_td]:align-top [&_td]:text-muted [&_th]:border [&_th]:border-line [&_th]:bg-surface [&_th]:px-3 [&_th]:py-2 [&_th]:text-left [&_th]:font-medium">
         <header className="space-y-2">
-          <h1 className="text-3xl font-semibold">{title}</h1>
+          <h1 className="page-title">{title}</h1>
           <p className="text-[13px]">{fmt(t.legal.updated, { date: updated })}</p>
         </header>
         {(lang === "ja" || lang === "zh") && (
-          <p className="rounded-card border border-line bg-surface px-4 py-3 text-[13px]">
+          <p className="rounded-card bg-surface px-4 py-3 text-[13px]">
             {t.legal.fallbackEn}
           </p>
         )}

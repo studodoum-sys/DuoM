@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { HeaderLogo, LogoLink } from "@/app/header-logo";
+import { LogoLink } from "@/app/header-logo";
 import { CONTACT_EMAIL, OG_IMAGE, SITE } from "@/lib/site";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -88,14 +88,12 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
           }}
         />
       </head>
-      <body className="min-h-screen">
+      <body className="flex min-h-screen flex-col">
         <I18nProvider lang={lang} t={t}>
           <header className="sticky top-0 z-40 mb-6 border-b border-line bg-bg">
             {/* Phones: logo and account on top, the tabs in a scrolling row underneath. From md up: one 64px row. */}
             <nav className="mx-auto flex max-w-page flex-wrap items-center gap-x-3 px-6 md:gap-x-4 md:h-16 lg:gap-x-7 md:flex-nowrap">
-              <Suspense fallback={<LogoLink label={t.nav.home} />}>
-                <HeaderLogo label={t.nav.home} />
-              </Suspense>
+              <LogoLink label={t.nav.home} />
               <div className="order-last -mx-6 flex h-11 w-[calc(100%+3rem)] gap-6 overflow-x-auto whitespace-nowrap px-6 md:order-none md:mx-0 md:h-full md:w-auto md:gap-5 lg:gap-7 md:overflow-visible md:px-0">
                 <Suspense fallback={null}>
                   <NavTabs />
@@ -107,33 +105,41 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
               </Suspense>
             </nav>
           </header>
-          <main className="mx-auto max-w-page px-6 pb-16">{children}</main>
-          <footer className="mx-auto max-w-page px-6 text-[13px] text-muted">
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line py-8">
-            <span>{t.footer.tagline}</span>
-            <span className="flex-1" />
-            {(
-              [
-                ["/topics", t.topics.nav],
-                ["/checked", t.checked.h1],
-                ["/compare", t.footer.compare],
-                ["/docs", t.footer.docs],
-                ["/changelog", t.footer.changelog],
-                // Guides are written in Korean only.
-                ...(lang === "ko" ? ([["/ko/guides", t.footer.guides]] as const) : []),
-                ["/submit", t.submit.h1],
-                ["/makers", t.footer.makers],
-                ["/report", t.footer.report],
-                ["/terms", t.footer.terms],
-                ["/privacy", t.footer.privacy],
-              ] as const
-            ).map(([href, label]) => (
-              <Link key={href} href={href} className="hover:text-fg">
-                {label}
-              </Link>
-            ))}
-            {/* Second line: where DuoM lives and how to reach us on the left, language and theme for everyone on the right. */}
-            <div className="flex w-full flex-wrap items-center gap-x-5 gap-y-2">
+          <main className="mx-auto w-full max-w-page flex-1 px-6 pb-16">{children}</main>
+          <footer className="mx-auto w-full max-w-page px-6 text-[13px] text-muted">
+            <div className="grid grid-cols-2 gap-x-6 gap-y-10 border-t border-line pb-10 pt-12 sm:grid-cols-4 lg:grid-cols-[minmax(0,1fr)_repeat(4,minmax(0,150px))]">
+              <div className="col-span-full max-w-[300px] space-y-3 lg:col-span-1">
+                <p className="text-pretty leading-6">{t.footer.tagline}</p>
+                <p>
+                  <a href={`mailto:${CONTACT_EMAIL}`} aria-label={`${t.footer.contact}: ${CONTACT_EMAIL}`} className="inline-block py-1 text-fg hover:underline">
+                    {CONTACT_EMAIL}
+                  </a>
+                </p>
+              </div>
+              {(
+                [
+                  [t.footer.browse, [["/topics", t.topics.nav], ["/checked", t.checked.h1], ["/compare", t.footer.compare]]],
+                  // Guides are written in Korean only.
+                  [t.footer.learn, [["/docs", t.footer.docs], ...(lang === "ko" ? [["/ko/guides", t.footer.guides] as const] : []), ["/changelog", t.footer.changelog]]],
+                  [t.footer.makers, [["/submit", t.submit.h1], ["/makers", t.footer.makersGuide]]],
+                  [t.footer.policies, [["/terms", t.footer.terms], ["/privacy", t.footer.privacy], ["/report", t.footer.report]]],
+                ] satisfies [string, (readonly [string, string])[]][]
+              ).map(([title, links]) => (
+                <div key={title}>
+                  <p className="font-medium text-fg">{title}</p>
+                  <ul className="mt-2">
+                    {links.map(([href, label]) => (
+                      <li key={href}>
+                        <Link href={href} className="inline-block py-1.5 hover:text-fg">
+                          {label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pb-8">
               <a href="https://github.com/studodoum-sys/DuoM" target="_blank" rel="noopener noreferrer" aria-label="DuoM on GitHub (open source)" title="GitHub" className="hover:text-fg">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
                   <path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57L9 21.07c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.08-.74.09-.73.09-.73 1.2.09 1.83 1.24 1.83 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22l-.01 3.29c0 .31.2.69.82.57A12 12 0 0 0 12 .3" />
@@ -149,17 +155,10 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
                   <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
                 </svg>
               </a>
-              <span>
-                {t.footer.contact}:{" "}
-                <a href={`mailto:${CONTACT_EMAIL}`} className="text-fg hover:underline">
-                  {CONTACT_EMAIL}
-                </a>
-              </span>
               <span className="-mr-2 ml-auto flex items-center gap-1">
                 <LanguageSelect plain />
                 <ThemeToggle />
               </span>
-            </div>
             </div>
           </footer>
           <BundleTray />

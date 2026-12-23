@@ -26,7 +26,7 @@ const TARBALL = 6_000_000;
 const UNPACKED = 40_000_000;
 const CODE = 6_000_000;
 const ONE_FILE = 2_500_000;
-const LINE = 3;
+const LINE = 6; // three visitors: each comparison reads two versions, one after the other
 // How many of them one address may ask for, on the page and through the API together.
 export const READS_A_MINUTE = 10;
 let line: Promise<unknown> = Promise.resolve();

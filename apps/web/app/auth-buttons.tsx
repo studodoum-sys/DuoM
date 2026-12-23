@@ -35,7 +35,6 @@ async function guarded(run: () => Promise<unknown>, fail: () => void) {
 
 const input = "h-11 w-full rounded-field border border-line bg-bg px-4 text-[15px] text-fg placeholder:text-muted focus:border-fg/60 focus:outline-none";
 const primary = "press btn btn-lg btn-main w-full";
-const secondary = "press h-11 w-full rounded-btn border border-line text-[15px] hover:bg-surface disabled:opacity-50";
 
 // Sign-in (/sign-in) and sign-up (/sign-up), one column: the email first, then the next step. Sign-in asks for the
 // password; sign-up asks for a password, the consents and Cloudflare's human check, then the 6-digit code mailed to the
@@ -55,9 +54,9 @@ function Eye({ open }: { open: boolean }) {
   );
 }
 
-const field = "h-11 w-full rounded-field border border-line bg-bg px-3.5 text-[15px] text-fg placeholder:text-muted/70 focus:border-accent focus:outline-none aria-[invalid=true]:border-sev-high";
+const field = "h-11 w-full rounded-field border border-line bg-bg px-3.5 text-[15px] text-fg placeholder:text-muted focus:border-accent focus:outline-none aria-[invalid=true]:border-sev-high";
 const go = "press btn btn-lg btn-main w-full";
-const tile = "press btn btn-lg btn-soft gap-2.5";
+const provider = "press btn btn-lg btn-soft w-full gap-2.5";
 
 export function SignInForm({ github, google, mail, next, kind, turnstile }: { github: boolean; google: boolean; mail: boolean; next: string; kind: "in" | "up"; turnstile?: string }) {
   const router = useRouter();
@@ -104,7 +103,8 @@ export function SignInForm({ github, google, mail, next, kind, turnstile }: { gi
     const p = shapeProblem(addr);
     const msg = up ? emailMsg(p) : p === "format" ? s.emailFormat : "";
     setEmailError(msg);
-    if (!msg) setStep("password");
+    if (!msg) return setStep("password");
+    document.getElementById("auth-email")?.focus();
   }
 
   const failed = () => (setBusy(false), setError(s.tryLater));
@@ -184,9 +184,9 @@ export function SignInForm({ github, google, mail, next, kind, turnstile }: { gi
     </p>
   );
   const head = (title: string, sub: string) => (
-    <div className="space-y-1 text-center">
-      <h1 className="text-[24px] font-semibold leading-tight">{title}</h1>
-      <p className="text-[22px] font-semibold leading-tight text-muted">{sub}</p>
+    <div className="space-y-3">
+      <h1 className="page-title">{title}</h1>
+      <p className="text-pretty text-[15px] leading-relaxed text-muted">{sub}</p>
     </div>
   );
   // The address in use, with a way back to change it.
@@ -202,8 +202,7 @@ export function SignInForm({ github, google, mail, next, kind, turnstile }: { gi
   if (step === "code")
     return (
       <div className="space-y-6">
-        {head(s.verifyH, s.verifySub)}
-        <p className="text-center text-[14px] text-muted">{note}</p>
+        {head(s.verifyH, note)}
         <input
           value={code}
           onChange={(e) => {
@@ -234,7 +233,29 @@ export function SignInForm({ github, google, mail, next, kind, turnstile }: { gi
 
   return (
     <div className="space-y-8">
-      {head(s.tagline, up ? s.upSub : s.inSub)}
+      {head(up ? s.create : s.h1, up ? s.upText : s.sub)}
+      {step === "email" && (google || github) && (
+        <div className="space-y-6">
+          <div className="space-y-3">
+            {google && (
+              <button className={provider} disabled={busy} onClick={() => (setBusy(true), guarded(async () => (await authClient.signIn.social({ provider: "google", callbackURL: to })).error && failed(), failed))}>
+                <GoogleMark />
+                {s.google}
+              </button>
+            )}
+            {github && (
+              <button className={provider} disabled={busy} onClick={() => (setBusy(true), guarded(async () => (await authClient.signIn.social({ provider: "github", callbackURL: to })).error && failed(), failed))}>
+                <GitHubMark />
+                {s.github}
+              </button>
+            )}
+          </div>
+          {alert}
+          <p className="flex items-center gap-4 text-[13px] text-muted">
+            <span className="h-px flex-1 bg-line" /> {s.orEmail} <span className="h-px flex-1 bg-line" />
+          </p>
+        </div>
+      )}
       {step === "email" ? (
         <form onSubmit={toPassword} className="space-y-4" noValidate>
           <div className="space-y-1.5">
@@ -257,7 +278,7 @@ export function SignInForm({ github, google, mail, next, kind, turnstile }: { gi
               {emailError}
             </p>
           </div>
-          <button className={go} disabled={!addr}>
+          <button className={go}>
             {s.continue}
           </button>
         </form>
@@ -313,8 +334,8 @@ export function SignInForm({ github, google, mail, next, kind, turnstile }: { gi
             </p>
           )}
           {up && (
-            <fieldset className="space-y-2 rounded-lg border border-line p-3.5 text-[13px]">
-              <label className="flex items-center gap-2.5 border-b border-line pb-2.5 font-medium">
+            <fieldset className="space-y-2.5 text-[13px]">
+              <label className="flex items-center gap-2.5 border-b border-line pb-3 text-[14px] font-medium">
                 <input type="checkbox" className="size-4 accent-[var(--color-accent)]" checked={all} onChange={(e) => setAgree({ terms: e.target.checked, privacy: e.target.checked, age: e.target.checked, marketing: e.target.checked })} />
                 {s.agreeAll}
               </label>
@@ -340,28 +361,7 @@ export function SignInForm({ github, google, mail, next, kind, turnstile }: { gi
           </button>
         </form>
       )}
-      {(google || github) && (
-        <div className="space-y-6">
-          <div className="flex items-center gap-4 text-[14px] text-muted">
-            <span className="h-px flex-1 bg-line" /> {s.orWith} <span className="h-px flex-1 bg-line" />
-          </div>
-          <div className={`grid gap-3 ${google && github ? "grid-cols-2" : "grid-cols-1"}`}>
-            {google && (
-              <button className={tile} disabled={busy} onClick={() => (setBusy(true), guarded(async () => (await authClient.signIn.social({ provider: "google", callbackURL: to })).error && failed(), failed))}>
-                <GoogleMark />
-                Google
-              </button>
-            )}
-            {github && (
-              <button className={tile} disabled={busy} onClick={() => (setBusy(true), guarded(async () => (await authClient.signIn.social({ provider: "github", callbackURL: to })).error && failed(), failed))}>
-                <GitHubMark />
-                GitHub
-              </button>
-            )}
-          </div>
-        </div>
-      )}
-      <p className="text-center text-[15px] text-muted">
+      <p className="text-[14px] text-muted">
         {up ? s.haveAccount : s.newHere}{" "}
         <Link href={`${up ? "/sign-in" : "/sign-up"}${q}`} className="text-fg underline">
           {up ? s.signIn : s.signUpLink}
@@ -450,7 +450,7 @@ export function VerifyEmail({ email }: { email: string }) {
   }
 
   return (
-    <div className="space-y-3 rounded-card border border-line p-5">
+    <div className="space-y-3">
       <h2 className="text-[16px] font-semibold">{t.keys.verifyTitle}</h2>
       <p className="text-[14px] text-muted">
         {t.keys.verifyBody} {fmt(t.signIn.codeSent, { email })}
@@ -538,7 +538,7 @@ export function ForgotForm() {
   );
   if (done)
     return (
-      <p className="rounded-xl border border-line p-4 text-[14px]">
+      <p className="rounded-card bg-surface p-4 text-[14px]">
         {t.signIn.resetDone}{" "}
         <Link href="/sign-in" className="underline">
           {t.signIn.signIn}

@@ -26,10 +26,10 @@ const field = "block w-full rounded-field bg-surface px-4 outline-none placehold
 export function Heading({ title, sub }: { title: string; sub?: string }) {
   return (
     <header className="mx-auto max-w-3xl text-center">
-      <h1 tabIndex={-1} className="font-display text-balance text-[30px] font-semibold leading-[1.15] tracking-[-0.035em] outline-none sm:text-[42px]">
+      <h1 tabIndex={-1} className="page-title outline-none">
         {title}
       </h1>
-      {sub && <p className="mx-auto mt-3 max-w-2xl text-balance text-[15px] leading-relaxed text-muted sm:text-[17px]">{sub}</p>}
+      {sub && <p className="mx-auto mt-3 max-w-2xl text-balance text-[15px] leading-relaxed text-muted">{sub}</p>}
     </header>
   );
 }

@@ -25,7 +25,7 @@ export default async function Docs() {
 
       <article className="max-w-3xl space-y-12 text-[15px] leading-7">
         <header className="space-y-2">
-          <h1 className="text-[32px] font-semibold leading-tight tracking-[-0.04em] sm:text-[40px]">{t.nav.docs}</h1>
+          <h1 className="page-title">{t.nav.docs}</h1>
           <Muted>{d.intro}</Muted>
         </header>
         {d.body}

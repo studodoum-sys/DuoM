@@ -1,30 +1,30 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Field } from "@/app/field";
 import { useI18n } from "@/app/i18n";
 import { setClient, useClient } from "@/app/client-pref";
 import { authClient } from "@/lib/auth-client";
 import { CLIENTS } from "@/lib/install-config";
 import { fmt } from "@/lib/i18n/config";
+import { act, Row } from "./row";
 
 const input = "h-10 w-full rounded-field border border-line bg-bg px-3 text-[14px] text-fg placeholder:text-muted focus:border-fg/50 focus:outline-none disabled:opacity-60";
-// Filled for the form's own action (faint until there is something to save), surface tone for the rest: no outlines.
+// Filled for the form's own action (faint until there is something to save).
 const button = "press btn btn-main";
-const soft = "press btn btn-soft";
 
 // A form's busy flag and the line under it ("Saved." or the error).
 function useSubmit() {
   const { t } = useI18n();
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const run = async (fn: () => Promise<{ error?: { message?: string } | null }>, ok: string) => {
+  const run = async (fn: () => Promise<{ error?: { message?: string; code?: string } | null }>, ok: string) => {
     setBusy(true);
     setMsg(null);
     const res = await fn();
     setBusy(false);
-    setMsg(res.error ? { ok: false, text: res.error.message ?? t.common.failed } : { ok: true, text: ok });
+    setMsg(res.error ? { ok: false, text: res.error.code === "INVALID_PASSWORD" ? t.settings.wrongPassword : (res.error.message ?? t.common.failed) } : { ok: true, text: ok });
     return !res.error;
   };
   const line = msg && (
@@ -34,6 +34,30 @@ function useSubmit() {
     </p>
   );
   return { busy, run, line };
+}
+
+// A line whose form opens under it, so the page shows what is set, not empty fields.
+export function EditRow({ label, value, hint, open: openLabel, danger = false, children }: { label: string; value?: string; hint?: string; open?: string; danger?: boolean; children: ReactNode }) {
+  const { t } = useI18n();
+  const [open, setOpen] = useState(false);
+  const form = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (open) form.current?.querySelector("input")?.focus();
+  }, [open]);
+  return (
+    <Row
+      label={label}
+      hint={hint}
+      action={
+        <button aria-expanded={open} aria-label={`${label}: ${open ? t.common.cancel : (openLabel ?? t.signIn.change)}`} onClick={() => setOpen(!open)} className={`${act} ${danger && !open ? "text-sev-high" : ""}`}>
+          {open ? t.common.cancel : (openLabel ?? t.signIn.change)}
+        </button>
+      }
+      below={open && <div ref={form} className="fade-in max-w-md pt-5">{children}</div>}
+    >
+      {value && <p className="truncate">{value}</p>}
+    </Row>
+  );
 }
 
 export function NameForm({ name }: { name: string }) {
@@ -61,12 +85,16 @@ export function NameForm({ name }: { name: string }) {
 }
 
 // Product news by email: saved the moment it is switched.
-export function NewsSwitch({ on }: { on: boolean }) {
+export function NewsRow({ on }: { on: boolean }) {
   const { t } = useI18n();
   const { busy, run, line } = useSubmit();
   const [value, setValue] = useState(on);
   return (
-    <div className="space-y-2 py-2">
+    <Row
+      label={t.settings.news}
+      hint={t.settings.newsHint}
+      below={line && <div className="pt-2">{line}</div>}
+      action={
       <button
         type="button"
         role="switch"
@@ -82,8 +110,8 @@ export function NewsSwitch({ on }: { on: boolean }) {
       >
         <span aria-hidden className={`h-5 w-5 rounded-full transition-transform ${value ? "translate-x-5 bg-on-accent" : "bg-fg"}`} />
       </button>
-      {line}
-    </div>
+      }
+    />
   );
 }
 
@@ -122,7 +150,7 @@ export function PasswordForm() {
 export function DefaultTool() {
   const { t } = useI18n();
   return (
-    <select aria-label={t.settings.tool} value={useClient()} onChange={(e) => setClient(e.target.value)} className={`${input} max-w-xs`}>
+    <select aria-label={t.settings.tool} value={useClient()} onChange={(e) => setClient(e.target.value)} className="-mr-3 -my-1.5 h-9 rounded-btn bg-bg px-3 text-[15px] transition-colors hover:bg-surface">
       {CLIENTS.map((c) => (
         <option key={c.id} value={c.id}>
           {c.label}
@@ -132,26 +160,30 @@ export function DefaultTool() {
   );
 }
 
-export function OtherSessions({ count }: { count: number }) {
+export function SessionsRow({ count }: { count: number }) {
   const router = useRouter();
   const { t } = useI18n();
   const { busy, run, line } = useSubmit();
   return (
-    <div className="space-y-2">
-      <p>{count > 1 ? fmt(t.settings.sessionsMany, { n: count }) : t.settings.sessionsOne}</p>
-      {count > 1 && (
-        <button
-          disabled={busy}
-          className={soft}
-          onClick={async () => {
-            if (await run(() => authClient.revokeOtherSessions(), t.settings.othersOut)) router.refresh();
-          }}
-        >
-          {t.settings.signOutOthers}
-        </button>
-      )}
-      {line}
-    </div>
+    <Row
+      label={t.settings.sessions}
+      below={line && <div className="pt-2">{line}</div>}
+      action={
+        count > 1 && (
+          <button
+            disabled={busy}
+            className={act}
+            onClick={async () => {
+              if (await run(() => authClient.revokeOtherSessions(), t.settings.othersOut)) router.refresh();
+            }}
+          >
+            {t.settings.signOutOthers}
+          </button>
+        )
+      }
+    >
+      <p className="text-pretty">{count > 1 ? fmt(t.settings.sessionsMany, { n: count }) : t.settings.sessionsOne}</p>
+    </Row>
   );
 }
 
@@ -159,18 +191,11 @@ export function OtherSessions({ count }: { count: number }) {
 export function DeleteAccount({ email, hasPassword }: { email: string; hasPassword: boolean }) {
   const router = useRouter();
   const { t } = useI18n();
-  const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState("");
   const { busy, run, line } = useSubmit();
-  if (!open)
-    return (
-      <button onClick={() => setOpen(true)} className="press btn btn-danger">
-        {t.settings.deleteButton}
-      </button>
-    );
   return (
     <form
-      className="fade-in space-y-3"
+      className="space-y-3"
       onSubmit={async (e) => {
         e.preventDefault();
         const password = hasPassword ? String(new FormData(e.currentTarget).get("password")) : undefined;
@@ -183,17 +208,9 @@ export function DeleteAccount({ email, hasPassword }: { email: string; hasPasswo
       <p className="text-[13px]">{fmt(t.settings.deleteConfirm, { email })}</p>
       <input value={typed} onChange={(e) => setTyped(e.target.value)} aria-label={t.settings.typeEmail} placeholder={email} className={input} />
       {hasPassword && <input name="password" type="password" required autoComplete="current-password" placeholder={t.signIn.password} className={input} />}
-      <div className="flex flex-wrap gap-2">
-        <button
-          disabled={busy || typed.trim().toLowerCase() !== email.toLowerCase()}
-          className="press btn bg-sev-high text-bg"
-        >
-          {t.settings.deleteFinal}
-        </button>
-        <button type="button" onClick={() => setOpen(false)} className={soft}>
-          {t.common.cancel}
-        </button>
-      </div>
+      <button disabled={busy || typed.trim().toLowerCase() !== email.toLowerCase()} className="press btn bg-sev-high text-bg">
+        {t.settings.deleteFinal}
+      </button>
       {!hasPassword && <p className="text-[12px] text-muted">{t.settings.reauth}</p>}
       {line}
     </form>
