@@ -13,15 +13,12 @@
 </p>
 
 <p align="center">
-  <a href="https://duom.cloud/ja"><img src="https://img.shields.io/website?url=https%3A%2F%2Fduom.cloud&label=duom.cloud&style=flat-square" alt="Website" /></a>
-  <a href="https://www.npmjs.com/package/@duom/cli"><img src="https://img.shields.io/npm/v/%40duom%2Fcli?style=flat-square&logo=npm&label=%40duom%2Fcli" alt="npm version" /></a>
-  <a href="https://www.npmjs.com/package/@duom/cli"><img src="https://img.shields.io/npm/dm/%40duom%2Fcli?style=flat-square&label=downloads" alt="npm downloads" /></a>
-  <a href="https://github.com/studodoum-sys/DuoM/stargazers"><img src="https://img.shields.io/github/stars/studodoum-sys/DuoM?style=flat-square&logo=github" alt="GitHub stars" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/studodoum-sys/DuoM?style=flat-square" alt="License: AGPL-3.0" /></a>
-  <a href="https://duom.cloud/ja/docs#agents"><img src="https://img.shields.io/badge/MCP-remote%20%2B%20local-8A2BE2?style=flat-square" alt="MCP: remote + local" /></a>
-  <a href="https://mcpservers.org/servers/studodoum-sys/duom"><img src="https://mcpservers.org/badge.svg" alt="Listed on mcpservers.org" height="20" /></a>
-  <a href="https://duom.cloud/servers/io.github.studodoum-sys/duom"><img src="https://duom.cloud/badge/io.github.studodoum-sys/duom" alt="DuoM risk signals" height="20" /></a>
-  <a href="https://x.com/official_duom"><img src="https://img.shields.io/badge/follow-%40official__duom-000000?style=flat-square&logo=x" alt="Follow on X" /></a>
+  <a href="https://www.npmjs.com/package/@duom/cli"><img src="https://img.shields.io/npm/v/%40duom%2Fcli" alt="npm version" /></a>
+  <a href="https://www.npmjs.com/package/@duom/cli"><img src="https://img.shields.io/npm/dm/%40duom%2Fcli?label=downloads" alt="npm downloads a month" /></a>
+  <a href="https://github.com/studodoum-sys/DuoM/actions/workflows/ci.yml"><img src="https://github.com/studodoum-sys/DuoM/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI" /></a>
+  <a href="https://socket.dev/npm/package/@duom/cli"><img src="https://socket.dev/api/badge/npm/package/@duom/cli" alt="Socket score" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/studodoum-sys/DuoM?color=blue" alt="License: AGPL-3.0" /></a>
+  <a href="https://duom.cloud/servers/io.github.studodoum-sys/duom"><img src="https://duom.cloud/badge/io.github.studodoum-sys/duom" alt="DuoM risk signals" /></a>
 </p>
 
 <p align="center">
@@ -197,6 +194,8 @@ API キーがない場合、エージェントが見られるのは MCP サー�
 **Glama にもあります:** インストール前に DuoM のツール一覧と品質スコアを確認し、MCP Inspector でオンラインで試せます。
 
 <a href="https://glama.ai/mcp/servers/studodoum-sys/DuoM"><img width="380" height="200" src="https://glama.ai/mcp/servers/studodoum-sys/DuoM/badge" alt="DuoM MCP server on Glama" /></a>
+
+<a href="https://mcpservers.org/servers/studodoum-sys/duom"><img src="https://mcpservers.org/badge.svg" alt="Listed on mcpservers.org" height="20" /></a>
 
 ## セキュリティ
 
