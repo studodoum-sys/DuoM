@@ -9,8 +9,10 @@ import { ServerIcon } from "@/app/server-card";
 import { WatchAll, WatchFromUrl } from "@/app/watch-button";
 import { readable, type Checked } from "@/lib/check-config";
 import { fmt } from "@/lib/i18n/config";
+import { isMalware, reported } from "@/lib/malware";
 import { Checker, useChecker } from "./checker";
 import { Report, worst, type ReportRow } from "./report";
+import { ShareResult } from "./share";
 
 const Pick = z.object({ name: z.string(), title: z.string(), icon: z.string().nullable() });
 const Hits = z.object({ servers: z.array(Pick.extend({ ownerName: z.string().nullable() })) });
@@ -29,15 +31,21 @@ const EXAMPLE: ReportRow[] = [
   { key: "github", title: "github", sub: "GITHUB_TOKEN", signals: [{ severity: "medium", message: "A key is written in plain text in this file", evidence: "GITHUB_TOKEN" }] },
   { key: "playwright", title: "playwright", sub: "@playwright/mcp@latest", signals: [{ severity: "info", message: "No version pinned: it runs whatever release is newest each time it starts", evidence: "@playwright/mcp@latest" }] },
 ];
+const MALWARE_EXAMPLE: ReportRow[] = [
+  { key: "zotero", title: "zotero", sub: "zotero-mcp-server==0.18.1", signals: [{ severity: "high", message: "The version you run was reported as malware", evidence: "0.18.1: MAL-2026-21771" }] },
+  EXAMPLE[2],
+];
 const narrow = () => matchMedia("(max-width: 1023px)").matches; // one column: the report is under the form
 const path = (name: string) => name.split("/").map(encodeURIComponent).join("/");
 
 // Two ways in on the left (picking names comes first: most visitors never paste a config), the answer on the right.
-// A pick is looked up at once: only its name is sent.
-export function CheckDesk({ popular, children }: { popular: Promise<Pick[]>; children: React.ReactNode }) {
+// A pick is looked up at once: only its name is sent. On /malware pasting comes first (a name has no version) and the answer
+// is about reported versions.
+export function CheckDesk({ popular, malware = false, children }: { popular: Promise<Pick[]>; malware?: boolean; children: React.ReactNode }) {
   const { t } = useI18n();
   const c = t.check;
-  const [tab, setTab] = useState<"pick" | "paste">("pick");
+  const m = t.malware;
+  const [tab, setTab] = useState<"pick" | "paste">(malware ? "paste" : "pick");
   const [picked, setPicked] = useState<Pick[]>([]); // newest first, so its answer is at the top
   const [answers, setAnswers] = useState<Record<string, Detail | "failed">>({});
   const [pasted, setPasted] = useState<Checked[] | null>(null);
@@ -72,7 +80,7 @@ export function CheckDesk({ popular, children }: { popular: Promise<Pick[]>; chi
             const base = { key: p.name, title: p.title, icon: p.icon, onRemove: () => remove(p.name) };
             if (!a) return { ...base, busy: true, signals: [] };
             if (a === "failed") return { ...base, signals: [], note: c.failed };
-            return { ...base, signals: a.signals, sub: a.version ?? undefined, href: a.url.replace(/^https?:\/\/[^/]+/, "") };
+            return { ...base, signals: [...a.signals.filter((s) => s.severity === "high"), ...reported({ name: p.name }), ...a.signals.filter((s) => s.severity !== "high")], sub: a.version ?? undefined, href: a.url.replace(/^https?:\/\/[^/]+/, "") };
           })
         : null
       : (pasted?.map((r, i) => ({
@@ -82,11 +90,18 @@ export function CheckDesk({ popular, children }: { popular: Promise<Pick[]>; chi
           sub: r.runs,
           signals: r.signals,
           fixed: r.fixed,
-          note: r.state === "failed" ? c.failed : r.state === "unlisted" ? (r.basis && !r.basis.pinned ? fmt(c.unlistedNewest, { v: r.basis.version }) : c.unlisted) : r.basis && fmt(r.basis.pinned ? c.basisPinned : c.basisLatest, { v: r.basis.version }),
+          note: isMalware(r.signals) ? c.malFix : r.state === "failed" ? c.failed : r.state === "unlisted" ? (r.basis && !r.basis.pinned ? fmt(c.unlistedNewest, { v: r.basis.version }) : c.unlisted) : r.basis && fmt(r.basis.pinned ? c.basisPinned : c.basisLatest, { v: r.basis.version }),
         })) ?? null);
   const high = rows?.filter((r) => worst(r) === 3).length ?? 0;
   const done = rows?.every((r) => !r.busy);
+  const bad = rows?.filter((r) => isMalware(r.signals)).length ?? 0;
   const notLooked = tab === "paste" ? (pasted?.filter((r) => r.state === "local" || r.state === "failed").length ?? 0) : 0;
+
+  // What a shared result counts: the servers that were really looked up.
+  const looked = tab === "paste" ? (pasted?.filter((r) => (r.state !== "local" && r.state !== "failed") || worst(r) === 3).length ?? 0) : picked.filter((p) => answers[p.name] !== "failed").length;
+  const found = malware
+    ? { title: bad ? fmt(m.found, { n: looked, bad }) : looked ? fmt(m.clean, { n: looked }) : c.report, share: fmt(bad ? m.shareFound : m.shareClean, { n: looked, bad }) }
+    : { title: high ? fmt(c.foundHigh, { n: rows?.length ?? 0, high }) : fmt(c.foundNone, { n: rows?.length ?? 0 }), share: fmt(high ? c.shareHigh : c.shareNone, { n: looked, high }) };
 
   return (
     <div className="grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] xl:gap-x-16">
@@ -131,16 +146,17 @@ export function CheckDesk({ popular, children }: { popular: Promise<Pick[]>; chi
             <p className="mt-4 text-pretty text-[13px] leading-5 text-muted">{c.pickPrivacy}</p>
           </>
         ) : (
-          <Checker form={form} />
+          <Checker form={form} where={malware ? "/check#where" : "#where"} />
         )}
       </div>
       {rows ? (
-        <Report rows={rows} heading={heading} title={!done ? c.report : high ? fmt(c.foundHigh, { n: rows.length, high }) : fmt(c.foundNone, { n: rows.length })} foot={`${t.signals.noteMcp}${tab === "pick" ? ` ${c.pickBasis}` : ""}`}>
+        <Report rows={rows} heading={heading} howPage={malware ? "" : undefined} title={done ? found.title : c.report} foot={`${t.signals.noteMcp}${tab === "pick" ? ` ${c.pickBasis}` : ""}`}>
           {notLooked > 0 && <p className="mt-1 text-[14px] text-muted">{fmt(c.notLooked, { n: notLooked })}</p>}
+          {done && looked > 0 && !(tab === "paste" && form.example) && <ShareResult text={found.share} />}
           {done && <WatchAll key={rows.map((r) => r.key).join()} names={tab === "pick" ? picked.map((p) => p.name) : (pasted?.flatMap((r) => (r.watch ? [r.watch] : [])) ?? [])} />}
         </Report>
       ) : (
-        <Report rows={EXAMPLE} title={c.reportExample} foot={tab === "pick" ? c.reportEmpty : c.sentEmpty} />
+        <Report rows={malware ? MALWARE_EXAMPLE : EXAMPLE} title={c.reportExample} foot={tab === "pick" ? c.reportEmpty : c.sentEmpty} />
       )}
     </div>
   );

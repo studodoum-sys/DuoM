@@ -66,7 +66,7 @@ export function serversIn(cfg, text) {
   return out;
 }
 
-const base = (cmd) => String(cmd ?? "").split(/[\\/]/).pop().toLowerCase().replace(/\.(cmd|exe|bat|ps1)$/, "");
+export const base = (cmd) => String(cmd ?? "").split(/[\\/]/).pop().toLowerCase().replace(/\.(cmd|exe|bat|ps1)$/, "");
 // Only a package name: npx also runs a folder, a git address or a file, and a path must never be sent.
 const npmSpec = (s) => {
   const m = s.match(/^(@[\w.~-]+\/[\w.~-]+|[\w~-][\w.~-]*)(?:@(.+))?$/);
@@ -268,15 +268,17 @@ export function localSignals(server, id, scope) {
 const RANK = { high: 3, medium: 2, low: 1, info: 0 };
 const VERSION_RULES = new Set(["code.known-vuln", "code.newer-release"]);
 
+const malware = (ids) => ids.some((id) => id.startsWith("MAL-"));
+
 // The signals for one server: DuoM's for the catalog entry, OSV's for the exact version run here, and the local checks.
 export function signalsFor(f, r) {
   // The version run here was checked itself, and a version pinned here makes the registry's "not pinned" moot.
   const fromDuom = (r?.item?.signals ?? []).filter((s) => !(r.vulns && VERSION_RULES.has(s.ruleId)) && !(f.id.version && s.ruleId === "mcp.unpinned"));
-  const vuln = r?.vulns?.length ? [{ ruleId: "local.vuln", severity: r.vulnLevel ?? "high", message: "The version you run has known security vulnerabilities", evidence: `${r.version}: ${r.vulns.slice(0, 5).join(", ")}${r.vulns.length > 5 ? ` +${r.vulns.length - 5}` : ""}` }] : [];
+  const vuln = r?.vulns?.length ? [{ ruleId: "local.vuln", severity: r.vulnLevel ?? "high", message: malware(r.vulns) ? "The version you run was reported as malware" : "The version you run has known security vulnerabilities", evidence: `${r.version}: ${r.vulns.slice(0, 5).join(", ")}${r.vulns.length > 5 ? ` +${r.vulns.length - 5}` : ""}` }] : [];
   const newest = r?.release;
   if (newest?.withdrawn) vuln.push({ ruleId: "local.withdrawn", severity: "medium", message: "Its maker marked this package as no longer supported, so new security problems may never be fixed", evidence: f.id.key.replace(/^npm:/, "https://www.npmjs.com/package/").replace(/^pypi:/, "https://pypi.org/project/") });
   // Only for a package DuoM doesn't list, with no version pinned: its newest release is what runs.
-  if (newest?.vulns?.length) vuln.push({ ruleId: "code.known-vuln", severity: newest.vulnLevel ?? "high", message: "The newest release has known security vulnerabilities", evidence: `${newest.version}: ${newest.vulns.slice(0, 5).join(", ")}` });
+  if (newest?.vulns?.length) vuln.push({ ruleId: "code.known-vuln", severity: newest.vulnLevel ?? "high", message: malware(newest.vulns) ? "The newest release was reported as malware" : "The newest release has known security vulnerabilities", evidence: `${newest.version}: ${newest.vulns.slice(0, 5).join(", ")}` });
   const v = f.viaAnswer;
   if (v?.vulns?.length) vuln.push({ ruleId: "local.remote-vuln", severity: v.vulnLevel ?? "high", message: "mcp-remote, which connects to this server, has known security vulnerabilities in the version you run", evidence: `mcp-remote@${v.version}: ${v.vulns.slice(0, 5).join(", ")}` });
   return [...vuln, ...fromDuom, ...localSignals(f.server, f.id, f.scope)].sort((a, b) => RANK[b.severity] - RANK[a.severity]);

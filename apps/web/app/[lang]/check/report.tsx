@@ -8,7 +8,7 @@ import { useI18n } from "@/app/i18n";
 import { Icon } from "@/app/material-icon";
 import { ServerIcon } from "@/app/server-card";
 import { fmt } from "@/lib/i18n/config";
-import type { Signal } from "@/lib/signals";
+import type { Shown } from "@/lib/malware";
 
 export type ReportRow = {
   key: string;
@@ -19,7 +19,7 @@ export type ReportRow = {
   note?: string; // what the answer is based on, or why there is none
   busy?: boolean;
   fixed?: string; // the pasted install command with a version written in
-  signals: Pick<Signal, "severity" | "message" | "evidence">[];
+  signals: Shown[];
   onRemove?: () => void;
 };
 const RANK = { high: 3, medium: 2, low: 1, info: 0 };
@@ -28,7 +28,7 @@ const LEVELS = ["high", "medium", "low"] as const;
 export const worst = (r: Pick<ReportRow, "signals">) => Math.max(-1, ...r.signals.map((s) => RANK[s.severity]));
 
 // The right side of /check: one line per server with everything DuoM found, under a count of the signals at each level.
-export function Report({ rows, title, foot, heading, children }: { rows: ReportRow[]; title: string; foot?: string; heading?: Ref<HTMLHeadingElement>; children?: React.ReactNode }) {
+export function Report({ rows, title, foot, heading, howPage = "/malware", children }: { rows: ReportRow[]; title: string; foot?: string; howPage?: string; heading?: Ref<HTMLHeadingElement>; children?: React.ReactNode }) {
   const { t } = useI18n();
   return (
     <section className="flex min-w-0 flex-col rounded-[24px] bg-surface p-5 sm:p-8">
@@ -91,6 +91,11 @@ export function Report({ rows, title, foot, heading, children }: { rows: ReportR
                         <span className="sr-only">{t.signals.severity[s.severity]}: </span>
                         {t.signals.messages[s.message] ?? s.message}
                         {s.evidence !== r.sub && <span className="block break-words font-mono text-[12px] leading-5 text-muted">{withLinks(s.evidence)}</span>}
+                        {s.how && (
+                          <Link href={howPage + s.how} className="text-[13px] underline underline-offset-2">
+                            {t.check.malHow}
+                          </Link>
+                        )}
                       </span>
                     </li>
                   ))}

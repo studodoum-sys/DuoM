@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import { inputCls } from "@/app/field";
 import { useI18n } from "@/app/i18n";
@@ -14,6 +15,10 @@ const EXAMPLE = `{
     "context7": {
       "command": "npx",
       "args": ["-y", "mcp-remote@0.1.15", "https://mcp.context7.com/mcp"]
+    },
+    "zotero": {
+      "command": "uvx",
+      "args": ["--from", "zotero-mcp-server==0.18.1", "zotero-mcp"]
     }
   }
 }`;
@@ -60,10 +65,11 @@ export function useChecker(onResults: (r: Checked[] | null) => void) {
     await run(JSON.stringify({ mcpServers }, null, 2));
   }
 
-  return { text, setText, busy, error, run, open };
+  return { text, setText, busy, error, run, open, example: text === EXAMPLE };
 }
 
-export function Checker({ form: { text, setText, busy, error, run, open } }: { form: ReturnType<typeof useChecker> }) {
+// where: the list of config file places, which only /check has.
+export function Checker({ form: { text, setText, busy, error, run, open }, where }: { form: ReturnType<typeof useChecker>; where: string }) {
   const { t } = useI18n();
   const c = t.check;
   const file = useRef<HTMLInputElement>(null);
@@ -151,9 +157,9 @@ export function Checker({ form: { text, setText, busy, error, run, open } }: { f
         </div>
         <p className="mt-3 text-[13px] leading-5 text-muted">
           {c.openHint}{" "}
-          <a href="#where" className="underline underline-offset-2 hover:text-fg">
+          <Link href={where} className="underline underline-offset-2 hover:text-fg">
             {c.openLink}
-          </a>
+          </Link>
         </p>
       </form>
     </>

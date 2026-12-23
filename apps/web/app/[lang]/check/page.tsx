@@ -4,6 +4,7 @@ import { Code } from "@/app/code";
 import { checkPicks } from "@/lib/catalog";
 import { langAlternates } from "@/lib/i18n/config";
 import { getLang, getT } from "@/lib/i18n/server";
+import { OG_IMAGE } from "@/lib/site";
 import { configFiles } from "../../../../../packages/cli/src/audit.mjs";
 import { CheckDesk } from "./desk";
 import { PathCopy } from "./path-copy";
@@ -18,7 +19,7 @@ const PLACES = places("darwin").map((x, i) => ({ tool: x.tool, mac: x.file, win:
 
 export async function generateMetadata() {
   const { check: c } = await getT();
-  return { title: c.title, description: c.description, alternates: langAlternates("/check", await getLang()) };
+  return { title: c.title, description: c.description, alternates: langAlternates("/check", await getLang()), openGraph: { title: c.h1, description: c.description, images: [OG_IMAGE] } };
 }
 
 async function popular() {
@@ -45,6 +46,12 @@ export default async function CheckPage() {
           <Code text={"npx @duom/cli audit"} />
           <p className="pt-2 text-muted">{c.watchText}</p>
           <Code text={"npx @duom/cli watch"} />
+          <p className="text-muted">
+            {c.malText}{" "}
+            <Link href="/malware" className="text-fg underline underline-offset-2">
+              {c.malLink}
+            </Link>
+          </p>
           <p className="text-muted">
             {c.teamText}{" "}
             <Link href="/docs#pull-requests" className="text-fg underline underline-offset-2">

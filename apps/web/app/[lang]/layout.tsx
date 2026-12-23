@@ -118,7 +118,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
               </div>
               {(
                 [
-                  [t.footer.browse, [["/topics", t.topics.nav], ["/checked", t.checked.h1], ["/compare", t.footer.compare]]],
+                  [t.footer.browse, [["/topics", t.topics.nav], ["/checked", t.checked.h1], ["/malware", t.malware.nav], ["/compare", t.footer.compare]]],
                   // Guides are written in Korean only.
                   [t.footer.learn, [["/docs", t.footer.docs], ...(lang === "ko" ? [["/ko/guides", t.footer.guides] as const] : []), ["/changelog", t.footer.changelog]]],
                   [t.footer.makers, [["/submit", t.submit.h1], ["/makers", t.footer.makersGuide]]],

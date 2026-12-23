@@ -13,6 +13,65 @@ export type Entry = { id: string; date: string; areas: Area[]; image?: string; d
 
 export const CHANGELOG: Entry[] = [
   {
+    id: "hacked-servers",
+    date: "2026-12-23",
+    areas: ["safety", "website"],
+    doc: {
+      en: {
+        title: "Check for hacked MCP servers",
+        summary: "A new page tells you if your config runs a version reported as malware, and lists every version reported so far.",
+        changes: [
+          "Paste your config on the new page to see if it has a version reported as malware.",
+          "The page lists the 9 MCP packages with such a version, with dates and the public report.",
+          "Check now says when a past version of a server was reported and your config has no version, as with zotero-mcp.",
+          "Results have a share button. It shares the counts, never a server's name.",
+        ],
+        steps: [{ text: "Paste your config on the page and press Check." }],
+        why: "On December 10 a hacked version of zotero-mcp-server was published. Its config usually has no version, so it is hard to tell if you have it.",
+        links: [["/malware", "Check for hacked servers"], ["/check", "Check an MCP config"]],
+      },
+      ko: {
+        title: "해킹된 MCP 서버 확인하기",
+        summary: "설정에 악성 코드로 신고된 버전이 있는지 알려 주는 페이지를 만들었어요. 지금까지 신고된 버전도 모두 볼 수 있어요.",
+        changes: [
+          "새 페이지에 설정을 붙여 넣으면 악성 코드로 신고된 버전이 있는지 알려 줘요.",
+          "그런 버전이 있었던 MCP 패키지 9개를 날짜, 공개 신고 내용과 함께 보여 줘요.",
+          "zotero-mcp처럼 설정에 버전이 없으면, 지난 버전이 신고된 적이 있다고 검사에서 알려 줘요.",
+          "검사 결과에 공유 버튼이 생겼어요. 개수만 공유하고 서버 이름은 넣지 않아요.",
+        ],
+        steps: [{ text: "페이지에 설정을 붙여 넣고 검사하기를 누르세요." }],
+        why: "12월 10일에 해킹된 zotero-mcp-server 버전이 올라왔어요. 보통 설정에 버전이 없어서, 내 컴퓨터에 있는지 알기 어려워요.",
+        links: [["/malware", "해킹된 서버 확인"], ["/check", "MCP 설정 검사"]],
+      },
+      ja: {
+        title: "乗っ取られた MCP サーバーを確認",
+        summary: "設定にマルウェアとして報告されたバージョンがないかを調べるページを作りました。これまでに報告されたバージョンも一覧で見られます。",
+        changes: [
+          "新しいページに設定を貼り付けると、マルウェアとして報告されたバージョンがないかわかります。",
+          "そのようなバージョンがあった MCP パッケージ9件を、日付と公開された報告とともに表示します。",
+          "zotero-mcp のように設定にバージョンがない場合、過去のバージョンが報告されたことをチェックでお知らせします。",
+          "結果に共有ボタンが付きました。共有するのは件数だけで、サーバー名は含みません。",
+        ],
+        steps: [{ text: "ページに設定を貼り付けて、「チェックする」を押してください。" }],
+        why: "12月10日に、乗っ取られた zotero-mcp-server のバージョンが公開されました。設定にバージョンがないことが多く、自分のパソコンにあるかがわかりにくいです。",
+        links: [["/malware", "乗っ取られたサーバーの確認"], ["/check", "MCP 設定をチェック"]],
+      },
+      zh: {
+        title: "检查被黑的 MCP 服务器",
+        summary: "新页面会告诉你配置里有没有被举报为恶意软件的版本，并列出迄今被举报的所有版本。",
+        changes: [
+          "在新页面粘贴配置，就能知道其中有没有被举报为恶意软件的版本。",
+          "页面列出出现过这种版本的 9 个 MCP 软件包，附日期和公开的举报内容。",
+          "像 zotero-mcp 这样配置里没有版本时，检查会告诉你它过去的某个版本曾被举报。",
+          "检查结果新增分享按钮。只分享数量，不包含服务器名称。",
+        ],
+        steps: [{ text: "在页面粘贴配置，然后点击“检查”。" }],
+        why: "12月10日，被黑的 zotero-mcp-server 版本发布了。它的配置通常没有写版本，很难知道自己的电脑上有没有。",
+        links: [["/malware", "检查被黑的服务器"], ["/check", "检查 MCP 配置"]],
+      },
+    },
+  },
+  {
     id: "watch-new-behavior-notice",
     date: "2026-12-23",
     areas: ["website", "safety"],

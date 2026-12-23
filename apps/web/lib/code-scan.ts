@@ -261,7 +261,7 @@ export function vulnSignals(queries: { i: number; q: Query }[], vulns: (string[]
     const { q } = queries[k];
     const ids = vulns[k];
     if (ids?.length)
-      out.push({ ruleId: "code.known-vuln", severity: levels[k] ?? "high", message: "This version has known security vulnerabilities", evidence: `${q.package.name}@${q.version}: ${ids.slice(0, 5).join(", ")}${ids.length > 5 ? ` +${ids.length - 5}` : ""}` });
+      out.push({ ruleId: "code.known-vuln", severity: levels[k] ?? "high", message: ids.some((id) => id.startsWith("MAL-")) ? "This version was reported as malware" : "This version has known security vulnerabilities", evidence: `${q.package.name}@${q.version}: ${ids.slice(0, 5).join(", ")}${ids.length > 5 ? ` +${ids.length - 5}` : ""}` });
     if (fixed.has(k))
       out.push({ ruleId: "code.newer-release", severity: "info", message: "A newer version with no known vulnerabilities is out, but the registry still lists this one", evidence: `${q.package.name}@${fixed.get(k)}` });
   }

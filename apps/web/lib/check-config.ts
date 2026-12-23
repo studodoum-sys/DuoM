@@ -1,8 +1,8 @@
 // The /check page: reads a pasted MCP config in the browser and asks DuoM about the servers in it. The text itself never
 // leaves the browser; lookup() sends package names, pinned versions and server addresses only, as `duom audit` does.
 import { z } from "zod";
-import { auditQueries, fromCommand, identify, lookup, pinnedFor, serversIn, signalsFor, stripJsonc } from "../../../packages/cli/src/mcp-config.mjs";
-import type { Signal } from "./signals.ts";
+import { auditQueries, base, fromCommand, identify, lookup, pinnedFor, serversIn, signalsFor, stripJsonc } from "../../../packages/cli/src/mcp-config.mjs";
+import { reported, type Shown } from "./malware.ts";
 
 const text = z.string().optional();
 const Server = z.looseObject({ command: text, args: z.array(z.union([z.string(), z.number(), z.boolean()])).optional(), url: text, serverUrl: text, httpUrl: text, env: z.record(z.string(), z.unknown()).nullish(), headers: z.record(z.string(), z.unknown()).nullish() });
@@ -59,7 +59,7 @@ const Answer = z.object({
 
 // fixed: the pasted install command with a version written in.
 // "unlisted": DuoM answered that it doesn't know it. "failed": DuoM did not answer. "local": nothing to look up.
-export type Checked = { name: string; runs: string; title?: string; href?: string; state: "listed" | "unlisted" | "failed" | "local"; signals: Pick<Signal, "severity" | "message" | "evidence">[]; basis?: { version: string; pinned: boolean }; watch?: string; fixed?: string };
+export type Checked = { name: string; runs: string; title?: string; href?: string; state: "listed" | "unlisted" | "failed" | "local"; signals: Shown[]; basis?: { version: string; pinned: boolean }; watch?: string; fixed?: string };
 
 const identified = (servers: Pasted) => servers.map((s) => ({ ...s, scope: "user", id: identify(s.server) }));
 
@@ -75,7 +75,9 @@ export async function checkServers(servers: Pasted, from: "web" | "example", ask
   }, found);
   return found.map((f, i) => {
     const r = results[i];
-    const signals = signalsFor(f, r);
+    const known = signalsFor(f, r);
+    const past = "version" in f.id && f.id.version ? [] : reported({ key: f.id.key, command: base(f.server.command) });
+    const signals = [...known.filter((s) => s.severity === "high"), ...past, ...known.filter((s) => s.severity !== "high")];
     return {
       name: f.name,
       runs: f.id.runs,
@@ -83,7 +85,7 @@ export async function checkServers(servers: Pasted, from: "web" | "example", ask
       href: r?.item ? new URL(r.item.url).pathname : undefined,
       state: !f.id.key ? "local" : !r ? "failed" : r.item ? "listed" : "unlisted",
       signals,
-      fixed: (found.length === 1 && !/^\s*[{"[]/.test(pasted) && pinnedFor(pasted, f, r, signals)) || undefined,
+      fixed: (found.length === 1 && !/^\s*[{"[]/.test(pasted) && pinnedFor(pasted, f, r, known)) || undefined,
       // Which version the answer is about: the one pinned in the config, or else DuoM's newest (a package only; a remote server has no version to pin).
       // The catalog name, when it can be watched (a listed package; app/watch-actions.ts checks again).
       watch: r?.item && /^(npm|pypi):/.test(f.id.key ?? "") ? decodeURIComponent(new URL(r.item.url).pathname.replace(/^\/(?:[a-z]{2}\/)?servers\//, "")) : undefined,
