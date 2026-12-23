@@ -12,7 +12,11 @@ export function Row({ label, hint, action, below, children }: { label: string; h
         </div>
         {action && <div className="self-start leading-6">{action}</div>}
       </div>
-      {below && <div className="sm:pl-[194px]">{below}</div>}
+      {below && (
+        <div className="moves open-down sm:pl-[194px]">
+          <div>{below}</div>
+        </div>
+      )}
     </li>
   );
 }

@@ -42,10 +42,10 @@ export async function SkillShelves({ popular, peeks, makers, cats }: Props) {
           {popular.map((s) => (
             <li key={s.name} data-tour="card" className="group relative min-w-0 max-sm:w-[82vw] max-sm:shrink-0 max-sm:snap-start">
               {/* Skills have no pictures of their own: the file is the picture, lit by its maker's icon. */}
-              <div aria-hidden className="relative h-[280px] overflow-hidden rounded-[24px] bg-surface">
+              <div aria-hidden className="moves relative h-[280px] overflow-hidden rounded-[24px] bg-surface">
                 {/* eslint-disable-next-line @next/next/no-img-element -- our own icon files */}
-                {s.icon && <img src={s.icon} alt="" loading="lazy" className="absolute inset-0 size-full scale-150 object-cover opacity-40 blur-3xl transition-opacity duration-500 group-hover:opacity-70 in-data-[theme=light]:opacity-15 in-data-[theme=light]:group-hover:opacity-30" />}
-                <div className="absolute inset-x-6 -bottom-4 top-8 overflow-hidden rounded-t-[14px] bg-bg px-5 pt-4 shadow-[0_12px_40px_rgb(0_0_0/0.35)] in-data-[theme=light]:shadow-[0_8px_30px_rgb(0_0_0/0.1)] transition-transform duration-500 ease-out group-hover:-translate-y-3.5">
+                {s.icon && <img src={s.icon} alt="" loading="lazy" className="absolute inset-0 size-full scale-150 object-cover opacity-40 blur-3xl transition-opacity duration-700 ease-soft group-hover:opacity-70 in-data-[theme=light]:opacity-15 in-data-[theme=light]:group-hover:opacity-30" />}
+                <div className="absolute inset-x-6 -bottom-5 top-8 overflow-hidden rounded-t-[14px] bg-bg px-5 pt-4 shadow-[0_12px_40px_rgb(0_0_0/0.35)] in-data-[theme=light]:shadow-[0_8px_30px_rgb(0_0_0/0.1)] transition-transform duration-700 ease-soft group-hover:-translate-y-4">
                   <p className="border-b border-line pb-3 font-mono text-[12px] text-muted">SKILL.md</p>
                   <div className="fade-down h-full space-y-2 pt-4 text-[13px] leading-[1.6] text-muted">
                     {sheet(s, peeks[s.name]).map((l, i) => (

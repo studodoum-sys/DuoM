@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Field } from "@/app/field";
+import { Icon } from "@/app/material-icon";
 import { useI18n } from "@/app/i18n";
 import { setClient, useClient } from "@/app/client-pref";
 import { authClient } from "@/lib/auth-client";
@@ -28,8 +29,8 @@ function useSubmit() {
     return !res.error;
   };
   const line = msg && (
-    <p role={msg.ok ? "status" : "alert"} className={`fade-in text-[13px] ${msg.ok ? "text-muted" : "text-sev-high"}`}>
-      {msg.ok && "✓ "}
+    <p role={msg.ok ? "status" : "alert"} className={`fade-in flex items-center gap-1.5 text-[13px] ${msg.ok ? "text-muted" : "text-sev-high"}`}>
+      {msg.ok && <Icon name="check" size={15} className="pop text-fg" />}
       {msg.text}
     </p>
   );
@@ -53,7 +54,7 @@ export function EditRow({ label, value, hint, open: openLabel, danger = false, c
           {open ? t.common.cancel : (openLabel ?? t.signIn.change)}
         </button>
       }
-      below={open && <div ref={form} className="fade-in max-w-md pt-5">{children}</div>}
+      below={open && <div ref={form} className="max-w-md pt-5">{children}</div>}
     >
       {value && <p className="truncate">{value}</p>}
     </Row>

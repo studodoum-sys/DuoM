@@ -32,6 +32,14 @@ export default async function KeysPage() {
       <Suspense fallback={<div className="h-64" />}>
         <Keys />
       </Suspense>
+      <section className="mt-16 max-w-xl space-y-4">
+        <h2 className="text-[20px] font-semibold tracking-[-0.02em]">{t.keys.addsTitle}</h2>
+        {t.keys.adds.map((line) => (
+          <p key={line} className="text-pretty text-[15px] leading-relaxed text-muted">
+            {line}
+          </p>
+        ))}
+      </section>
     </Split>
   );
 }
@@ -57,7 +65,7 @@ async function Keys() {
       {keys.length === 0 ? (
         <p className="py-6 text-[14px] text-muted">{t.keys.none}</p>
       ) : (
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="w-full min-w-[720px] text-left text-[14px]" suppressHydrationWarning>
             <thead className="border-b border-line text-[13px] text-muted">
               <tr>

@@ -867,8 +867,14 @@ export const en = {
   },
   keys: {
     h1: "API keys",
-    intro:
-      "You don't need a key to use DuoM. A key raises the limit for agents and scripts from 30 to 300 requests a minute on the REST API and the remote MCP server, and ties that traffic to you. Keys only read the catalog; they can't change anything.",
+    intro: "For agents and scripts that call DuoM often. The website and the CLI work without one.",
+    addsTitle: "What a key adds",
+    adds: [
+      "Up to 300 requests a minute. Without a key it is 30.",
+      "Your agent can also search skills, stacks and rules, not only MCP servers.",
+      "Installing skills and rules has no daily limit. Without a key it is 50 a day.",
+      "A key can only read the catalog. Its requests are linked to your account.",
+    ],
     steps: [
       ["Create", "Name it after where it will live, and pick when it expires."],
       ["Copy", "The key is shown once. Put it in a password manager or your tool's settings."],
@@ -897,7 +903,7 @@ export const en = {
     copyNow: "Copy it now and keep it somewhere safe, like a password manager. It is shown only this once: DuoM stores only a fingerprint and cannot show it again.",
     useIt: "Use it",
     whereAria: "Where to use the key",
-    note: "Keys only read the catalog and raise your limit from 30 to 300 requests a minute. Never put one in a URL or a public repository. More in the {docs}.",
+    note: "Never put a key in a URL or a public repository. More in the {docs}.",
     docsLink: "docs",
     savedIt: "I've saved it",
     revoke: "Revoke",
@@ -1050,7 +1056,7 @@ export const en = {
   },
   tour: {
     pickTitle: "Which tool do you install into?",
-    pickBody: "Install buttons and commands will be made for this tool. You can change it any time in Settings.",
+    pickBody: "Install buttons and commands will be made for this tool. You can change it any time in Settings. Then a short tour of DuoM, in five steps.",
     pickLater: "Decide later",
     next: "Next",
     back: "Back",

@@ -83,8 +83,9 @@ export function SignInForm({ github, google, mail, next, kind, turnstile }: { gi
   const level = strength(password);
   const addr = email.trim();
 
-  // Back to the page they came for; a new account lands on the home page, where the first-visit tour starts.
-  const finish = () => (router.push(to), router.refresh());
+  // Back to the page they came for. A new account that came from the home page lands on the list, where the tour is (app/tour.tsx).
+  const first = /^\/(ko|ja|zh)?$/.test(to) ? "/?type=mcp" : to;
+  const finish = (page: string) => (router.push(page), router.refresh());
   // Next keeps a visited page's state for back and forward: start over whenever this form is shown again.
   useEffect(
     () => () => {
@@ -160,7 +161,7 @@ export function SignInForm({ github, google, mail, next, kind, turnstile }: { gi
       return setStep("code");
     }
     setBusy(false);
-    finish();
+    finish(up ? first : to);
   }
 
   async function checkCode(otp: string) {
@@ -175,7 +176,7 @@ export function SignInForm({ github, google, mail, next, kind, turnstile }: { gi
     // Usually signed in by the confirmation itself; signing in again covers servers set up without it.
     if (!(await authClient.getSession()).data) await authClient.signIn.email({ email: addr, password });
     setBusy(false);
-    finish();
+    finish(first);
   }
 
   const alert = error && (
@@ -201,7 +202,7 @@ export function SignInForm({ github, google, mail, next, kind, turnstile }: { gi
 
   if (step === "code")
     return (
-      <div className="space-y-6">
+      <div key="code" className="step-in space-y-6">
         {head(s.verifyH, note)}
         <input
           value={code}
@@ -238,13 +239,13 @@ export function SignInForm({ github, google, mail, next, kind, turnstile }: { gi
         <div className="space-y-6">
           <div className="space-y-3">
             {google && (
-              <button className={provider} disabled={busy} onClick={() => (setBusy(true), guarded(async () => (await authClient.signIn.social({ provider: "google", callbackURL: to })).error && failed(), failed))}>
+              <button className={provider} disabled={busy} onClick={() => (setBusy(true), guarded(async () => (await authClient.signIn.social({ provider: "google", callbackURL: to, newUserCallbackURL: first })).error && failed(), failed))}>
                 <GoogleMark />
                 {s.google}
               </button>
             )}
             {github && (
-              <button className={provider} disabled={busy} onClick={() => (setBusy(true), guarded(async () => (await authClient.signIn.social({ provider: "github", callbackURL: to })).error && failed(), failed))}>
+              <button className={provider} disabled={busy} onClick={() => (setBusy(true), guarded(async () => (await authClient.signIn.social({ provider: "github", callbackURL: to, newUserCallbackURL: first })).error && failed(), failed))}>
                 <GitHubMark />
                 {s.github}
               </button>
@@ -257,7 +258,7 @@ export function SignInForm({ github, google, mail, next, kind, turnstile }: { gi
         </div>
       )}
       {step === "email" ? (
-        <form onSubmit={toPassword} className="space-y-4" noValidate>
+        <form key="email" onSubmit={toPassword} className="space-y-4" noValidate>
           <div className="space-y-1.5">
             <label htmlFor="auth-email" className="block text-[13px] text-muted">
               {s.email}
@@ -283,7 +284,7 @@ export function SignInForm({ github, google, mail, next, kind, turnstile }: { gi
           </button>
         </form>
       ) : (
-        <form onSubmit={submit} className="space-y-4" noValidate>
+        <form key="password" onSubmit={submit} className="step-in space-y-4" noValidate>
           {chosen}
           <div className="space-y-1.5">
             <label htmlFor="auth-pw" className="block text-[13px] text-muted">

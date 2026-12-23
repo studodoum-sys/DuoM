@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useBundle } from "./bundle-store";
 import { useI18n } from "./i18n";
 
-const SEEN = "duom.hint.bundle";
+export const SEEN = "duom.hint.bundle";
 
 // One-time hint for first visitors: a ring around the first card's + button and a line at the bottom of the screen, where
 // the bundle will appear, so no card is covered. Shown on one page only.

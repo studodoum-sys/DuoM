@@ -6,6 +6,7 @@ import { useEffect, useLayoutEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useI18n } from "@/app/i18n";
 import { finishTour } from "./tour-actions";
+import { SEEN } from "./bundle-hint";
 import { setClient } from "./client-pref";
 import { CLIENTS } from "@/lib/install-config";
 
@@ -52,6 +53,9 @@ export function Tour() {
   if (!open || !mounted) return null;
   const done = () => {
     setOpen(false);
+    try {
+      localStorage.setItem(SEEN, "1"); // step 4 was that hint
+    } catch {}
     finishTour();
   };
   if (asking)
@@ -59,7 +63,7 @@ export function Tour() {
       <>
       {/* The page stays visible but out of focus; a click on it is the same as "later". */}
       <div aria-hidden onClick={() => setAsking(false)} className="fixed inset-0 z-[60] bg-bg/60 backdrop-blur-md" />
-      <div role="dialog" aria-modal="true" aria-label={t.tour.pickTitle} className="fade-in fixed left-1/2 top-1/2 z-[61] w-[min(460px,calc(100vw-24px))] -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-line bg-surface p-6 shadow-2xl">
+      <div role="dialog" data-tour-dialog aria-modal="true" aria-label={t.tour.pickTitle} className="fade-in fixed left-1/2 top-1/2 z-[61] w-[min(460px,calc(100vw-24px))] -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-line bg-surface p-6 shadow-2xl">
         <h2 className="text-[18px] font-semibold">{t.tour.pickTitle}</h2>
         <p className="mt-2 text-[14px] leading-relaxed text-muted">{t.tour.pickBody}</p>
         <div className="mt-4 grid grid-cols-2 gap-2">
@@ -91,21 +95,21 @@ export function Tour() {
   const style: React.CSSProperties = box
     ? {
         left: Math.min(Math.max(12, box.left), window.innerWidth - W - 12),
-        top: box.bottom + 200 > window.innerHeight ? Math.max(12, box.top - 12) : box.bottom + 12,
+        top: box.bottom + 200 > window.innerHeight ? Math.max(12, box.top - 20) : box.bottom + 20,
         transform: box.bottom + 200 > window.innerHeight ? "translateY(-100%)" : undefined,
       }
     : { left: "50%", top: "50%", transform: "translate(-50%, -50%)" };
 
   return createPortal(
     <>
-      {box && (
-        <div
-          aria-hidden
-          className="pointer-events-none fixed z-[60] rounded-lg ring-2 ring-accent ring-offset-2 ring-offset-bg transition-all duration-200"
-          style={{ left: box.left - 4, top: box.top - 4, width: box.width + 8, height: box.height + 8 }}
-        />
+      {/* One light on a dimmed page: it closes in on the first part and then moves from part to part. */}
+      {box ? (
+        <div aria-hidden className="moves tour-light pointer-events-none fixed z-[60]" style={{ left: box.left - 8, top: box.top - 8, width: box.width + 16, height: box.height + 16 }} />
+      ) : (
+        <div aria-hidden className="pointer-events-none fixed inset-0 z-[60] bg-black/65" />
       )}
-      <div role="dialog" data-tour-dialog aria-label={steps[step].title} style={{ width: W, ...style }} className="fade-in fixed z-[61] rounded-xl border border-line bg-surface p-4 shadow-2xl">
+      <div role="dialog" data-tour-dialog aria-label={steps[step].title} style={{ width: W, ...style }} className="moves tour-bubble fixed z-[61] rounded-2xl bg-surface p-5 shadow-2xl">
+        <div key={step} className="fade-in">
         <div className="flex items-start justify-between gap-3">
           <h2 className="text-[15px] font-semibold">{steps[step].title}</h2>
           <button onClick={done} aria-label={t.tour.close} className="-m-1 p-1 text-muted hover:text-fg">
@@ -113,6 +117,7 @@ export function Tour() {
           </button>
         </div>
         <p className="mt-2 text-[14px] leading-relaxed text-muted">{steps[step].body}</p>
+        </div>
         <div className="mt-4 flex items-center gap-2">
           <span className="text-[13px] text-muted">
             {step + 1}/{steps.length}

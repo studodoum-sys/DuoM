@@ -21,7 +21,11 @@ const SHOWN = 2; // rows listed before "Show more": from 3 picks on, the rest fo
 // The bundle tray: hidden while nothing is picked, then a small bar at the bottom of every page.
 // Opened, it lists the picks and gives one install command. Not a modal: the page stays usable behind it.
 export function BundleTray() {
-  const items = useBundle();
+  const picks = useBundle();
+  // The bar keeps its last picks while it goes down.
+  const [items, setItems] = useState(picks);
+  if (picks.length && items !== picks) setItems(picks);
+  const gone = !picks.length;
   const client = useClient();
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
@@ -57,9 +61,19 @@ export function BundleTray() {
     <>
       {/* Room at the end of the page so the bar never covers the last row or the footer. */}
       <div className="h-20" aria-hidden />
-      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-3 pb-[max(12px,env(safe-area-inset-bottom))]">
-        <div className={`tray-in pointer-events-auto w-full ${open ? "max-w-2xl" : "max-w-md"} overflow-hidden rounded-[18px] border border-line bg-surface shadow-[0_12px_40px_rgba(0,0,0,0.4)]`}>
-          {/* Slides open and shut (globals.css .tray-rows); closed, the panel is inert. */}
+      <div className="moves @container pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-3 pb-[max(12px,env(safe-area-inset-bottom))]">
+        <div
+          data-open={open}
+          data-gone={gone}
+          inert={gone}
+          onTransitionEnd={(e) => {
+            if (!gone || e.target !== e.currentTarget || e.propertyName !== "translate") return;
+            setItems([]);
+            setOpen(false);
+          }}
+          className="tray pointer-events-auto overflow-hidden rounded-[18px] border border-line bg-surface shadow-[0_12px_40px_rgba(0,0,0,0.4)]"
+        >
+          {/* Opens and goes down softly (globals.css .tray); closed, the panel is inert. */}
           <div className="tray-rows" data-open={open}>
             <div id={panel} inert={!open}>
               <div className="tray-content max-h-[min(62vh,560px)] space-y-5 overflow-y-auto border-b border-line px-4 pb-5 pt-4 sm:px-5">

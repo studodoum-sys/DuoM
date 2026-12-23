@@ -47,7 +47,7 @@ export async function Landing() {
     scene: <Suspense fallback={null}>{scene}</Suspense>,
   });
   return (
-    <div className="home-motion space-y-20 pb-16 sm:space-y-28 sm:pb-24">
+    <div className="moves space-y-20 pb-16 sm:space-y-28 sm:pb-24">
       {/* The words are the first screen; scrolling fades them out and brings in the demo. */}
       <div className="on-dark full-bleed relative -mt-10 bg-bg text-fg">
         <section className="hero-words mx-auto flex max-w-page flex-col justify-center gap-7 px-6 py-8 sm:gap-10">

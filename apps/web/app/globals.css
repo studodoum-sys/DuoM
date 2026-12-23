@@ -23,6 +23,7 @@
   --radius-card: 14px;
   --radius-btn: 8px; /* every button, chip and menu trigger */
   --radius-field: 8px; /* every text and search field */
+  --ease-soft: cubic-bezier(0.3, 0.05, 0.15, 1); /* things that rise, open and go down: a gentle start and a long landing */
 }
 
 /* Light theme: same tokens, light values. Set on <html> by the theme picker (and before paint by the head script). */
@@ -58,17 +59,29 @@ html { scroll-padding-top: 116px; } @media (min-width: 48rem) { html { scroll-pa
 @keyframes pop { from { transform: scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }
 .fade-in { animation: fade-up var(--dur) var(--ease-out) both; }
 .pop { animation: pop var(--dur-fast) var(--ease-out) both; }
-/* Bundle tray motion. It keeps its slide even when the system asks for less motion (the rule further down would
-   cut it to 1ms): the owner asked for this slide, and it is one short, small movement the person starts themselves. */
-@keyframes tray-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
-.tray-in { animation: tray-in 420ms cubic-bezier(0.32, 0.72, 0, 1) both !important; }
-/* Open: grows its row from 0fr to 1fr (smooth height without measuring), quick start and soft landing. Close: even. */
-.tray-rows { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 480ms cubic-bezier(0.4, 0, 0.2, 1) !important; }
-.tray-rows[data-open="true"] { grid-template-rows: 1fr; transition: grid-template-rows 440ms cubic-bezier(0.32, 0.72, 0, 1) !important; }
-.tray-rows > * { min-height: 0; overflow: hidden; }
-.tray-content { opacity: 0; translate: 0 10px; transition: opacity 220ms ease-out, translate 260ms ease-out !important; }
-.tray-rows[data-open="true"] .tray-content { opacity: 1; translate: 0 0; transition: opacity 300ms ease-out 90ms, translate 360ms cubic-bezier(0.32, 0.72, 0, 1) 60ms !important; }
-.tray-chev { transition: transform 440ms cubic-bezier(0.32, 0.72, 0, 1) !important; }
+/* A form or an answer that opens under its line pushes the rest down smoothly. The next step of a form comes from the right. */
+.open-down { display: grid; grid-template-rows: 1fr; animation: open-down 320ms cubic-bezier(0.32, 0.72, 0, 1); }
+.open-down > * { min-height: 0; overflow: clip; overflow-clip-margin: 4px; }
+@keyframes open-down { from { grid-template-rows: 0fr; opacity: 0; } }
+.step-in { animation: step-in 380ms cubic-bezier(0.32, 0.72, 0, 1) both; }
+@keyframes step-in { from { opacity: 0; transform: translateX(28px); } }
+/* The tour (app/tour.tsx): everything but one part of the page is dimmed. */
+.tour-light { border-radius: 14px; box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.85), 0 0 0 200vmax rgb(0 0 0 / 0.65); animation: tour-in 700ms cubic-bezier(0.3, 0.8, 0.2, 1); }
+.tour-light, .tour-bubble { transition: left 500ms, top 500ms, width 500ms, height 500ms, transform 500ms; transition-timing-function: cubic-bezier(0.3, 0.8, 0.2, 1); }
+@keyframes tour-in { from { left: 0; top: 0; width: 100vw; height: 100vh; } }
+/* The bundle bar comes up from the bottom edge, opens into a wider panel and goes back down, in one soft movement.
+   The panel has its open width from the start, so no line wraps anew while the bar grows or shrinks. */
+.tray { width: min(28rem, 100%); transition: width 600ms var(--ease-soft), translate 600ms var(--ease-soft); }
+.tray[data-open="true"] { width: min(42rem, 100%); }
+.tray[data-gone="true"] { translate: 0 calc(100% + 3rem); }
+@starting-style { .tray { translate: 0 calc(100% + 3rem); } }
+/* Clipped here and not on the row: halfway through, the row itself is shorter than this box and would leave an empty band. */
+.tray-rows { display: grid; grid-template-rows: 0fr; overflow: hidden; transition: grid-template-rows 600ms var(--ease-soft); }
+.tray-rows[data-open="true"] { grid-template-rows: 1fr; }
+.tray-rows > * { min-height: 0; }
+.tray-content { width: calc(min(42rem, 100cqw) - 2px); opacity: 0; transition: opacity 600ms var(--ease-soft); }
+.tray[data-open="true"] .tray-content { opacity: 1; }
+.tray-chev { transition: rotate 600ms var(--ease-soft); }
 /* Buttons, chips and links that act: brighten on hover, give a little under the finger. */
 .press { transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out), opacity var(--dur-fast); }
 .press:active:not(:disabled) { transform: scale(0.97); }
@@ -225,9 +238,10 @@ html, body { overflow-x: clip; }
 .slide-view:hover .slide-row, .slide-view:focus-within .slide-row, .climb-view:hover .climb { animation-play-state: paused; }
 @keyframes slide-row { to { transform: translateX(-50%); } }
 
-/* The home page is left out: the owner wants it to move for everyone. */
+/* Less motion when the system asks for it. What the owner wants to move for everyone carries the class "moves": the home
+   page, the popular skills' sheets, the bundle bar, the tour and the settings lines. */
 @media (prefers-reduced-motion: reduce) {
-  :not(.home-motion *), :not(.home-motion *)::before, :not(.home-motion *)::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+  :not(.moves, .moves *), :not(.moves, .moves *)::before, :not(.moves, .moves *)::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
 }
 
 /* Code shows exactly what to type: no ligatures (JetBrains Mono would draw -- as one long dash). */
@@ -242,6 +256,9 @@ body {
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
+/* Japanese and Chinese have no spaces to break at: kept whole, a line ended wherever a Latin word stood. */
+body:lang(zh) { word-break: normal; }
+body:lang(ja) { word-break: normal; word-break: auto-phrase; }
 
 /* README rendering: GitHub-like, quiet, readable. */
 .bg-surface .code-box { border-color: transparent; } /* inside a filled panel the tone is enough: no box in a box */
