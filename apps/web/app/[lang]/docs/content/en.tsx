@@ -421,10 +421,15 @@ export const en: DocsContent = {
       </Section>
 
       <Section id="api-keys" title="API keys">
-        <Muted>
-          You do not need a key to read DuoM: without one you get 30 requests a minute per IP address and can install 50 skills and rules a day. Searching skills, stacks and rules through the API needs a key. A key raises that to 300 a minute and ties the
-          traffic to your account. Keys only read the catalog; they cannot change anything.
-        </Muted>
+        <Muted>You do not need a key to read DuoM. A key raises the limits, and links its requests to your account. Keys only read the catalog; they cannot change anything.</Muted>
+        <Table
+          head={["", "Without a key", "With a key"]}
+          rows={[
+            ["Requests", "30 a minute per IP address", "300 a minute"],
+            ["API search", "MCP servers", "MCP servers, skills, stacks and rules"],
+            ["Skills, rules", "50 installs a day", "No daily limit"],
+          ]}
+        />
         <ol className="list-decimal space-y-2 pl-5">
           <li>
             Sign in, open{" "}

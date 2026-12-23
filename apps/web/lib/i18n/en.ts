@@ -870,14 +870,6 @@ export const en = {
     h1: "API keys",
     intro: "For agents and scripts that call DuoM often. The website and the CLI work without one.",
     addsTitle: "What a key adds",
-    without: "No key",
-    with: "With a key",
-    adds: [
-      ["Requests", "30 a minute", "300 a minute"],
-      ["Search", "MCP only", "Everything"],
-      ["Skills and rules", "50 a day", "No daily limit"],
-    ] as [string, string, string][],
-    addsNote: "Read-only. Requests are linked to your account.",
     steps: [
       ["Create", "Name it after where it will live, and pick when it expires."],
       ["Copy", "The key is shown once. Put it in a password manager or your tool's settings."],
