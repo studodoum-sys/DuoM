@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/duom-wordmark-dark.png" />
-    <img src="docs/images/duom-wordmark-light.png" alt="DuoM" width="200" />
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/duom-logo-on-dark.png" />
+    <img src="docs/images/duom-logo-on-light.png" alt="DuoM" width="240" />
   </picture>
 </p>
 
