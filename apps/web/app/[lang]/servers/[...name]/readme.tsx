@@ -4,6 +4,7 @@ import rehypeRaw from "rehype-raw";
 import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
 import remarkGfm from "remark-gfm";
 import { Collapse } from "@/app/collapse";
+import { readmePictures } from "@/lib/readme-pictures";
 import { CodeBlock } from "./code-block";
 
 // READMEs are third-party HTML+Markdown: raw HTML is parsed, then sanitized (GitHub's allow-list), so no script or handlers survive.
@@ -34,7 +35,7 @@ export function Readme({ md, base }: { md: string; base: { raw: string; blob: st
     <div className="markdown">
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
-        rehypePlugins={[rehypeRaw, [rehypeSanitize, schema]]}
+        rehypePlugins={[rehypeRaw, [rehypeSanitize, schema], [readmePictures, (url: string) => resolve(url, "src")]]}
         urlTransform={resolve}
         components={{
           // `node` is react-markdown's AST node: dropped so it does not land in the DOM.

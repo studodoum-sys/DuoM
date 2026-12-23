@@ -45,6 +45,8 @@ html[data-theme="light"] {
 /* Wordmark: white file on the dark theme, black file on the light one. */
 html[data-theme="light"] .logo-dark { display: none; }
 html[data-theme="light"] .logo-light { display: block; }
+/* README pictures with a dark and a light version (lib/readme-pictures.ts). */
+html[data-theme="light"] .dark-only, html:not([data-theme="light"]) .light-only { display: none; }
 
 /* Native controls (scrollbars, selects, date pickers) follow the theme: no white bars on a dark page. */
 html { color-scheme: dark; scrollbar-color: var(--color-line) transparent; }
