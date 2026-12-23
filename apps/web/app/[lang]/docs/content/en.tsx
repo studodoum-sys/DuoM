@@ -23,6 +23,7 @@ export const en: DocsContent = {
     ["risk", "Risk signals"],
     ["pin", "Pinning versions"],
     ["code", "What the code does"],
+    ["watch", "Watch servers"],
     ["sign-in", "Accounts and sign-in"],
     ["api-keys", "API keys"],
     ["agents", "Use DuoM from an AI agent"],
@@ -422,6 +423,24 @@ export const en: DocsContent = {
         <Block>{SAMPLES.diff}</Block>
         <Muted>
           What this cannot see: a value put together while the program runs shows only as &quot;decided while it runs&quot;, and native programs, Docker images and code downloaded later are not read. Popular servers are read first, and a new version usually the night after it comes out. Not listed does not mean it does not happen.
+        </Muted>
+      </Section>
+
+      <Section id="watch" title="Watch servers">
+        <Muted>Watch the servers you use, and DuoM emails you when one needs a look. You need to be signed in, and the server needs an npm or PyPI package.</Muted>
+        <Table
+          head={["","How it works"]}
+          rows={[
+            ["Start", <span key="0">Press Watch on a server page, or under your results on <Link href="/check" className="underline">Check</Link>.</span>],
+            ["You get an email when", "a new security advisory is published for the version the registry lists, or a new major version is out and the registry still installs an older one. Nothing for what was already there when you started."],
+            ["How often", "At most one email a day for all your servers together. The bell at the top shows the same news."],
+            ["Stop", <span key="3">Remove a server in <Link href="/account" className="underline">Settings</Link>, or press Stop these emails at the bottom of any email.</span>],
+          ]}
+        />
+        <Muted>
+          In the terminal,{" "}
+          <C>watch</C>
+          {" "}checks the config on your own computer when Claude Code starts, and sends no email.
         </Muted>
       </Section>
 

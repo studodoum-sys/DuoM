@@ -23,6 +23,7 @@ export const zh: DocsContent = {
     ["risk", "风险信号"],
     ["pin", "固定版本"],
     ["code", "代码会做什么"],
+    ["watch", "关注服务器"],
     ["sign-in", "账户与登录"],
     ["api-keys", "API 密钥"],
     ["agents", "在 AI 智能体中使用 DuoM"],
@@ -399,6 +400,24 @@ export const zh: DocsContent = {
         <Block>{SAMPLES.diff}</Block>
         <Muted>
           有些内容看不到：运行时才生成的值只会显示为“运行时才决定”，原生程序、Docker 镜像和之后才下载的代码不会被读取。先读取热门服务器，新版本通常在发布后的第二天夜里读取。没有列出并不代表不会发生。
+        </Muted>
+      </Section>
+
+      <Section id="watch" title="关注服务器">
+        <Muted>关注你使用的服务器后，需要查看时 DuoM 会发邮件通知你。需要登录，并且只能关注带有 npm 或 PyPI 包的服务器。</Muted>
+        <Table
+          head={["","工作方式"]}
+          rows={[
+            ["开始", <span key="0">在服务器页面，或在<Link href="/check" className="underline">检查</Link>结果下方点击关注。</span>],
+            ["什么时候发邮件", "注册表所列版本出现新的安全公告时，或新的主版本已发布而注册表仍安装旧版本时。关注之前已有的情况不会发送。"],
+            ["频率", "所有关注的服务器合计每天最多一封。顶部的铃铛也会显示同样的消息。"],
+            ["停止", <span key="3">在<Link href="/account" className="underline">设置</Link>中移除服务器，或点击邮件底部的“停止接收邮件”。</span>],
+          ]}
+        />
+        <Muted>
+          终端中的{" "}
+          <C>watch</C>
+          {" "}会在 Claude Code 启动时检查你电脑上的配置，不会发送邮件。
         </Muted>
       </Section>
 

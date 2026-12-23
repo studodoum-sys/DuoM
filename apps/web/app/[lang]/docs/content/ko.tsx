@@ -23,6 +23,7 @@ export const ko: DocsContent = {
     ["risk", "위험 신호"],
     ["pin", "버전 고정"],
     ["code", "코드가 하는 일"],
+    ["watch", "서버 지켜보기"],
     ["sign-in", "계정과 로그인"],
     ["api-keys", "API 키"],
     ["agents", "AI 에이전트에서 DuoM 쓰기"],
@@ -423,6 +424,24 @@ export const ko: DocsContent = {
         <Block>{SAMPLES.diff}</Block>
         <Muted>
           알 수 없는 것도 있어요. 실행 중에 만들어지는 값은 &quot;실행할 때 정해지는&quot; 것으로만 나와요. 네이티브 프로그램, Docker 이미지, 나중에 내려받는 코드는 읽지 않아요. 인기 서버부터 읽고, 새 버전은 보통 나온 다음 날 밤에 읽어요. 여기에 없다고 해서 하지 않는다는 뜻은 아니에요.
+        </Muted>
+      </Section>
+
+      <Section id="watch" title="서버 지켜보기">
+        <Muted>쓰는 서버를 지켜보면 확인할 일이 생겼을 때 DuoM이 메일로 알려 줘요. 로그인이 필요하고, npm이나 PyPI 패키지가 있는 서버만 지켜볼 수 있어요.</Muted>
+        <Table
+          head={["","어떻게 되나요"]}
+          rows={[
+            ["시작", <span key="0">서버 페이지나 <Link href="/check" className="underline">검사</Link> 결과 아래에서 지켜보기를 눌러요.</span>],
+            ["메일이 오는 때", "레지스트리에 적힌 버전에 새 보안 권고가 나왔을 때, 또는 새 주 버전이 나왔는데 레지스트리가 아직 이전 버전을 설치할 때예요. 지켜보기 전부터 있던 일은 보내지 않아요."],
+            ["얼마나 자주", "지켜보는 서버를 모두 합쳐 하루에 한 통까지예요. 위쪽 종에서도 같은 소식을 볼 수 있어요."],
+            ["그만 받기", <span key="3"><Link href="/account" className="underline">설정</Link>에서 서버를 빼거나, 메일 아래의 메일 그만 받기를 눌러요.</span>],
+          ]}
+        />
+        <Muted>
+          터미널의{" "}
+          <C>watch</C>
+          는 Claude Code가 켜질 때 내 컴퓨터의 설정을 검사하고, 메일은 보내지 않아요.
         </Muted>
       </Section>
 
