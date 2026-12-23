@@ -1,5 +1,12 @@
 # @duom/cli
 
+[![npm version](https://img.shields.io/npm/v/%40duom%2Fcli)](https://www.npmjs.com/package/@duom/cli)
+[![npm downloads a month](https://img.shields.io/npm/dm/%40duom%2Fcli?label=downloads)](https://www.npmjs.com/package/@duom/cli)
+[![CI](https://github.com/studodoum-sys/DuoM/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/studodoum-sys/DuoM/actions/workflows/ci.yml)
+[![Socket score](https://socket.dev/api/badge/npm/package/@duom/cli)](https://socket.dev/npm/package/@duom/cli)
+[![License: AGPL-3.0](https://img.shields.io/github/license/studodoum-sys/DuoM?color=blue)](https://github.com/studodoum-sys/DuoM/blob/main/LICENSE)
+[![DuoM risk signals](https://duom.cloud/badge/io.github.studodoum-sys/duom)](https://duom.cloud/servers/io.github.studodoum-sys/duom)
+
 Install MCP servers, agent skills, rules and stacks from [DuoM](https://duom.cloud) into your AI coding tool, checked for risk first, with a backup and undo.
 
 ```sh
