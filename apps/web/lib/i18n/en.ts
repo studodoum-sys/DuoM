@@ -165,7 +165,7 @@ export const en = {
       newRuns: "Runs a new program: {list}",
       compare: "See what changed",
       yours: "your config",
-      basis: "Updated your config? <a>Check it again</a> and press Watch.",
+      basis: "Updated your config? <a>Check it again</a> and press “Email me about problems”.",
       view: "Open server page",
       promise: "Sent only for a new security problem, a big update, or something new a server starts doing, at most one email a day.",
       manage: "Manage watched servers",
