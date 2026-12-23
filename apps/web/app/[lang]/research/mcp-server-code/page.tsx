@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { getLang } from "@/lib/i18n/server";
 import { langAlternates } from "@/lib/i18n/config";
+import { OG_IMAGE } from "@/lib/site";
 import { Legal } from "@/app/legal";
 
 // A one-off count over DuoM's saved package readings (lib/reading.ts), numbers frozen on 2026-12-23.
@@ -16,7 +17,7 @@ const DESC = {
 export async function generateMetadata() {
   const lang = await getLang();
   const l = lang === "ko" ? "ko" : "en";
-  return { title: TITLE[l], description: DESC[l], alternates: langAlternates(PATH, lang), openGraph: { title: TITLE[l], description: DESC[l] } };
+  return { title: TITLE[l], description: DESC[l], alternates: langAlternates(PATH, lang), openGraph: { title: TITLE[l], description: DESC[l], images: [OG_IMAGE] } };
 }
 
 const a = (href: string, text: ReactNode) => (

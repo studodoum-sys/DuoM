@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { getLang } from "@/lib/i18n/server";
 import { langAlternates } from "@/lib/i18n/config";
 import { itemHref } from "@/lib/catalog-params";
+import { OG_IMAGE } from "@/lib/site";
 import { Legal } from "@/app/legal";
 
 // A one-off study of the MCP Registry, numbers frozen on 2026-12-19 (first published 12-18; recounted after failed lookups turned out to be mirror gaps) (DuoM catalog + npm/PyPI lookups + OSV).
@@ -17,7 +18,7 @@ const DESC = {
 export async function generateMetadata() {
   const lang = await getLang();
   const l = lang === "ko" ? "ko" : "en";
-  return { title: TITLE[l], description: DESC[l], alternates: langAlternates(PATH, lang), openGraph: { title: TITLE[l], description: DESC[l] } };
+  return { title: TITLE[l], description: DESC[l], alternates: langAlternates(PATH, lang), openGraph: { title: TITLE[l], description: DESC[l], images: [OG_IMAGE] } };
 }
 
 const a = (href: string, text: ReactNode) => (

@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { OG_IMAGE } from "@/lib/site";
 import { Legal } from "@/app/legal";
 import { GUIDES } from "../content";
 
@@ -15,7 +16,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/[lang]/guides/[slug]">) {
   const g = await find(params);
   if (!g) return {};
-  return { title: g.title, description: g.description, alternates: { canonical: `/ko/guides/${g.slug}` }, openGraph: { title: g.title, description: g.description } };
+  return { title: g.title, description: g.description, alternates: { canonical: `/ko/guides/${g.slug}` }, openGraph: { title: g.title, description: g.description, images: [OG_IMAGE] } };
 }
 
 export default async function GuidePage({ params }: PageProps<"/[lang]/guides/[slug]">) {
