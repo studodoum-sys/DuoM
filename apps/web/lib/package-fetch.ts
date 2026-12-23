@@ -2,6 +2,7 @@
 import { z } from "zod";
 import type { CodeFile } from "./abilities-shared.ts";
 import { untar } from "./content/tar.ts";
+import { within } from "./within.ts";
 import { unzip } from "./zip.ts";
 
 const MAX = { tarball: 15 * 1024 * 1024, unpacked: 80 * 1024 * 1024 };
@@ -21,7 +22,7 @@ export type PackageCode = {
 };
 
 const getJson = (url: string): Promise<unknown> =>
-  fetch(url, { headers: { "user-agent": "duom" }, signal: AbortSignal.timeout(20_000) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  within(20_000, fetch(url, { headers: { "user-agent": "duom" }, signal: AbortSignal.timeout(20_000) }).then((r) => (r.ok ? r.json() : null)).catch(() => null));
 
 // null: too large, or it did not arrive.
 async function download(url: string, max: number) {

@@ -4,6 +4,7 @@ import { after } from "next/server";
 import { getDb } from "@/db/client";
 import { items } from "@/db/schema";
 import { hasR2, putFile, r2Get } from "./file-store";
+import { within } from "./within";
 
 const DAY = 86_400_000;
 const MAX = 200_000; // characters kept; longer READMEs are cut
@@ -42,7 +43,7 @@ async function saveMd(catalog: Awaited<ReturnType<typeof getDb>>, name: string, 
   await catalog.update(items).set({ readmeMd: hasR2 ? null : md, readmeFetchedAt: new Date() }).where(eq(items.name, name));
 }
 
-const get = (url: string) => fetch(url, { signal: AbortSignal.timeout(5000) }).then((r) => (r.ok ? r.text() : null), () => null);
+const get = (url: string) => within(5000, fetch(url, { signal: AbortSignal.timeout(5000) }).then((r) => (r.ok ? r.text() : null)).catch(() => null));
 // README.md first (nearly every repo), then the other spellings at once: one request for most repos, two round trips at most.
 async function fetchReadme(raw: string) {
   const first = await get(raw + "README.md");

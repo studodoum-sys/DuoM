@@ -6,6 +6,7 @@ import { type Changes, changesOf } from "./changes";
 import { fetchPackage, type PackageType } from "./package-fetch";
 import { type Reading, savedReading } from "./reading";
 import { PRE, type Versions } from "./versions";
+import { within } from "./within";
 
 const NPM = { accept: "application/vnd.npm.install-v1+json" };
 const PYPI = { accept: "application/vnd.pypi.simple.v1+json" };
@@ -17,7 +18,7 @@ export async function versionsOf(type: PackageType, id: string): Promise<Version
   "use cache";
   cacheLife("minutes");
   const url = type === "npm" ? `https://registry.npmjs.org/${id.replace("/", "%2F")}` : `https://pypi.org/simple/${encodeURIComponent(id)}/`;
-  const j: unknown = await fetch(url, { headers: { "user-agent": "duom", ...(type === "npm" ? NPM : PYPI) }, signal: AbortSignal.timeout(10_000) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const j: unknown = await within(10_000, fetch(url, { headers: { "user-agent": "duom", ...(type === "npm" ? NPM : PYPI) }, signal: AbortSignal.timeout(10_000) }).then((r) => (r.ok ? r.json() : null)).catch(() => null));
   const r = (type === "npm" ? NpmVersions : PypiVersions).safeParse(j);
   return r.success ? { latest: r.data.latest, list: r.data.all.slice(-300).reverse() } : null;
 }

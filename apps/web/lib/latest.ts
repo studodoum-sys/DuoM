@@ -1,12 +1,13 @@
 import { cacheLife } from "next/cache";
 import { newerOf, RELEASE, repoVersionOf } from "./code-scan";
+import { within } from "./within";
 
 // The newest release on npm or PyPI, and whether its maker withdrew it. null: it could not be looked up within ms.
 export async function fetchRelease(type: string, id: string, ms: number) {
   const url = type === "npm" ? `https://registry.npmjs.org/${id.replace("/", "%2F")}/latest` : `https://pypi.org/pypi/${encodeURIComponent(id)}/json`;
-  const j: unknown = await fetch(url, { headers: { "user-agent": "duom" }, signal: AbortSignal.timeout(ms) })
+  const j: unknown = await within(ms, fetch(url, { headers: { "user-agent": "duom" }, signal: AbortSignal.timeout(ms) })
     .then((r) => (r.ok ? r.json() : null))
-    .catch(() => null);
+    .catch(() => null));
   const r = RELEASE.safeParse(j && typeof j === "object" && "info" in j ? j.info : j);
   return r.success ? { version: r.data.version, withdrawn: !!r.data.deprecated || !!r.data.yanked } : null;
 }
@@ -38,9 +39,9 @@ export async function releaseVersion(type: string, id: string) {
 // raw: the repo folder's raw.githubusercontent.com base (readmeBase). null: none, or it could not be read.
 export async function repoServerVersion(raw: string, identifier: string, listed: string, released: string) {
   "use cache";
-  const j: unknown = await fetch(`${raw}server.json`, { headers: { "user-agent": "duom" }, signal: AbortSignal.timeout(2000) })
+  const j: unknown = await within(2000, fetch(`${raw}server.json`, { headers: { "user-agent": "duom" }, signal: AbortSignal.timeout(2000) })
     .then((r) => (r.ok ? r.json() : null))
-    .catch(() => null);
+    .catch(() => null));
   if (j) cacheLife("hours");
   else cacheLife("minutes");
   return repoVersionOf(j, identifier, listed, released);
