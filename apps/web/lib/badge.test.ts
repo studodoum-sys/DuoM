@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { badgeSvg, badgeText, shortName } from "./badge.ts";
+import { badgeSvg, badgeText, shortName, textWidth } from "./badge.ts";
 
 const s = (o: object) => ({ name: "io.github.a/my-server", signalCount: 0, signalLevel: null, ...o });
 
@@ -18,6 +18,11 @@ test("badge never says no signals before the code was read, and counts info sign
   assert.equal(badgeText(s({ pending: true })).text, "my-server: not checked yet");
   assert.equal(badgeText(s({ pending: true, signalCount: 1, signalLevel: "high" })).text, "my-server: high risk · 1");
   assert.equal(badgeText(s({ infoCount: 2 })).text, "my-server: info · 2");
+});
+
+test("badge text is as wide as shields.io makes it", () => {
+  // textLength in its own badges, to a pixel (it makes every width an odd number).
+  for (const [text, width] of [["v1.4.7", 35], ["AGPL-3.0", 51]] as const) assert.ok(Math.abs(textWidth(text) - width) <= 1, `${text} ${textWidth(text)}`);
 });
 
 test("badge svg escapes the name", () => {
