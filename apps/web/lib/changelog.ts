@@ -19,7 +19,7 @@ export const CHANGELOG: Entry[] = [
     doc: {
       en: {
         title: "Check for hacked MCP servers",
-        summary: "A new page tells you if your config runs a version reported as malware, and lists every version reported so far.",
+        summary: "A new page tells you if your config runs a version reported as malware, and lists the reported versions in the official registry.",
         changes: [
           "Paste your config on the new page to see if it has a version reported as malware.",
           "The page lists the 9 MCP packages with such a version, with dates and the public report.",
@@ -32,7 +32,7 @@ export const CHANGELOG: Entry[] = [
       },
       ko: {
         title: "해킹된 MCP 서버 확인하기",
-        summary: "설정에 악성 코드로 신고된 버전이 있는지 알려 주는 페이지를 만들었어요. 지금까지 신고된 버전도 모두 볼 수 있어요.",
+        summary: "설정에 악성 코드로 신고된 버전이 있는지 알려 주는 페이지를 만들었어요. 공식 레지스트리에서 신고된 버전도 모아 뒀어요.",
         changes: [
           "새 페이지에 설정을 붙여 넣으면 악성 코드로 신고된 버전이 있는지 알려 줘요.",
           "그런 버전이 있었던 MCP 패키지 9개를 날짜, 공개 신고 내용과 함께 보여 줘요.",
@@ -45,7 +45,7 @@ export const CHANGELOG: Entry[] = [
       },
       ja: {
         title: "乗っ取られた MCP サーバーを確認",
-        summary: "設定にマルウェアとして報告されたバージョンがないかを調べるページを作りました。これまでに報告されたバージョンも一覧で見られます。",
+        summary: "設定にマルウェアとして報告されたバージョンがないかを調べるページを作りました。公式レジストリで報告されたバージョンも一覧で見られます。",
         changes: [
           "新しいページに設定を貼り付けると、マルウェアとして報告されたバージョンがないかわかります。",
           "そのようなバージョンがあった MCP パッケージ9件を、日付と公開された報告とともに表示します。",
@@ -58,7 +58,7 @@ export const CHANGELOG: Entry[] = [
       },
       zh: {
         title: "检查被黑的 MCP 服务器",
-        summary: "新页面会告诉你配置里有没有被举报为恶意软件的版本，并列出迄今被举报的所有版本。",
+        summary: "新页面会告诉你配置里有没有被举报为恶意软件的版本，并列出官方注册表中被举报的版本。",
         changes: [
           "在新页面粘贴配置，就能知道其中有没有被举报为恶意软件的版本。",
           "页面列出出现过这种版本的 9 个 MCP 软件包，附日期和公开的举报内容。",
