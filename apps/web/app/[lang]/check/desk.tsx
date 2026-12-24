@@ -93,6 +93,7 @@ export function CheckDesk({ popular, malware = false, children }: { popular: Pro
           note: isMalware(r.signals) ? c.malFix : r.state === "failed" ? c.failed : r.state === "unlisted" ? (r.basis && !r.basis.pinned ? fmt(c.unlistedNewest, { v: r.basis.version }) : c.unlisted) : r.basis && fmt(r.basis.pinned ? c.basisPinned : c.basisLatest, { v: r.basis.version }),
         })) ?? null);
   const high = rows?.filter((r) => worst(r) === 3).length ?? 0;
+  const caution = rows?.filter((r) => worst(r) === 2).length ?? 0;
   const done = rows?.every((r) => !r.busy);
   const bad = rows?.filter((r) => isMalware(r.signals)).length ?? 0;
   const notLooked = tab === "paste" ? (pasted?.filter((r) => r.state === "local" || r.state === "failed").length ?? 0) : 0;
@@ -101,7 +102,7 @@ export function CheckDesk({ popular, malware = false, children }: { popular: Pro
   const looked = tab === "paste" ? (pasted?.filter((r) => (r.state !== "local" && r.state !== "failed") || worst(r) === 3).length ?? 0) : picked.filter((p) => answers[p.name] !== "failed").length;
   const found = malware
     ? { title: bad ? fmt(m.found, { n: looked, bad }) : looked ? fmt(m.clean, { n: looked }) : c.report, share: fmt(bad ? m.shareFound : m.shareClean, { n: looked, bad }) }
-    : { title: high ? fmt(c.foundHigh, { n: rows?.length ?? 0, high }) : fmt(c.foundNone, { n: rows?.length ?? 0 }), share: fmt(high ? c.shareHigh : c.shareNone, { n: looked, high }) };
+    : { title: high ? fmt(c.foundHigh, { n: rows?.length ?? 0, high }) : fmt(caution ? c.foundCaution : c.foundNone, { n: rows?.length ?? 0, caution }), share: fmt(high ? c.shareHigh : c.shareNone, { n: looked, high }) };
 
   return (
     <div className="grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] xl:gap-x-16">

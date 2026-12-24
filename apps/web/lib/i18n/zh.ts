@@ -146,6 +146,7 @@ export const zh: Dict = {
     unreadable: "无法读取。请粘贴 claude mcp add 这样的安装命令，或 JSON、TOML 配置。",
     none: "这段文字里没有 MCP 服务器。请查找 mcpServers、servers 或 mcp_servers 下面的部分。",
     foundHigh: "{n} 个服务器中有 {high} 个存在高风险信号",
+    foundCaution: "{n} 个服务器中有 {caution} 个存在注意信号",
     foundNone: "{n} 个服务器没有高风险信号",
     failed: "无法连接 DuoM,因此没有查询此服务器。请稍后再试。",
     unlisted: "DuoM 目录中没有此服务器,这里能提供的信息有限。",

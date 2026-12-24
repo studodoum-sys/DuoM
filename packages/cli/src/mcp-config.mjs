@@ -256,9 +256,9 @@ export function localSignals(server, id, scope) {
     .map(([k]) => k);
   const url = server.url ?? server.serverUrl ?? server.httpUrl;
   if (url && /[?&][^=]*(key|token|secret|auth)[^=]*=[^&]{8,}/i.test(url)) literal.push("a key in the address");
-  // A project file usually goes into git with the code, so a key in it is likely to be shared.
+  // A project file usually goes into git with the code, so a key in it is likely to be shared. A pasted one could be either.
   if (literal.length)
-    out.push({ ruleId: "local.key", severity: scope === "project" ? "medium" : "info", message: `A key is written in plain text in this ${scope === "project" ? "project file (often committed to git)" : "file"}`, evidence: literal.join(", ") });
+    out.push({ ruleId: "local.key", severity: scope === "user" ? "info" : "medium", message: `A key is written in plain text in this ${scope === "project" ? "project file (often committed to git)" : "file"}`, evidence: literal.join(", ") });
   if (id.key && /^(npm|pypi):/.test(id.key) && !id.version) out.push({ ruleId: "local.unpinned", severity: "info", message: "No version pinned: it runs whatever release is newest each time it starts", evidence: id.runs });
   if (id.privateUrl) out.push({ ruleId: "local.private-url", severity: "info", message: "The address looks like it holds a personal token, so it was not sent to DuoM or shown in full", evidence: id.runs });
   if (id.local) out.push({ ruleId: "local.program", severity: "info", message: "Runs a program or script from this computer, which DuoM cannot look up", evidence: id.runs });

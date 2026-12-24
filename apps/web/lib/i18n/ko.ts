@@ -146,6 +146,7 @@ export const ko: Dict = {
     unreadable: "읽을 수 없어요. claude mcp add 같은 설치 명령이나, JSON 또는 TOML 설정을 붙여 넣어 주세요.",
     none: "이 글에는 MCP 서버가 없어요. mcpServers, servers, mcp_servers 아래 부분을 찾아보세요.",
     foundHigh: "서버 {n}개 중 {high}개에 높은 위험 신호가 있어요",
+    foundCaution: "서버 {n}개 중 {caution}개에 주의 신호가 있어요",
     foundNone: "서버 {n}개에 높은 위험 신호가 없어요",
     failed: "DuoM에 연결하지 못해서 이 서버는 조회하지 못했어요. 잠시 뒤 다시 해 보세요.",
     unlisted: "DuoM 카탈로그에 없는 서버라 여기서 알 수 있는 정보가 적어요.",

@@ -146,6 +146,7 @@ export const ja: Dict = {
     unreadable: "読み取れません。claude mcp add などのインストールコマンド、または JSON か TOML の設定を貼り付けてください。",
     none: "このテキストに MCP サーバーはありません。mcpServers、servers、mcp_servers の下の部分を探してください。",
     foundHigh: "{n} 件中 {high} 件のサーバーに高いリスクシグナルがあります",
+    foundCaution: "{n} 件中 {caution} 件のサーバーに注意シグナルがあります",
     foundNone: "{n} 件のサーバーに高いリスクシグナルはありません",
     failed: "DuoM に接続できず、このサーバーは調べられませんでした。少し待ってからもう一度お試しください。",
     unlisted: "DuoM のカタログにないため、ここでわかることは限られます。",

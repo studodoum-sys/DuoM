@@ -44,6 +44,11 @@ test("sends names, versions and addresses only, and puts each answer on its own 
   assert.ok(!JSON.stringify(out).includes("abcd1234") && !JSON.stringify(out).includes("hunter2"));
 });
 
+test("a key pasted as plain text is a caution, as in the example on the page, and comes before notes", async () => {
+  const [r] = await checkServers(readPasted('{"mcpServers":{"notes":{"command":"npx","args":["notes"],"env":{"NOTES_KEY":"abcd1234efgh5678"}}}}'), "web", async () => Response.json({ results: [{ version: null, vulns: null, item: null }] }));
+  assert.deepEqual(r.signals.map((s) => [s.severity, s.evidence]), [["medium", "NOTES_KEY"], ["info", "npx notes"]]);
+});
+
 test("reads an install command or an address too, and tells it from a name", () => {
   assert.deepEqual(names("claude mcp add playwright npx @playwright/mcp@latest"), ["playwright"]);
   assert.deepEqual(names("npx -y x-mcp"), ["x-mcp"]);

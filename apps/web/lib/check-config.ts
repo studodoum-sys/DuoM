@@ -61,7 +61,7 @@ const Answer = z.object({
 // "unlisted": DuoM answered that it doesn't know it. "failed": DuoM did not answer. "local": nothing to look up.
 export type Checked = { name: string; runs: string; title?: string; href?: string; state: "listed" | "unlisted" | "failed" | "local"; signals: Shown[]; basis?: { version: string; pinned: boolean }; watch?: string; fixed?: string };
 
-const identified = (servers: Pasted) => servers.map((s) => ({ ...s, scope: "user", id: identify(s.server) }));
+const identified = (servers: Pasted) => servers.map((s) => ({ ...s, scope: "pasted", id: identify(s.server) }));
 
 // The request body checkServers sends, as text: the page shows it before anything is sent. Batches of 50 are one list here.
 export const outgoing = (servers: Pasted, from: "web" | "example"): string => JSON.stringify({ servers: auditQueries(identified(servers)).map((x: { q: unknown }) => x.q), from }, null, 2);
