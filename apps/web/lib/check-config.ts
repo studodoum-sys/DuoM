@@ -1,8 +1,9 @@
 // The /check page: reads a pasted MCP config in the browser and asks DuoM about the servers in it. The text itself never
 // leaves the browser; lookup() sends package names, pinned versions and server addresses only, as `duom audit` does.
 import { z } from "zod";
-import { auditQueries, base, fromCommand, identify, lookup, pinnedFor, serversIn, signalsFor, stripJsonc } from "../../../packages/cli/src/mcp-config.mjs";
-import { reported, type Shown } from "./malware.ts";
+import { auditQueries, base, fromCommand, identify, lookup, rewritten, serversIn, signalsFor, specOf, stripJsonc, withVersion } from "../../../packages/cli/src/mcp-config.mjs";
+import { isMalware, reported, type Shown } from "./malware.ts";
+import type { Pin } from "./pin-choice.ts";
 
 const text = z.string().optional();
 const Server = z.looseObject({ command: text, args: z.array(z.union([z.string(), z.number(), z.boolean()])).optional(), url: text, serverUrl: text, httpUrl: text, env: z.record(z.string(), z.unknown()).nullish(), headers: z.record(z.string(), z.unknown()).nullish() });
@@ -57,16 +58,32 @@ const Answer = z.object({
   ),
 });
 
-// fixed: the pasted install command with a version written in.
+// What a version could be written into: the package as the config names it. now: the exact version there, which has a known
+// problem (one without is left alone). why: that problem; "risk": the server itself has a high signal, so no version is recommended.
+export type Unpinned = { key: string; spec: string; now?: string; why?: "malware" | "vuln" | "risk" };
+
 // "unlisted": DuoM answered that it doesn't know it. "failed": DuoM did not answer. "local": nothing to look up.
-export type Checked = { name: string; runs: string; title?: string; href?: string; state: "listed" | "unlisted" | "failed" | "local"; signals: Shown[]; basis?: { version: string; pinned: boolean }; watch?: string; fixed?: string };
+export type Checked = { name: string; runs: string; title?: string; href?: string; state: "listed" | "unlisted" | "failed" | "local"; signals: Shown[]; basis?: { version: string; pinned: boolean }; watch?: string; pin?: Unpinned };
 
 const identified = (servers: Pasted) => servers.map((s) => ({ ...s, scope: "pasted", id: identify(s.server) }));
 
 // The request body checkServers sends, as text: the page shows it before anything is sent. Batches of 50 are one list here.
 export const outgoing = (servers: Pasted, from: "web" | "example"): string => JSON.stringify({ servers: auditQueries(identified(servers)).map((x: { q: unknown }) => x.q), from }, null, 2);
 
-export async function checkServers(servers: Pasted, from: "web" | "example", ask: typeof fetch = fetch, pasted = ""): Promise<Checked[]> {
+// mcp-remote runs here too, whichever server it connects to, so its version is the one to write.
+const runsHere = (id: ReturnType<typeof identify>): { key?: string; version?: string } => ("via" in id && id.via ? id.via : id);
+type Found = ReturnType<typeof identified>[number] & { viaAnswer?: { vulns: string[] | null } | null };
+const VERSION_RULES = new Set(["code.known-vuln", "local.vuln", "local.remote-vuln"]);
+function unpinned(f: Found, r: { vulns: string[] | null } | null, known: (Shown & { ruleId: string })[]): Unpinned | undefined {
+  const id = runsHere(f.id);
+  const answer = id === f.id ? r : f.viaAnswer;
+  const spec = id.key && specOf(f.server, id.key);
+  if (!id.key || !spec || !answer || (id.version && !answer.vulns?.length)) return;
+  const risk = known.some((s) => s.severity === "high" && !VERSION_RULES.has(s.ruleId));
+  return { key: id.key, spec, now: id.version, why: risk ? "risk" : !id.version ? undefined : isMalware(known) ? "malware" : "vuln" };
+}
+
+export async function checkServers(servers: Pasted, from: "web" | "example", ask: typeof fetch = fetch): Promise<Checked[]> {
   const found = identified(servers);
   const { results } = await lookup(async (path: string, body: object) => {
     const r = await ask(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...body, from }) });
@@ -85,11 +102,57 @@ export async function checkServers(servers: Pasted, from: "web" | "example", ask
       href: r?.item ? new URL(r.item.url).pathname : undefined,
       state: !f.id.key ? "local" : !r ? "failed" : r.item ? "listed" : "unlisted",
       signals,
-      fixed: (found.length === 1 && !/^\s*[{"[]/.test(pasted) && pinnedFor(pasted, f, r, known)) || undefined,
+      pin: unpinned(f, r, known),
       // Which version the answer is about: the one pinned in the config, or else DuoM's newest (a package only; a remote server has no version to pin).
       // The catalog name, when it can be watched (a listed package; app/watch-actions.ts checks again).
       watch: r?.item && /^(npm|pypi):/.test(f.id.key ?? "") ? decodeURIComponent(new URL(r.item.url).pathname.replace(/^\/(?:[a-z]{2}\/)?servers\//, "")) : undefined,
       basis: !/^(npm|pypi):/.test(f.id.key ?? "") ? undefined : r?.version ? { version: r.version, pinned: true } : r?.item?.version ? { version: r.item.version, pinned: false } : r?.release?.vulns ? { version: r.release.version, pinned: false } : undefined,
     };
   });
+}
+
+const PinWhy = z.enum(["newest", "wait", "fix", "older"]);
+const Pins = z.object({ results: z.array(z.union([z.object({ state: z.literal("ok"), pin: z.object({ version: z.string(), at: z.number(), newest: z.string(), newestAt: z.number(), why: PinWhy }) }), z.object({ state: z.enum(["none", "failed"]) })])) });
+
+// row: the server's name in the config. pin: the version to write, or why there is none.
+export type PinRow = { name: string; from: Unpinned; to?: string; pin: Pin | "risk" | "none" | "failed" };
+
+// The versions to pin the checked servers to, those without one last. Asks with keys that checkServers has already sent.
+export async function pinRows(checked: Checked[], ask: typeof fetch = fetch): Promise<PinRow[]> {
+  const rows = checked.flatMap((c) => (c.pin ? [{ name: c.name, from: c.pin }] : []));
+  const keys = [...new Set(rows.flatMap((r) => (r.from.why === "risk" ? [] : [r.from.key])))];
+  const got = new Map<string, z.infer<typeof Pins>["results"][number]>();
+  for (let i = 0; i < keys.length; i += 50) {
+    const part = keys.slice(i, i + 50);
+    const r = await ask("/api/v1/pins", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ servers: part.map((key) => ({ key })) }) }).catch(() => null);
+    const p = Pins.safeParse(r?.ok ? await r.json().catch(() => null) : null);
+    if (p.success) part.forEach((key, j) => got.set(key, p.data.results[j]));
+  }
+  const out = rows.map((r): PinRow => {
+    if (r.from.why === "risk") return { ...r, pin: "risk" };
+    const a = got.get(r.from.key);
+    if (a?.state !== "ok") return { ...r, pin: a?.state ?? "failed" };
+    return a.pin.version === r.from.now ? { ...r, pin: "none" } : { ...r, pin: a.pin, to: withVersion(r.from.spec, r.from.key, a.pin.version) };
+  });
+  return [...out.filter((r) => r.to), ...out.filter((r) => !r.to)];
+}
+
+// The pasted or opened text with those versions written in. null: it can't be done safely, so the page says what to change by
+// hand. ~/.claude.json holds Claude Code's own history and is rewritten while it runs: never handed out whole.
+export function withPins(source: string, rows: PinRow[]): string | null {
+  const changes = new Map(rows.flatMap((r) => (r.to ? [[r.from.spec, r.to] as const] : [])));
+  if (!changes.size || /"projects"\s*:/.test(source)) return null;
+  const out: string = rewritten(source, changes);
+  const want = readPasted(source).map((s) => {
+    const { key } = runsHere(identify(s.server));
+    const spec = key && specOf(s.server, key);
+    const to = rows.find((r) => r.from.key === key && r.from.spec === spec)?.to;
+    const at = to ? (s.server.args?.findIndex((a) => a === spec) ?? -1) : -1;
+    return at < 0 ? s : { ...s, server: { ...s.server, args: s.server.args?.map((a, i) => (i === at ? to : a)) } };
+  });
+  try {
+    return JSON.stringify(readPasted(out)) === JSON.stringify(want) ? out : null;
+  } catch {
+    return null;
+  }
 }

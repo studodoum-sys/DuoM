@@ -31,11 +31,13 @@ const worst = (r: Checked) => Math.max(-1, ...r.signals.map((s) => RANK[s.severi
 export function useChecker(onResults: (r: Checked[] | null) => void) {
   const c = useI18n().t.check;
   const [text, setText] = useState("");
+  const [source, setSource] = useState(""); // what the answers are about: the text field can change after a check, and a file is shown there in short
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  async function run(pasted: string) {
+  async function run(pasted: string, whole = pasted) {
     setText(pasted);
+    setSource(whole);
     setError("");
     onResults(null);
     let servers;
@@ -46,7 +48,7 @@ export function useChecker(onResults: (r: Checked[] | null) => void) {
     }
     if (!servers.length) return setError(c.none);
     setBusy(true);
-    const checked = await checkServers(servers, pasted === EXAMPLE ? "example" : "web", undefined, pasted).finally(() => setBusy(false));
+    const checked = await checkServers(servers, pasted === EXAMPLE ? "example" : "web").finally(() => setBusy(false));
     onResults(checked.sort((a, b) => worst(b) - worst(a)));
   }
 
@@ -62,10 +64,10 @@ export function useChecker(onResults: (r: Checked[] | null) => void) {
     if (!servers.length) return setError(c.none);
     const mcpServers: Record<string, unknown> = {};
     servers.forEach((s, i) => (mcpServers[s.name in mcpServers ? `${s.name} (${i + 1})` : s.name] = s.server)); // two projects can use the same name
-    await run(JSON.stringify({ mcpServers }, null, 2));
+    await run(JSON.stringify({ mcpServers }, null, 2), whole);
   }
 
-  return { text, setText, busy, error, run, open, example: text === EXAMPLE };
+  return { text, setText, source, busy, error, run, open, example: text === EXAMPLE };
 }
 
 // where: the list of config file places, which only /check has.

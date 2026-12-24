@@ -21,6 +21,7 @@ export const ko: DocsContent = {
     ["cli", "DuoM CLI 레퍼런스"],
     ["pull-requests", "풀 리퀘스트 검사"],
     ["risk", "위험 신호"],
+    ["pin", "버전 고정"],
     ["code", "코드가 하는 일"],
     ["sign-in", "계정과 로그인"],
     ["api-keys", "API 키"],
@@ -382,6 +383,25 @@ export const ko: DocsContent = {
             [<span key="l" className="text-sev-low">● 낮음 / 정보</span>, "참고용으로 페이지에 표시돼요. 정보는 신호 개수에 넣지 않지만, 배지에는 info라고 나올 수 있어요."],
           ]}
         />
+      </Section>
+
+      <Section id="pin" title="버전 고정">
+        <Muted>
+          버전을 적지 않으면 켤 때마다 가장 새 버전이 실행돼요.{" "}
+          <Link href="/check" className="underline">
+            검사
+          </Link>
+          {" "}
+          화면에서 설정을 붙여 넣고 검사한 다음 ‘버전 고정하기’를 누르면, DuoM이 권하는 버전을 적은 설정을 돌려줘요.
+        </Muted>
+        <ul className="list-disc space-y-2 pl-5 text-muted">
+          <li>나온 지 7일이 지난 버전 중 가장 새 것을 골라요. 악성 코드로 신고된 MCP 패키지 9개 중 8개는 나온 지 3일 안에 신고됐고, 하나는 2주가 걸렸어요(2026년 12월).</li>
+          <li>OSV에 악성 코드 신고나 알려진 취약점이 있는 버전, 제작자가 거둔 버전, 시험판은 고르지 않아요.</li>
+          <li>더 새 버전만 알려진 문제를 고쳤다면 7일이 안 됐어도 그 버전을 권하고, 그렇게 적어요.</li>
+          <li>이미 적힌 버전은 알려진 문제가 있을 때만 바꿔요. <C>^1.2.0</C> 같은 범위는 건드리지 않아요.</li>
+        </ul>
+        <Muted>안전하다는 보장은 아니에요. 아직 신고되지 않은 문제는 알 수 없고, 패키지가 불러오는 다른 패키지와 원격 서버, Docker는 고정되지 않아요. 고정한 뒤에는 보안 수정도 저절로 들어오지 않으니 가끔 다시 검사하세요.</Muted>
+        <Muted>설정과 키는 브라우저 안에서만 다뤄요. DuoM에는 검사 때 보낸 패키지 이름만 다시 보내요. Claude Code의 <C>~/.claude.json</C>에는 작업 기록도 들어 있어서 통째로 돌려주지 않고, 바꿀 글자만 알려 줘요.</Muted>
       </Section>
 
       <Section id="code" title="코드가 하는 일과 달라진 점">

@@ -6,8 +6,8 @@ import type { Release } from "./release-signs.ts";
 const get = (url: string, accept = "application/json") =>
   fetch(url, { headers: { "user-agent": "duom", accept }, signal: AbortSignal.timeout(30_000) }).then((r): Promise<unknown> | null => (r.ok ? r.json() : null)).catch(() => null);
 const npmUrl = (id: string) => `https://registry.npmjs.org/${id.replace("/", "%2F")}`;
-const Npm = z.object({ versions: z.record(z.string(), z.unknown()), time: z.record(z.string(), z.string()) });
-const Pypi = z.object({ releases: z.record(z.string(), z.array(z.object({ upload_time_iso_8601: z.string() }))) });
+const Npm = z.object({ versions: z.record(z.string(), z.object({ deprecated: z.unknown().optional() })), time: z.record(z.string(), z.string()), "dist-tags": z.object({ latest: z.string().optional() }).optional() });
+const Pypi = z.object({ info: z.object({ version: z.string() }), releases: z.record(z.string(), z.array(z.object({ upload_time_iso_8601: z.string(), yanked: z.boolean().nullish() }))) });
 const Modified = z.object({ modified: z.string() });
 
 // null: no answer. since: an npm package that has not changed after it answers []; its short document says when it last
@@ -17,8 +17,8 @@ export async function releasesOf(type: PackageType, id: string, since: number): 
     const short = since ? Modified.safeParse(await get(npmUrl(id), "application/vnd.npm.install-v1+json")) : null;
     if (short?.success && Date.parse(short.data.modified) <= since) return [];
     const r = Npm.safeParse(await get(npmUrl(id)));
-    return r.success ? Object.keys(r.data.versions).map((version) => ({ version, at: Date.parse(r.data.time[version] ?? "") })) : null;
+    return r.success ? Object.entries(r.data.versions).map(([version, v]) => ({ version, at: Date.parse(r.data.time[version] ?? ""), latest: version === r.data["dist-tags"]?.latest, withdrawn: !!v.deprecated })) : null;
   }
   const r = Pypi.safeParse(await get(`https://pypi.org/pypi/${encodeURIComponent(id)}/json`));
-  return r.success ? Object.entries(r.data.releases).map(([version, files]) => ({ version, at: Date.parse(files[0]?.upload_time_iso_8601 ?? "") })) : null;
+  return r.success ? Object.entries(r.data.releases).map(([version, files]) => ({ version, at: Date.parse(files[0]?.upload_time_iso_8601 ?? ""), latest: version === r.data.info.version, withdrawn: files.some((f) => f.yanked) })) : null;
 }

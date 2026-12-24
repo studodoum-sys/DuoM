@@ -11,6 +11,7 @@ import { readable, type Checked } from "@/lib/check-config";
 import { fmt } from "@/lib/i18n/config";
 import { isMalware, reported } from "@/lib/malware";
 import { Checker, useChecker } from "./checker";
+import { PinVersions } from "./pin";
 import { Report, worst, type ReportRow } from "./report";
 import { ShareResult } from "./share";
 
@@ -89,7 +90,6 @@ export function CheckDesk({ popular, malware = false, children }: { popular: Pro
           href: r.href,
           sub: r.runs,
           signals: r.signals,
-          fixed: r.fixed,
           note: isMalware(r.signals) ? c.malFix : r.state === "failed" ? c.failed : r.state === "unlisted" ? (r.basis && !r.basis.pinned ? fmt(c.unlistedNewest, { v: r.basis.version }) : c.unlisted) : r.basis && fmt(r.basis.pinned ? c.basisPinned : c.basisLatest, { v: r.basis.version }),
         })) ?? null);
   const high = rows?.filter((r) => worst(r) === 3).length ?? 0;
@@ -153,6 +153,7 @@ export function CheckDesk({ popular, malware = false, children }: { popular: Pro
       {rows ? (
         <Report rows={rows} heading={heading} howPage={malware ? "" : undefined} title={done ? found.title : c.report} foot={`${t.signals.noteMcp}${tab === "pick" ? ` ${c.pickBasis}` : ""}`}>
           {notLooked > 0 && <p className="mt-1 text-[14px] text-muted">{fmt(c.notLooked, { n: notLooked })}</p>}
+          {tab === "paste" && pasted && <PinVersions checked={pasted} source={form.source} />}
           {done && looked > 0 && !(tab === "paste" && form.example) && <ShareResult text={found.share} />}
           {done && <WatchAll key={rows.map((r) => r.key).join()} names={tab === "pick" ? picked.map((p) => p.name) : (pasted?.flatMap((r) => (r.watch ? [r.watch] : [])) ?? [])} />}
         </Report>

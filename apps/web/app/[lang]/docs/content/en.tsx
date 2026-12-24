@@ -21,6 +21,7 @@ export const en: DocsContent = {
     ["cli", "DuoM CLI reference"],
     ["pull-requests", "Check pull requests"],
     ["risk", "Risk signals"],
+    ["pin", "Pinning versions"],
     ["code", "What the code does"],
     ["sign-in", "Accounts and sign-in"],
     ["api-keys", "API keys"],
@@ -380,6 +381,25 @@ export const en: DocsContent = {
             [<span key="l" className="text-sev-low">● low / info</span>, "Shown on the page for context. Info is not counted as a signal, but the badge can still say info."],
           ]}
         />
+      </Section>
+
+      <Section id="pin" title="Pinning versions">
+        <Muted>
+          With no version written, the newest release runs every time a server starts. Paste your config on the{" "}
+          <Link href="/check" className="underline">
+            Check
+          </Link>
+          {" "}
+          page, check it and press “Pin versions”: you get the config back with DuoM’s recommended versions written in.
+        </Muted>
+        <ul className="list-disc space-y-2 pl-5 text-muted">
+          <li>The newest release that has been out for at least 7 days. Of the 9 MCP packages reported as malware, 8 were reported within 3 days of the release and one took two weeks (December 2026).</li>
+          <li>Never one with a malware report or a known vulnerability on OSV, one its maker withdrew, or a test version.</li>
+          <li>When only a younger release fixes a known problem, that one is recommended, and the page says so.</li>
+          <li>A version already written is changed only when it has a known problem. A range such as <C>^1.2.0</C> is left alone.</li>
+        </ul>
+        <Muted>This does not prove a version is safe. Problems nobody has reported yet are not known, and the packages a package loads, remote servers and Docker images are not pinned. Security fixes no longer arrive by themselves either, so check again now and then.</Muted>
+        <Muted>Your config and keys are handled in the browser. DuoM only gets the package names it was already sent for the check. Claude Code’s <C>~/.claude.json</C> also holds its history, so you are not given that file whole, only the text to change.</Muted>
       </Section>
 
       <Section id="code" title="What the code does, and what changed">

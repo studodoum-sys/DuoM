@@ -21,6 +21,7 @@ export const zh: DocsContent = {
     ["cli", "DuoM CLI 参考"],
     ["pull-requests", "检查拉取请求"],
     ["risk", "风险信号"],
+    ["pin", "固定版本"],
     ["code", "代码会做什么"],
     ["sign-in", "账户与登录"],
     ["api-keys", "API 密钥"],
@@ -359,6 +360,24 @@ export const zh: DocsContent = {
             [<span key="l" className="text-sev-low">● 低 / 信息</span>, "作为参考显示在页面上。信息不计入信号数量，但徽章上可能显示 info。"],
           ]}
         />
+      </Section>
+
+      <Section id="pin" title="固定版本">
+        <Muted>
+          如果没有写版本，每次启动都会运行最新版本。在
+          <Link href="/check" className="underline">
+            检查
+          </Link>
+          页面粘贴配置并检查，然后点击“固定版本”，就能拿回写好 DuoM 推荐版本的配置。
+        </Muted>
+        <ul className="list-disc space-y-2 pl-5 text-muted">
+          <li>选择发布已满 7 天的版本中最新的一个。在被报告为恶意软件的 9 个 MCP 软件包中，8 个在发布后 3 天内被报告，1 个用了两周（2026 年 12 月）。</li>
+          <li>不会选择在 OSV 上有恶意软件报告或已知漏洞的版本、作者撤回的版本和测试版。</li>
+          <li>如果只有更新的版本修复了已知问题，即使未满 7 天也会推荐它，并注明原因。</li>
+          <li>已经写好的版本只有在存在已知问题时才会更改。<C>^1.2.0</C> 这样的范围保持不变。</li>
+        </ul>
+        <Muted>这并不保证安全。尚未被报告的问题无法得知，软件包加载的其他软件包、远程服务器和 Docker 也不会被固定。固定之后安全修复也不会自动到来，请不时重新检查。</Muted>
+        <Muted>配置和密钥只在浏览器中处理。DuoM 只会再次收到检查时已发送的软件包名称。Claude Code 的 <C>~/.claude.json</C> 还保存着工作记录，所以不会整个返回，只告诉你要改的文字。</Muted>
       </Section>
 
       <Section id="code" title="代码会做什么，以及有什么变化">

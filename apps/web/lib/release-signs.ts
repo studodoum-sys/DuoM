@@ -25,7 +25,8 @@ export function olderFirst(a: string, b: string) {
   return 0;
 }
 
-export type Release = { version: string; at: number };
+// latest: what runs when no version is written. withdrawn: its maker marked it as no longer to be used (deprecated, yanked).
+export type Release = { version: string; at: number; latest?: boolean; withdrawn?: boolean };
 // The releases since then, each with the one below it: 1.9.1 is compared with 1.9.0 even when 2.0.0 is out already.
 export function stepsSince(all: Release[], since: number, most = 5) {
   const plain = all.filter((r) => !PRE.test(r.version) && Number.isFinite(r.at)).sort((a, b) => olderFirst(a.version, b.version));

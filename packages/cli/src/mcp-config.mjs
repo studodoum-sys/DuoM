@@ -238,6 +238,50 @@ export function pinned(text, id, version) {
   return null;
 }
 
+const NPM_PIN = /^(@?[^@\s]+)(?:@(?:latest|\d+\.\d+\.\d+(?:[-+][\w.-]+)?))?$/;
+const PY_PIN = /^([A-Za-z0-9][\w.-]*(?:\[[^\]]*\])?)(?:(?:==|@)(?:latest|\d[\w.+]*))?$/;
+
+// The argument of a server that names this package, as it is written there, and the same with another version. null when
+// there is none, or when it holds a range or a tag someone chose ("x@^1", "x@next", "x>=2"): that is theirs to change.
+export function specOf(server, key) {
+  const [, kind, name] = key.match(/^(npm|pypi):(.+)$/) ?? [];
+  const spec = kind && (server.args ?? []).map(String).find((a) => (kind === "npm" ? npmSpec : pySpec)(a)?.name === name);
+  return spec && (kind === "npm" ? NPM_PIN : PY_PIN).test(spec) ? spec : null;
+}
+export const withVersion = (spec, key, version) => (key.startsWith("npm:") ? spec.replace(NPM_PIN, `$1@${version}`) : spec.replace(PY_PIN, `$1==${version}`));
+
+// A config or a command with some arguments changed (a Map from the old one to the new one) and every other character as it
+// was: keys, comments, order, spaces. The caller reads the result again to see that only those changed.
+export function rewritten(text, changes) {
+  let out = "";
+  let from = 0;
+  const put = (at, old) => {
+    out += text.slice(from, at) + changes.get(old);
+    from = at + old.length;
+  };
+  const toml = /^\s*\[mcp_servers\./m.test(text);
+  if (toml || /^[{"]/.test(stripJsonc(text).trim())) {
+    // JSON or TOML: a whole string inside a list, once per list. A server or a variable can be named like its package.
+    let last = null;
+    for (const m of text.matchAll(toml ? /"(?:[^"\\\n]|\\.)*"|'[^'\n]*'/g : /"(?:[^"\\\n]|\\.)*"/g)) {
+      const word = m[0].slice(1, -1);
+      const inList = /[[,]\s*$/.test(text.slice(Math.max(0, m.index - 200), m.index)) && /^\s*[\],]/.test(text.slice(m.index + m[0].length, m.index + m[0].length + 200));
+      if (!inList || !changes.has(word) || (last !== null && !text.slice(last, m.index).includes("]"))) continue;
+      put(m.index + 1, word);
+      last = m.index;
+    }
+  } else {
+    // A command: the first such word after npx, uvx and the like, on each line.
+    let runner = false;
+    for (const m of text.matchAll(/[\\^`][ \t]*\r?\n|\n|[^\s"']+/g)) {
+      if (m[0] === "\n" || /^(&&|\|\|?|;)$/.test(m[0])) runner = false;
+      else if (runner && changes.has(m[0])) put(m.index, m[0]), (runner = false);
+      else runner ||= /^(.*[\\/])?(npx|bunx|pnpx|uvx|dlx|exec|run)(\.(cmd|exe))?$/i.test(m[0]);
+    }
+  }
+  return out + text.slice(from);
+}
+
 const SECRET_NAME = /key|token|secret|password|passwd|credential|auth|bearer/i;
 
 // The command line as printed: the value after a key-like flag (--api-key X, --token=X) and URL queries become ***.
@@ -287,7 +331,7 @@ export function signalsFor(f, r) {
 // Asks DuoM about every server found: {results (same order, null when it did not answer), offline (why)}.
 // One question per server, plus one for the mcp-remote version a remote server is reached through. The /check page shows
 // these exact questions before sending, so this is the only place that decides what leaves the machine.
-export const auditQueries = (found) => found.flatMap((f) => [...(f.id.key ? [{ f, q: { key: f.id.key, version: f.id.version } }] : []), ...(f.id.via?.version ? [{ f, via: true, q: f.id.via }] : [])]);
+export const auditQueries = (found) => found.flatMap((f) => [...(f.id.key ? [{ f, q: { key: f.id.key, version: f.id.version } }] : []), ...(f.id.via ? [{ f, via: true, q: f.id.via }] : [])]);
 
 export async function lookup(api, found) {
   const queries = auditQueries(found);

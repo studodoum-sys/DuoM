@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { checkServers, outgoing, readable, readPasted } from "./check-config.ts";
+import { checkServers, outgoing, pinRows, readable, readPasted, withPins } from "./check-config.ts";
 
 const names = (t: string) => readPasted(t).map((s) => s.name);
 
@@ -57,19 +57,57 @@ test("reads an install command or an address too, and tells it from a name", () 
   assert.deepEqual(["npx -y x-mcp", '{"a":{"command":"npx"}}'].map(readable), [true, true]);
 });
 
-test("a pasted command comes back with the checked version written in; a config, or a package its maker gave up on, does not", async () => {
-  const ask = async (text: string, more: object) => {
-    const [r] = await checkServers(readPasted(text), "web", async () => Response.json({ results: [{ version: null, vulns: null, item: null, ...more }] }), text);
-    return r;
-  };
-  const listed = { item: { title: "X", version: "1.4.0", url: "https://duom.cloud/servers/a/x", signals: [] } };
-  assert.equal((await ask("claude mcp add x npx x-mcp@latest", listed)).fixed, "claude mcp add x npx x-mcp@1.4.0");
-  assert.equal((await ask('{"x":{"command":"npx","args":["x-mcp"]}}', listed)).fixed, undefined);
-  const release = { version: "2.0.0", withdrawn: false, vulns: [], vulnLevel: null };
-  const unlisted = await ask("npx x-mcp", { release });
-  assert.deepEqual([unlisted.state, unlisted.fixed, unlisted.basis], ["unlisted", "npx x-mcp@2.0.0", { version: "2.0.0", pinned: false }]);
-  const gone = await ask("npx x-mcp", { release: { ...release, withdrawn: true } });
-  assert.deepEqual([gone.fixed, gone.signals[0].severity], [undefined, "medium"]);
+const listed = (version: string | null, vulns: string[] | null, signals: object[] = []) => ({ version, vulns, item: { title: "X", version: "1.0.0", url: "https://duom.cloud/servers/a/x", signals } });
+const pinned = async (text: string, answers: object[], pins: Record<string, string>) => {
+  const checked = await checkServers(readPasted(text), "web", async () => Response.json({ results: answers }));
+  const rows = await pinRows(checked, async (_, init) => {
+    const { servers }: { servers: { key: string }[] } = JSON.parse(String(init?.body));
+    return Response.json({ results: servers.map(({ key }) => (pins[key] ? { state: "ok", pin: { version: pins[key], at: 1, newest: "9.9.9", newestAt: 2, why: "wait" } } : { state: "none" })) });
+  });
+  return { rows, text: withPins(text, rows) };
+};
+
+test("pinning changes the versions and not one other character", async () => {
+  const none = listed(null, null);
+  const json = `{
+  // my servers, don't touch
+  "mcpServers": {
+    "x-mcp": { "command": "npx", "args": ["-y", "x-mcp@latest"], "env": { "NAME": "x-mcp@latest", "API_KEY": "abcd1234efgh5678" }, },
+    "py":    { "args": ["--from", "a_py[all]", "a_py"], "command": "uvx" },
+  }
+}`;
+  const out = await pinned(json, [none, none], { "npm:x-mcp": "1.4.0", "pypi:a-py": "2.0" });
+  assert.equal(out.text, json.replace('"-y", "x-mcp@latest"', '"-y", "x-mcp@1.4.0"').replace("a_py[all]", "a_py[all]==2.0"));
+  const twice = '{"a":{"command":"uvx","args":["--from","foo","foo"]},"b":{"command":"npx","args":["foo"]}}';
+  assert.equal((await pinned(twice, [none, none], { "pypi:foo": "1.0.0" })).text, null, "the same word for another package: by hand");
+  assert.equal((await pinned(twice.replace('["foo"]', '["bar"]'), [none, none], { "pypi:foo": "1.0.0" })).text, twice.replace('["foo"]', '["bar"]').replace('"foo","foo"', '"foo==1.0.0","foo"'));
+  const toml = '[mcp_servers."x-mcp"]\ncommand = "npx"\nargs = [\n  "-y", # yes\n  \'x-mcp\',\n]\nenv = { T = "x" }\n';
+  assert.equal((await pinned(toml.replace(" # yes", ""), [none], { "npm:x-mcp": "1.4.0" })).text, toml.replace(" # yes", "").replace("'x-mcp'", "'x-mcp@1.4.0'"));
+  assert.equal((await pinned("claude mcp add x-mcp npx x-mcp@latest", [none], { "npm:x-mcp": "1.4.0" })).text, "claude mcp add x-mcp npx x-mcp@1.4.0");
+  const two = "claude mcp add x-mcp \\\n  -- npx -y x-mcp\nclaude mcp add y-mcp npx y-mcp";
+  assert.equal((await pinned(two, [none, none], { "npm:x-mcp": "1.4.0", "npm:y-mcp": "2.0.0" })).text, two.replace("-y x-mcp", "-y x-mcp@1.4.0").replace("npx y-mcp", "npx y-mcp@2.0.0"));
+});
+
+test("a version already written is changed only for a known problem, mcp-remote counts, a range stays", async () => {
+  const cfg = (args: string[]) => JSON.stringify({ mcpServers: { a: { command: "npx", args } } });
+  const pins = { "npm:x": "2.0.0", "npm:mcp-remote": "0.19.0" };
+  assert.deepEqual((await pinned(cfg(["x@1.0.0"]), [listed("1.0.0", [])], pins)).rows, []);
+  assert.deepEqual((await pinned(cfg(["x@^1.0.0"]), [listed(null, null)], pins)).rows, []);
+  const bad = await pinned(cfg(["x@1.0.0"]), [listed("1.0.0", ["MAL-1"])], pins);
+  assert.deepEqual([bad.text, bad.rows[0].from.why, bad.rows[0].from.now], [cfg(["x@2.0.0"]), "malware", "1.0.0"]);
+  const via = await pinned(cfg(["mcp-remote@0.1.15", "https://x.dev/mcp"]), [listed(null, null), listed("0.1.15", ["GHSA-1"])], pins);
+  assert.deepEqual([via.text, via.rows[0].from.why], [cfg(["mcp-remote@0.19.0", "https://x.dev/mcp"]), "vuln"]);
+});
+
+test("no version for a server with a high signal, no whole file for Claude Code's own, and no answer is not an all-clear", async () => {
+  const cfg = '{"mcpServers":{"a":{"command":"npx","args":["x"]}}}';
+  const risky = await pinned(cfg, [listed(null, null, [{ ruleId: "code.exfil", severity: "high", message: "m", evidence: "e" }])], { "npm:x": "2.0.0" });
+  assert.deepEqual([risky.rows[0].pin, risky.text], ["risk", null]);
+  assert.equal((await pinned(cfg, [listed(null, null)], {})).rows[0].pin, "none");
+  const own = await pinned('{"projects":{"/p":{"history":[],"mcpServers":{"a":{"command":"npx","args":["x"]}}}}}', [listed(null, null)], { "npm:x": "2.0.0" });
+  assert.deepEqual([own.rows[0].to, own.text], ["x@2.0.0", null]);
+  const [checked] = await checkServers(readPasted(cfg), "web", async () => Response.json({ results: [listed(null, null)] }));
+  assert.equal((await pinRows([checked], async () => new Response("{}", { status: 429 })))[0].pin, "failed");
 });
 
 test("no answer from DuoM is shown as not checked, not as clean", async () => {
