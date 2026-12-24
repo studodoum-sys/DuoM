@@ -42,7 +42,7 @@ function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
 // PIPC guideline's section order. Review it whenever a field, cookie or service is added.
 const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
   ko: {
-    updated: "2026년 12월 23일",
+    updated: "2026년 12월 24일",
     body: (
       <>
         <p>
@@ -54,6 +54,10 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
         <p>
           서버 지켜보기에 두 가지를 더해요. 검사 화면에서 지켜보기를 누르면, 붙여 넣은 설정에 고정된 그 서버의 버전도 저장해서 그 버전을 기준으로 알려요.
           새 버전의 코드에 전에 없던 동작이나 주소가 생겼을 때도 메일을 보내요. 메일은 그대로 하루 한 통까지예요. 설정 파일은 저장하지 않아요.
+        </p>
+        <p>
+          제작자에게 알림 메일도 보내요. GitHub로 확인한 내 서버의 취약한 버전이 레지스트리에 올라가 있고 고친 버전이 나왔으면, 가입한 이메일로 버전마다 한 번 알려요.
+          이때 알린 서버와 버전, 메일을 그만 받기로 했는지를 저장해요.
         </p>
 
         <h2>2026년 12월 26일부터 추가되는 내용</h2>
@@ -91,6 +95,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
             ["설정 검사", "설정에 있는 MCP 서버의 위험 신호와 알려진 취약점 찾기"],
             ["제품 소식 메일", "동의한 사람에게만 소식 안내"],
             ["지켜보기 메일", "지켜보는 서버에 새 보안 권고나 새 주 버전이 생기면 하루 한 통까지 알림 (12월 26일부터). 새 버전의 코드에 전에 없던 동작이 생겨도 알림 (1월 2일부터)"],
+            ["제작자 알림 메일", "내 서버의 취약한 버전이 레지스트리에 올라가 있고 고친 버전이 나왔을 때 버전마다 한 번 알림 (1월 2일부터)"],
             ["신고와 삭제 요청", "신고 내용 확인, 처리 결과 회신, 위험 항목 숨김"],
             ["제작자 대기 명단", "제작자 계정이 열릴 때 안내"],
             ["아이콘 업로드", "본인 서버 확인(GitHub 아이디), 아이콘 표시"],
@@ -112,6 +117,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
             ["아이콘 업로드", "올린 이미지", "선택"],
             ["후기와 답글 쓰기", "별점, 내용, 쓴 날짜 (이름과 프로필 사진이 함께 공개돼요)", "후기는 별점 필수, 내용 선택. 답글은 내용 필수"],
             ["서버 지켜보기 (12월 26일부터)", "지켜보는 서버 이름, 메일 언어, 마지막으로 알린 상태와 날짜. 설정에 고정된 버전 (1월 2일부터)", "선택"],
+            ["제작자 알림 메일 (1월 2일부터)", "이메일, GitHub 아이디, 알린 서버 이름과 버전, 그만 받기 여부", "GitHub를 연결한 제작자만. 언제든 그만 받을 수 있어요"],
             ["MCP 서버 등록, 제작자 답변", "GitHub 아이디, 서버 이름, 설명, 패키지나 서버 주소, 위험 신호에 대한 답변 (모두 공개돼요)", "등록할 때 필수, 답변은 선택"],
             ["설정 검사 (사이트, CLI, GitHub Action, Claude·Codex 연결)", "MCP 서버의 패키지 이름, 버전, 서버 주소. 검사 결과를 만드는 데만 쓰고 저장하지 않으며, 하루 검사 횟수만 세요", "검사할 때만 (CLI의 자동 확인을 직접 켜면 폴더마다 하루 한 번)"],
             ["사이트와 API 접속 (접속 기록)", "IP 주소, 브라우저 정보(User-Agent), 요청한 주소(검색어가 들어갈 수 있어요), 시각", "자동 수집"],
@@ -138,6 +144,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
             ["제작자 대기 명단", "제작자 계정이 열려 안내를 보낼 때까지, 또는 삭제를 요청할 때까지"],
             ["올린 아이콘", "아이콘을 되돌리거나 항목이 사라질 때까지"],
             ["지켜보는 서버", "설정에서 빼거나, 메일의 '메일 그만 받기'를 누르거나, 탈퇴할 때까지"],
+            ["제작자 알림 기록", "탈퇴할 때까지"],
           ]}
         />
         <p>보유 기간이 끝나면 데이터베이스에서 지워 복구할 수 없게 해요.</p>
@@ -153,7 +160,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
             ["Cloudflare, Inc.", "도메인 연결(DNS), 방문 통계(Web Analytics), 가입할 때 사람 확인(Turnstile), 아이콘 보관", "미국", "IP 주소, 브라우저 정보, 방문 통계 항목, 올린 아이콘"],
             ["Google LLC", "Google 로그인 (이 방식을 고를 때만)", "미국", "Google 로그인 과정에서 이용자가 Google에 직접 제공하는 정보"],
             ["GitHub, Inc.", "GitHub 로그인 (이 방식을 고를 때만)", "미국", "GitHub 로그인 과정에서 이용자가 GitHub에 직접 제공하는 정보"],
-            ["Resend", "메일 발송 (이메일 확인 코드, 비밀번호 재설정 코드, 운영자에게 가는 신고·대기 명단 알림)", "미국", "이메일 주소, 메일 내용"],
+            ["Resend", "메일 발송 (이메일 확인 코드, 비밀번호 재설정 코드, 지켜보기 메일과 제작자 알림 메일, 운영자에게 가는 신고·대기 명단 알림)", "미국", "이메일 주소, 메일 내용"],
             ["Google LLC (Gmail)", "운영자 메일함 (신고·대기 명단 알림과 문의 메일 받기)", "미국", "이메일 주소, 신고·문의 내용"],
           ]}
         />
@@ -174,6 +181,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           <li>삭제(탈퇴): {to("/account", "설정")}에서 직접 계정을 삭제할 수 있어요.</li>
           <li>제품 소식 메일 동의 철회: {to("/account", "설정")}에서 바로 끌 수 있어요.</li>
           <li>지켜보기 메일 그만 받기: {to("/account", "설정")}에서 서버를 빼거나, 메일 아래의 &quot;메일 그만 받기&quot;로 모두 끌 수 있어요.</li>
+          <li>제작자 알림 메일 그만 받기: 메일 아래의 &quot;Stop these emails&quot;를 누르면 돼요.</li>
           <li>
             그 밖의 열람, 정정, 삭제, 처리 정지 요청: {to("/report", "신고 페이지")}에서 &quot;개인정보 요청&quot;을 골라
             보내 주세요. 10일 안에 답해요.
@@ -244,6 +252,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           <li>2026년 12월 22일: 버전 비교가 패키지 이름과 버전을 보낸다는 내용 추가. 새로 저장하는 개인정보는 없어요</li>
           <li>2026년 12월 24일: 카탈로그 데이터베이스 운영을 Neon에서 Supabase(12월 17일부터 사용)로 변경 (12월 17일 공지)</li>
           <li>2027년 1월 2일: 지켜보는 서버의 설정에 고정된 버전 저장, 새 동작 알림 추가 (2026년 12월 23일 공지)</li>
+          <li>2027년 1월 2일: 제작자 알림 메일과 그 기록 추가 (2026년 12월 24일 공지)</li>
           <li>2026년 12월 26일: 서버 지켜보기(선택)와 지켜보기 메일 추가 (12월 19일 공지)</li>
           <li>바꿀 때는 시행 7일 전까지 이 페이지에 알려요. 중요한 변경은 30일 전까지 알려요.</li>
         </ul>
@@ -251,7 +260,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
     ),
   },
   en: {
-    updated: "December 23, 2026",
+    updated: "December 24, 2026",
     body: (
       <>
         <p>
@@ -263,6 +272,10 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
         <p>
           Watching servers gets two additions. When you press Watch on the check page, we also store the version of that server pinned in the config you pasted, and tell you about that version.
           We also email you when the code of a new release does something, or names an address, that it did not before. Still at most one email a day. We do not store your config file.
+        </p>
+        <p>
+          We also email makers. If the registry lists a vulnerable version of a server we know is yours through GitHub, and a fixed one is out, we tell you once per version at your account&apos;s email address.
+          We store which servers and versions we told you about, and whether you stopped these emails.
         </p>
 
         <h2>What is added on December 26, 2026</h2>
@@ -301,6 +314,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
             ["Config checks", "Finding risk signals and known vulnerabilities in the MCP servers you set up"],
             ["Product news emails", "Sent only to people who opted in"],
             ["Watch emails", "At most one email a day when a server you watch gets a new security advisory or a new major version (from December 26), or when a new release's code does something it did not do before (from January 2)"],
+            ["Maker emails", "Once per version, when the registry lists a vulnerable version of your server and a fixed one is out (from January 2)"],
             ["Reports and takedowns", "Reviewing reports, replying, hiding dangerous items"],
             ["Maker waitlist", "Telling you when maker accounts open"],
             ["Icon uploads", "Checking the server is yours (GitHub username), showing the icon"],
@@ -314,6 +328,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           rows={[
             ["Email sign-up", "Email, password (stored only as a one-way hash), name (if you enter one in Settings), whether you want product news", "Email and password required, name and product news optional"],
             ["Watching servers (from December 26)", "Names of the servers you watch, email language, the state and date we last told you about. The version pinned in your config (from January 2)", "Optional"],
+            ["Maker emails (from January 2)", "Email, GitHub username, names and versions of the servers we told you about, whether you stopped the emails", "Only makers who connected GitHub. You can stop them any time"],
             ["Google sign-in", "Name, email, profile picture, Google account id, sign-in tokens issued by Google", "Required"],
             ["GitHub sign-in", "Name, email, profile picture, GitHub username, GitHub numeric id, sign-in tokens issued by GitHub", "Required"],
             ["Every sign-in", "Session token, IP address, browser (User-Agent), expiry", "Required"],
@@ -349,6 +364,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
             ["Maker waitlist", "Until maker accounts open and we tell you, or until you ask us to delete it"],
             ["Uploaded icons", "Until you reset the icon or the item is gone"],
             ["Watched servers", "Until you remove them in Settings, press 'Stop these emails' in an email, or delete your account"],
+            ["Record of maker emails", "Until you delete your account"],
           ]}
         />
         <p>When the period ends we delete it from the database so it can&apos;t be restored.</p>
@@ -364,7 +380,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
             ["Cloudflare, Inc.", "Domain name service (DNS), visit statistics (Web Analytics), the human check at sign-up (Turnstile), storing icons", "USA", "IP address, browser, visit statistics, uploaded icons"],
             ["Google LLC", "Google sign-in (only if you choose it)", "USA", "What you give Google directly while signing in"],
             ["GitHub, Inc.", "GitHub sign-in (only if you choose it)", "USA", "What you give GitHub directly while signing in"],
-            ["Resend", "Sending email (email check code, password reset code, report and waitlist notices to the operator)", "USA", "Email address, the email's content"],
+            ["Resend", "Sending email (email check code, password reset code, watch and maker emails, report and waitlist notices to the operator)", "USA", "Email address, the email's content"],
             ["Google LLC (Gmail)", "The operator's mailbox (report and waitlist notices, your emails to us)", "USA", "Email address, what you wrote"],
           ]}
         />
@@ -385,6 +401,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           <li>Delete: delete your account yourself in {to("/account", "Settings")}.</li>
           <li>Stop product news emails: turn them off in {to("/account", "Settings")}.</li>
           <li>Stop watch emails: remove servers in {to("/account", "Settings")}, or stop them all with &quot;Stop these emails&quot; at the bottom of an email.</li>
+          <li>Stop maker emails: press &quot;Stop these emails&quot; at the bottom of one.</li>
           <li>
             Anything else (a copy, corrections, deletion, stopping processing): choose &quot;Personal data request&quot; on the {to("/report", "report page")}. We reply within 10 days.
           </li>
@@ -455,6 +472,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           <li>December 22, 2026: added that comparing versions sends the package name and versions. No new personal data is stored</li>
           <li>December 24, 2026: catalog database moved from Neon to Supabase (in use since December 17; announced December 17)</li>
           <li>January 2, 2027: added storing the version pinned in your config for a watched server, and emails about new behavior (announced December 23, 2026)</li>
+          <li>January 2, 2027: added maker emails and the record of them (announced December 24, 2026)</li>
           <li>December 26, 2026: added watching servers (optional) and watch emails (announced December 19)</li>
           <li>We announce changes on this page at least 7 days before they take effect, 30 days for significant ones.</li>
         </ul>

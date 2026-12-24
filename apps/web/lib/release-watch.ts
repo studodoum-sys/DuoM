@@ -10,29 +10,11 @@ import type { ServerJson } from "./install-config.ts";
 import { fetchPackage, type PackageType } from "./package-fetch.ts";
 import { readPackage } from "./read-package.ts";
 import { packagesOf, type Reading, savedReading, saveReading } from "./reading.ts";
-import { ownPart, type Release, Sign, signsOf, stepsSince } from "./release-signs.ts";
+import { ownPart, Sign, signsOf, stepsSince } from "./release-signs.ts";
+import { releasesOf } from "./releases.ts";
 
 const DAY = 864e5;
 const YOUNG = 14 * DAY;
-const get = (url: string, accept = "application/json") =>
-  fetch(url, { headers: { "user-agent": "duom", accept }, signal: AbortSignal.timeout(30_000) }).then((r): Promise<unknown> | null => (r.ok ? r.json() : null)).catch(() => null);
-const npmUrl = (id: string) => `https://registry.npmjs.org/${id.replace("/", "%2F")}`;
-const Npm = z.object({ versions: z.record(z.string(), z.unknown()), time: z.record(z.string(), z.string()) });
-const Pypi = z.object({ releases: z.record(z.string(), z.array(z.object({ upload_time_iso_8601: z.string() }))) });
-const Modified = z.object({ modified: z.string() });
-
-// null: no answer. The short npm document says when the package last changed; the long one, megabytes at times, is read only then.
-async function releasesOf(type: PackageType, id: string, since: number): Promise<Release[] | null> {
-  if (type === "npm") {
-    const short = Modified.safeParse(await get(npmUrl(id), "application/vnd.npm.install-v1+json"));
-    if (short.success && Date.parse(short.data.modified) <= since) return [];
-    const r = Npm.safeParse(await get(npmUrl(id)));
-    return r.success ? Object.keys(r.data.versions).map((version) => ({ version, at: Date.parse(r.data.time[version] ?? "") })) : null;
-  }
-  const r = Pypi.safeParse(await get(`https://pypi.org/pypi/${encodeURIComponent(id)}/json`));
-  return r.success ? Object.entries(r.data.releases).map(([version, files]) => ({ version, at: Date.parse(files[0]?.upload_time_iso_8601 ?? "") })) : null;
-}
-
 async function youngDeps(type: PackageType, id: string, added: string[], at: number) {
   const out: string[] = [];
   for (const dep of added.filter((d) => !ownPart(id, d)).slice(0, 10)) {

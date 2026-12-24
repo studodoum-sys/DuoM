@@ -16,7 +16,7 @@ import { changes, distinct, installedPackage, parts, watchKey } from "@/lib/watc
 import { stopToken } from "@/lib/watch-link";
 
 export const maxDuration = 300;
-const CAP = 90; // Resend's free plan sends 100 a day; sign-up codes need the rest
+const CAP = 85; // Resend's free plan sends 100 a day; maker-mail takes 5, sign-up codes need the rest
 
 // Daily, after the scans (jobs.yml): one email per user whose watched servers got a new advisory or fell a major
 // version behind since the last email, then those rows remember what was sent. Users with no change get nothing and

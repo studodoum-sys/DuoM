@@ -13,6 +13,65 @@ export type Entry = { id: string; date: string; areas: Area[]; image?: string; d
 
 export const CHANGELOG: Entry[] = [
   {
+    id: "fix-out-30-days",
+    date: "2026-12-24",
+    areas: ["safety"],
+    doc: {
+      en: {
+        title: "A fix ignored for 30 days is now a risk signal",
+        summary: "When a server's fixed version has been out for 30 days and the registry still lists the vulnerable one, DuoM no longer shows that as a note only.",
+        changes: [
+          "For the first 30 days it stays a note, so makers have time to update the registry.",
+          "After that it counts as a low risk signal, with the date the fix came out.",
+          "The 30 days start when the first fix came out, or when the vulnerability was published if that was later. Newer releases do not start it again.",
+          "From January 2, makers who signed in with GitHub get one email when this happens to their server.",
+        ],
+        steps: [{ text: "Open a server's page. The date is under its risk signals." }],
+        why: "Readers of our registry study asked for it: a new fix needs time, but one ignored for months should not look the same.",
+        links: [["/docs#risk", "How signals work"], ["/privacy", "Privacy policy"]],
+      },
+      ko: {
+        title: "30일 넘게 방치된 취약점은 위험 신호로 표시해요",
+        summary: "고친 버전이 나온 지 30일이 넘었는데 레지스트리가 아직 취약한 버전을 가리키면, 이제 안내에서 위험 신호로 올려요.",
+        changes: [
+          "처음 30일은 안내로만 보여요. 제작자가 레지스트리를 고칠 시간이에요.",
+          "그 뒤에는 낮은 위험 신호로 바뀌고, 고친 버전이 나온 날짜도 보여요.",
+          "30일은 고친 버전이 처음 나온 날부터 계산해요. 취약점이 그보다 늦게 공개됐으면 공개된 날부터예요. 새 버전이 또 나와도 처음으로 돌아가지 않아요.",
+          "1월 2일부터는 GitHub로 로그인한 제작자에게 내 서버가 이런 상태일 때 메일로 한 번 알려요.",
+        ],
+        steps: [{ text: "서버 페이지를 여세요. 위험 신호 아래에 날짜가 있어요." }],
+        why: "레지스트리 조사 글의 독자들이 제안했어요. 갓 나온 수정에는 시간이 필요하지만, 몇 달째 방치된 것이 똑같이 보여서는 안 돼요.",
+        links: [["/docs#risk", "위험 신호 설명"], ["/privacy", "개인정보 처리방침"]],
+      },
+      ja: {
+        title: "30日以上放置された脆弱性はリスクシグナルに",
+        summary: "修正版が出て30日たってもレジストリが脆弱なバージョンを指している場合、お知らせだけでなくリスクシグナルとして表示します。",
+        changes: [
+          "最初の30日間はお知らせとして表示します。作者がレジストリを更新するための時間です。",
+          "その後は低いリスクシグナルとして数え、修正版が出た日付も表示します。",
+          "30日は最初の修正版が出た日から数えます。脆弱性の公開がそれより遅い場合は公開日からです。新しいバージョンが出ても数え直しません。",
+          "1月2日からは、GitHub でログインした作者に、自分のサーバーがこの状態になったとき一度メールでお知らせします。",
+        ],
+        steps: [{ text: "サーバーのページを開いてください。リスクシグナルの下に日付があります。" }],
+        why: "レジストリ調査の記事の読者からの提案です。出たばかりの修正には時間が必要ですが、何か月も放置されたものが同じに見えるべきではありません。",
+        links: [["/docs#risk", "リスクシグナルの説明"], ["/privacy", "プライバシーポリシー"]],
+      },
+      zh: {
+        title: "搁置超过 30 天的漏洞现在计为风险信号",
+        summary: "修复版本发布 30 天后，如果注册表仍指向有漏洞的版本，DuoM 不再只显示提示，而是显示为风险信号。",
+        changes: [
+          "前 30 天只显示为提示，给开发者留出更新注册表的时间。",
+          "之后计为低风险信号，并显示修复版本的发布日期。",
+          "30 天从第一个修复版本发布之日算起；如果漏洞公开得更晚，则从公开之日算起。之后再发布新版本也不会重新计算。",
+          "从 1 月 2 日起，用 GitHub 登录过的开发者，自己的服务器出现这种情况时会收到一次邮件。",
+        ],
+        steps: [{ text: "打开服务器页面，日期显示在风险信号下方。" }],
+        why: "这是注册表调查文章的读者提出的：刚发布的修复需要时间，但搁置几个月的不应该看起来一样。",
+        links: [["/docs#risk", "风险信号说明"], ["/privacy", "隐私政策"]],
+      },
+    },
+  },
+  {
     id: "hacked-servers",
     date: "2026-12-23",
     areas: ["safety", "website"],

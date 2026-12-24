@@ -14,6 +14,9 @@ import { signalSummary } from "./derive.ts";
 import type { ServerJson } from "./install-config.ts";
 import { scanMetadata, type Signal } from "./signals.ts";
 import { fetchTools, openRemote } from "./tools.ts";
+import { FIX_GRACE } from "./maker.ts";
+import { releasesOf } from "./releases.ts";
+import { PRE } from "./versions.ts";
 import { type Dep, type DepVuln, depKey, depSignals, fixedOnlyInNewerMajor, resolveDeps } from "./deps.ts";
 
 const CODE = /\.(c|m)?js$|(?<!\.d)\.ts$/i;
@@ -245,14 +248,40 @@ const latestVersion = async ({ package: p }: Query): Promise<string | null> => {
   return typeof j?.version === "string" ? j.version : null;
 };
 
+// Since when the entry could have listed a version without one of its vulnerabilities: from the first later release free
+// of it, or from the day the vulnerability was published when that came later. A new release does not start it again.
+// null: something was not answered.
+export function fixedSince(ids: string[], later: { at: number; ids: string[] | null }[], published: Map<string, number>): number | null {
+  if (later.some((r) => !r.ids)) return null;
+  const since = Math.min(...ids.map((id) => Math.max(published.get(id) ?? Infinity, Math.min(...later.filter((r) => !r.ids?.includes(id)).map((r) => r.at)))));
+  return Number.isFinite(since) ? since : null;
+}
+
 // For vulnerable versions: the package's latest release, when it is newer and OSV knows no vulnerability in it. The registry
 // entry often lags the package (the author fixed it but never republished server.json), which the user should know.
-async function fixedReleases(queries: Query[], vulns: (string[] | null)[]) {
+export type Fix = { version: string; since: number | null };
+async function fixedReleases(queries: Query[], vulns: (string[] | null)[]): Promise<Map<number, Fix>> {
   const hit = queries.flatMap((q, k) => (vulns[k]?.length ? [k] : []));
   const latest = await Promise.all(hit.map((k) => latestVersion(queries[k])));
   const fresh = hit.flatMap((k, j) => (latest[j] && newer(latest[j], queries[k].version) ? [{ k, q: { ...queries[k], version: latest[j] } }] : []));
   const ok = await osvBatch(fresh.map((x) => x.q));
-  return new Map(fresh.filter((_, j) => ok[j]?.length === 0).map((x) => [x.k, x.q.version]));
+  const clean = fresh.filter((_, j) => ok[j]?.length === 0);
+  const published = new Map([...(await osvAdvisories([...new Set(clean.flatMap((x) => vulns[x.k] ?? []))]))].flatMap(([id, a]) => {
+    const at = Date.parse(z.object({ published: z.string() }).safeParse(a).data?.published ?? "");
+    return Number.isNaN(at) ? [] : [[id, at] as const];
+  }));
+  const fixes = new Map<number, Fix>();
+  let i = 0;
+  await Promise.all(Array.from({ length: 8 }, async () => {
+    while (i < clean.length) {
+      const { k, q } = clean[i++];
+      const all = (await releasesOf(q.package.ecosystem === "npm" ? "npm" : "pypi", q.package.name, 0)) ?? [];
+      const later = all.filter((r) => !PRE.test(r.version) && Number.isFinite(r.at) && newer(r.version, queries[k].version)).slice(-1000); // OSV takes 1000 a call
+      const ids = await osvBatch(later.map((r) => ({ ...q, version: r.version })));
+      fixes.set(k, { version: q.version, since: fixedSince(vulns[k] ?? [], later.map((r, j) => ({ at: r.at, ids: ids[j] })), published) });
+    }
+  }));
+  return fixes;
 }
 const ECO = { npm: "npm", pypi: "PyPI" } as const;
 
@@ -265,15 +294,22 @@ const osvQueries = (rows: { serverJson: Pick<ServerJson, "packages"> | null }[])
 const DEP_RULES = new Set(["code.dep-vuln", "code.dep-vuln-major"]);
 const VULN_RULES = new Set(["code.known-vuln", "code.newer-release", ...DEP_RULES]);
 // The signals of row n; ks lists the query indexes of that row (a row has a few packages, the run tens of thousands).
-export function vulnSignals(queries: { i: number; q: Query }[], vulns: (string[] | null)[], levels: (Level | null)[], fixed: Map<number, string>, ks: number[]): Signal[] {
+// old: the row's signals until now, for a fix whose date could not be looked up this time.
+export function vulnSignals(queries: { i: number; q: Query }[], vulns: (string[] | null)[], levels: (Level | null)[], fixed: Map<number, Fix>, ks: number[], old: Signal[] = [], now = Date.now()): Signal[] {
   const out: Signal[] = [];
   for (const k of ks) {
     const { q } = queries[k];
     const ids = vulns[k];
     if (ids?.length)
       out.push({ ruleId: "code.known-vuln", severity: levels[k] ?? "high", message: ids.some((id) => id.startsWith("MAL-")) ? "This version was reported as malware" : "This version has known security vulnerabilities", evidence: `${q.package.name}@${q.version}: ${ids.slice(0, 5).join(", ")}${ids.length > 5 ? ` +${ids.length - 5}` : ""}` });
-    if (fixed.has(k))
-      out.push({ ruleId: "code.newer-release", severity: "info", message: "A newer version with no known vulnerabilities is out, but the registry still lists this one", evidence: `${q.package.name}@${fixed.get(k)}` });
+    const fix = fixed.get(k);
+    if (!fix) continue;
+    const same = old.some((s) => s.ruleId === "code.known-vuln" && s.evidence.startsWith(`${q.package.name}@${q.version}: `));
+    const before = same ? old.find((s) => s.ruleId === "code.newer-release" && s.evidence.includes(`: ${q.package.name}@`))?.evidence.match(/^since (\S+):/)?.[1] : undefined;
+    const since = fix.since === null ? before : new Date(fix.since).toISOString().slice(0, 10);
+    const ignored = !!since && now - Date.parse(since) >= FIX_GRACE;
+    // Released CLIs read the version from the end of the evidence.
+    out.push({ ruleId: "code.newer-release", severity: ignored ? "low" : "info", message: ignored ? "A fix has been out for over 30 days, but the registry still lists this vulnerable version" : "A newer version with no known vulnerabilities is out, but the registry still lists this one", evidence: `${since ? `since ${since}: ` : ""}${q.package.name}@${fix.version}` });
   }
   return out;
 }
@@ -332,7 +368,7 @@ export async function refreshVulns(db: Db) {
     const dep = deps.some((d) => found.get(depKey(d)) === null)
       ? old.filter((s) => DEP_RULES.has(s.ruleId))
       : depSignals(deps, new Map(deps.map((d) => [depKey(d), found.get(depKey(d)) ?? []])));
-    const next = [...old.filter((s) => !VULN_RULES.has(s.ruleId)), ...vulnSignals(queries, vulns, levels, fixed, ks.get(n) ?? []), ...dep];
+    const next = [...old.filter((s) => !VULN_RULES.has(s.ruleId)), ...vulnSignals(queries, vulns, levels, fixed, ks.get(n) ?? [], old), ...dep];
     // Compared field by field: Postgres jsonb hands objects back with their keys reordered.
     const key = (ss: Signal[]) => ss.map((s) => [s.ruleId, s.severity, s.message, s.evidence].join("\u0000")).sort().join("\n");
     if (key(next) === key(old)) continue;

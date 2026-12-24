@@ -1,6 +1,8 @@
 import nodemailer, { type Transporter } from "nodemailer";
 import { localePath, pickLocale, type Locale } from "./i18n/config";
 import type { Dict } from "./i18n/en";
+import { dateLong } from "./format";
+import { FIX_GRACE, type LateFix } from "./maker";
 import { CONTACT_EMAIL, SITE } from "./site";
 
 // Account emails (sign-up code, password reset code). Two ways, the first one set wins:
@@ -93,6 +95,42 @@ export function knownMail(d: Dict, lang: Locale) {
         para(t.knownWays) +
         para(`${button(signIn, d.signIn.signIn)} &nbsp; <a href="${forgot}" style="color:#000000;text-decoration:underline">${d.signIn.forgot}</a>`, "margin:24px 0") +
         para(t.ignore, "margin:0"),
+    }),
+  };
+}
+
+export type MakerFix = LateFix & { name: string; title: string };
+// To a maker, once per listed version: the registry still lists it although a fixed one is out.
+// shortcut: English only, the language of the registry and its tools; no language is stored for makers.
+export function makerMail(fixes: MakerFix[], stopUrl: string, now = Date.now()) {
+  const day = (d: number) => dateLong(new Date(d), "en");
+  const items = fixes.map((f) => {
+    const since = Date.parse(f.since), counts = since + FIX_GRACE;
+    return {
+      ...f,
+      page: `${SITE}/servers/${f.name}`,
+      out: `Version ${f.fixed} has no known vulnerabilities. A fix has been out since ${day(since)}.`,
+      todo: `To fix it, set version ${f.fixed} in server.json and run "mcp-publisher publish".`,
+      then: now < counts ? `If the registry still lists ${f.listed} on ${day(counts)}, DuoM adds a risk signal about it.` : `This has lasted over 30 days, so DuoM shows a risk signal about it until the registry lists a fixed version.`,
+    };
+  });
+  const title = items.length === 1 ? `${items[0].title}: the registry lists a version with a known vulnerability` : `${items.length} of your MCP servers are listed with a known vulnerability`;
+  const lead = "A fixed version is out, but the official MCP registry still sends people to the old one.";
+  const why = "You get this once per listed version, because you connected the GitHub account that publishes this server to DuoM.";
+  const ids = (a: string[]) => a.map((id) => `<a href="https://osv.dev/vulnerability/${encodeURIComponent(id)}" style="color:#000000">${esc(id)}</a>`).join(", ");
+  return {
+    subject: title,
+    text: [title, lead, ...items.map((f) => `${f.title} (${f.pkg} ${f.listed})\nKnown vulnerabilities in ${f.listed}: ${f.ids.join(", ")}\n${f.out}\n${f.todo}\n${f.then}\n${f.page}`), `${why}\nStop these emails: ${stopUrl}\nContact: ${CONTACT_EMAIL}`].join("\n\n"),
+    html: frame({
+      title: esc(title),
+      preheader: lead,
+      footer: `${why}<br><a href="${esc(stopUrl)}" style="color:#666666;text-decoration:underline">Stop these emails</a> · ${contactLine("Contact")}`,
+      body: para(lead, "margin:0") + items.map((f) =>
+        `<hr style="${LINE}"><p style="margin:0;font-size:16px;font-weight:600">${esc(f.title)}</p>` +
+        `<p style="margin:0 0 10px;font-family:${mono};font-size:12px;color:#666666">${esc(`${f.pkg} ${f.listed}`)}</p>` +
+        para(`Known vulnerabilities in ${esc(f.listed)}: ${ids(f.ids)}`, "margin:0 0 10px") +
+        [f.out, f.todo, f.then].map((l) => para(esc(l), "margin:0 0 10px")).join("") +
+        `<p style="margin:16px 0 0">${button(f.page, "Open the server page")}</p>`).join(""),
     }),
   };
 }

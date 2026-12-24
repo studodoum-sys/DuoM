@@ -1,14 +1,37 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { liveCodeSignals, isCurrent, newer, newerOf, repoVersionOf, scanPackage, scanPython, vulnLevel, vulnSignals } from "./code-scan.ts";
+import { fixedSince, liveCodeSignals, isCurrent, newer, newerOf, repoVersionOf, scanPackage, scanPython, vulnLevel, vulnSignals } from "./code-scan.ts";
 
 test("code scan: known-vulnerability signals per row, with the fixed release when there is one", () => {
   const q = (name: string, version: string) => ({ package: { name, ecosystem: "npm" as const }, version });
   const queries = [{ i: 0, q: q("a", "1.0.0") }, { i: 1, q: q("b", "2.0.0") }, { i: 1, q: q("c", "3.0.0") }];
   const vulns = [["GHSA-1"], [], null];
-  assert.deepEqual(vulnSignals(queries, vulns, ["low", null, null], new Map([[0, "1.2.0"]]), [0]).map((s) => [s.ruleId, s.severity, s.evidence]), [["code.known-vuln", "low", "a@1.0.0: GHSA-1"], ["code.newer-release", "info", "a@1.2.0"]]);
+  assert.deepEqual(vulnSignals(queries, vulns, ["low", null, null], new Map([[0, { version: "1.2.0", since: null }]]), [0]).map((s) => [s.ruleId, s.severity, s.evidence]), [["code.known-vuln", "low", "a@1.0.0: GHSA-1"], ["code.newer-release", "info", "a@1.2.0"]]);
   assert.equal(vulnSignals(queries, vulns, [null, null, null], new Map(), [0])[0].severity, "high");
   assert.deepEqual(vulnSignals(queries, vulns, [null, null, null], new Map(), [1, 2]), []);
+});
+
+test("a fix the registry entry has ignored for 30 days steps up from a note to a risk signal", () => {
+  const day = (s: string) => Date.parse(s);
+  const queries = [{ i: 0, q: { package: { name: "@a/b", ecosystem: "npm" as const }, version: "1.0.0" } }];
+  const at = (now: string, since: number | null, old: Parameters<typeof vulnSignals>[5] = []) => vulnSignals(queries, [["GHSA-1"]], ["high"], new Map([[0, { version: "1.4.0", since }]]), [0], old, day(now)).filter((s) => s.ruleId === "code.newer-release");
+  const pick = (s: ReturnType<typeof at>) => s.map((x) => [x.severity, x.evidence]);
+  assert.deepEqual(pick(at("2026-12-02", day("2026-11-03"))), [["info", "since 2026-11-03: @a/b@1.4.0"]]);
+  const late = at("2026-12-03", day("2026-11-03"));
+  assert.deepEqual(pick(late), [["low", "since 2026-11-03: @a/b@1.4.0"]]);
+  assert.equal(late[0].evidence.split("@").pop(), "1.4.0", "how released CLIs read the version");
+  // The date could not be looked up today: the one written before holds, but only for the same listed version.
+  const known = (v: string) => ({ ruleId: "code.known-vuln", severity: "high" as const, message: "m", evidence: `@a/b@${v}: GHSA-1` });
+  assert.deepEqual(pick(at("2026-12-04", null, [known("1.0.0"), ...late])), [["low", "since 2026-11-03: @a/b@1.4.0"]]);
+  assert.deepEqual(pick(at("2026-12-04", null, [known("0.9.0"), ...late])), [["info", "@a/b@1.4.0"]]);
+  // The clock starts at the first release without one of the listed vulnerabilities, or when that one was published if that came later.
+  const out = new Map([["A", day("2026-10-01")], ["B", day("2026-12-01")]]);
+  const later = [{ at: day("2026-09-01"), ids: ["A", "B"] }, { at: day("2026-10-20"), ids: ["B"] }, { at: day("2026-12-10"), ids: [] }];
+  assert.equal(fixedSince(["A", "B"], later, out), day("2026-10-20"));
+  assert.equal(fixedSince(["B"], later, out), day("2026-12-10"));
+  assert.equal(fixedSince(["A"], [{ at: day("2026-01-01"), ids: [] }], out), day("2026-10-01"));
+  assert.equal(fixedSince(["A"], [...later, { at: day("2026-12-11"), ids: null }], out), null, "one release not answered about");
+  assert.equal(fixedSince(["C"], later, out), null, "publication date unknown");
 });
 
 test("newer release than the registry lists, from npm and PyPI answers", () => {

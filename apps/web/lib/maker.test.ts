@@ -1,7 +1,7 @@
 // Run: pnpm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cleanNote, makerPrefix, NOTE_MAX } from "./maker.ts";
+import { cleanNote, lateFixes, makerPrefix, NOTE_MAX } from "./maker.ts";
 
 test("makerPrefix: only real GitHub logins, lowercased", () => {
   assert.equal(makerPrefix("FunplayAI"), "io.github.funplayai/");
@@ -11,6 +11,17 @@ test("makerPrefix: only real GitHub logins, lowercased", () => {
   assert.equal(makerPrefix("x%"), null, "LIKE wildcard");
   assert.equal(makerPrefix("a_b"), null, "LIKE wildcard");
   assert.equal(makerPrefix("x".repeat(40)), null);
+});
+
+test("lateFixes: a listed vulnerable version with a dated fix, as lib/code-scan.ts writes both", () => {
+  const s = (ruleId: string, evidence: string) => ({ ruleId, evidence });
+  const known = s("code.known-vuln", "@a/b@1.0.0: GHSA-1, GHSA-2 +3");
+  assert.deepEqual(lateFixes([s("code.pipe-run", "x.js"), known, s("code.newer-release", "since 2026-11-03: @a/b@1.4.0")]), [
+    { pkg: "@a/b", listed: "1.0.0", ids: ["GHSA-1", "GHSA-2"], fixed: "1.4.0", since: "2026-11-03" },
+  ]);
+  assert.deepEqual(lateFixes([known, s("code.newer-release", "@a/b@1.4.0")]), [], "date not known yet: wait for it");
+  assert.deepEqual(lateFixes([s("code.newer-release", "since 2026-11-03: @a/b@1.4.0")]), []);
+  assert.deepEqual(lateFixes(null), []);
 });
 
 test("cleanNote: trims, empty clears, too long refused", () => {

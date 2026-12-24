@@ -1,10 +1,25 @@
 export const NOTE_MAX = 500;
+export const FIX_GRACE = 30 * 864e5; // how long a fix may wait before the note about it becomes a risk signal
 
 // The registry only lets the GitHub account <login> publish under io.github.<login>/, so that account signing in here is
 // the maker (lib/auth.ts marks the servers). GitHub logins are letters, digits and hyphens: anything else gets no prefix
 // (and never reaches LIKE).
 export function makerPrefix(login?: string | null) {
   return login && /^[a-z0-9-]{1,39}$/i.test(login) ? `io.github.${login.toLowerCase()}/` : null;
+}
+
+// A server the registry lists at a version with known vulnerabilities while a fixed one has been out since that day, read
+// from the two signals lib/code-scan.ts writes.
+export type LateFix = { pkg: string; listed: string; ids: string[]; fixed: string; since: string };
+export function lateFixes(signals: { ruleId: string; evidence: string }[] | null): LateFix[] {
+  return (signals ?? []).flatMap((s) => {
+    const m = s.ruleId === "code.newer-release" ? /^since (\S+): (.+)@([^@]+)$/.exec(s.evidence) : null;
+    if (!m) return [];
+    const [, since, pkg, fixed] = m;
+    const known = signals?.find((x) => x.ruleId === "code.known-vuln" && x.evidence.startsWith(`${pkg}@`))?.evidence.slice(pkg.length + 1);
+    const [listed, ids] = known?.split(": ") ?? [];
+    return listed && ids ? [{ pkg, listed, ids: ids.replace(/ \+\d+$/, "").split(", "), fixed, since }] : [];
+  });
 }
 
 // The maker's answer to the risk signals: plain text, trimmed, at most NOTE_MAX characters; empty clears it, too long is undefined.

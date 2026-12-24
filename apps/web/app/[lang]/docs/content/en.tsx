@@ -363,7 +363,7 @@ export const en: DocsContent = {
         <Table
           head={["Type", "What DuoM checks"]}
           rows={[
-            ["MCP server", "Registry metadata: plain-HTTP remotes, unpinned versions, Docker access to your whole machine, secrets written into config, no source repository. Known vulnerabilities, shown at their published severity (high if none is published). For npm, PyPI and mcpb packages, also the server's own code (install scripts, hidden code that runs, piped downloads, secret uploads). Docker images, binaries and remote servers show 'code not visible'. For remote servers that open without a sign-in, the tool descriptions are read too: one that tells the agent to hide something from you or to read private files shows as a caution. Direct dependencies of npm and PyPI packages, as installed today, are checked for known vulnerabilities too and shown as low (high for a malware report): DuoM cannot tell whether the server reaches the vulnerable code. One fixed only in a newer major version, which a small update cannot take, shows as a note and is not counted. deps.dev works out a new version's dependencies about a week after release; until then they are not checked."],
+            ["MCP server", "Registry metadata: plain-HTTP remotes, unpinned versions, Docker access to your whole machine, secrets written into config, no source repository. Known vulnerabilities, shown at their published severity (high if none is published). A fixed version the registry does not list yet is a note for 30 days, then a low signal. For npm, PyPI and mcpb packages, also the server's own code (install scripts, hidden code that runs, piped downloads, secret uploads). Docker images, binaries and remote servers show 'code not visible'. For remote servers that open without a sign-in, the tool descriptions are read too: one that tells the agent to hide something from you or to read private files shows as a caution. Direct dependencies of npm and PyPI packages, as installed today, are checked for known vulnerabilities too and shown as low (high for a malware report): DuoM cannot tell whether the server reaches the vulnerable code. One fixed only in a newer major version, which a small update cannot take, shows as a note and is not counted. deps.dev works out a new version's dependencies about a week after release; until then they are not checked."],
             [
               "Skill",
               "Every file of the skill: invisible characters that hide text (skill.hidden-text), instructions hidden in HTML comments, sending secret files or keys to a web address (skill.exfil-instruction), downloading and running code (skill.remote-exec), and whether it ships scripts (skill.scripts).",
@@ -530,6 +530,10 @@ export const en: DocsContent = {
             <b className="text-fg">README badge</b>: open the server&apos;s page and click the badge under &quot;README badge&quot; to get the Markdown to paste into
             your README. No sign-in is needed. The badge shows the server&apos;s current risk signals, follows them within a day, and links to the
             server&apos;s page here.
+          </li>
+          <li>
+            <b className="text-fg">Emails about old versions</b> start on January 2, 2027, for servers under <C>io.github.&lt;your login&gt;/</C> once you
+            sign in with that GitHub account. You get one when the registry lists a version with known vulnerabilities and a fixed one is out.
           </li>
           <li>
             <b className="text-fg">Skills</b> are imported from a list of public repositories, checked again every day. A skill is listed only if its
