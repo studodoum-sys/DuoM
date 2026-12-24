@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { and, arrayContains, asc, count, desc, eq, inArray, isNull, ne, or, sql, type SQL } from "drizzle-orm";
 import { cache } from "react";
 import { z } from "zod";
@@ -6,6 +7,7 @@ import { notFound } from "next/navigation";
 import { getDb, type Db } from "@/db/client";
 import { getFile, putFile } from "./file-store";
 import { inSearch } from "./in-search";
+import { relatedServers } from "./related";
 import { OG_IMAGE } from "./site";
 import { DEFAULT_LOCALE, fmt, hasLocale, localePath } from "./i18n/config";
 import { getDict } from "./i18n";
@@ -173,6 +175,40 @@ export async function saveLists(db: Db) {
   const lists: Lists = { counts: await countsOf(db), topics, checked };
   await putFile(LISTS_FILE, new TextEncoder().encode(JSON.stringify(lists)), "application/json");
   return { counts: lists.counts.length, topics: Object.keys(topics).length, checked: checked.reduce((a, c) => a + c.servers.length, 0) };
+}
+
+// "Similar servers": 256 small files by the name's hash, so a page reads 40 KB and not all 10 MB.
+const relatedFile = (name: string) => `related-${createHash("sha256").update(name).digest("hex").slice(0, 2)}.json`;
+const RELATED = z.record(z.string(), z.array(z.string()));
+
+// The `related` job, twice a week: it reads the words of every listed server (about 15 MB of the database's monthly traffic).
+export async function saveRelated(db: Db) {
+  const rows = await db
+    .select({
+      name: items.name, title: items.title, description: items.description, ownerName: items.ownerName, popularity: items.popularity,
+      // A server with a high risk signal keeps its own page, but is not suggested to someone reading about another one.
+      offered: sql<boolean>`${inSearch} and ${items.signalLevel} is distinct from 'high'`,
+    })
+    .from(items)
+    .where(where({ q: "", type: "mcp", run: "", cat: "", sort: "popular", all: false }));
+  const files = new Map<string, Record<string, string[]>>();
+  const related = relatedServers(rows);
+  for (const [name, names] of related) files.set(relatedFile(name), { ...files.get(relatedFile(name)), [name]: names });
+  const waiting = [...files];
+  await Promise.all(Array.from({ length: 8 }, async () => {
+    for (let f = waiting.pop(); f; f = waiting.pop()) await putFile(f[0], new TextEncoder().encode(JSON.stringify(f[1])), "application/json");
+  }));
+  return { servers: rows.length, related: related.size, files: files.size };
+}
+
+export async function relatedTo(name: string) {
+  "use cache";
+  cacheTag(CATALOG_TAG);
+  cacheLife("days");
+  const file = await getFile(relatedFile(name));
+  const names = file ? RELATED.parse(JSON.parse(new TextDecoder().decode(file)))[name] : undefined;
+  if (!names) return [];
+  return (await cardsOf(await getDb(), names)).filter((r) => r.signalLevel !== "high").map((r) => ({ name: r.name, title: r.title, icon: r.icon, ownerName: r.ownerName }));
 }
 
 const countsOf = (db: Db) =>

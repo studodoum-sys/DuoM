@@ -3,7 +3,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { type ReactNode, Suspense } from "react";
-import { getServer, httpsOnly, itemMeta, itemPath } from "@/lib/catalog";
+import { getServer, httpsOnly, itemMeta, itemPath, relatedTo } from "@/lib/catalog";
 import { AuditCommand } from "@/app/audit-command";
 import { Code } from "@/app/code";
 import { BundleButton } from "@/app/bundle-button";
@@ -72,6 +72,30 @@ async function About({ server, base, lang, bot, none }: { server: Parameters<typ
       translated={doc.translated ? <Readme md={doc.md} base={base} /> : undefined}
       pending={doc.pending}
     />
+  );
+}
+
+// Plain links on purpose: they are also how search engines get from one server to the next.
+async function Similar({ name, title }: { name: string; title: string }) {
+  const rows = await relatedTo(name).catch((e) => (console.error("similar servers not read", String(e)), []));
+  if (!rows.length) return null;
+  return (
+    <div className="border-t border-line pt-5">
+      <h2 className="mb-3 text-[15px] font-semibold">{title}</h2>
+      <ul className="space-y-3">
+        {rows.map((r) => (
+          <li key={r.name}>
+            <Link href={itemPath(r.name, "mcp")} prefetch={false} className="group flex items-center gap-3">
+              <ServerIcon icon={r.icon} name={r.name} title={r.title} size={32} />
+              <span className="min-w-0">
+                <span className="block truncate text-[14px] group-hover:underline group-hover:underline-offset-2">{r.title}</span>
+                <span className="block truncate text-[12px] text-muted">{r.ownerName}</span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
@@ -343,6 +367,9 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
               </a>
             </p>
           </div>
+          <Suspense fallback={null}>
+            <Similar name={s.name} title={t.item.similar} />
+          </Suspense>
           {/* Anyone can copy the badge code: the badge names its server (lib/badge.ts), so a copy on another README shows whose result it is. */}
           <div className="border-t border-line pt-5">
             <h2 className="mb-1 text-[15px] font-semibold">{t.item.badge}</h2>

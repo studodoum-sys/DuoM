@@ -564,6 +564,7 @@ export const zh: Dict = {
     repoAhead: "仓库中的 server.json 已经是 {version}，但还没有发布到注册表。",
     repoAheadMaker: "如果这是你的服务器，请运行 mcp-publisher publish",
     metaId: "标识符",
+    similar: "类似的服务器",
     metaSource: "来源",
     sourceVendor: "公司官方文档 (MCP Registry 中没有,由 DuoM 添加)",
     sourceRegistry: "官方 MCP Registry",

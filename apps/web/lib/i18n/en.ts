@@ -519,6 +519,7 @@ export const en = {
     repoAhead: "The server.json in its repo already says {version}; it has not been published to the registry yet.",
     repoAheadMaker: "Is this your server? Run mcp-publisher publish",
     metaId: "Identifier",
+    similar: "Similar servers",
     metaSource: "Source",
     sourceVendor: "The company's own docs (added by DuoM, not in the MCP Registry)",
     sourceRegistry: "Official MCP Registry",

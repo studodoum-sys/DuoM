@@ -564,6 +564,7 @@ export const ko: Dict = {
     repoAhead: "저장소의 server.json은 이미 {version} 버전인데, 아직 레지스트리에 올라가지 않았어요.",
     repoAheadMaker: "제작자라면 mcp-publisher publish를 실행해 주세요",
     metaId: "식별자",
+    similar: "비슷한 서버",
     metaSource: "출처",
     sourceVendor: "회사 공식 문서 (MCP 레지스트리에 없어서 DuoM이 추가)",
     sourceRegistry: "공식 MCP 레지스트리",

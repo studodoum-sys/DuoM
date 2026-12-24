@@ -564,6 +564,7 @@ export const ja: Dict = {
     repoAhead: "リポジトリの server.json はすでに {version} ですが、まだレジストリに公開されていません。",
     repoAheadMaker: "作者の方は mcp-publisher publish を実行してください",
     metaId: "識別子",
+    similar: "似ているサーバー",
     metaSource: "出典",
     sourceVendor: "会社の公式ドキュメント (MCP Registry にないため DuoM が追加)",
     sourceRegistry: "公式 MCP Registry",
