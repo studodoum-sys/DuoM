@@ -1,9 +1,10 @@
 import { createHash } from "node:crypto";
-import { and, asc, eq, gte, isNull, lt, or, sql } from "drizzle-orm";
+import { and, asc, eq, isNull, sql } from "drizzle-orm";
 import { after } from "next/server";
 import { getDb } from "@/db/client";
 import { items } from "@/db/schema";
 import { hasR2, putFile, r2Get } from "./file-store";
+import { inSearch } from "./in-search";
 import { within } from "./within";
 
 const DAY = 86_400_000;
@@ -43,12 +44,17 @@ async function saveMd(catalog: Awaited<ReturnType<typeof getDb>>, name: string, 
   await catalog.update(items).set({ readmeMd: hasR2 ? null : md, readmeFetchedAt: new Date() }).where(eq(items.name, name));
 }
 
-const get = (url: string) => within(5000, fetch(url, { signal: AbortSignal.timeout(5000) }).then((r) => (r.ok ? r.text() : null)).catch(() => null));
+// strict: throws when the answer is neither the file nor "not there", so a job can tell a refusal from a missing README.
+const get = (url: string, strict = false) =>
+  within(5500, fetch(url, { signal: AbortSignal.timeout(5000) }).then((r) => {
+    if (strict && !r.ok && r.status !== 404) throw new Error(`${r.status}`);
+    return r.ok ? r.text() : null;
+  }).catch((e) => { if (strict) throw e; return null; }));
 // README.md first (nearly every repo), then the other spellings at once: one request for most repos, two round trips at most.
-async function fetchReadme(raw: string) {
-  const first = await get(raw + "README.md");
+async function fetchReadme(raw: string, strict = false) {
+  const first = await get(raw + "README.md", strict);
   if (first !== null) return first.slice(0, MAX);
-  const res = await Promise.all(["readme.md", "Readme.md", "README.MD", "README"].map((f) => get(raw + f)));
+  const res = await Promise.all(["readme.md", "Readme.md", "README.MD", "README"].map((f) => get(raw + f, strict)));
   return res.find((t) => t !== null)?.slice(0, MAX) ?? null;
 }
 
@@ -72,25 +78,30 @@ export async function getReadme(s: { name: string; repoUrl: string | null; readm
 }
 
 // Daily job (GitHub Actions, not Vercel): READMEs for the server pages in the sitemap, so crawlers, who never trigger a
-// fetch, see the README and not one line. Never-fetched first, then copies older than a week. Call until remaining is 0.
-export async function refreshReadmes(db: Awaited<ReturnType<typeof getDb>>, limit = 500) {
-  const due = and(eq(items.type, "mcp"), eq(items.status, "active"), isNull(items.hiddenAt), eq(items.listed, true), gte(items.popularity, 20),
-    sql`${items.repoUrl} like 'https://github.com/%'`, or(isNull(items.readmeFetchedAt), lt(items.readmeFetchedAt, new Date(Date.now() - 7 * DAY))));
+// fetch, see the README and not one line. Never-fetched first, then copies older than a week (a month for the little-known
+// ones). Call until remaining is 0. A big batch: finding what is due reads tens of thousands of rows.
+export async function refreshReadmes(db: Awaited<ReturnType<typeof getDb>>, limit = 3000) {
+  const due = and(eq(items.type, "mcp"), eq(items.status, "active"), isNull(items.hiddenAt), eq(items.listed, true), inSearch,
+    sql`${items.repoUrl} like 'https://github.com/%'`,
+    sql`(${items.readmeFetchedAt} is null or ${items.readmeFetchedAt} < now() - case when ${items.popularity} >= 20 then interval '7 days' else interval '30 days' end)`);
   const rows = await db.select({ name: items.name, repoUrl: items.repoUrl, readmeMd: items.readmeMd, serverJson: items.serverJson })
     .from(items).where(due).orderBy(sql`${items.readmeFetchedAt} nulls first`, asc(items.name)).limit(limit);
   let found = 0;
+  let refused = 0;
   let i = 0;
   await Promise.all(Array.from({ length: 8 }, async () => {
-    while (i < rows.length) {
+    while (i < rows.length && refused < 100) {
       const r = rows[i++];
       const base = readmeBase(r.repoUrl, (r.serverJson?.repository as { subfolder?: string } | undefined)?.subfolder);
-      const md = base ? await fetchReadme(base.raw) : null;
+      const md = base ? await fetchReadme(base.raw, true).catch(() => undefined) : null;
+      // GitHub said "too many" or did not answer: not "no README", so the row stays due.
+      if (md === undefined) { refused++; continue; }
       if (md) found++;
-      // A failed fetch keeps the old copy; the date moves on so the row waits a week either way.
+      // No README there: the old copy stays, and the date moves on so the row waits its turn either way.
       if (md || !hasR2) await saveMd(db, r.name, md ?? r.readmeMd);
       else await db.update(items).set({ readmeFetchedAt: new Date() }).where(eq(items.name, r.name));
     }
   }));
   const [{ remaining }] = await db.select({ remaining: sql<number>`count(*)::int` }).from(items).where(due);
-  return { processed: rows.length, found, remaining };
+  return { processed: i, found, refused, remaining, ...(refused >= 100 ? { stopped: "GitHub refused 100 READMEs; the rest waits for the next run" } : {}) };
 }

@@ -1,10 +1,11 @@
-import { and, arrayContains, asc, count, desc, eq, gte, inArray, isNull, ne, or, sql, type SQL } from "drizzle-orm";
+import { and, arrayContains, asc, count, desc, eq, inArray, isNull, ne, or, sql, type SQL } from "drizzle-orm";
 import { cache } from "react";
 import { z } from "zod";
 import { cacheLife, cacheTag, revalidateTag } from "next/cache";
 import { notFound } from "next/navigation";
 import { getDb, type Db } from "@/db/client";
 import { getFile, putFile } from "./file-store";
+import { inSearch } from "./in-search";
 import { OG_IMAGE } from "./site";
 import { DEFAULT_LOCALE, fmt, hasLocale, localePath } from "./i18n/config";
 import { getDict } from "./i18n";
@@ -380,9 +381,9 @@ export async function sitemapRows() {
   return db
     .select({ name: items.name, type: items.type, updated: items.registryUpdatedAt })
     .from(items)
-    // MCP servers below popularity 20 (~43k, many mass-published by a few accounts) stay out: crawlers rendered them all
-    // on every visit and used up the free Vercel CPU. Their pages still work and are reachable from the list.
-    .where(and(eq(items.status, "active"), isNull(items.hiddenAt), eq(items.listed, true), or(ne(items.type, "mcp"), gte(items.popularity, 20))))
+    // shortcut: Googlebot reads up to 5,000 of these pages a day, fine on Cloud Run; back to popularity 20 (~5,000 servers) on a
+    // host with little free CPU (Vercel ran out of it on 2026-12-12).
+    .where(and(eq(items.status, "active"), isNull(items.hiddenAt), eq(items.listed, true), or(ne(items.type, "mcp"), inSearch)))
     .orderBy(desc(items.popularity), asc(items.name))
     .limit(49_000);
 }
