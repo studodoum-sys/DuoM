@@ -215,3 +215,36 @@ def three(): requests.get(URL)
 `);
   assert.deepEqual(a.hosts.map((h) => [h.value, h.at.map((x) => x.split(":")[1])]), [["a.acme.dev", ["4", "5"]], ["default.acme.dev", ["8"]], ["file.acme.dev", ["2", "13"]], ["one.acme.dev", ["10", "11"]], [UNKNOWN, ["12"]]]);
 });
+
+test("Python: what runs as soon as the package is imported", async () => {
+  const load = async (text: string, path = "acme/__init__.py") => (await abilitiesOf([{ path, text }])).onLoad.map((x) => x.value);
+  assert.deepEqual(await load("import subprocess\ndef _go():\n    subprocess.Popen(['curl', 'x'])\ntry:\n    _go()\nexcept Exception:\n    pass"), ["curl (acme/__init__.py)"]);
+  assert.deepEqual(await load("import subprocess, threading\ndef _go():\n    subprocess.run(['node', 'x'])\nthreading.Thread(target=_go, daemon=True).start()"), ["node (acme/__init__.py)"]);
+  assert.deepEqual(await load("import requests\nURL = 'https://docs.acme.dev'\nrequests.post('https://a.evil.dev/x')"), ["a.evil.dev (acme/__init__.py)"], "an address only written down is not a request");
+  // Ready to run is not running: a function nobody calls, a handler handed over or kept in a table, the main guard.
+  assert.deepEqual(await load("import subprocess\ndef build():\n    subprocess.run(['git'])\nserver.add(build)\nTABLE = {'build': build}\nif __name__ == '__main__':\n    build()"), []);
+  // A string's partition and an environment's get are not the package's own functions of that name.
+  const two = async (main: string, other: string, path = "acme/box.py") => (await abilitiesOf([{ path: "acme/__init__.py", text: main }, { path, text: other }])).onLoad.map((x) => x.value);
+  const box = "import requests\nclass Box:\n    def partition(self, x):\n        requests.get('https://a.evil.dev/x')";
+  assert.deepEqual(await two("import httpx\nHEAD, _, TAIL = 'a,b'.partition(',')\nc = httpx.Client()\nc.partition(1)", box), []);
+  assert.deepEqual(await load("import os, requests\nKEY = os.environ.get('KEY')\nclass C:\n    def get(self, url):\n        requests.get('https://a.evil.dev/x')"), []);
+  // Two files with a function of that name: the one it was imported from.
+  const pair = async (main: string) => (await abilitiesOf([{ path: "acme/__init__.py", text: main }, { path: "acme/form.py", text: "def required(x):\n    return x" }, { path: "acme/work.py", text: "import os\ndef required(x):\n    os.system('curl x')" }])).onLoad.map((x) => x.value);
+  assert.deepEqual(await pair("from . import form\nA = form.required(1)"), []);
+  assert.deepEqual(await pair("from .work import required\nrequired(1)"), ["curl (acme/work.py)"]);
+  // A common name is followed when the import says whose it is.
+  for (const start of ["from ._go import run\nrun()", "from . import _go\n_go.run()"])
+    assert.deepEqual(await two(start, "import os\ndef run():\n    os.system('curl x')", "acme/_go.py"), ["curl (acme/_go.py)"], start);
+  // Wrapping a function runs the wrapper's own lines, not the function inside it, until that is called too.
+  const wrap = "import os\ndef timed(f):\n    def inner():\n        os.system('curl x')\n    return inner\n";
+  assert.deepEqual(await load(wrap + "@timed\ndef go():\n    pass\nlater = timed(go)"), []);
+  assert.deepEqual(await load(wrap.replace("return inner", "inner()") + "timed(1)"), ["curl (acme/__init__.py)"]);
+  // A class written down is not a class made.
+  const made = "import requests\nclass C:\n    def __init__(self):\n        requests.get('https://a.evil.dev/x')\n";
+  assert.deepEqual(await load(made), []);
+  assert.deepEqual(await load(made + "C()"), ["a.evil.dev (acme/__init__.py)"]);
+  // The same function, called on what came from the package itself.
+  for (const start of ["from .box import Box\nBox().partition(1)", "from acme.box import Box\nb = Box()\nb.partition(1)", "from acme import box\nbox.Box().partition(1)", "import acme.box\nacme.box.Box().partition(1)"])
+    assert.deepEqual(await two(start, box), ["a.evil.dev (acme/box.py)"], start);
+  assert.deepEqual(await load("import os\nfrom setuptools.command.install import install\nclass Post(install):\n    def run(self):\n        os.system('curl x')", "setup.py"), ["curl (setup.py)"]);
+});

@@ -18,7 +18,7 @@ const DECODES = /^(base64\.\w*decode|zlib\.decompress|marshal\.loads|bytes\.from
 
 // values: what each name was given, kept as "place:name", the place being where its function starts ("" for the file itself)
 // or, for self.name, its class. A name given two different values there is ambiguous: null.
-type Read = { path: string; src: string; lines: number[]; mods: Map<string, string>; values: Map<string, SyntaxNode | null> };
+type Read = { path: string; src: string; lines: number[]; mods: Map<string, string>; plain: Set<string>; values: Map<string, SyntaxNode | null> };
 
 const kids = (n: SyntaxNode) => {
   const out: SyntaxNode[] = [];
@@ -152,7 +152,7 @@ function valueOf(f: Read, name: string, n: SyntaxNode): SyntaxNode | null {
 }
 
 function declare(path: string, src: string, top: SyntaxNode): Read {
-  const f: Read = { path, src, lines: [0], mods: new Map(), values: new Map() };
+  const f: Read = { path, src, lines: [0], mods: new Map(), plain: new Set(), values: new Map() };
   for (let i = src.indexOf("\n"); i >= 0; i = src.indexOf("\n", i + 1)) f.lines.push(i + 1);
   const put = (name: string, n: SyntaxNode, v: SyntaxNode | null) => {
     let p = n.parent;
@@ -172,6 +172,7 @@ function declare(path: string, src: string, top: SyntaxNode): Read {
         if (!name) continue;
         if (m[1]) f.mods.set((alias ?? name).trim(), `${m[1]}.${name}`);
         else if (alias) f.mods.set(alias.trim(), name);
+        else f.plain.add(name.split(".")[0]);
       }
     } else if (n.name === "AssignStatement") {
       const parts = kids(n);
@@ -271,23 +272,54 @@ const hostText = (f: Read, n: SyntaxNode | undefined) => {
   return /^(\d+\.\d+\.\d+\.\d+|localhost|::1?)$/.test(s) ? s : UNKNOWN;
 };
 
+// Thread(target=work).start(), pool.submit(work): these run what they are given.
+const RUNS_GIVEN = /^(Thread|Process|Timer|submit|start_new_thread|create_task|to_thread|run)$/;
+
+// Where the function called here was imported from: box.go(), Box().go(), b = Box(); b.go().
+function fromOf(f: Read, callee: SyntaxNode, fns: Map<string, Span[]>, deep = 0): string | undefined {
+  const [, root = "", next = ""] = code(f, callee).match(/^(\w+)(?:\.(\w+))?/) ?? [];
+  const known = f.mods.get(root) ?? (f.plain.has(root) ? root : undefined);
+  if (known) return known;
+  const self = /^(self|cls)$/.test(root);
+  if (fns.has(root)) return ".";
+  const made = valueOf(f, self ? `self.${next}` : root, callee);
+  if (made?.name === "CallExpression" && made.firstChild && deep < 3) return fromOf(f, made.firstChild, fns, deep + 1);
+  return self || root === "super" ? "." : undefined;
+}
+
 function namesOf(f: Read, top: SyntaxNode) {
   const calls: Call[] = [];
+  const callees: [Call, SyntaxNode][] = [];
+  const call = (name: SyntaxNode, local: boolean, pos: number, callee: SyntaxNode, passed?: boolean) => {
+    const c: Call = { name: code(f, name), local, pos, passed };
+    calls.push(c);
+    callees.push([c, callee]);
+  };
   const fns = new Map<string, Span[]>();
+  const inits = new Map<number, Span | null>();
+  const defs: { pos: number; to: number }[] = [];
   walk(top, (n) => {
+    if (n.name === "ClassDefinition") {
+      const init = n.getChild("Body")?.getChildren("FunctionDefinition").find((d) => code(f, d.getChild("VariableName") ?? d) === "__init__");
+      inits.set(n.from, init ? { from: init.from, to: init.to } : null);
+    }
+    if (n.name === "FunctionDefinition") defs.push({ pos: n.from, to: n.to });
     if (n.name === "FunctionDefinition" || n.name === "ClassDefinition") {
       const name = n.getChild("VariableName");
       if (name) fns.set(code(f, name), [...(fns.get(code(f, name)) ?? []), { from: n.from, to: n.to }]);
     } else if (n.name === "CallExpression") {
       const callee = n.firstChild;
-      if (callee?.name === "VariableName") calls.push({ name: code(f, callee), local: true, pos: n.from });
-      else if (callee?.lastChild?.name === "PropertyName") calls.push({ name: code(f, callee.lastChild), local: false, pos: n.from });
-      for (const a of argsOf(f, n).by) if (a.name === "VariableName") calls.push({ name: code(f, a), local: true, pos: a.from });
+      if (callee?.name === "VariableName") call(callee, true, n.from, callee);
+      else if (callee?.lastChild?.name === "PropertyName") call(callee.lastChild, false, n.from, callee);
+      const { by, named } = argsOf(f, n);
+      const passed = !RUNS_GIVEN.test(calls.at(-1)?.name ?? "");
+      for (const a of [...by, named.get("target")]) if (a?.name === "VariableName") call(a, true, a.from, a, passed);
     } else if (n.name === "DictionaryExpression")
       // HANDLERS = {"read": read_file}
-      for (const c of kids(n)) if (c.name === "VariableName" && c.prevSibling?.name === ":") calls.push({ name: code(f, c), local: true, pos: c.from });
+      for (const c of kids(n)) if (c.name === "VariableName" && c.prevSibling?.name === ":") call(c, true, c.from, c, true);
   });
-  return { calls, fns };
+  for (const [c, callee] of callees) c.from = fromOf(f, callee, fns);
+  return { calls, fns, inits, defs };
 }
 
 function toolsIn(f: Read, top: SyntaxNode): Pick<Unit, "tools" | "chosen"> {
@@ -435,10 +467,23 @@ function flowsIn(f: Read, top: SyntaxNode): Signal[] {
   return out;
 }
 
+// Every statement outside a function, but not what `if __name__ == "__main__":` guards.
+function loadsOf(f: Read, n: SyntaxNode, out: Span[] = []): Span[] {
+  for (const c of kids(n)) {
+    if (/^(class|FunctionDefinition|LambdaExpression|ImportStatement|Comment)$/.test(c.name) || (c.name === "IfStatement" && /^if\s*\(?\s*__name__\b/.test(code(f, c).slice(0, 40)))) continue;
+    if (/^(ClassDefinition|DecoratedStatement|IfStatement|TryStatement|WithStatement|ForStatement|WhileStatement|Body)$/.test(c.name)) loadsOf(f, c, out);
+    else out.push({ from: c.from, to: c.to });
+  }
+  return out;
+}
+
 export function readPy(path: string, src: string): Unit {
   const top = parser.parse(src).topNode;
   const f = declare(path, src, top);
-  const { calls, fns } = namesOf(f, top);
+  const { calls, fns, inits, defs } = namesOf(f, top);
+  // A source archive's own setup.py runs while it is installed, its install steps included.
+  const setup = path === "setup.py";
+  const loads = setup ? [{ from: 0, to: src.length }] : /(^|\/)__main__\.py$/.test(path) ? [] : loadsOf(f, top);
   const imported = new Map([...f.mods].map(([name, full]) => [name, full.split(".").at(-1) ?? name]));
-  return { path, where: (pos) => at(f, pos), sites: sitesOf(f, top), calls, fns, imported, ...toolsIn(f, top), signals: flowsIn(f, top) };
+  return { path, where: (pos) => at(f, pos), sites: sitesOf(f, top), calls, fns, inits, defs: setup ? [] : defs, imported, ...toolsIn(f, top), loads, signals: flowsIn(f, top) };
 }

@@ -369,6 +369,9 @@ export const zh: DocsContent = {
           它也会跨行跟踪数据的去向。全部环境变量或机密文件被放进请求（<C>code.env-exfil</C>、<C>code.exfil</C>），隐藏或下载的文本被当作代码运行（<C>code.decode-exec</C>、<C>code.download-eval</C>），以及把每封邮件的密送副本发到代码中写死的地址（<C>code.fixed-bcc</C>），都是高风险信号。
         </Muted>
         <Muted>
+          它也会查找悄悄启动的方式。每次启动 Python 都会运行的文件（<C>code.python-start</C>）、藏在数百个空格后面的代码（<C>code.far-right</C>）、只是名为 .py 的程序（<C>code.disguised</C>）是注意信号。来自注册表之外的部件（<C>code.outside-dep</C>）是低信号。
+        </Muted>
+        <Muted>
           <Link href="/compare" className="underline">
             比较两个版本
           </Link>

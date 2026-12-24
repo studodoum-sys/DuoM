@@ -7,7 +7,7 @@ import { codeLink, parsePackage, pickVersions } from "./versions.ts";
 const base: Reading = {
   type: "npm", id: "acme-mcp", version: "1.0.0", files: 3, unread: 0, hosts: [{ value: "api.acme.dev", at: ["index.js:3"] }], env: [], runs: [], writes: [], deletes: [], reads: [], evals: [], listens: [],
   tools: [{ name: "search", description: "Searches\n notes", at: "index.js:9", readOnly: true, can: ["hosts"] }, { name: "old", description: "", at: "index.js:12", readOnly: null, can: [] }],
-  signals: [], install: [], deps: ["zod"], publisher: "acme", maintainers: ["acme", "acme-dev"], provenance: true, archive: null,
+  signals: [], install: [], onLoad: [], outside: [], deps: ["zod"], publisher: "acme", maintainers: ["acme", "acme-dev"], provenance: true, archive: null,
 };
 
 test("what is new, what is gone, and what a tool can now do", () => {

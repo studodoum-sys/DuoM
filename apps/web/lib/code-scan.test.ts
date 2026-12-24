@@ -136,3 +136,13 @@ test("vulnerability level: the worst published severity; unrated counts as high 
   assert.equal(vulnLevel([ghsa("GHSA-1", "LOW"), { id: "MAL-1", database_specific: { "malicious-packages-origins": [] } }]), "high"); // malware reports have no severity
   assert.equal(vulnLevel([ghsa("GHSA-1", "LOW"), null]), null);
 });
+
+test("quiet ways to start: a .pth file, code far to the right, a program named .py", () => {
+  const ids = (path: string, text: string) => scanPython([{ path, text }], false).map((s) => s.ruleId);
+  assert.deepEqual(ids("acme-setup.pth", "import os; os.system('x')"), ["code.python-start"]);
+  assert.deepEqual(ids("acme.pth", "../src"), [], "a plain path only adds a folder");
+  assert.deepEqual(ids("a.py", `x = 1${" ".repeat(400)};run()`), ["code.far-right"]);
+  assert.deepEqual(ids("a.py", `x = 1${" ".repeat(400)}`), []);
+  assert.deepEqual(ids("_build.py", "MZ\0\0"), ["code.disguised"]);
+  assert.deepEqual(scanPackage([{ path: "index.js", text: `a();${" ".repeat(600)}b()` }]).map((s) => s.ruleId), ["code.far-right"]);
+});

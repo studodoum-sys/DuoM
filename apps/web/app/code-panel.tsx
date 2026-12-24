@@ -21,7 +21,7 @@ export async function CodePanel({ json, tools }: { json: ServerJson; tools: bool
   const c = t.code;
   const pkg = packagesOf(json)[0];
   const version = pkg && (pkg.version ?? (await newerRelease(pkg.type, pkg.id, "0.0.0")));
-  const r = version ? await savedReading(pkg.type, pkg.id, version) : null;
+  const r = version ? await savedReading(pkg.type, pkg.id, version, true) : null;
   if (!r?.files) return null;
 
   const declared = new Set((json.packages ?? []).flatMap((p) => p.environmentVariables ?? []).map((v) => v.name));

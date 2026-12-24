@@ -8,14 +8,16 @@ export type Found = { value: string; at: string[] };
 // readOnly: the tool tells the agent it changes nothing (readOnlyHint); null when it says neither.
 export type CodeTool = { name: string; description: string; at: string; readOnly: boolean | null; can: Kind[] };
 // unread: files too deep or too odd to parse.
-export type Abilities = Record<Kind, Found[]> & { tools: CodeTool[]; signals: Signal[]; files: number; unread: number };
+export type Abilities = Record<Kind, Found[]> & { tools: CodeTool[]; onLoad: Found[]; signals: Signal[]; files: number; unread: number };
 export type CodeFile = { path: string; text: string };
 
 export type Site = { kind: Kind; value: string; pos: number };
 // A piece of a file: from one position to another.
 export type Span = { from: number; to: number };
 // A function called at `pos`. local: by its bare name, so it is this file's own or an imported one.
-export type Call = { name: string; local: boolean; pos: number };
+// passed: only handed to another call or kept in a table, so it may run later or never.
+// from (Python): the module the name, or the object it is called on, comes from; "." for this file, none when unknown.
+export type Call = { name: string; local: boolean; pos: number; passed?: boolean; from?: string };
 export type Registered = Omit<CodeTool, "can"> & { roots: Span[] };
 // One file, read. chosen: code that runs for one tool name (case "x":, if (name === "x"), { x: handler }).
 export type Unit = {
@@ -27,6 +29,12 @@ export type Unit = {
   imported: Map<string, string>;
   tools: Registered[];
   chosen: { name: string; span: Span }[];
+  // Python: the lines that run as soon as the file is imported, without anyone calling anything.
+  loads?: Span[];
+  // Where a class starts -> its __init__, all of it that runs when one is made (null: it has none).
+  inits?: Map<number, Span | null>;
+  // Every function (Python), in order: the ones inside another do not run when it does.
+  defs?: { pos: number; to: number }[];
   signals: Signal[];
 };
 

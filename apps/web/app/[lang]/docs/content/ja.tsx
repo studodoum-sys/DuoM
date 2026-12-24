@@ -385,6 +385,9 @@ export const ja: DocsContent = {
           値が行をまたいでどこへ行くかもたどります。すべての環境変数や秘密ファイルがリクエストに入る場合(<C>code.env-exfil</C>、<C>code.exfil</C>)、隠された文字列やダウンロードした文字列をコードとして実行する場合(<C>code.decode-exec</C>、<C>code.download-eval</C>)、コードに書かれたアドレスへすべてのメールの隠しコピーを送る場合(<C>code.fixed-bcc</C>)は、高リスクのシグナルです。
         </Muted>
         <Muted>
+          ひそかに始まる方法も調べます。Python が起動するたびに実行されるファイル(<C>code.python-start</C>)、数百個の空白の後ろに隠したコード(<C>code.far-right</C>)、名前だけ .py のプログラム(<C>code.disguised</C>)は注意のシグナルです。レジストリの外から取得する部品(<C>code.outside-dep</C>)は低いシグナルです。
+        </Muted>
+        <Muted>
           <Link href="/compare" className="underline">
             2つのバージョンの比較
           </Link>

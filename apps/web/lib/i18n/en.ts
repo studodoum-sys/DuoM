@@ -581,6 +581,8 @@ export const en = {
     publisher: "Published by {after}, an npm account that was not among its maintainers in the older version. That one was published by {before}.",
     provenance: "The older version had a signature that links it to its source. This one does not.",
     install: "Something new runs when it is installed: {list}",
+    onLoad: "Runs as soon as it is imported or installed, without being asked: {list}",
+    outside: "Installs a part from outside the registry: {list}",
     newKind: "New: it {can}.",
     toolGained: "The {tool} tool now {can}.",
     toolsGained: "{n} tools can do something new ({can}): {list} and others.",

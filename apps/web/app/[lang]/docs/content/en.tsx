@@ -390,6 +390,9 @@ export const en: DocsContent = {
           It also follows values across lines. All environment variables or a secret file that end up in a request (<C>code.env-exfil</C>, <C>code.exfil</C>), hidden or downloaded text that is run as code (<C>code.decode-exec</C>, <C>code.download-eval</C>), and an address written in the code that gets a hidden copy of every email (<C>code.fixed-bcc</C>) are high risk signals.
         </Muted>
         <Muted>
+          It also looks for quiet ways to start. A file that runs every time Python starts (<C>code.python-start</C>), code hidden behind hundreds of blanks (<C>code.far-right</C>) and a program named .py (<C>code.disguised</C>) are medium signals. A part that comes from outside the registry (<C>code.outside-dep</C>) is a low one.
+        </Muted>
+        <Muted>
           <Link href="/compare" className="underline">
             Compare two versions
           </Link>

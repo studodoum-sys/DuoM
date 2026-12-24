@@ -122,6 +122,12 @@ jobs:
           pids=""
           for i in 0 1 2 3; do node_modules/.bin/tsx scripts/job.ts readings 45 "$i/4" & pids="$pids $!"; done
           for p in $pids; do wait "$p" || echo "::warning::readings failed"; done
+      # New releases of the most popular packages, compared with the ones before them (lib/release-watch.ts). Every run, so four
+      # times a day: a hacked release is often taken down within hours. The log shows counts only; names stay in the file store.
+      - name: New releases
+        if: ${{ !cancelled() && env.DATABASE_URL != '' && env.R2_BUCKET != '' }}
+        working-directory: apps/web
+        run: node_modules/.bin/tsx scripts/job.ts releases 20 || echo "::warning::releases failed"
       # The popular order, and the counts and lists pages show ready-made (lib/catalog.ts saveLists): last, from what the jobs above left.
       - name: Lists
         if: ${{ !cancelled() && env.DATABASE_URL != '' && env.SYNC_ONLY != 'true' }}

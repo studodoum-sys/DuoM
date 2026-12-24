@@ -392,6 +392,9 @@ export const ko: DocsContent = {
           값이 여러 줄을 거쳐 어디로 가는지도 따라가요. 환경 변수 전체나 비밀 파일이 요청에 실려 나가는 경우(<C>code.env-exfil</C>, <C>code.exfil</C>), 숨겨진 글자나 내려받은 글자를 코드로 실행하는 경우(<C>code.decode-exec</C>, <C>code.download-eval</C>), 코드에 적힌 주소로 모든 메일의 숨은 사본을 보내는 경우(<C>code.fixed-bcc</C>)는 높은 위험 신호예요.
         </Muted>
         <Muted>
+          몰래 시작하는 방법도 봐요. 파이썬이 켜질 때마다 실행되는 파일(<C>code.python-start</C>), 빈칸 수백 개 뒤에 숨긴 코드(<C>code.far-right</C>), 이름만 .py인 프로그램(<C>code.disguised</C>)은 주의 신호예요. 레지스트리 밖에서 받는 부품(<C>code.outside-dep</C>)은 낮은 신호예요.
+        </Muted>
+        <Muted>
           <Link href="/compare" className="underline">
             두 버전 비교
           </Link>

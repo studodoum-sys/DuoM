@@ -33,43 +33,76 @@ function* inside<T extends { pos: number }>(sorted: T[], { from, to }: Span) {
   for (let i = lo; i < sorted.length && sorted[i].pos < to; i++) yield sorted[i];
 }
 
+// The functions a Python import can mean: acme.box is acme/box.py when that has one, or else (common names aside) any file of acme.
+function meant(there: Piece[], from: string, common: boolean): Piece[] {
+  const names = from.split(".");
+  const parts = (p: Piece) => p.unit.path.replace(/(\/__init__)?\.py$/, "").split("/");
+  const exact = there.filter((p) => names.includes(parts(p).at(-1) ?? ""));
+  return exact.length || common ? exact : there.filter((p) => !names[0] || parts(p).includes(names[0]));
+}
+
 // The abilities reachable from a tool's code: its own lines, then every function of the package it calls, and so on.
 // A call is followed only when one function (or two, for a source next to its build) can be meant: what cannot be told is left out.
-function reach(roots: Piece[], anywhere: Map<string, Piece[]>): Kind[] {
+function reach(roots: Piece[], anywhere: Map<string, Piece[]>, each?: (p: Piece, s: Site) => void): Kind[] {
   const can = new Set<Kind>();
   const seen = new Set<string>();
   const queue = [...roots];
-  for (let steps = 0; queue.length && steps < MAX_STEPS; steps++) {
-    const p = queue.shift();
+  for (let steps = 0; queue.length && steps < MAX_STEPS + roots.length; steps++) {
+    let p = queue.shift();
     if (!p) break;
+    const init = each && p.unit.inits?.get(p.from);
+    if (init === null) continue;
+    if (init) p = { ...init, unit: p.unit };
     const key = `${p.unit.path}:${p.from}:${p.to}`;
     if (seen.has(key)) continue;
     seen.add(key);
-    for (const s of inside(p.unit.sites, p)) if (s.kind !== "env" && s.kind !== "listens") can.add(s.kind);
+    const inner = each ? [...inside(p.unit.defs ?? [], { from: p.from + 1, to: p.to })] : [];
+    const later = (pos: number) => inner.some((d) => pos >= d.pos && pos < d.to);
+    for (const s of inside(p.unit.sites, p)) if (s.kind !== "env" && s.kind !== "listens" && !later(s.pos)) {
+      can.add(s.kind);
+      each?.(p, s);
+    }
     for (const c of inside(p.unit.calls, p)) {
-      const here = p.unit.fns.get(c.name);
+      // What runs on import has to be certain: "a,b".partition(",") is not the package's own partition.
+      if (each && (c.passed || !c.from || later(c.pos))) continue;
+      const here = each && !c.local && c.from !== "." ? undefined : p.unit.fns.get(c.name);
       if (here?.length === 1) queue.push({ ...here[0], unit: p.unit });
       const original = p.unit.imported.get(c.name);
-      if (here || (c.local && !original) || VAGUE.test(c.name) || c.name.length < 3) continue;
-      const there = anywhere.get(original ?? c.name);
-      if (there && there.length <= 2) queue.push(...there);
+      const common = VAGUE.test(c.name) || c.name.length < 3;
+      if (here || (c.local && !original) || (common && !each)) continue;
+      const same = anywhere.get(original ?? c.name) ?? [];
+      const there = each ? meant(same, c.from ?? "", common) : same;
+      if (there.length <= 2) queue.push(...there);
     }
   }
   return KINDS.filter((k) => can.has(k));
 }
 
-function toolsOf(units: Unit[]): Abilities["tools"] {
-  const anywhere = new Map<string, Piece[]>();
+const put = (m: Map<string, Piece[]>, name: string, unit: Unit, span: Span) => {
+  const list = m.get(name);
+  if (list) list.push({ ...span, unit });
+  else m.set(name, [{ ...span, unit }]);
+};
+
+// Commands, written-out code and requests that run as soon as the package is imported (or, for a source archive's
+// setup.py, installed): "curl (acme/__init__.py)". Honest packages seldom do it; hacked releases of Python packages mostly
+// start this way.
+function onLoadOf(units: Unit[], anywhere: Map<string, Piece[]>): Found[] {
+  const found = new Map<string, string>();
+  for (const unit of units)
+    if (unit.loads?.length)
+      reach(unit.loads.map((s) => ({ ...s, unit })), anywhere, (p, s) => {
+        const value = `${s.value} (${p.unit.path})`;
+        // An address counts when it is contacted there, not when it is only written down.
+        const runs = s.kind === "runs" || s.kind === "evals" || (s.kind === "hosts" && p.unit.calls.some((c) => c.pos === s.pos));
+        if (runs && !found.has(value)) found.set(value, p.unit.where(s.pos));
+      });
+  return [...found].map(([value, at]) => ({ value, at: [at] }));
+}
+
+function toolsOf(units: Unit[], anywhere: Map<string, Piece[]>): Abilities["tools"] {
   const chosen = new Map<string, Piece[]>();
-  const put = (m: Map<string, Piece[]>, name: string, unit: Unit, span: Span) => {
-    const list = m.get(name);
-    if (list) list.push({ ...span, unit });
-    else m.set(name, [{ ...span, unit }]);
-  };
-  for (const u of units) {
-    for (const [name, spans] of u.fns) for (const s of spans) put(anywhere, name, u, s);
-    for (const c of u.chosen) put(chosen, c.name, u, c.span);
-  }
+  for (const u of units) for (const c of u.chosen) put(chosen, c.name, u, c.span);
   // One tool found twice (its source and its build, a list and its registration) is one tool.
   const found = new Map<string, Abilities["tools"][number] & { roots: Piece[] }>();
   for (const unit of units)
@@ -105,6 +138,8 @@ export async function abilitiesOf(files: CodeFile[]): Promise<Abilities> {
     u.sites.sort((a, b) => a.pos - b.pos);
     u.calls.sort((a, b) => a.pos - b.pos);
   }
+  const anywhere = new Map<string, Piece[]>();
+  for (const u of units) for (const [name, spans] of u.fns) for (const s of spans) put(anywhere, name, u, s);
   const list = (kind: Kind): Found[] => {
     const at = new Map<string, string[]>();
     const each = (u: Unit, s: Site) => {
@@ -117,7 +152,8 @@ export async function abilitiesOf(files: CodeFile[]): Promise<Abilities> {
   };
   return {
     hosts: list("hosts"), env: list("env"), runs: list("runs"), writes: list("writes"), deletes: list("deletes"), reads: list("reads"), evals: list("evals"), listens: list("listens"),
-    tools: toolsOf(units),
+    tools: toolsOf(units, anywhere),
+    onLoad: onLoadOf(units, anywhere),
     signals: [...new Map(units.flatMap((u) => u.signals).map((s) => [s.ruleId, s])).values()],
     files: units.length,
     unread,

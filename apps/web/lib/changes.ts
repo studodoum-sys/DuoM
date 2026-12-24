@@ -16,6 +16,8 @@ export type Changes = {
   tools: { added: Tool[]; removed: string[]; renamed: { before: string; after: string; at: string }[]; changed: ToolChange[] };
   signals: { added: Reading["signals"]; removed: Reading["signals"] };
   install: string[];
+  onLoad: Reading["onLoad"];
+  outside: string[];
   deps: { added: string[]; removed: string[] };
   // Published by an account that could not publish it before. A move to signed publishing from GitHub Actions is not one.
   publisher: { before: string; after: string } | null;
@@ -62,6 +64,9 @@ export function changesOf(a: Reading, b: Reading): Changes {
     tools: { added: b.tools.filter((t) => !old(t)), removed: a.tools.map((t) => t.name).filter((name) => !now.has(name) && !kept.has(name)), renamed, changed },
     signals: { added: minus(b.signals, a.signals, byRule), removed: minus(a.signals, b.signals, byRule) },
     install: minus(b.install, a.install, (x) => x),
+    onLoad: minus(b.onLoad, a.onLoad, (f) => f.value),
+    // By name: a new branch or commit of the same address is an ordinary update.
+    outside: minus(b.outside, a.outside, (x) => x.replace(/(.)@.*/, "$1")),
     deps: { added: minus(b.deps, a.deps, (x) => x), removed: minus(a.deps, b.deps, (x) => x) },
     publisher: a.publisher && b.publisher && a.publisher !== b.publisher && !a.maintainers.includes(b.publisher) && !(b.publisher === "GitHub Actions" && b.provenance) ? { before: a.publisher, after: b.publisher } : null,
     lostProvenance: a.provenance === true && b.provenance === false,
@@ -83,6 +88,8 @@ export function telling(x: Changes, t: Dict): Telling[] {
     ...(x.publisher ? [{ text: fmt(c.publisher, x.publisher) }] : []),
     ...(x.lostProvenance ? [{ text: c.provenance }] : []),
     ...(x.install.length ? [{ text: fmt(c.install, { list: x.install.join(", ") }) }] : []),
+    ...(x.onLoad.length ? [{ text: fmt(c.onLoad, { list: x.onLoad.slice(0, 5).map((f) => f.value.replace(UNKNOWN, "…")).join(", ") }), at: x.onLoad[0].at[0] }] : []),
+    ...(x.outside.length ? [{ text: fmt(c.outside, { list: x.outside.slice(0, 5).join(", ") }) }] : []),
     ...kinds.map((k) => ({ text: fmt(c.newKind, { can: canText([k], t) }), at: x.added[k][0]?.at[0] })),
     // Tools that were there before and can now do more. When most of them do, one line says it for all.
     ...(["runs", "deletes"] as const).flatMap((k): Telling[] => {

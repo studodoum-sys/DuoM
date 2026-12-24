@@ -13,6 +13,7 @@ import type { Signal } from "./signals.ts";
 export async function readPackage(type: PackageType, id: string, code: PackageCode): Promise<Reading> {
   const a = await abilitiesOf(code.files);
   const same = type === "npm" ? scanPackage(code.files, code.scripts) : scanPython(code.files, code.sdist);
+  if (code.outside.length) same.push({ ruleId: "code.outside-dep", severity: "low", message: "Installs a part from a git or web address, not from the registry", evidence: code.outside[0].slice(0, 160) });
   const cap = <T,>(list: T[]) => list.slice(0, 200);
   return {
     type, id, version: code.version, files: a.files, unread: a.unread,
@@ -21,7 +22,7 @@ export async function readPackage(type: PackageType, id: string, code: PackageCo
     // Both scanners know some rules: one line each.
     signals: [...new Map([...a.signals, ...same].map((s) => [s.ruleId, s])).values()],
     install: type === "npm" ? ["preinstall", "install", "postinstall"].flatMap((h) => (code.scripts[h] ? [`${h}: ${code.scripts[h]}`.slice(0, 200)] : [])) : code.sdist ? ["setup.py"] : [],
-    deps: code.deps, publisher: code.publisher, maintainers: code.maintainers, provenance: code.provenance, archive: code.archive,
+    onLoad: cap(a.onLoad), deps: code.deps, outside: code.outside, publisher: code.publisher, maintainers: code.maintainers, provenance: code.provenance, archive: code.archive,
   };
 }
 

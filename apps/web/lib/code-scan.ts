@@ -32,6 +32,8 @@ const STRINGS = /(["'`])(?:\\.|(?!\1)[^\\])*\1/g;
 const QUOTED = /"[^"\\]*(?:\\.[^"\\]*)*"|'[^'\\]*(?:\\.[^'\\]*)*'/g;
 const TICK = /(?<!\\)`/g;
 const OPENS_TPL = /(?<!\\)`\s*[{[]?\s*$/;
+// Pushed out of sight, past the right edge of any editor.
+const FAR_RIGHT = /[ \t]{200,}\S/;
 const cut = (s: string) => (s.length > 120 ? `${s.slice(0, 117)}...` : s).trim();
 
 // Pure: what the package's files and package.json scripts show.
@@ -57,6 +59,7 @@ export function scanPackage(files: CodeFile[], scripts: Record<string, string> =
       const rest = !tpl ? line : closes ? line.split(TICK).slice(1).join("`") : "";
       // Opens only when the line ends on the backtick (or "`{", "`[") so a nested or quoted backtick mid-line cannot desync it.
       if (closes) tpl = OPENS_TPL.test(rest) && (rest.replace(QUOTED, '""').match(TICK)?.length ?? 0) % 2 === 1;
+      if (FAR_RIGHT.test(line)) add({ ruleId: "code.far-right", severity: "medium", message: "Has code hidden behind hundreds of blanks", evidence: `${f.path}:${i + 1}` });
       if (line.length > 2000) return; // minified bundles: one line holds everything, so same-line rules would mean nothing
       if (COMMENT_LINE.test(line)) return;
       const at = `${f.path}:${i + 1}: ${cut(line)}`;
@@ -84,11 +87,18 @@ export function scanPython(files: CodeFile[], sdistOnly: boolean): Signal[] {
   const out: Signal[] = [];
   const once = new Set<string>();
   const add = (s: Signal) => void (once.has(s.ruleId) || (once.add(s.ruleId), out.push(s)));
+  // Python runs the lines of a .pth file that begin with "import", in every program, whether or not it uses the package.
+  for (const f of files) if (f.path.endsWith(".pth") && /^import[ \t]/m.test(f.text)) add({ ruleId: "code.python-start", severity: "medium", message: "Runs its own code every time Python starts", evidence: f.path });
   for (const f of files.filter((f) => f.path.endsWith(".py") && !PY_NOT_RUN.test(f.path))) {
+    if (f.text.includes("\0")) {
+      add({ ruleId: "code.disguised", severity: "medium", message: "Has a file named .py that is not Python text", evidence: f.path });
+      continue;
+    }
     if (sdistOnly && f.path === "setup.py")
       add({ ruleId: "code.install-script", severity: "low", message: "Runs its own script while being installed", evidence: f.path });
     let inDoc = false;
     f.text.split("\n").forEach((line, i) => {
+      if (FAR_RIGHT.test(line)) add({ ruleId: "code.far-right", severity: "medium", message: "Has code hidden behind hundreds of blanks", evidence: `${f.path}:${i + 1}` });
       const quotes = (line.match(/"""|'''/g) ?? []).length;
       const wasDoc = inDoc;
       if (quotes % 2) inDoc = !inDoc;
@@ -386,7 +396,7 @@ export async function refreshCodeSignals(db: Db, limit = 300, only?: string) {
         const type = p.registryType === "npm" ? "npm" : "pypi";
         take(await packageSignals(type, p.identifier, p.version));
         // The deeper reading (lib/reading.ts) follows values across lines; it may have been here first.
-        if (p.version) out.push(...((await savedReading(type, p.identifier, p.version))?.signals.filter((s) => !out.some((o) => o.ruleId === s.ruleId)) ?? []));
+        if (p.version) out.push(...((await savedReading(type, p.identifier, p.version, true))?.signals.filter((s) => !out.some((o) => o.ruleId === s.ruleId)) ?? []));
       }
       // Platform builds of one bundle hold the same code: the first is enough.
       const bundle = (rows[n].serverJson?.packages ?? []).find((p) => p.registryType === "mcpb");
