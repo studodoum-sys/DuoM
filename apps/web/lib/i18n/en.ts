@@ -854,7 +854,7 @@ export const en = {
   },
   signIn: {
     h1: "Sign in to DuoM",
-    sub: "Watch a server and get an email when a new security problem is reported. Browsing and checking need no account.",
+    sub: "Get an email when a server you watch has a new security problem. Checking needs no account.",
     upText: "It's free. Watch a server and get an email when a new security problem is reported.",
     agree: "By continuing you agree to the {terms} and {privacy}.",
     terms: "Terms",
