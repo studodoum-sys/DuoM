@@ -101,6 +101,14 @@ export async function makerAdvisories(): Promise<MakerAdvisory[]> {
   }
 }
 
+// closed: gone, or blocked by GitHub (also a 403). limit: out of questions for this hour, the next run goes on from here.
+export function outcome(res: Response | null): "ok" | "closed" | "limit" | "failed" {
+  if (!res) return "failed";
+  if (res.ok) return "ok";
+  if (res.status === 429 || (res.status === 403 && (res.headers.has("retry-after") || res.headers.get("x-ratelimit-remaining") === "0"))) return "limit";
+  return [403, 404, 451].includes(res.status) ? "closed" : "failed";
+}
+
 const repoOf = sql<string>`lower(regexp_replace(substr(${items.repoUrl}, 20), '(\\.git)?/?$', ''))`;
 const listed = and(eq(items.type, "mcp"), isNull(items.hiddenAt), eq(items.status, "active"), sql`${items.kinds} && array['npm', 'pypi']::text[]`, sql`${items.repoUrl} like 'https://github.com/%'`);
 
@@ -124,11 +132,11 @@ export async function refreshMakerAdvisories(db: Db, limit = 900, daily = 1000) 
     while (i < queue.length && !stop) {
       const repo = queue[i++];
       const res = await fetch(`https://api.github.com/repos/${repo}/security-advisories?state=published&per_page=100`, { headers: { authorization: `Bearer ${token}`, accept: "application/vnd.github+json", "user-agent": "duom" }, signal: AbortSignal.timeout(20_000) }).catch(() => null);
-      // Out of questions for this hour: the next run goes on from here.
-      if (res?.status === 403 || res?.status === 429 || Number(res?.headers.get("x-ratelimit-remaining") ?? 999) < 50) stop = true;
+      const said = outcome(res);
+      if (said === "limit" || Number(res?.headers.get("x-ratelimit-remaining") ?? 999) < 50) stop = true; // a few are left for the other jobs
       const body: unknown = res?.ok ? await res.json().catch(() => null) : null;
       if (Array.isArray(body)) answers.set(repo, body);
-      if (Array.isArray(body) || res?.status === 404) days[repo] = today; // a repository that is gone keeps what was read before
+      if (Array.isArray(body) || said === "closed") days[repo] = today; // a closed one keeps what was read before
       else failed++;
     }
   }));

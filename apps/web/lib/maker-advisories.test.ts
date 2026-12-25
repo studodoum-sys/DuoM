@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { affecting, inRange, readAdvisories } from "./maker-advisories.ts";
+import { affecting, inRange, outcome, readAdvisories } from "./maker-advisories.ts";
 
 test("a version is in the range its maker wrote", () => {
   assert.equal(inRange("0.7.8", "< 0.32.4", "0.32.4"), true);
@@ -38,6 +38,20 @@ test("only the repository's own packages, npm and PyPI, are taken from its advis
 
 test("withdrawn and odd advisories are left out, the others stay", () => {
   assert.equal(readAdvisories([raw({ withdrawn_at: "2026-10-01T00:00:00Z" }), { nonsense: 1 }, raw({ vulnerabilities: null }), raw({ ghsa_id: "../x" }), raw()], "a/b", own).length, 1);
+});
+
+// GitHub answers 403 both for "too many questions" and for a repository it has blocked; only the first may end the run.
+test("a blocked repository does not end the run, GitHub's limit does", () => {
+  const r = (status: number, headers: Record<string, string> = {}) => outcome(new Response(null, { status, headers: { "x-ratelimit-remaining": "900", ...headers } }));
+  assert.equal(r(200), "ok");
+  assert.equal(r(403), "closed");
+  assert.equal(r(404), "closed");
+  assert.equal(r(451), "closed");
+  assert.equal(r(500), "failed");
+  assert.equal(outcome(null), "failed");
+  assert.equal(r(429), "limit");
+  assert.equal(r(403, { "retry-after": "60" }), "limit");
+  assert.equal(r(403, { "x-ratelimit-remaining": "0" }), "limit");
 });
 
 test("finds what affects one exact version, each advisory once", () => {
