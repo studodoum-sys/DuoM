@@ -12,6 +12,13 @@ type Pasted = z.infer<typeof Servers>;
 
 const runs = (s: unknown) => !!s && typeof s === "object" && ["command", "url", "serverUrl", "httpUrl"].some((k) => k in s);
 
+// The link on a server's page is /check#server=<name>: that server comes picked already. After the # because a crawler sees
+// one /check, not one per server. Only a registry name passes: it goes into a request path and onto the page.
+export function pickedIn(hash: string): string | null {
+  const name = new URLSearchParams(hash.slice(1)).get("server") ?? "";
+  return /^[a-z0-9][\w.-]*\/[a-z0-9_][\w.-]*$/i.test(name) ? name : null;
+}
+
 // A whole config file of any supported tool, or the piece a README shows: the servers with no wrapper, one entry without
 // its outer braces, or a single server. An install command ("claude mcp add ...", "npx ...") or a server's address is read as
 // the server it would add. Throws when it can't be read; [] when there are no servers in it.

@@ -488,6 +488,7 @@ export const zh: Dict = {
     skipNote: "{client} 没有放置技能或规则的官方位置，以下项目将被跳过：{list}",
   },
   item: {
+    checkMine: "已经在用的服务器安全吗？",
     audit: "已经在用这个服务器？一条命令即可检查电脑上配置的所有 MCP 服务器，不会更改任何配置。",
     agentDesc: "完整说明 (代理读取的文字)",
     repoStars: "仓库 ★ {n}",

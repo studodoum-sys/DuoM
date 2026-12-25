@@ -307,6 +307,12 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
               })}
             </Later>
           )}
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pt-1 text-[14px] text-muted">
+            <p>{t.item.checkMine}</p>
+            <Link href={`/check#server=${encodeURIComponent(s.name)}`} prefetch={false} aria-label={`${t.item.checkMine} ${t.check.go}`} className="press btn btn-soft">
+              {t.check.go}
+            </Link>
+          </div>
           {options.length > 0 && <BundleButton item={{ name: s.name, title: s.title, type: s.type, level: s.signalLevel }} />}
           {watchable && <WatchToggle name={s.name} watching={watching} signedIn={!!session} />}
           <div id="risk" className="scroll-mt-32 space-y-4 pt-10 md:hidden [&>div:first-child]:border-t-0 [&>div:first-child]:pt-0">

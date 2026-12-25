@@ -1,13 +1,13 @@
 "use client";
 
-import { Suspense, use, useEffect, useRef, useState } from "react";
+import { Suspense, use, useEffect, useEffectEvent, useRef, useState } from "react";
 import { z } from "zod";
 import { inputCls } from "@/app/field";
 import { useI18n } from "@/app/i18n";
 import { Icon } from "@/app/material-icon";
 import { ServerIcon } from "@/app/server-card";
 import { WatchAll, WatchFromUrl } from "@/app/watch-button";
-import { readable, type Checked } from "@/lib/check-config";
+import { pickedIn, readable, type Checked } from "@/lib/check-config";
 import { fmt } from "@/lib/i18n/config";
 import { isMalware, reported } from "@/lib/malware";
 import { Checker, useChecker } from "./checker";
@@ -18,6 +18,8 @@ import { ShareResult } from "./share";
 const Pick = z.object({ name: z.string(), title: z.string(), icon: z.string().nullable() });
 const Hits = z.object({ servers: z.array(Pick.extend({ ownerName: z.string().nullable() })) });
 const Detail = z.object({
+  title: z.string(),
+  icon: z.string().nullable(),
   version: z.string().nullable(),
   url: z.string(),
   signals: z.array(z.object({ severity: z.enum(["info", "low", "medium", "high"]), message: z.string(), evidence: z.string() })),
@@ -71,6 +73,18 @@ export function CheckDesk({ popular, malware = false, children }: { popular: Pro
     const d = Detail.safeParse(r?.ok ? await r.json().catch(() => null) : null);
     setAnswers((now) => ({ ...now, [p.name]: d.success ? d.data : "failed" }));
   }
+  // From a server's page: the link knows only its name, the answer brings the title and the icon.
+  const fromLink = useEffectEvent((name: string) => {
+    scrollTo({ top: 0, behavior: "instant" }); // after a # that names no element, Next.js keeps the old scroll position
+    setTab("pick");
+    void add({ name, title: name.split("/")[1], icon: null });
+  });
+  useEffect(() => {
+    const name = pickedIn(location.hash);
+    if (!name) return;
+    const id = requestAnimationFrame(() => fromLink(name));
+    return () => cancelAnimationFrame(id);
+  }, []);
   const remove = (name: string) => setPicked((now) => now.filter((x) => x.name !== name));
 
   const rows: ReportRow[] | null =
@@ -81,7 +95,7 @@ export function CheckDesk({ popular, malware = false, children }: { popular: Pro
             const base = { key: p.name, title: p.title, icon: p.icon, onRemove: () => remove(p.name) };
             if (!a) return { ...base, busy: true, signals: [] };
             if (a === "failed") return { ...base, signals: [], note: c.failed };
-            return { ...base, signals: [...a.signals.filter((s) => s.severity === "high"), ...reported({ name: p.name }), ...a.signals.filter((s) => s.severity !== "high")], sub: a.version ?? undefined, href: a.url.replace(/^https?:\/\/[^/]+/, "") };
+            return { ...base, title: a.title, icon: a.icon, signals: [...a.signals.filter((s) => s.severity === "high"), ...reported({ name: p.name }), ...a.signals.filter((s) => s.severity !== "high")], sub: a.version ?? undefined, href: a.url.replace(/^https?:\/\/[^/]+/, "") };
           })
         : null
       : (pasted?.map((r, i) => ({

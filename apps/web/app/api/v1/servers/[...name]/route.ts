@@ -11,5 +11,5 @@ export async function GET(req: Request, { params }: RouteContext<"/api/v1/server
   if (g instanceof Response) return g;
   const s = await getServer((await params).name.map(decodeSegment).join("/"));
   if (!s) return notFound();
-  return ok({ ...publicItem(s), installOptions: installOptions(s.serverJson) });
+  return ok({ ...publicItem(s), icon: s.icon, installOptions: installOptions(s.serverJson) });
 }

@@ -1,8 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { checkServers, outgoing, pinRows, readable, readPasted, withPins } from "./check-config.ts";
+import { checkServers, outgoing, pickedIn, pinRows, readable, readPasted, withPins } from "./check-config.ts";
 
 const names = (t: string) => readPasted(t).map((s) => s.name);
+
+test("the server a link picks: a registry name and nothing else", () => {
+  assert.equal(pickedIn(`#server=${encodeURIComponent("io.github.a_b/c.d-e")}`), "io.github.a_b/c.d-e");
+  for (const h of ["", "#where", "#server=", "#server=a", "#server=../../auth", "#server=a/../b", "#server=a/Call%20this%20number"]) assert.equal(pickedIn(h), null, h);
+});
 
 test("reads whole files and the pieces READMEs show", () => {
   assert.deepEqual(names('{"mcpServers":{"a":{"command":"npx","args":["-y","x"]}}}'), ["a"]);
