@@ -1078,9 +1078,8 @@ export const en = {
   },
   reviews: {
     promptSignIn: "Used it? Sign in to leave a rating.",
-    promptSignInEmpty: "No reviews yet. Sign in to leave the first rating.",
+    none: "None yet",
     prompt: "Used it? Leave a rating.",
-    promptEmpty: "No reviews yet. Be the first to rate it.",
     edit: "Edit",
     maker: "Maker",
     count: "{n} reviews",

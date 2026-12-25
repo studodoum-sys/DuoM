@@ -1123,9 +1123,8 @@ export const ja: Dict = {
   },
   reviews: {
     promptSignIn: "使ってみましたか？ログインして評価を残してください。",
-    promptSignInEmpty: "まだレビューはありません。ログインして最初の評価を残してください。",
+    none: "まだありません",
     prompt: "使ってみましたか？評価を残してください。",
-    promptEmpty: "まだレビューはありません。最初の評価を残してください。",
     edit: "編集",
     maker: "メーカー",
     count: "レビュー {n} 件",

@@ -1123,9 +1123,8 @@ export const zh: Dict = {
   },
   reviews: {
     promptSignIn: "用过吗？登录后留下评分吧。",
-    promptSignInEmpty: "还没有评价。登录后留下第一个评分吧。",
+    none: "还没有",
     prompt: "用过吗？留下评分吧。",
-    promptEmpty: "还没有评价。来留下第一个评分吧。",
     edit: "编辑",
     maker: "创作者",
     count: "{n} 条评价",

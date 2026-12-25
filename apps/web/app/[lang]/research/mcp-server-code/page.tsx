@@ -89,7 +89,7 @@ const BODY: Record<"en" | "ko", ReactNode> = {
 
       <h2>Who can publish the next version</h2>
       <ul>
-        <li>Taking one per maker again, 96% of the npm packages have a single account that can publish (69% among the most popular). Whoever takes over that account can put anything in the next update.</li>
+        <li>Taking one per maker again, 96% of the npm packages have a single account that can publish (69% among the most popular). On PyPI it is 98% (92% among the most popular). Whoever takes over that account can put anything in the next update.</li>
         <li>30% carry provenance, a signature that shows which source they were built from (47% among the most popular).</li>
       </ul>
 
@@ -145,7 +145,7 @@ const BODY: Record<"en" | "ko", ReactNode> = {
 
       <h2>다음 버전을 올릴 수 있는 사람</h2>
       <ul>
-        <li>제작자별로 하나씩 고른 npm 패키지의 96%는 배포할 수 있는 계정이 하나예요(인기 상위는 69%). 그 계정이 뚫리면 다음 업데이트에 무엇이든 들어갈 수 있어요.</li>
+        <li>제작자별로 하나씩 고른 npm 패키지의 96%는 배포할 수 있는 계정이 하나예요(인기 상위는 69%). PyPI는 98%예요(인기 상위는 92%). 그 계정이 뚫리면 다음 업데이트에 무엇이든 들어갈 수 있어요.</li>
         <li>어느 소스에서 빌드했는지 증명하는 서명(provenance)이 있는 건 30%예요(인기 상위는 47%).</li>
       </ul>
 

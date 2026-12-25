@@ -40,12 +40,35 @@ function StarPicker({ value, onPick }: { value: number; onPick: (n: number) => v
   );
 }
 
+// No review yet, which is nearly every page: one quiet line instead of a titled block.
+function EmptyLine({ children }: { children: React.ReactNode }) {
+  const { t } = useI18n();
+  return (
+    <div className="flex items-baseline justify-between gap-4 text-[14px]">
+      <h2 className="font-semibold">
+        {t.reviews.title}{" "}
+        <span className="ml-1.5 font-normal text-muted">{t.reviews.none}</span>
+      </h2>
+      {children}
+    </div>
+  );
+}
+const WRITE = "-my-2 shrink-0 py-2 underline decoration-line underline-offset-4 transition-colors hover:decoration-current";
+
 // Signed out: the same prompt, leading to sign-in and back here.
 export function ReviewPrompt({ href, empty }: { href: string; empty: boolean }) {
   const { t } = useI18n();
+  if (empty)
+    return (
+      <EmptyLine>
+        <Link href={href} className={WRITE}>
+          {t.reviews.write}
+        </Link>
+      </EmptyLine>
+    );
   return (
     <Link href={href} className={`${BLOCK} flex items-center justify-between gap-4 px-4 py-3.5 text-[14px] text-muted transition-colors hover:text-fg`}>
-      <span>{empty ? t.reviews.promptSignInEmpty : t.reviews.promptSignIn}</span>
+      <span>{t.reviews.promptSignIn}</span>
       <Stars value={0} size={20} />
     </Link>
   );
@@ -68,6 +91,15 @@ export function ReviewForm({ item, mine, empty }: { item: string; mine: { id: nu
     setOpen(false);
   };
 
+  if (!open && empty)
+    return (
+      <EmptyLine>
+        <button type="button" onClick={() => setOpen(true)} className={WRITE}>
+          {t.reviews.write}
+        </button>
+      </EmptyLine>
+    );
+
   if (!open)
     return (
       <div className={`${BLOCK} flex items-center justify-between gap-4 px-4 py-3`}>
@@ -76,8 +108,6 @@ export function ReviewForm({ item, mine, empty }: { item: string; mine: { id: nu
             <>
               {t.reviews.yours} <span className="text-fg underline decoration-line underline-offset-4">{t.reviews.edit}</span>
             </>
-          ) : empty ? (
-            t.reviews.promptEmpty
           ) : (
             t.reviews.prompt
           )}

@@ -1123,9 +1123,8 @@ export const ko: Dict = {
   },
   reviews: {
     promptSignIn: "써 봤나요? 로그인하고 별점을 남겨 주세요.",
-    promptSignInEmpty: "아직 후기가 없어요. 로그인하고 첫 별점을 남겨 주세요.",
+    none: "아직 없어요",
     prompt: "써 봤나요? 별점을 남겨 주세요.",
-    promptEmpty: "아직 후기가 없어요. 첫 별점을 남겨 주세요.",
     edit: "고치기",
     maker: "제작자",
     count: "후기 {n}개",
