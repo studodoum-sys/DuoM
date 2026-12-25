@@ -371,9 +371,11 @@ export async function countServers(p: ListParams) {
 
 // React cache: generateMetadata and the page ask for the same item in one request; the database is read once.
 // Not "use cache": the README refresh writes readmeFetchedAt to the row, and a stale cached row would refetch on every view.
+// "deleted": its maker withdrew it from the official registry, so no page and no connection details here either. It comes
+// back by itself when it is published again.
 export const getItem = cache(async (name: string) => {
   const db = await getDb();
-  const [row] = await db.select().from(items).where(and(eq(items.name, name), isNull(items.hiddenAt)));
+  const [row] = await db.select().from(items).where(and(eq(items.name, name), isNull(items.hiddenAt), ne(items.status, "deleted")));
   return row;
 });
 
