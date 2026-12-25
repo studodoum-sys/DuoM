@@ -60,7 +60,7 @@ export function PinVersions({ checked, source }: { checked: Checked[]; source: s
         {!open && <p className="text-[13px] leading-5 text-muted">{c.pinNote}</p>}
       </div>
       <div id={id} className="tray-rows" data-open={open}>
-        <div inert={!open}>
+        <div inert={!open} className="min-w-0">
           {rows && (
             <div className="border-b border-line pb-6 pt-6">
               <h3 className="text-[17px] font-semibold tracking-[-0.02em]">{some ? c.pinTitle : c.pinNone}</h3>
