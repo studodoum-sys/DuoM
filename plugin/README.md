@@ -13,8 +13,10 @@ How to set it up: [DuoM docs](https://duom.cloud/docs#agents)
 ## What is inside
 
 - **check-mcp** skill: reads the MCP configuration of the project and reports risk signals, known vulnerabilities, unpinned versions and keys written in plain text.
-- **find-mcp** skill: compares servers for a job and shows the exact change before anything is added.
-- **duom** MCP server: DuoM's public catalog, read-only. It never touches your computer.
+- **find-mcp** skill: compares servers for a job and links to the page of the one it recommends. You add it yourself.
+- **duom** MCP server: DuoM's public catalog, read-only.
+
+The plugin only reads and reports. It adds nothing, installs nothing and changes no files.
 
 ## What is sent
 

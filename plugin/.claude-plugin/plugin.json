@@ -1,7 +1,7 @@
 {
   "name": "duom",
   "displayName": "DuoM",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Check the MCP servers in a project for risk signals and known vulnerabilities, and find new ones with their risks shown before you add them.",
   "author": {
     "name": "DuoM",
