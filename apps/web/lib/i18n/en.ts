@@ -854,8 +854,8 @@ export const en = {
   },
   signIn: {
     h1: "Sign in to DuoM",
-    sub: "Browsing and installing need no account. Sign in to create API keys and manage what you publish.",
-    upText: "It's free. You can create API keys, manage what you publish and leave reviews.",
+    sub: "Watch a server and get an email when a new security problem is reported. Browsing and checking need no account.",
+    upText: "It's free. Watch a server and get an email when a new security problem is reported.",
     agree: "By continuing you agree to the {terms} and {privacy}.",
     terms: "Terms",
     privacy: "Privacy Policy",
