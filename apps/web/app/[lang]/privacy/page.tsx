@@ -42,7 +42,7 @@ function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
 // PIPC guideline's section order. Review it whenever a field, cookie or service is added.
 const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
   ko: {
-    updated: "2026년 12월 24일",
+    updated: "2026년 12월 25일",
     body: (
       <>
         <p>
@@ -253,7 +253,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           <li>2026년 12월 22일: 설정 검사가 패키지 이름을 npm과 PyPI에도 묻는다는 내용과 CLI의 자동 확인(직접 켤 때만) 추가. 새로 저장하는 정보는 없어요</li>
           <li>2026년 12월 22일: 버전 비교가 패키지 이름과 버전을 보낸다는 내용 추가. 새로 저장하는 개인정보는 없어요</li>
           <li>2026년 12월 24일: 카탈로그 데이터베이스 운영을 Neon에서 Supabase(12월 17일부터 사용)로 변경 (12월 17일 공지)</li>
-          <li>2027년 1월 2일: Resend로 보내지 못한 메일을 Gmail로 대신 발송 (2026년 12월 26일 공지)</li>
+          <li>2027년 1월 2일: Resend로 보내지 못한 메일을 Gmail로 대신 발송 (2026년 12월 25일 공지)</li>
           <li>2027년 1월 2일: 지켜보는 서버의 설정에 고정된 버전 저장, 새 동작 알림 추가 (2026년 12월 23일 공지)</li>
           <li>2027년 1월 2일: 제작자 알림 메일과 그 기록 추가 (2026년 12월 24일 공지)</li>
           <li>2026년 12월 26일: 서버 지켜보기(선택)와 지켜보기 메일 추가 (12월 19일 공지)</li>
@@ -263,7 +263,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
     ),
   },
   en: {
-    updated: "December 24, 2026",
+    updated: "December 25, 2026",
     body: (
       <>
         <p>
@@ -476,7 +476,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           <li>December 22, 2026: added that config checks also ask npm and PyPI about package names, and the CLI's daily check (only if you turn it on). Nothing new is stored</li>
           <li>December 22, 2026: added that comparing versions sends the package name and versions. No new personal data is stored</li>
           <li>December 24, 2026: catalog database moved from Neon to Supabase (in use since December 17; announced December 17)</li>
-          <li>January 2, 2027: Gmail sends emails that Resend could not send (announced December 26, 2026)</li>
+          <li>January 2, 2027: Gmail sends emails that Resend could not send (announced December 25, 2026)</li>
           <li>January 2, 2027: added storing the version pinned in your config for a watched server, and emails about new behavior (announced December 23, 2026)</li>
           <li>January 2, 2027: added maker emails and the record of them (announced December 24, 2026)</li>
           <li>December 26, 2026: added watching servers (optional) and watch emails (announced December 19)</li>
