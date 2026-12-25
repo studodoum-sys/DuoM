@@ -161,6 +161,7 @@ export const en = {
       fixOwn: "Version {v} has no known security problem. Change {installed} in your config to {v}.",
       majorOwn: "Version {major} is out. Your config has {installed}.",
       news: "New in version {v}",
+      newCan: "It now {can}.",
       newHosts: "Connects to a new address: {list}",
       newRuns: "Runs a new program: {list}",
       compare: "See what changed",

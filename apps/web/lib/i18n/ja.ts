@@ -161,6 +161,7 @@ export const ja: Dict = {
       fixOwn: "バージョン{v}には既知のセキュリティ問題がありません。設定の{installed}を{v}に変えてください。",
       majorOwn: "バージョン{major}が出ました。設定のバージョンは{installed}です。",
       news: "バージョン{v}で加わった動作",
+      newCan: "新しく行うこと: {can}",
       newHosts: "新しい接続先: {list}",
       newRuns: "新しく実行するプログラム: {list}",
       compare: "変更点を見る",

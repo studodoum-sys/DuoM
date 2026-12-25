@@ -161,6 +161,7 @@ export const ko: Dict = {
       fixOwn: "{v} 버전에는 알려진 보안 문제가 없어요. 설정에 적힌 버전({installed})을 {v} 버전으로 바꿔 주세요.",
       majorOwn: "{major} 버전이 나왔어요. 설정에는 {installed} 버전이 적혀 있어요.",
       news: "{v} 버전에 새로 생긴 동작",
+      newCan: "새로 하는 일: {can}",
       newHosts: "새로 접속하는 주소: {list}",
       newRuns: "새로 실행하는 프로그램: {list}",
       compare: "달라진 점 보기",

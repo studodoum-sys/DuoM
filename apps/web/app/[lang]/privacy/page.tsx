@@ -366,7 +366,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
         <h2>What is added on December 26, 2026</h2>
         <p>
           We add watching servers (optional). Only if you press Watch, we store the names of the servers you watch, the language for the email, and the state and date we last told you about, and email you at most once a day when one gets a new security advisory or a new major version.
-          We do not store your config file or the version you run. The rows marked below apply from December 26.
+          We do not store your config file. The rows marked below apply from December 26.
         </p>
 
         <h2>What changes on December 22, 2026</h2>

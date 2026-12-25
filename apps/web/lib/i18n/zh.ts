@@ -161,6 +161,7 @@ export const zh: Dict = {
       fixOwn: "{v} 版本没有已知的安全问题。请把配置中的 {installed} 改为 {v}。",
       majorOwn: "{major} 版本已发布。你配置中的版本是 {installed}。",
       news: "{v} 版本新增的行为",
+      newCan: "现在会：{can}",
       newHosts: "新连接的地址：{list}",
       newRuns: "新运行的程序：{list}",
       compare: "查看变化",

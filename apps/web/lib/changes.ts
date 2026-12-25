@@ -135,7 +135,7 @@ export function news(x: Changes, before: Pick<Reading, "hosts">, t: Dict): strin
     ...(x.publisher ? [fmt(c.publisher, x.publisher)] : []),
     ...(x.lostProvenance ? [c.provenance] : []),
     ...(x.install.length ? [fmt(c.install, { list: some(x.install) })] : []),
-    ...(kinds.length ? [fmt(c.newKind, { can: canText(kinds, t) })] : []),
+    ...(kinds.length ? [fmt(m.newCan, { can: canText(kinds, t) })] : []),
     ...(hosts.length ? [fmt(m.newHosts, { list: some(hosts) })] : []),
     ...(runs.length ? [fmt(m.newRuns, { list: some(runs) })] : []),
   ];
