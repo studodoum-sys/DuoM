@@ -1,7 +1,8 @@
 import { z } from "zod";
+import { registryDeps } from "./registry-deps.ts";
 import type { Signal } from "./signals.ts";
 
-// A server's direct dependencies as `npx` or `uvx` installs them today: deps.dev resolves each version range to the
+// A server's direct dependencies as `npx` or `uvx` installs them today: each version range is resolved to the
 // newest release it allows, so a range picks up fixes by itself and only a pin or a capped range keeps a vulnerable one.
 export type Dep = { system: "npm" | "pypi"; name: string; version: string };
 export const depKey = (d: Dep) => `${d.system}:${d.name}@${d.version}`;
@@ -18,7 +19,11 @@ export function directDeps(answer: unknown): Dep[] | null {
   });
 }
 
+// From npm or PyPI first: on 2026-12-25 deps.dev knew no release after 2026-12-13, so it had no list for 5,000 servers and an
+// old one for the rest. It is asked for what cannot be read there (a Python package with only a source archive).
 export async function resolveDeps(system: "npm" | "pypi", name: string, version: string): Promise<Dep[] | null> {
+  const own = await registryDeps(system, name, version);
+  if (own) return own;
   const url = `https://api.deps.dev/v3/systems/${system}/packages/${encodeURIComponent(name)}/versions/${encodeURIComponent(version)}:dependencies`;
   const j: unknown = await fetch(url, { headers: { "user-agent": "duom" }, signal: AbortSignal.timeout(20_000) })
     .then((r) => (r.ok ? r.json() : null))

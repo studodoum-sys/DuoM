@@ -392,12 +392,12 @@ export async function refreshVulns(db: Db) {
   return { checked: rows.length, queries: queries.length, deps: unique.length, changed: changed.length, names: changed.slice(0, 20) };
 }
 
-// Direct dependencies from deps.dev, for refreshVulns to ask OSV about. A row is due when its version changed, a week
-// after its last resolve (ranges pick up new releases), or a day after deps.dev did not know it. Call until remaining is 0.
+// Direct dependencies (lib/deps.ts), for refreshVulns to ask OSV about. A row is due when its version changed, a week
+// after its last resolve (ranges pick up new releases), or the next night when they could not be read. Call until remaining is 0.
 export async function refreshDeps(db: Db, limit = 5000) {
   const packages = sql<ServerJson["packages"]>`(select jsonb_agg(jsonb_build_object('registryType', p->'registryType', 'identifier', p->'identifier', 'version', p->'version')) from jsonb_array_elements(${items.serverJson}->'packages') p)`;
   const due = and(eq(items.type, "mcp"), isNull(items.hiddenAt), sql`${items.kinds} && array['npm', 'pypi']::text[]`,
-    sql`(${items.depsCheckedAt} is null or ${items.depsVersion} is distinct from ${items.version} or ${items.depsCheckedAt} < now() - interval '7 days' or (${items.deps} is null and ${items.depsCheckedAt} < now() - interval '1 day'))`);
+    sql`(${items.depsCheckedAt} is null or ${items.depsVersion} is distinct from ${items.version} or ${items.depsCheckedAt} < now() - interval '7 days' or (${items.deps} is null and ${items.depsCheckedAt} < now() - interval '8 hours'))`);
   const rows = await db.select({ name: items.name, version: items.version, packages }).from(items).where(due).orderBy(desc(items.popularity)).limit(limit);
   let failed = 0;
   let i = 0;
