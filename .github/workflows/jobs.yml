@@ -151,3 +151,9 @@ jobs:
           failed=0
           for mail in watch-mail maker-mail; do curl -sS --fail-with-body -m 310 -X POST -d '' -H "authorization: Bearer $SECRET" "$SITE/api/internal/$mail" || failed=1; echo; done
           exit $failed
+      # Bing, Naver and the others in IndexNow hear which pages changed (lib/indexnow.ts). Two nights, so a failed run is made up
+      # for. Google does not take part: it reads the sitemap.
+      - name: Tell search engines
+        if: ${{ !cancelled() && env.SYNC_ONLY != 'true' }}
+        working-directory: apps/web
+        run: node_modules/.bin/tsx scripts/indexnow.ts 2 send || echo "::warning::indexnow failed"
