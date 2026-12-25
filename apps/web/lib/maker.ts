@@ -8,6 +8,9 @@ export function makerPrefix(login?: string | null) {
   return login && /^[a-z0-9-]{1,39}$/i.test(login) ? `io.github.${login.toLowerCase()}/` : null;
 }
 
+// The GitHub account whose sign-in marks this server's maker. An organization cannot sign in, so its name is shown, never promised.
+export const makerLogin = (name: string) => /^io\.github\.([a-z0-9-]{1,39})\//i.exec(name)?.[1] ?? null;
+
 // A server the registry lists at a version with known vulnerabilities while a fixed one has been out since that day, read
 // from the two signals lib/code-scan.ts writes.
 export type LateFix = { pkg: string; listed: string; ids: string[]; fixed: string; since: string };

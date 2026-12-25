@@ -726,6 +726,8 @@ export const ja: Dict = {
     verified: "メーカー確認済み",
     verifiedTip: "このサーバーを公開した GitHub アカウントが DuoM にログインしました。誰が作ったかを示すもので、安全という意味ではありません。",
     tools: "作者ツール",
+    yours: "このサーバーの作者ですか?",
+    yoursText: "GitHub の {login} アカウントでログインすると、アイコンの変更とリスクシグナルへの回答ができます。",
     editItem: "名前、説明、パッケージを編集",
     noteTitle: "メーカーからの回答",
     edit: "リスクシグナルに回答する",

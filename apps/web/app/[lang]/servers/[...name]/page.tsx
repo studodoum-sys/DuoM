@@ -31,6 +31,8 @@ import { SignalsPanel } from "@/app/signals-panel";
 import { getSession } from "@/lib/auth";
 import { isBot } from "@/lib/bot";
 import { canEditServer } from "@/lib/permissions";
+import { makerLogin } from "@/lib/maker";
+import { SignInLink } from "@/app/auth-buttons";
 import { domainVerified, popularityParts } from "@/lib/popularity-score";
 import { getReadme, readmeBase } from "@/lib/readme";
 import { newerRelease, repoServerVersion } from "@/lib/latest";
@@ -167,6 +169,8 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
   );
 
   const owner = website ?? repo;
+  // Where the maker tools will be once its maker has signed in.
+  const askMaker = !bot && !session && !s.makerVerifiedAt && makerLogin(s.name);
   // Only an answer from a verified maker is shown as theirs (an admin can only clear one).
   const makerNote = s.makerVerifiedAt && s.makerNote && (
     <div className="rounded-card bg-surface p-4">
@@ -265,6 +269,13 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
               <IconEditor name={s.name} uploaded={s.iconSource === "upload"} />
               <NoteEditor name={s.name} note={s.makerNote} />
             </div>
+          </details>
+        )}
+        {askMaker && (
+          <details className="text-[13px]">
+            <summary className="w-fit cursor-pointer text-muted hover:text-fg">{t.maker.yours}</summary>
+            <p className="mt-3 text-pretty text-muted">{fmt(t.maker.yoursText, { login: askMaker })}</p>
+            <SignInLink next={itemPath(s.name, "mcp")} label={t.nav.signIn} className="press btn btn-soft btn-sm mt-3" />
           </details>
         )}
       </header>

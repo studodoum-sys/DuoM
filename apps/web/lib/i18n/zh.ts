@@ -726,6 +726,8 @@ export const zh: Dict = {
     verified: "创作者已确认",
     verifiedTip: "发布此服务器的 GitHub 账号已登录 DuoM。这只说明是谁制作的，并不代表它安全。",
     tools: "开发者工具",
+    yours: "这是你做的服务器吗？",
+    yoursText: "用 GitHub 账号 {login} 登录后，可以更换图标并回应风险信号。",
     editItem: "修改名称、描述和包",
     noteTitle: "创作者回复",
     edit: "回应风险信号",

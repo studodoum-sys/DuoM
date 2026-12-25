@@ -1,7 +1,13 @@
 // Run: pnpm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cleanNote, lateFixes, makerPrefix, NOTE_MAX } from "./maker.ts";
+import { cleanNote, lateFixes, makerLogin, makerPrefix, NOTE_MAX } from "./maker.ts";
+
+test("makerLogin: the account in the name, as written; domain names have none", () => {
+  assert.equal(makerLogin("io.github.FunplayAI/godot"), "FunplayAI");
+  assert.equal(makerLogin("com.acme/tool"), null);
+  assert.equal(makerLogin("io.github.a_b/tool"), null);
+});
 
 test("makerPrefix: only real GitHub logins, lowercased", () => {
   assert.equal(makerPrefix("FunplayAI"), "io.github.funplayai/");

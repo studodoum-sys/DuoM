@@ -681,6 +681,8 @@ export const en = {
     verified: "Maker verified",
     verifiedTip: "The GitHub account that published this server has signed in to DuoM. It says who made it, not that it is safe.",
     tools: "Maker tools",
+    yours: "Did you make this server?",
+    yoursText: "Sign in with the GitHub account {login} to change its icon and answer its risk signals.",
     editItem: "Edit name, description and package",
     noteTitle: "From the maker",
     edit: "Answer the risk signals",
