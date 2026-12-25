@@ -109,9 +109,14 @@ function github(path: string) {
 
 export async function lookUpRepo(owner: string, repo: string) {
   const json = await github(`repos/${owner}/${repo}`);
-  if (!json) return json as null | undefined;
+  return json ? repoOf(json, owner) : (json as null | undefined);
+}
+
+// GitHub sends the old address of a repository that was given away to its new owner's: without the look at who owns it now,
+// the first owner could add it here under the new owner's name.
+export function repoOf(json: unknown, owner: string) {
   const p = Repo.safeParse(json);
-  return p.success ? (p.data.private ? null : p.data) : undefined;
+  return p.success ? (p.data.private || p.data.owner.login.toLowerCase() !== owner.toLowerCase() ? null : p.data) : undefined;
 }
 
 // The person's own public repositories, most recently changed first, to pick from.

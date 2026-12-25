@@ -5,6 +5,7 @@ import { z } from "zod";
 import { type Changes, changesOf } from "./changes";
 import { fetchPackage, type PackageType } from "./package-fetch";
 import { type Reading, savedReading } from "./reading";
+import { capped, inTurn } from "./releases";
 import { PRE, type Versions } from "./versions";
 import { within } from "./within";
 
@@ -18,7 +19,7 @@ export async function versionsOf(type: PackageType, id: string): Promise<Version
   "use cache";
   cacheLife("minutes");
   const url = type === "npm" ? `https://registry.npmjs.org/${id.replace("/", "%2F")}` : `https://pypi.org/simple/${encodeURIComponent(id)}/`;
-  const j: unknown = await within(10_000, fetch(url, { headers: { "user-agent": "duom", ...(type === "npm" ? NPM : PYPI) }, signal: AbortSignal.timeout(10_000) }).then((r) => (r.ok ? r.json() : null)).catch(() => null));
+  const j = await within(10_000, inTurn(() => fetch(url, { headers: { "user-agent": "duom", ...(type === "npm" ? NPM : PYPI) }, signal: AbortSignal.timeout(10_000) }).then((r) => (r.ok ? capped(r) : null)).catch(() => null)));
   const r = (type === "npm" ? NpmVersions : PypiVersions).safeParse(j);
   return r.success ? { latest: r.data.latest, list: r.data.all.slice(-300).reverse() } : null;
 }
@@ -32,6 +33,10 @@ const LINE = 6; // three visitors: each comparison reads two versions, one after
 export const READS_A_MINUTE = 10;
 let line: Promise<unknown> = Promise.resolve();
 let waiting = 0;
+// While one file is read nobody else is served, so it gets far less time here than in the nightly job.
+const LIMITS = { file: 10_000, all: 45_000 };
+// Versions that ran out of it: asking again must not cost it again.
+const tooSlow = new Set<string>();
 
 // "large": too much code to read here, or the version could not be downloaded. "busy": others are being read, or this
 // visitor asked for many. mayRead is asked only when there is something to read.
@@ -40,13 +45,19 @@ async function readingOf(type: PackageType, id: string, version: string, mayRead
   const saved = await savedReading(type, id, version);
   if (saved) return saved;
   if (process.env.VERCEL || waiting >= LINE || !mayRead()) return "busy"; // Vercel: its free CPU hours run out
+  const key = `${type}:${id}@${version}`;
+  if (tooSlow.has(key)) return "large";
   waiting++;
   const job = line.then(async () => {
     const code = await fetchPackage(type, id, version, { tarball: TARBALL, unpacked: UNPACKED });
     const sizes = code?.files.map((f) => f.text.length) ?? [];
     if (!code || Math.max(0, ...sizes) > ONE_FILE || sizes.reduce((a, b) => a + b, 0) > CODE) return "large" as const;
     const [{ readPackage }, { saveReading }] = await Promise.all([import("./read-package"), import("./reading")]);
-    const r = await readPackage(type, id, code);
+    const r = await readPackage(type, id, code, LIMITS).catch((e: unknown) => {
+      if (tooSlow.size > 1000) tooSlow.clear();
+      tooSlow.add(key);
+      throw e;
+    });
     await saveReading(r).catch(() => {}); // kept for the next visitor; this one has their answer either way
     return r;
   });

@@ -5,7 +5,18 @@
 // get past every limit). Cloud Run sets K_SERVICE.
 export function clientIp(h: Headers, cloudRun = !!process.env.K_SERVICE) {
   const list = h.get("x-forwarded-for")?.split(",").map((s) => s.trim()).filter(Boolean) ?? [];
-  return (cloudRun ? list.at(-1) : list[0]) || "local";
+  return network((cloudRun ? list.at(-1) : list[0]) || "local");
+}
+
+// One home or server on IPv6 has a whole /64 network of addresses to send from, 2^64 of them: counted one by one, no limit
+// ever stopped it. The network is the caller. IPv4, also when written as IPv6, stays as it is.
+function network(ip: string) {
+  const old = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i.exec(ip)?.[1];
+  if (old || !ip.includes(":") || !URL.canParse(`http://[${ip}]`)) return old ?? ip;
+  const [head, tail] = new URL(`http://[${ip}]`).hostname.slice(1, -1).split("::");
+  const left = head ? head.split(":") : [];
+  const right = tail ? tail.split(":") : [];
+  return `${[...left, ...Array<string>(8 - left.length - right.length).fill("0"), ...right].slice(0, 4).join(":")}::`;
 }
 
 // Anthropic's published outbound ranges (platform.claude.com/docs/en/api/ip-addresses, checked 2026-12-11): every Claude

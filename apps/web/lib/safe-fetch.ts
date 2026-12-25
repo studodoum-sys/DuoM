@@ -33,7 +33,9 @@ export async function safeFetch(url: string, { maxBytes = 512 * 1024, timeoutMs 
     const res = await fetch(u, { redirect: "manual", signal, headers: { accept, "user-agent": "DUOM-icon-fetcher/0.1" } }).catch(() => null);
     if (!res) return null;
     if (res.status >= 300 && res.status < 400 && res.headers.get("location")) {
-      u = new URL(res.headers.get("location")!, u);
+      const to = res.headers.get("location") ?? "";
+      if (!URL.canParse(to, u)) return null;
+      u = new URL(to, u);
       continue;
     }
     if (!res.ok || !res.body) return null;

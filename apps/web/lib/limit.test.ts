@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { tooManyPages, tooManySearches } from "./limit.ts";
+import { hit, tooManyPages, tooManySearches } from "./limit.ts";
 
 const CHROME = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36";
 const OLD_SAFARI = "Mozilla/5.0 (iPhone; CPU iPhone OS 15_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.0 Mobile/15E148 Safari/604.1";
@@ -25,6 +25,17 @@ test("each named crawler has its own count; search engines and Claude have none"
   assert.equal(tooManyPages("Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)", null, "10.1.1.1"), false);
   for (const ua of ["Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)", "Mozilla/5.0 (compatible; Yeti/1.1; +https://naver.me/spd)", "Mozilla/5.0 (compatible; ClaudeBot/1.0; +claudebot@anthropic.com)", "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)", "Mozilla/5.0 (compatible; YandexBot/3.0; +http://yandex.com/bots)"])
     for (let i = 0; i < 150; i++) assert.equal(tooManyPages(ua, null, "10.1.2.1"), false);
+});
+
+test("a program that changes its name every time is still one address", () => {
+  for (let i = 0; i < 100; i++) assert.equal(tooManyPages(`bot-${i}`, null, "10.3.0.1"), false);
+  assert.equal(tooManyPages("bot-new", null, "10.3.0.1"), true);
+});
+
+test("filling the counters does not set anyone else's back to zero", () => {
+  for (let i = 0; i < 3; i++) hit("victim", 3);
+  for (let i = 0; i < 50_010; i++) { hit(`junk:${i}`, 1); if (i % 1000 === 0) hit("victim", 3); }
+  assert.equal(hit("victim", 3), false);
 });
 
 test("searches: 120 a minute for each address", () => {

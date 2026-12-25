@@ -3,8 +3,37 @@ import { z } from "zod";
 import type { PackageType } from "./package-fetch.ts";
 import type { Release } from "./release-signs.ts";
 
+// The longest lists are 30 MB (next) and 80 MB (renovate), and take five times that in memory once parsed. Six named in one
+// request took the 1 GB server to its limit, so a list is read up to a size and three at a time, over all requests.
+const LIST = 40_000_000;
+export async function capped(res: Response, max = LIST): Promise<unknown> {
+  const parts: Uint8Array[] = [];
+  let size = 0;
+  const reader = res.body?.getReader();
+  for (let part = await reader?.read(); reader && part?.value; part = await reader.read()) {
+    size += part.value.length;
+    if (size > max) {
+      reader.cancel().catch(() => {});
+      return null;
+    }
+    parts.push(part.value);
+  }
+  try {
+    return JSON.parse(Buffer.concat(parts).toString("utf8"));
+  } catch {
+    return null;
+  }
+}
+const lanes: Promise<unknown>[] = [Promise.resolve(), Promise.resolve(), Promise.resolve()];
+let turn = 0;
+export function inTurn<T>(run: () => Promise<T>): Promise<T> {
+  const i = turn++ % lanes.length;
+  const mine = lanes[i].then(run);
+  lanes[i] = mine.catch(() => {});
+  return mine;
+}
 const get = (url: string, accept = "application/json") =>
-  fetch(url, { headers: { "user-agent": "duom", accept }, signal: AbortSignal.timeout(30_000) }).then((r): Promise<unknown> | null => (r.ok ? r.json() : null)).catch(() => null);
+  inTurn(() => fetch(url, { headers: { "user-agent": "duom", accept }, signal: AbortSignal.timeout(30_000) }).then((r) => (r.ok ? capped(r) : null)).catch(() => null));
 const npmUrl = (id: string) => `https://registry.npmjs.org/${id.replace("/", "%2F")}`;
 const Npm = z.object({ versions: z.record(z.string(), z.object({ deprecated: z.unknown().optional() })), time: z.record(z.string(), z.string()), "dist-tags": z.object({ latest: z.string().optional() }).optional() });
 const Pypi = z.object({ info: z.object({ version: z.string() }), releases: z.record(z.string(), z.array(z.object({ upload_time_iso_8601: z.string(), yanked: z.boolean().nullish() }))) });

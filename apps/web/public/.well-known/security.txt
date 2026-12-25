@@ -1,0 +1,5 @@
+Contact: mailto:studio.mcp.duom@gmail.com
+Expires: 2027-12-01T00:00:00.000Z
+Preferred-Languages: ko, en
+Canonical: https://duom.cloud/.well-known/security.txt
+Policy: https://github.com/studodoum-sys/DuoM/blob/main/SECURITY.md

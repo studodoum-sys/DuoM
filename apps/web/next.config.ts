@@ -2,6 +2,16 @@ import path from "node:path";
 import type { NextConfig } from "next";
 import { HTML_LIMITED_BOT_UA_RE } from "next/dist/shared/lib/router/utils/html-bots";
 
+// Only this site's scripts and the sign-up check's (Cloudflare Turnstile) run, and a script sends data to this site only.
+// shortcut: inline scripts stay allowed, because Next writes its own into cached pages and a nonce would end that caching;
+// what strangers write is cleaned before it is shown (app/[lang]/servers/[...name]/readme.tsx).
+const CSP = [
+  "frame-ancestors 'none'", "base-uri 'self'", "object-src 'none'", "form-action 'self'",
+  `script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}`,
+  `connect-src 'self'${process.env.NODE_ENV === "development" ? " ws:" : ""}`,
+  "frame-src https://challenges.cloudflare.com https://www.youtube-nocookie.com",
+].join("; ");
+
 const nextConfig: NextConfig = {
   // Container builds (Cloud Run, apps/web/Dockerfile) set STANDALONE=1: a self-contained server.js. Vercel builds are unchanged.
   ...(process.env.STANDALONE === "1" && { output: "standalone" as const, outputFileTracingRoot: path.join(import.meta.dirname, "../..") }),
@@ -30,13 +40,16 @@ const nextConfig: NextConfig = {
         source: "/((?!icons/|api/|mcp).*)",
         headers: [
           { key: "X-Frame-Options", value: "DENY" },
-          { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'" },
+          { key: "Content-Security-Policy", value: CSP },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
+          { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           // HTTPS only from the first visit on (Vercel adds this itself; Cloud Run does not). Browsers ignore it on http://localhost.
           { key: "Strict-Transport-Security", value: "max-age=63072000" },
         ],
       },
+      { source: "/:path(api|mcp)/:rest*", headers: [{ key: "X-Content-Type-Options", value: "nosniff" }, { key: "Strict-Transport-Security", value: "max-age=63072000" }] },
     ];
   },
   turbopack: {

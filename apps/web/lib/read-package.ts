@@ -2,18 +2,21 @@
 import { and, eq, isNull, sql } from "drizzle-orm";
 import type { Db } from "../db/client";
 import { items } from "../db/schema.ts";
-import { abilitiesOf } from "./abilities.ts";
+import { abilitiesOf, LIMITS } from "./abilities.ts";
 import { mergeCodeSignals, scanPackage, scanPython } from "./code-scan.ts";
 import type { ServerJson } from "./install-config.ts";
 import { fetchRelease } from "./latest.ts";
 import { fetchPackage, type PackageCode, type PackageType } from "./package-fetch.ts";
 import { isRead, packagesOf, type Reading, saveReading } from "./reading.ts";
 import type { Signal } from "./signals.ts";
+import { timeLimit } from "./time-limit.ts";
 import { scanPackageTools } from "./tools.ts";
 
-export async function readPackage(type: PackageType, id: string, code: PackageCode): Promise<Reading> {
-  const a = await abilitiesOf(code.files);
-  const same = type === "npm" ? scanPackage(code.files, code.scripts) : scanPython(code.files, code.sdist);
+// Throws when the code takes longer than the limits.
+export async function readPackage(type: PackageType, id: string, code: PackageCode, limits = LIMITS): Promise<Reading> {
+  const a = await abilitiesOf(code.files, limits);
+  const same = timeLimit(limits.file, () => (type === "npm" ? scanPackage(code.files, code.scripts) : scanPython(code.files, code.sdist)));
+  const inTools = timeLimit(limits.file, () => scanPackageTools(a.tools));
   if (code.outside.length) same.push({ ruleId: "code.outside-dep", severity: "low", message: "Installs a part from a git or web address, not from the registry", evidence: code.outside[0].slice(0, 160) });
   const cap = <T,>(list: T[]) => list.slice(0, 200);
   return {
@@ -21,7 +24,7 @@ export async function readPackage(type: PackageType, id: string, code: PackageCo
     hosts: cap(a.hosts), env: cap(a.env), runs: cap(a.runs), writes: cap(a.writes), deletes: cap(a.deletes), reads: cap(a.reads), evals: cap(a.evals), listens: cap(a.listens),
     tools: a.tools.slice(0, 400).map((t) => ({ ...t, description: t.description.slice(0, 1500) })),
     // The scanners share some rules: one line each.
-    signals: [...new Map([...a.signals, ...same, ...scanPackageTools(a.tools)].map((s) => [s.ruleId, s])).values()],
+    signals: [...new Map([...a.signals, ...same, ...inTools].map((s) => [s.ruleId, s])).values()],
     install: type === "npm" ? ["preinstall", "install", "postinstall"].flatMap((h) => (code.scripts[h] ? [`${h}: ${code.scripts[h]}`.slice(0, 200)] : [])) : code.sdist ? ["setup.py"] : [],
     onLoad: cap(a.onLoad), deps: code.deps, outside: code.outside, publisher: code.publisher, maintainers: code.maintainers, provenance: code.provenance, archive: code.archive,
   };

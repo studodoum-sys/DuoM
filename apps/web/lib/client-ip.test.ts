@@ -16,6 +16,15 @@ test("clientIp on Cloud Run: the address Google appended, not one the caller sen
   assert.equal(clientIp(h({}), true), "local");
 });
 
+test("clientIp: every address of one IPv6 network counts as one caller", () => {
+  const ip = (v: string) => clientIp(new Headers({ "x-forwarded-for": v }), true);
+  assert.equal(ip("2001:db8:1:2:aaaa::1"), "2001:db8:1:2::");
+  assert.equal(ip("2001:DB8:1:2:bbbb:cccc:dddd:eeee"), "2001:db8:1:2::");
+  assert.equal(ip("2001:db8::1"), "2001:db8:0:0::");
+  assert.notEqual(ip("2001:db8:1:3::1"), ip("2001:db8:1:2::1"));
+  assert.equal(ip("::ffff:203.0.113.7"), "203.0.113.7");
+});
+
 test("fromAnthropic: only Anthropic's outbound ranges", () => {
   assert.equal(fromAnthropic("160.79.104.1"), true);
   assert.equal(fromAnthropic("160.79.111.255"), true);

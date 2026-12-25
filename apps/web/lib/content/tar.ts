@@ -30,6 +30,8 @@ export function untar(gz: Uint8Array, maxBytes = 200 * 1024 * 1024) {
     const h = b.subarray(off, off + 512);
     if (h.every((x) => x === 0)) break;
     const size = octal(h, 124, 12);
+    // "-1000" is a number too: it moved the reader back to this same header, for ever.
+    if (!(size >= 0)) throw new Error("bad file size in the archive");
     const type = String.fromCharCode(h[156] || 48);
     const data = b.subarray(off + 512, off + 512 + size);
     off += 512 + Math.ceil(size / 512) * 512;

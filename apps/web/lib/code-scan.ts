@@ -16,6 +16,7 @@ import { scanMetadata, type Signal } from "./signals.ts";
 import { fetchTools, openRemote } from "./tools.ts";
 import { FIX_GRACE } from "./maker.ts";
 import { releasesOf } from "./releases.ts";
+import { timeLimit } from "./time-limit.ts";
 import { PRE } from "./versions.ts";
 import { type Dep, type DepVuln, depKey, depSignals, fixedOnlyInNewerMajor, resolveDeps } from "./deps.ts";
 import { affecting, asOsv, makerAdvisories, packageKey } from "./maker-advisories.ts";
@@ -127,7 +128,7 @@ const getJson = async (url: string, init?: RequestInit) => {
 async function packageSignals(type: PackageType, id: string, version?: string): Promise<Signal[] | null> {
   const p = await fetchPackage(type, id, version);
   try {
-    return p && (type === "npm" ? scanPackage(p.files, p.scripts) : scanPython(p.files, p.sdist));
+    return p && timeLimit(20_000, () => (type === "npm" ? scanPackage(p.files, p.scripts) : scanPython(p.files, p.sdist)));
   } catch (e) {
     console.warn(`${type}:${id} could not be read: ${String(e)}`);
     return null;

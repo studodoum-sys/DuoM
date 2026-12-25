@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { launches } from "./install-config.ts";
-import { manifestPaths, packageInfo, packageName, parseKeys, parseRemote, parseRepo, toServerJson, validPackage } from "./submit.ts";
+import { manifestPaths, packageInfo, packageName, parseKeys, parseRemote, parseRepo, repoOf, toServerJson, validPackage } from "./submit.ts";
 
 test("repository addresses", () => {
   assert.deepEqual(parseRepo("https://github.com/Acme/my.mcp.git"), { owner: "Acme", repo: "my.mcp" });
@@ -55,4 +55,12 @@ test("a submission installs pinned", () => {
   assert.ok(l.type === "stdio" && l.args.includes("@acme/x@1.2.3") && l.env[0] === "A_KEY");
   const [r] = launches(toServerJson({ ...base, kind: "remote", id: "https://a.dev/sse" }));
   assert.ok(r.type === "sse" && r.headers[0] === "A_KEY");
+});
+
+test("repoOf: a repository given away is no longer its first owner's, though its old address still opens", () => {
+  const json = (login: string) => ({ name: "x", private: false, description: null, homepage: null, pushed_at: "2026-12-01T00:00:00Z", stargazers_count: 1, owner: { login } });
+  assert.equal(repoOf(json("Acme"), "acme")?.name, "x");
+  assert.equal(repoOf(json("big-company"), "acme"), null);
+  assert.equal(repoOf({ ...json("acme"), private: true }, "acme"), null);
+  assert.equal(repoOf({}, "acme"), undefined);
 });

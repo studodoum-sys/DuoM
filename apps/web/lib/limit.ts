@@ -5,10 +5,17 @@ export function hit(id: string, limit: number, windowMs = 60_000) {
   const now = Date.now();
   const w = windows.get(id);
   if (!w || now - w.start >= windowMs) {
-    if (windows.size > 50_000) windows.clear();
+    windows.delete(id);
+    // Full: the one unused for longest goes. Emptying all of them let anyone reset every limit by filling it.
+    for (const oldest of windows.keys()) {
+      if (windows.size < 50_000) break;
+      windows.delete(oldest);
+    }
     windows.set(id, { start: now, n: 1 });
     return true;
   }
+  windows.delete(id);
+  windows.set(id, w);
   return ++w.n <= limit;
 }
 
@@ -26,5 +33,7 @@ export function tooManyPages(ua: string, dest: string | null, ip: string) {
   const named = /compatible;|bot|crawl|spider|\+https?:/i.test(ua) || !ua.startsWith("Mozilla/");
   // Every real Chrome sends Sec-Fetch-Dest: a "Chrome" without it is a program, and all of those share one count.
   const fake = dest === null && /\bChrome\//.test(ua);
-  return !hit(named ? `pages:ua:${ua.slice(0, 200)}` : fake ? "pages:programs" : `pages:${ip}`, PAGES_PER_HOUR, 3_600_000);
+  // The address counts as well: a program that made up a new name for every page was never stopped.
+  if (!fake && !hit(`pages:${ip}`, PAGES_PER_HOUR, 3_600_000)) return true;
+  return (named || fake) && !hit(named ? `pages:ua:${ua.slice(0, 200)}` : "pages:programs", PAGES_PER_HOUR, 3_600_000);
 }

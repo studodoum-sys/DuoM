@@ -20,6 +20,8 @@ export async function GET(req: Request, { params }: RouteContext<"/api/download/
   const slug = s.name.split("/").pop()!;
   const plan = skillInstall(s.content, slug, "claude-code", s.license);
   if (!("files" in plan)) return notFound();
+  // Sizes as they were when DuoM read the skill: all files are held in memory at once.
+  if (plan.files.reduce((n, f) => n + f.size, 0) > MAX_BYTES) return Response.json({ error: "too_large" }, { status: 422 });
   let total = 0;
   const got = await Promise.all(
     plan.files.map(async (f) => {

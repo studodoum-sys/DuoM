@@ -6,6 +6,7 @@
 import { readJs } from "./abilities-js.ts";
 import { readPy } from "./abilities-py.ts";
 import { type Abilities, type CodeFile, type Found, type Kind, KINDS, type Site, type Span, type Unit, UNKNOWN } from "./abilities-shared.ts";
+import { timedOut, timeLimit } from "./time-limit.ts";
 
 export { type Abilities, type CodeFile, type CodeTool, type Found, hostOf, type Kind, KINDS, UNKNOWN } from "./abilities-shared.ts";
 
@@ -119,7 +120,13 @@ function toolsOf(units: Unit[], anywhere: Map<string, Piece[]>): Abilities["tool
   return [...found.values()].map(({ roots, ...t }) => ({ ...t, can: reach([...roots, ...(chosen.get(t.name) ?? [])], anywhere) }));
 }
 
-export async function abilitiesOf(files: CodeFile[]): Promise<Abilities> {
+// Milliseconds for one file and for the whole package. Honest ones need a few seconds (1 MB of bundled code: 5 s).
+export type Limits = { file: number; all: number };
+export const LIMITS: Limits = { file: 120_000, all: 600_000 };
+
+// Throws when the package takes longer than that.
+export async function abilitiesOf(files: CodeFile[], { file, all }: Limits = LIMITS): Promise<Abilities> {
+  const until = Date.now() + all;
   // A folder with an index.html is a web page's: its scripts run in the browser, not in the server.
   const pages = files.flatMap((x) => (/\/index\.html$/i.test(x.path) ? [x.path.slice(0, -"index.html".length)] : []));
   const units: Unit[] = [];
@@ -128,12 +135,17 @@ export async function abilitiesOf(files: CodeFile[]): Promise<Abilities> {
     const read = JS.test(path) ? readJs : PY.test(path) ? readPy : null;
     if (!read || NOT_RUN.test(path) || pages.some((p) => path.startsWith(p))) continue;
     try {
-      units.push(read(path, text));
-    } catch {
+      units.push(timeLimit(Math.min(file, until - Date.now()), () => read(path, text)));
+    } catch (e) {
+      if (timedOut(e)) throw e;
       unread++; // nested thousands deep: the walk runs out of stack
     }
     await new Promise((next) => setImmediate(next)); // a large package takes seconds: let other requests in between files
   }
+  return timeLimit(Math.min(file, until - Date.now()), () => together(units, unread));
+}
+
+function together(units: Unit[], unread: number): Abilities {
   for (const u of units) {
     u.sites.sort((a, b) => a.pos - b.pos);
     u.calls.sort((a, b) => a.pos - b.pos);
