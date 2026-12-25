@@ -20,7 +20,8 @@ const Check = () => (
 // Add / remove toggle for one item: small on list cards, a line under the install panel on item pages
 // (beside the title it was taken for the install button).
 // On a card it sits above the card's stretched link (relative z-10), so pressing it never opens the page.
-export function BundleButton({ item, small = false }: { item: BundleItem; small?: boolean }) {
+// `beside`: another button for the same line, with `hint` as the line's text.
+export function BundleButton({ item, small = false, hint, beside }: { item: BundleItem; small?: boolean; hint?: string; beside?: React.ReactNode }) {
   const items = useBundle();
   const { t } = useI18n();
   const [note, setNote] = useState("");
@@ -66,11 +67,14 @@ export function BundleButton({ item, small = false }: { item: BundleItem; small?
     );
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pt-1 text-[14px] text-muted">
-      <p role="status">{note || t.bundle.together}</p>
-      <button type="button" onClick={toggle} aria-disabled={full} aria-pressed={inIt} aria-label={label} className="press btn btn-soft aria-disabled:opacity-40">
-        {inIt ? <Check /> : <Plus />}
-        {inIt ? t.bundle.added : t.bundle.add}
-      </button>
+      <p role="status" className="min-w-0 text-pretty">{note || hint || t.bundle.together}</p>
+      <div className="flex gap-2">
+        {beside}
+        <button type="button" onClick={toggle} aria-disabled={full} aria-pressed={inIt} aria-label={label} className="press btn btn-soft aria-disabled:opacity-40">
+          {inIt ? <Check /> : <Plus />}
+          {inIt ? t.bundle.added : t.bundle.add}
+        </button>
+      </div>
     </div>
   );
 }

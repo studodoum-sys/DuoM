@@ -71,8 +71,6 @@ export function WatchToggle({ name, watching, signedIn }: { name: string; watchi
     if (signedIn) void watchServers([name], lang).then((r) => "error" in r || setOn(true));
   }, [signedIn, name, lang]);
   return (
-    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pt-1 text-[14px] text-muted">
-      <p className="text-pretty">{t.watch.hint}</p>
     <button
       disabled={busy}
       aria-pressed={on}
@@ -88,7 +86,6 @@ export function WatchToggle({ name, watching, signedIn }: { name: string; watchi
     >
       {on ? t.watch.watching : t.watch.button}
     </button>
-    </div>
   );
 }
 

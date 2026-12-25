@@ -308,8 +308,12 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
               })}
             </Later>
           )}
-          {options.length > 0 && <BundleButton item={{ name: s.name, title: s.title, type: s.type, level: s.signalLevel }} />}
-          {watchable && <WatchToggle name={s.name} watching={watching} signedIn={!!session} />}
+          {options.length > 0 && (
+            <BundleButton
+              item={{ name: s.name, title: s.title, type: s.type, level: s.signalLevel }}
+              {...(watchable && { hint: t.watch.hint, beside: <WatchToggle name={s.name} watching={watching} signedIn={!!session} /> })}
+            />
+          )}
           <div id="risk" className="scroll-mt-32 space-y-4 pt-10 md:hidden [&>div:first-child]:border-t-0 [&>div:first-child]:pt-0">
   <SignalsPanel
               signals={s.signals}
