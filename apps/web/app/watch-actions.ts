@@ -54,7 +54,7 @@ export async function watchServers(names: string[], lang: string): Promise<{ add
     await db
       .insert(watches)
       .values(configured)
-      .onConflictDoUpdate({ target: [watches.userId, watches.itemName], set: { version: sql`excluded.version`, sentKey: sql`excluded.sent_key`, sentAt: null }, setWhere: sql`${watches.version} is distinct from excluded.version` });
+      .onConflictDoUpdate({ target: [watches.userId, watches.itemName], set: { version: sql`excluded.version`, sentKey: sql`excluded.sent_key`, sentAt: null, createdAt: sql`excluded.created_at` }, setWhere: sql`${watches.version} is distinct from excluded.version` });
   return { added: rows.length, n: rows.length };
 }
 

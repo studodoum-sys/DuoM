@@ -81,6 +81,14 @@ export function watchFrom(next: string): string[] {
   return server && names === "1" ? [server] : [];
 }
 
+// After this many days without an email, one says that nothing new came up, so silence is not taken for a broken alert.
+// Starting to watch counts as hearing from DuoM, as does any email.
+export const QUIET_DAYS = 30;
+export function quietDue(rows: { createdAt: Date; sentAt: Date | null }[], mailedAt: Date | null, now = Date.now()): boolean {
+  const last = Math.max(mailedAt?.getTime() ?? 0, ...rows.flatMap((r) => [r.createdAt.getTime(), r.sentAt?.getTime() ?? 0]));
+  return now - last >= QUIET_DAYS * 864e5;
+}
+
 // The subject names the server (the first one of several), so it says something in a full inbox.
 export function watchSubject(t: { subject: string; subjectAdvisory: string; subjectMajor: string; subjectNews: string }, changed: { title: string; advisories: string[]; major: number | null; news?: { to: string } | null }[]) {
   const [c] = changed;

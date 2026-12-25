@@ -459,7 +459,7 @@ export const en: DocsContent = {
             ["Start", <span key="0">Press “Email me about problems” on a server page, or under your results on <Link href="/check" className="underline">Check</Link>.</span>],
             ["You get an email when", "the version you watch gets a new security problem (advisory), a big update is out (a new major version, 1.x to 2.0), or a new release does something it did not do before, such as a new address, a new program or deleting files. Nothing for what was already there when you started."],
             ["Which version", "The one the registry lists. If your config pins a version and you press the button under its check, that one. After updating, check again and press it once more."],
-            ["How often", "At most one email a day for all your servers together. The bell at the top shows the same news."],
+            ["How often", "At most one email a day for all your servers together. If nothing happens for 30 days, one email says so. The bell at the top shows the same news."],
             ["Stop", <span key="3">Remove a server in <Link href="/account" className="underline">Settings</Link>, or press Stop these emails at the bottom of any email.</span>],
           ]}
         />

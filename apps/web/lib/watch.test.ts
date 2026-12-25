@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { advisoryIds, changes, distinct, installedPackage, keyOf, parsePick, parts, pinnedVersion, shortTitle, watchFrom, watchKey, watchSubject } from "./watch.ts";
+import { advisoryIds, changes, distinct, installedPackage, keyOf, parsePick, parts, pinnedVersion, quietDue, shortTitle, watchFrom, watchKey, watchSubject } from "./watch.ts";
 
 test("key lists advisory ids and the newer major", () => {
   assert.deepEqual(advisoryIds([{ ruleId: "code.known-vuln", evidence: "a@1.0.0: GHSA-1, GHSA-2 +4" }, { ruleId: "code.eval", evidence: "x: y" }]), ["GHSA-1", "GHSA-2"]);
@@ -30,6 +30,16 @@ test("only new advisories and a higher major fire", () => {
   assert.deepEqual(changes("adv:GHSA-1|major:2", "adv:|major:2"), { advisories: [], major: null });
   assert.deepEqual(changes("adv:|major:2", "adv:|major:3"), { advisories: [], major: 3 });
   assert.deepEqual(changes("adv:|major:", "adv:|major:2"), { advisories: [], major: 2 });
+});
+
+test("the nothing-new email waits 30 days after the last sign of life", () => {
+  const now = Date.parse("2027-02-10T00:00:00Z"), ago = (d: number) => new Date(now - d * 864e5);
+  assert.equal(quietDue([{ createdAt: ago(31), sentAt: null }], null, now), true);
+  assert.equal(quietDue([{ createdAt: ago(29), sentAt: null }], null, now), false);
+  assert.equal(quietDue([{ createdAt: ago(90), sentAt: null }, { createdAt: ago(90), sentAt: ago(5) }], null, now), false, "an alert about one server counts for all");
+  assert.equal(quietDue([{ createdAt: ago(90), sentAt: null }, { createdAt: ago(3), sentAt: null }], null, now), false, "just added another one");
+  assert.equal(quietDue([{ createdAt: ago(90), sentAt: null }], ago(29), now), false);
+  assert.equal(quietDue([{ createdAt: ago(90), sentAt: null }], ago(30), now), true);
 });
 
 test("a second id of a known vulnerability is not news", () => {

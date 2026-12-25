@@ -169,16 +169,64 @@ export function watchMailText(p: { title: string; t: WatchMailText; lang: Locale
   return [p.title, ...blocks, ...basis, `${t.stop}: ${p.stopUrl}`].join("\n\n");
 }
 
+export type QuietServer = { name: string; title: string; pkg: string; own: boolean; advisories: string[]; level: WatchChange["level"]; newer: string | null };
+const SHOWN = 10;
+// To someone whose watched servers gave no reason for an email in 30 days: what is known about them today. A problem that
+// was there all along is named first, so "nothing new" is not read as "nothing wrong".
+export function quietMail(p: { t: Dict["watch"]["mail"]; levels: Record<WatchChange["level"], string>; lang: Locale; servers: QuietServer[]; stopUrl: string }) {
+  const { t } = p;
+  const url = (path: string) => SITE + localePath(path, p.lang);
+  const rank = (s: QuietServer) => (s.advisories.length ? 0 : s.newer ? 1 : 2);
+  const all = [...p.servers].sort((a, b) => rank(a) - rank(b));
+  const [shown, more] = [all.slice(0, SHOWN), all.length - SHOWN];
+  const open = all.filter((s) => s.advisories.length).length;
+  const title = fmt(open ? t.quietSubjectOpen : t.quietSubject, { n: all.length, open });
+  const lead = open ? t.quietLeadOpen : fmt(t.quietLead, { n: all.length });
+  const pkg = (s: QuietServer) => [s.pkg, ...(s.own ? [t.yours] : []), ...(s.newer ? [t.quietNewer.replace("{v}", s.newer)] : [])].join(", ");
+  const rest = more > 0 ? [fmt(t.quietMore, { n: more })] : [];
+  const link = (href: string, label: string, color = "#666666") => `<a href="${esc(href)}" style="color:${color};text-decoration:underline">${label}</a>`;
+  return {
+    subject: title,
+    text: [
+      title,
+      lead,
+      ...shown.map((s) => [`${s.title} (${pkg(s)})`, ...(s.advisories.length ? [t.quietOpen.replace("{ids}", s.advisories.join(", "))] : []), url(`/servers/${s.name}`)].join("\n")),
+      ...rest,
+      `${t.quietCheck}: ${url("/check")}`,
+      `${t.quietPromise}\n${t.quietStop}: ${p.stopUrl}`,
+    ].join("\n\n"),
+    html: frame({
+      title: esc(title),
+      preheader: lead,
+      footer: `${t.quietPromise}<br>${link(url("/account"), t.manage)} · ${link(p.stopUrl, t.quietStop)} · ${contactLine(t.contact)}`,
+      body:
+        para(lead) +
+        shown
+          .map(
+            (s) =>
+              `<p style="margin:0 0 14px">${link(url(`/servers/${s.name}`), esc(s.title), "#000000")}<br><span style="font-family:${mono};font-size:12px;line-height:20px;color:#666666">${esc(pkg(s))}</span>` +
+              (s.advisories.length ? `<br>${levelWord(p.levels, s.level)}${t.quietOpen.replace("{ids}", advisoryLinks(s.advisories))}` : "") +
+              "</p>",
+          )
+          .join("") +
+        rest.map((l) => para(l, "color:#666666")).join("") +
+        `<p style="margin:24px 0 0">${button(url("/check"), t.quietCheck)}</p>`,
+    }),
+  };
+}
+
+const levelWord = (levels: Record<WatchChange["level"], string>, l: WatchChange["level"]) => `<span style="color:${{ high: "#dc2626", medium: "#b45309", low: "#2563eb" }[l]};font-weight:600;text-transform:capitalize">${levels[l]}</span> `;
+const advisoryLinks = (a: string[]) => a.map((id) => `<a href="${advisoryUrl(id, SITE)}" style="color:#000000">${esc(id)}</a>`).join(", ");
+
 // The daily watch email: one block per changed server between hairlines, the risk word in color, a button to where the
 // change can be looked at: the comparison for new behavior, else the server's page.
 export function watchMailHtml(p: { title: string; t: WatchMailText; levels: Record<WatchChange["level"], string>; date: string; lang: Locale; changes: WatchChange[]; stopUrl: string }) {
   const { t } = p;
-  const word = (l: WatchChange["level"]) => `<span style="color:${{ high: "#dc2626", medium: "#b45309", low: "#2563eb" }[l]};font-weight:600;text-transform:capitalize">${p.levels[l]}</span> `;
-  const ids = (a: string[]) => a.map((id) => `<a href="${advisoryUrl(id, SITE)}" style="color:#000000">${esc(id)}</a>`).join(", ");
+  const word = (l: WatchChange["level"]) => levelWord(p.levels, l);
   const blocks = p.changes
     .map((c) => {
       const lines = [
-        c.advisories.length ? word(c.level) + t.advisory.replace("{ids}", ids(c.advisories)) : "",
+        c.advisories.length ? word(c.level) + t.advisory.replace("{ids}", advisoryLinks(c.advisories)) : "",
         esc(fixLine(t, c)),
         c.major !== null ? word("medium") + esc(majorLine(t, c)) : "",
         c.news ? `<strong style="font-weight:600">${esc(t.news.replace("{v}", c.news.to))}</strong>${c.news.lines.map((l) => `<br>${esc(l)}`).join("")}` : "",

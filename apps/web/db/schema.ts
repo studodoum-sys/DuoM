@@ -128,6 +128,8 @@ export const user = pgTable("user", {
   marketingOptIn: boolean().notNull().default(false), // optional box at sign-up: product news by email
   fixMailed: text().array().notNull().default([]), // what the maker was told about (toldEntry in lib/maker.ts)
   fixMailOff: boolean().notNull().default(false), // pressed "Stop these emails" in one
+  quietMailedAt: timestamp({ withTimezone: true }), // last "nothing new" email about watched servers (lib/watch.ts quietDue)
+  quietMailOff: boolean().notNull().default(false), // turned only that email off
   onboardedAt: timestamp({ withTimezone: true }), // finished or closed the first-visit tour (app/tour.tsx)
   role: text().notNull().default("user"), // user | maker | moderator | admin | super_admin (plan §6); maker is set by an admin
   createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),

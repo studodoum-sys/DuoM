@@ -11,4 +11,5 @@ test("stop token round-trips and refuses a tampered one", () => {
   assert.equal(readStopToken("nonsense"), null);
   assert.equal(readStopToken(stopToken("u1", "maker"), "maker"), "u1");
   assert.equal(readStopToken(t, "maker"), null, "a watch link does not stop maker emails");
+  assert.equal(readStopToken(stopToken("u1", "quiet")), null, "turning the nothing-new email off does not stop the alerts");
 });
