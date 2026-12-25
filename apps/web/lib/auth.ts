@@ -7,6 +7,7 @@ import { and, eq, isNull, or, sql } from "drizzle-orm";
 import { headers } from "next/headers";
 import { accountsDbNow, getAccountsDb, getDb } from "@/db/client";
 import * as schema from "@/db/schema";
+import { tooManyCodes } from "./code-mail-limit.ts";
 import { emailProblem } from "./email-check.ts";
 import { fmt } from "./i18n/config";
 import { getDict } from "./i18n";
@@ -66,6 +67,8 @@ function create() {
     // mail server): each code sent to nowhere costs sending quota and the sender's reputation.
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
+        // The address was put there by app/api/auth/[...all]/route.ts.
+        if (tooManyCodes(ctx.path, ctx.body?.email, ctx.headers?.get("x-forwarded-for") ?? "local")) throw new APIError("TOO_MANY_REQUESTS", { message: "Too many codes. Please try again in an hour." });
         if (ctx.path !== "/sign-up/email" && ctx.path !== "/email-otp/send-verification-otp") return;
         const problem = await emailProblem(String(ctx.body?.email ?? ""));
         if (problem) throw new APIError("BAD_REQUEST", { code: `EMAIL_${problem.toUpperCase()}`, message: "This email address can't receive mail." });
@@ -132,6 +135,7 @@ function create() {
               otpLength: 6,
               expiresIn: 10 * 60,
               allowedAttempts: 5,
+              storeOTP: "hashed", // a copy of the database must not hold codes that work
               overrideDefaultEmailVerification: true,
               disableSignUp: true, // codes never create accounts; sign-up goes through the form (password + terms)
               async sendVerificationOTP({ email, otp, type }, ctx) {
