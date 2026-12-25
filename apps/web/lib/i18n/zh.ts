@@ -792,7 +792,7 @@ export const zh: Dict = {
     body: "适用于恶意或危险项目、错误的风险信号、许可证问题、冒用他人作品,或下架你自己的项目。我们会阅读每一份举报。",
     placeholder: "有什么问题?附上链接会更有帮助。",
     done: "谢谢,我们已收到你的举报。",
-    orEmail: "也可以发邮件至 {email}。",
+    orEmail: "没有账号?请发邮件至 {email}。",
   },
   submit: {
     h1: "添加我的 MCP",

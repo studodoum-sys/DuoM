@@ -184,7 +184,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           <li>제작자 알림 메일 그만 받기: 메일 아래의 &quot;Stop these emails&quot;를 누르면 돼요.</li>
           <li>
             그 밖의 열람, 정정, 삭제, 처리 정지 요청: {to("/report", "신고 페이지")}에서 &quot;개인정보 요청&quot;을 골라
-            보내 주세요. 10일 안에 답해요.
+            보내거나, 계정 없이 studio.mcp.duom@gmail.com 으로 메일을 보내 주세요. 10일 안에 답해요.
           </li>
           <li>법정대리인이나 위임받은 사람도 요청할 수 있어요.</li>
         </ul>
@@ -211,6 +211,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
             [code("duom.hint.bundle"), "브라우저 저장소", "담기 안내를 이미 봤는지 기억", "직접 지울 때까지"],
             [code("duom.notices-seen"), "브라우저 저장소", "알림을 마지막으로 연 시각 기억", "직접 지울 때까지"],
             [code("duom.code.*"), "브라우저 저장소 (탭)", "확인 코드를 보낸 시각 기억. 이름에 입력한 이메일이 들어가요", "탭을 닫을 때까지"],
+            [code("duom.report"), "브라우저 저장소 (탭)", "로그인하는 동안 쓰던 신고 내용 보관", "보내거나 탭을 닫을 때까지"],
           ]}
         />
         <p>
@@ -403,7 +404,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           <li>Stop watch emails: remove servers in {to("/account", "Settings")}, or stop them all with &quot;Stop these emails&quot; at the bottom of an email.</li>
           <li>Stop maker emails: press &quot;Stop these emails&quot; at the bottom of one.</li>
           <li>
-            Anything else (a copy, corrections, deletion, stopping processing): choose &quot;Personal data request&quot; on the {to("/report", "report page")}. We reply within 10 days.
+            Anything else (a copy, corrections, deletion, stopping processing): choose &quot;Personal data request&quot; on the {to("/report", "report page")}, or email studio.mcp.duom@gmail.com without an account. We reply within 10 days.
           </li>
           <li>A legal representative or someone you authorize may also ask.</li>
         </ul>
@@ -430,6 +431,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
             [code("duom.hint.bundle"), "Browser storage", "Remembers that you saw the hint about picking items", "Until you clear it"],
             [code("duom.notices-seen"), "Browser storage", "Remembers when you last opened your notifications", "Until you clear it"],
             [code("duom.code.*"), "Browser storage (tab)", "Remembers when a code was sent. Its name includes the email you typed", "Until you close the tab"],
+            [code("duom.report"), "Browser storage (tab)", "Keeps the report you wrote while you sign in", "Until you send it or close the tab"],
           ]}
         />
         <p>

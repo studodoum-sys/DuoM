@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import { after } from "next/server";
 import { getAccountsDb } from "@/db/client";
 import { requests } from "@/db/schema";
+import { getSession } from "@/lib/auth";
 import { hit } from "@/lib/limit";
 import { clientIp } from "@/lib/client-ip";
 import { getItem } from "@/lib/catalog";
@@ -19,15 +20,16 @@ const notify = (subject: string, lines: string[]) => {
 };
 
 type Field = "email" | "item" | "reason" | "message";
-export type RequestState = { ok?: boolean; ticket?: string; updated?: boolean; error?: string; errors?: Partial<Record<Field, string>>; values?: Record<string, string> };
+export type RequestState = { ok?: boolean; signIn?: boolean; ticket?: string; updated?: boolean; error?: string; errors?: Partial<Record<Field, string>>; values?: Record<string, string> };
 
-// Maker waitlist and report forms. Input is from anyone: checked, capped, a hidden honeypot field,
-// and at most 3 sends per IP address every 10 minutes (in process memory).
+// Maker waitlist (anyone) and report form (anyone can write one, sending asks to sign in: the reply goes to the account's own address).
+// Input is checked, capped, has a hidden honeypot field, and at most 3 sends per IP address every 10 minutes (in process memory).
 export async function sendRequest(_: RequestState, f: FormData): Promise<RequestState> {
   const t = await actionT();
   const get = (k: string, max: number) => String(f.get(k) ?? "").trim().slice(0, max);
   const kind = f.get("kind") === "report" ? "report" : "waitlist";
-  const email = get("email", 200);
+  const session = kind === "report" ? await getSession() : null;
+  const email = session?.user.email ?? get("email", 200);
   const message = get("message", 4000);
   const item = get("item", 300);
   const reason = get("reason", 40);
@@ -36,13 +38,14 @@ export async function sendRequest(_: RequestState, f: FormData): Promise<Request
   if (get("website", 200)) return { ok: true, ticket: kind === "report" ? ticket(100_000 + Math.floor(Math.random() * 900_000)) : undefined };
 
   const errors: RequestState["errors"] = {};
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.email = t.request.badEmail;
+  if (kind === "waitlist" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.email = t.request.badEmail;
   if (kind === "report") {
     if (!(REPORT_REASONS as readonly string[]).includes(reason)) errors.reason = t.request.pickReason;
     if (message.length < 10) errors.message = t.request.tooShort;
     if (item && !(await getItem(item))) errors.item = t.request.noSuchItem;
   }
   if (Object.keys(errors).length) return { errors, values };
+  if (kind === "report" && !session) return { signIn: true, values };
 
   const ip = clientIp(await headers());
   if (!hit(`req:${ip}`, 3, 10 * 60_000)) return { error: t.request.tooMany, values };

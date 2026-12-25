@@ -1,20 +1,36 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useActionState, useEffect, useState, useSyncExternalStore } from "react";
 import { REPORT_REASONS } from "@/lib/requests";
 import { fmt } from "@/lib/i18n/config";
 import { Field, inputCls } from "./field";
 import { useI18n } from "./i18n";
 import { loadServers } from "./actions";
-import { sendRequest } from "./request-actions";
+import { sendRequest, type RequestState } from "./request-actions";
+
+// A report written before signing in: kept in this tab until it is sent, because Google and GitHub sign-in leave the page.
+const DRAFT = "duom.report";
+const none = () => () => {};
 
 export function RequestForm({ kind, item, email, placeholder, done }: { kind: "waitlist" | "report"; item?: string; email?: string; placeholder: string; done: string }) {
-  const [state, action, pending] = useActionState(sendRequest, {});
+  const router = useRouter();
+  const [state, action, pending] = useActionState(async (was: RequestState, f: FormData) => {
+    const now = await sendRequest(was, f);
+    if (now.signIn && now.values) {
+      sessionStorage.setItem(DRAFT, new URLSearchParams(now.values).toString());
+      router.push(`/sign-in?next=${encodeURIComponent(now.values.item ? `/report?item=${encodeURIComponent(now.values.item)}` : "/report")}`);
+    } else if (now.ok && kind === "report") sessionStorage.removeItem(DRAFT);
+    return now;
+  }, {});
+  const saved = useSyncExternalStore(none, () => (kind === "report" ? sessionStorage.getItem(DRAFT) : null), () => null);
+  const draft: Record<string, string> | undefined = saved ? Object.fromEntries(new URLSearchParams(saved)) : undefined;
   const { t } = useI18n();
   const r = t.request;
   const marks = { required: r.required, optional: r.optional };
-  const v = state.values;
+  // Another item's report link was opened since: that draft is not for this page.
+  const v = state.values ?? (draft && (!item || draft.item === item) ? draft : undefined);
 
   if (state.ok)
     return (
@@ -26,7 +42,7 @@ export function RequestForm({ kind, item, email, placeholder, done }: { kind: "w
     );
 
   return (
-    <form action={action} noValidate className="space-y-5">
+    <form key={saved} action={action} noValidate className="space-y-5">
       <input type="hidden" name="kind" value={kind} />
       {/* Honeypot: off-screen and skipped by keyboard and screen readers; only bots fill it. */}
       <input name="website" tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px] h-px w-px opacity-0" />
@@ -60,9 +76,20 @@ export function RequestForm({ kind, item, email, placeholder, done }: { kind: "w
         </>
       )}
 
-      <Field label={r.email} required marks={marks} hint={r.emailHint} error={state.errors?.email}>
-        {(p) => <input {...p} name="email" type="email" required autoComplete="email" defaultValue={v?.email ?? email} className={inputCls} />}
-      </Field>
+      {kind === "report" ? (
+        // The account's own address: the server takes it from the session, never from the form.
+        email && (
+          <div className="space-y-1.5 text-[13px]">
+            <p className="font-medium">{r.email}</p>
+            <p className="break-words text-[15px]">{email}</p>
+            <p className="text-[12px] text-muted">{r.emailHint}</p>
+          </div>
+        )
+      ) : (
+        <Field label={r.email} required marks={marks} hint={r.emailHint} error={state.errors?.email}>
+          {(p) => <input {...p} name="email" type="email" required autoComplete="email" defaultValue={v?.email ?? email} className={inputCls} />}
+        </Field>
+      )}
       <Field label={kind === "report" ? r.messageLabel : r.noteLabel} required={kind === "report"} marks={marks} error={state.errors?.message}>
         {(p) => <textarea {...p} name="message" rows={5} required={kind === "report"} defaultValue={v?.message} placeholder={placeholder} className={inputCls} />}
       </Field>

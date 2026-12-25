@@ -12,9 +12,12 @@ import { Field } from "./field";
 import { useI18n } from "./i18n";
 import { Icon } from "@/app/material-icon";
 
+// Where to go once signed in, handed on between the sign-in, sign-up and forgotten-password pages.
+const nextQuery = (next: string) => (next !== "/" ? `?next=${encodeURIComponent(next)}` : "");
+
 export function SignInLink({ className, label = "Sign in", next }: { className?: string; label?: string; next?: string }) {
   return (
-    <Link href={next ? `/sign-in?next=${encodeURIComponent(next)}` : "/sign-in"} className={className}>
+    <Link href={`/sign-in${nextQuery(next ?? "/")}`} className={className}>
       {label}
     </Link>
   );
@@ -77,7 +80,7 @@ export function SignInForm({ github, google, mail, next, kind, turnstile }: { gi
   const [agree, setAgree] = useState({ terms: false, privacy: false, age: false, marketing: false });
   const [code, setCode] = useState("");
   const to = safeNext(next);
-  const q = next !== "/" ? `?next=${encodeURIComponent(next)}` : "";
+  const q = nextQuery(next);
   const required = agree.terms && agree.privacy && agree.age;
   const all = required && agree.marketing;
   const level = strength(password);
@@ -209,7 +212,7 @@ export function SignInForm({ github, google, mail, next, kind, turnstile }: { gi
       {mail && (
         <>
           {" · "}
-          <Link href="/forgot-password" className="text-fg underline">
+          <Link href={`/forgot-password${q}`} className="text-fg underline">
             {s.forgot}
           </Link>
         </>
@@ -351,7 +354,7 @@ export function SignInForm({ github, google, mail, next, kind, turnstile }: { gi
           </div>
           {!up && mail && (
             <p className="-mt-2 text-right text-[13px]">
-              <Link href="/forgot-password" className="text-muted underline hover:text-fg">
+              <Link href={`/forgot-password${q}`} className="text-muted underline hover:text-fg">
                 {s.forgot}
               </Link>
             </p>
@@ -525,7 +528,7 @@ const codeInput = `${input} text-center text-[22px] tracking-[0.5em] font-mono`;
 
 // "Forgot password?": email → code → new password. Always says the code is on its way, so the page never tells
 // whether an address has an account.
-export function ForgotForm() {
+export function ForgotForm({ next }: { next: string }) {
   const { t } = useI18n();
   const [busy, setBusy] = useState(false);
   const [email, setEmail] = useState("");
@@ -567,7 +570,7 @@ export function ForgotForm() {
     return (
       <p className="rounded-card bg-surface p-4 text-[14px]">
         {t.signIn.resetDone}{" "}
-        <Link href="/sign-in" className="underline">
+        <Link href={`/sign-in${nextQuery(next)}`} className="underline">
           {t.signIn.signIn}
         </Link>
       </p>

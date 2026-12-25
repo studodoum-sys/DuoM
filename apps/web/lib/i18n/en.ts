@@ -747,7 +747,7 @@ export const en = {
     body: "Use this for malicious or dangerous items, a wrong risk signal, license problems, someone passing off another's work, or taking your own item down. We read every report.",
     placeholder: "What is wrong? Links help.",
     done: "Thanks, we got your report.",
-    orEmail: "Or email {email}.",
+    orEmail: "No account? Email {email}.",
   },
   submit: {
     h1: "Add your MCP",
