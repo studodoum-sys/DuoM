@@ -488,8 +488,7 @@ export const ja: Dict = {
     skipNote: "{client} にはスキルやルールの公式な置き場所がないため、次の項目はスキップされます: {list}",
   },
   item: {
-    checkMine: "すでに使っているサーバーも安全ですか？",
-    audit: "このサーバーをすでに使っていますか？コマンド 1 行で、パソコンに設定された MCP サーバーをすべて検査します。設定は変更しません。",
+    checkMine: "使っているサーバーもチェックする",
     agentDesc: "説明の全文 (エージェントが読む文)",
     repoStars: "リポジトリ ★ {n}",
     repoStarsTip: "github.com/{repo} のスター数です。このリポジトリのすべてのスキルで共通です。",

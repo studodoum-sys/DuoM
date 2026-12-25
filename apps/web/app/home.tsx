@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { AUDIT } from "@/app/audit-command";
 import { CopyButton } from "@/app/code";
 import { SEV } from "@/app/advisory-links";
 import { HomeDemo, InView, Kinds, RiskField } from "@/app/home-demo";
@@ -18,6 +17,9 @@ import { HOME } from "@/lib/home-text";
 import { CLIENTS } from "@/lib/install-config";
 import { spreadOwners } from "@/lib/spread-owners";
 import { topicLabel, TOPICS } from "@/lib/topics";
+
+// No version here: npx keeps running a saved copy that fits "@1.4", but asks npm for the newest when none is named.
+const AUDIT = "npx @duom/cli audit";
 
 type Kind = (typeof TYPES)[number]["id"];
 const h2 = "font-display text-balance text-[34px] font-semibold leading-[1.12] tracking-[-0.04em] sm:text-[56px]";
