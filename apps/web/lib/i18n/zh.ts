@@ -1119,6 +1119,8 @@ export const zh: Dict = {
     waitlist: "开发者候补名单 ({n})",
     nobody: "还没有人。",
     hideNow: "立即隐藏此项目",
+    done: "处理完毕,删除",
+    doneConfirm: "内容和邮箱地址将被彻底删除,无法恢复。已经回复了吗?",
     unhide: "已隐藏 · 恢复显示",
   },
   reviews: {

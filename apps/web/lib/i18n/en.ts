@@ -1074,6 +1074,8 @@ export const en = {
     waitlist: "Maker waitlist ({n})",
     nobody: "Nobody yet.",
     hideNow: "Hide this item now",
+    done: "Done, delete",
+    doneConfirm: "This deletes the message and the email address for good. Have you replied?",
     unhide: "Hidden · show again",
   },
   reviews: {

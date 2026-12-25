@@ -1119,6 +1119,8 @@ export const ko: Dict = {
     waitlist: "제작자 대기 명단 ({n})",
     nobody: "아직 아무도 없어요.",
     hideNow: "이 항목 지금 숨기기",
+    done: "처리 끝, 지우기",
+    doneConfirm: "내용과 메일 주소를 완전히 지워요. 되돌릴 수 없어요. 답장은 보냈나요?",
     unhide: "숨김 중 · 다시 보이기",
   },
   reviews: {

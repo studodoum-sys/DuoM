@@ -5,7 +5,7 @@ import { refresh, revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { getAccountsDb, getDb } from "@/db/client";
 import { and, inArray } from "drizzle-orm";
-import { items, reviewReplies, reviews, suspensions, user } from "@/db/schema";
+import { items, requests, reviewReplies, reviews, suspensions, user } from "@/db/schema";
 import { getSession } from "@/lib/auth";
 import { revalidateCatalog } from "@/lib/catalog";
 import { refreshCodeSignals } from "@/lib/code-scan";
@@ -60,6 +60,14 @@ export async function setReviewHidden(f: FormData) {
     .set({ hiddenAt: hide ? new Date() : null, hiddenReason: hide ? String(f.get("reason") ?? "").slice(0, 300) || null : null })
     .where(eq(reviews.id, Number(f.get("id"))));
   refresh(); // not a site-wide revalidatePath: see app/review-actions.ts
+}
+
+// Handled: deleted for good. The privacy policy keeps a report only until then.
+export async function closeRequests(f: FormData) {
+  await adminOnly();
+  const ids = f.getAll("id").map(Number).filter(Number.isInteger);
+  if (ids.length) await (await getAccountsDb()).delete(requests).where(inArray(requests.id, ids));
+  refresh();
 }
 
 // Suspend an account for 7 or 30 days or for good, with a reason the user sees. Admin accounts can't be suspended here.

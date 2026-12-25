@@ -1119,6 +1119,8 @@ export const ja: Dict = {
     waitlist: "作者ウェイトリスト ({n})",
     nobody: "まだ誰もいません。",
     hideNow: "この項目を今すぐ非表示",
+    done: "対応済み、削除",
+    doneConfirm: "内容とメールアドレスを完全に削除します。元に戻せません。返信は済みましたか?",
     unhide: "非表示中 · 再表示",
   },
   reviews: {

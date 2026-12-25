@@ -14,6 +14,7 @@ import { getLang, getT } from "@/lib/i18n/server";
 import { isAdmin } from "@/lib/permissions";
 import { ticket, type ReportReason } from "@/lib/requests";
 import { setHidden, setMaker } from "./actions";
+import { DoneForm } from "./done-form";
 import { ReviewHideForm } from "./review-hide-form";
 
 export async function generateMetadata() {
@@ -33,7 +34,7 @@ async function Inbox() {
   const [session, t, lang] = await Promise.all([getSession(), getT(), getLang()]);
   if (!isAdmin(session?.user)) notFound();
   const [db, catalog] = await Promise.all([getAccountsDb(), getDb()]);
-  // shortcut: newest 300, no paging or "handled" state; add both once there are more than a few hundred.
+  // shortcut: newest 300, no paging; a handled one is deleted (closeRequests).
   const rows = await db.select().from(requests).orderBy(desc(requests.createdAt)).limit(300);
   const reports = rows.filter((r) => r.kind === "report");
   const waitlist = rows.filter((r) => r.kind === "waitlist");
@@ -71,6 +72,7 @@ async function Inbox() {
     .orderBy(sql`${items.status} = 'pending' desc`, desc(items.firstSeenAt)) // waiting for approval first
     .limit(100);
   const since = new Date(Date.now() - 29 * 864e5).toISOString().slice(0, 10);
+  const done = { label: t.admin.done, ask: t.admin.doneConfirm };
   const calls = await catalog.select().from(mcpCalls).where(gte(mcpCalls.day, since)).orderBy(desc(mcpCalls.day));
   return (
     <div className="max-w-4xl space-y-10 pt-6">
@@ -120,15 +122,18 @@ async function Inbox() {
                 <span suppressHydrationWarning>{ago(r.createdAt, lang)}</span>
               </div>
               <p className="whitespace-pre-wrap">{r.message}</p>
-              {r.item && state.has(r.item) && (
-                <form action={setHidden}>
-                  <input type="hidden" name="name" value={r.item} />
-                  <input type="hidden" name="hide" value={state.get(r.item) ? "0" : "1"} />
-                  <button className={`press btn btn-sm mt-1 ${state.get(r.item) ? "btn-soft" : "btn-danger"}`}>
-                    {state.get(r.item) ? t.admin.unhide : t.admin.hideNow}
-                  </button>
-                </form>
-              )}
+              <div className="flex flex-wrap gap-2 pt-1">
+                {r.item && state.has(r.item) && (
+                  <form action={setHidden}>
+                    <input type="hidden" name="name" value={r.item} />
+                    <input type="hidden" name="hide" value={state.get(r.item) ? "0" : "1"} />
+                    <button className={`press btn btn-sm ${state.get(r.item) ? "btn-soft" : "btn-danger"}`}>
+                      {state.get(r.item) ? t.admin.unhide : t.admin.hideNow}
+                    </button>
+                  </form>
+                )}
+                <DoneForm ids={[r.id]} {...done} />
+              </div>
             </li>
           ))}
         </ul>
@@ -149,6 +154,7 @@ async function Inbox() {
               </div>
               <p className="whitespace-pre-wrap">{r.body || "—"}</p>
               <ReviewHideForm id={r.id} hidden={!!r.hiddenAt} t={t} />
+              <DoneForm ids={flags.filter((x) => Number(x.item) === r.id).map((x) => x.id)} {...done} />
             </li>
           ))}
           {flaggedReplies.map((r) => (
@@ -162,6 +168,7 @@ async function Inbox() {
               </div>
               <p className="whitespace-pre-wrap">{r.body}</p>
               <ReviewHideForm id={r.id} hidden={!!r.hiddenAt} t={t} reply />
+              <DoneForm ids={replyFlags.filter((x) => Number(x.item) === r.id).map((x) => x.id)} {...done} />
             </li>
           ))}
         </ul>
@@ -171,7 +178,7 @@ async function Inbox() {
         {waitlist.length === 0 && <p className="text-muted">{t.admin.nobody}</p>}
         <ul className="divide-y divide-line rounded-card border border-line">
           {waitlist.map((r) => (
-            <li key={r.id} className="flex flex-wrap gap-x-3 px-4 py-2.5 text-[14px]">
+            <li key={r.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 text-[14px]">
               <span>{r.email}</span>
               {r.message && <span className="text-muted">{r.message}</span>}
               <span className="ml-auto text-muted" suppressHydrationWarning>
@@ -182,6 +189,7 @@ async function Inbox() {
               ) : (
                 <span className="text-[12px] text-muted">{t.admin.noAccount}</span>
               )}
+              <DoneForm ids={[r.id]} {...done} />
             </li>
           ))}
         </ul>

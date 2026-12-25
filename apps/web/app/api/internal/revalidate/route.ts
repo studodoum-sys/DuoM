@@ -8,7 +8,13 @@ import { authorized } from "@/lib/internal-auth";
 export async function POST(req: Request) {
   if (!authorized(req)) return Response.json({ error: "unauthorized" }, { status: 401 });
   revalidateCatalog();
-  // Supabase's free plan pauses a project after a week without use: the daily job keeps it awake.
-  await (await getAccountsDb()).execute(sql`select 1`).catch(() => {});
+  // Flags of a review or reply that is gone: nobody sees them any more, and they hold the address of whoever flagged it.
+  // Also keeps the database awake: Supabase's free plan pauses a project after a week without use.
+  await (await getAccountsDb())
+    .execute(
+      sql`delete from requests r where (r.kind = 'review' and not exists (select 1 from reviews v where v.id::text = r.item))
+        or (r.kind = 'reply' and not exists (select 1 from review_replies p where p.id::text = r.item))`,
+    )
+    .catch((e) => console.error("old flags", e));
   return Response.json({ ok: true });
 }
