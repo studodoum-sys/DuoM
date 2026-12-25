@@ -31,6 +31,7 @@ export const ja: Dict = {
   },
   nav: {
     home: "DuoM ホーム",
+    beta: "ベータ",
     directory: "ディレクトリ",
     docs: "ドキュメント",
     signIn: "ログイン",

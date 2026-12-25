@@ -31,6 +31,7 @@ export const en = {
   },
   nav: {
     home: "DuoM home",
+    beta: "Beta",
     directory: "Directory",
     docs: "Docs",
     signIn: "Sign in",

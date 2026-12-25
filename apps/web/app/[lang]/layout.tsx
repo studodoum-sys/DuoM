@@ -92,9 +92,9 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         <I18nProvider lang={lang} t={t}>
           <header className="sticky top-0 z-40 mb-6 border-b border-line bg-bg">
             {/* Phones: logo and account on top, the tabs in a scrolling row underneath. From md up: one 64px row. */}
-            <nav className="mx-auto flex max-w-page flex-wrap items-center gap-x-3 px-6 md:gap-x-4 md:h-16 lg:gap-x-7 md:flex-nowrap">
-              <LogoLink label={t.nav.home} />
-              <div className="order-last -mx-6 flex h-11 w-[calc(100%+3rem)] gap-6 overflow-x-auto whitespace-nowrap px-6 md:order-none md:mx-0 md:h-full md:w-auto md:gap-5 lg:gap-7 md:overflow-visible md:px-0">
+            <nav className="mx-auto flex max-w-page flex-wrap items-center gap-x-3 px-6 md:h-16 lg:gap-x-7 md:flex-nowrap">
+              <LogoLink label={t.nav.home} beta={t.nav.beta} />
+              <div className="order-last -mx-6 flex h-11 w-[calc(100%+3rem)] gap-6 overflow-x-auto whitespace-nowrap px-6 md:order-none md:mx-0 md:h-full md:w-auto md:gap-4 lg:gap-7 md:overflow-visible md:px-0">
                 <Suspense fallback={null}>
                   <NavTabs />
                 </Suspense>

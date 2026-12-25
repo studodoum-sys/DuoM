@@ -31,6 +31,7 @@ export const zh: Dict = {
   },
   nav: {
     home: "DuoM 首页",
+    beta: "测试版",
     directory: "目录",
     docs: "文档",
     signIn: "登录",

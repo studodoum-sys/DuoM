@@ -31,6 +31,7 @@ export const ko: Dict = {
   },
   nav: {
     home: "DuoM 홈",
+    beta: "베타",
     directory: "디렉터리",
     docs: "문서",
     signIn: "로그인",
