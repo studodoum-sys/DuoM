@@ -49,12 +49,12 @@ Claude Code、Cursor、Codex などの AI コーディングエージェント�
 
 ## 10 秒で試す
 
+- **既に MCP サーバーを使っているなら** https://duom.cloud/ja/check に設定を貼り付けてください。リスクシグナルと既知の脆弱性を表示し、**バージョンを固定する** を押すと `@latest` を DuoM のおすすめのバージョンに置き換えます。通常は、公開から 7 日以上たった中で最も新しいものです。ターミナルでは `npx @duom/cli audit` が AI ツールにあるサーバーをすべて確認し、何も変更しません。
 - **インストール不要:** [duom.cloud/ja](https://duom.cloud/ja) で検索してみてください。
 - **ターミナルで**、Claude Code に Playwright ブラウザツールを入れてみましょう。
   ```bash
   npx @duom/cli add io.github.microsoft/playwright-mcp --client claude-code
   ```
-- **既に使っているサーバーがあるなら** `npx @duom/cli audit` で AI ツールにある MCP サーバーのリスクシグナルと既知の脆弱性を確認できます。何も変更しません。 ターミナルを使わない場合は、https://duom.cloud/ja/check で設定ファイルを開くか貼り付けてください。
 - **更新する前に** `npx @duom/cli diff tavily-mcp@0.2.9` で、そのバージョン以降にコードで変わった点を確認できます。新しい接続先、実行するプログラム、ファイル、機能とその説明を表示します。https://duom.cloud/ja/compare でも見られます。
 - **これからインストールするなら** ページにあるコマンドの前に `npx @duom/cli check` を付けてください。例: `npx @duom/cli check claude mcp add playwright npx @playwright/mcp@latest`。何もインストールせず、既知の脆弱性と、作者がサポートを終えたパッケージかどうかを伝えます。
 - **新しい問題だけ知りたいなら** `npx @duom/cli watch` を一度実行してください。Claude Code の起動時に 1 日 1 回確認し、新しい問題があるときだけ知らせます。`watch off` で止められます。

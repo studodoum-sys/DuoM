@@ -139,7 +139,7 @@ export const en = {
     title: "MCP config checker: risks and known vulnerabilities",
     description: "Paste an install command like claude mcp add, or your MCP config from Claude, Cursor, VS Code or Codex, to see each server's risk signals and known vulnerabilities. Free, no sign-in or install.",
     h1: "Is your MCP setup safe?",
-    lead: "Pick a server, or paste an install command or your config, to see each server's risk signals and known vulnerabilities. No sign-in or install.",
+    lead: "See risk signals and known vulnerabilities. Paste your config to pin versions too. No sign-in.",
     label: "Install command or MCP config",
     privacy: "What you paste or open, and your keys, stay in this browser. Only package names, pinned versions and server addresses are sent to DuoM. DuoM keeps a daily count of checks, not what was checked.",
     go: "Check",
