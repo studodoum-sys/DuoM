@@ -71,12 +71,17 @@ export function HomeDemo({ text: d, findings, rows, pick }: { text: HomeText["de
             const off = i - cur;
             const chosen = i === pick && (scene === 1 || (scene === 0 && beat >= 3));
             return (
-              <div
+              // People click these cards, so they lead to the real page. Not for the keyboard: the same servers are links right below.
+              <Link
                 key={r.name}
+                href={`/servers/${r.name}`}
+                prefetch={false}
+                tabIndex={-1}
                 className="demo-card demo-move absolute flex items-center gap-4 rounded-[22px] border bg-surface px-4 sm:gap-6 sm:px-7"
                 data-chosen={chosen}
                 data-reading={chosen && scene === 1 && beat < 4}
                 style={{
+                  pointerEvents: chosen || (scene === 0 && Math.abs(off) < 2) ? "auto" : "none",
                   opacity: scene > 0 ? Number(chosen) : ([1, 0.4, 0.12][Math.abs(off)] ?? 0),
                   transform: scene > 0 ? "translateY(calc(var(--row) * -1.35 + var(--drop)))" : `translateY(calc(var(--row) * ${off})) scale(${chosen ? (beat === 4 ? 1.01 : 1.05) : 1 - Math.abs(off) * 0.04})`,
                 }}
@@ -87,7 +92,7 @@ export function HomeDemo({ text: d, findings, rows, pick }: { text: HomeText["de
                   <span className="block truncate text-[13px] text-muted sm:text-[19px]">{r.by}</span>
                 </span>
                 <span className="hidden shrink-0 text-[19px] tabular-nums text-muted sm:block">{r.downloads}</span>
-              </div>
+              </Link>
             );
           })}
           <ul className="demo-checks absolute space-y-3 sm:space-y-4">

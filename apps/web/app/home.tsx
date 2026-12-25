@@ -68,9 +68,9 @@ export async function Landing() {
               <input type="search" name="q" required placeholder={h.placeholder} aria-label={t.catalog.searchAria} className="w-full min-w-0 bg-transparent text-[16px] outline-none placeholder:text-muted" />
               <button className="press btn btn-lg btn-soft">{h.search}</button>
             </form>
-            <p className="hidden flex-wrap gap-x-4 gap-y-1.5 text-[14px] sm:flex">
-              <span className="text-muted">{h.often}</span>
-              {OFTEN.map((x) => <Link key={x.slug} href={`/topics/${x.slug}`} className="hover:underline">{topicLabel(x, lang)}</Link>)}
+            <p className="flex flex-wrap gap-x-4 gap-y-1.5 text-[14px]">
+              <span className="hidden text-muted sm:inline">{h.often}</span>
+              {OFTEN.map((x) => <Link key={x.slug} href={`/topics/${x.slug}`} className="py-1.5 hover:underline sm:py-0">{topicLabel(x, lang)}</Link>)}
             </p>
             </div>
           </div>
@@ -81,6 +81,13 @@ export async function Landing() {
           </Suspense>
         </section>
       </div>
+
+      <section className="space-y-8 sm:space-y-12">
+        <InView><h2 className={h2}>{h.popular}</h2></InView>
+        <Suspense fallback={<div className="h-[272px]" />}>
+          <Popular />
+        </Suspense>
+      </section>
 
       <section className="grid gap-y-8 lg:grid-cols-12 lg:gap-x-16">
         <InView className="self-start lg:sticky lg:top-28 lg:col-span-5"><h2 className={h2}>{h.careTitle}</h2></InView>
@@ -98,13 +105,6 @@ export async function Landing() {
       <Suspense fallback={<div className="h-[800px]" />}>
         <Risk />
       </Suspense>
-
-      <section className="space-y-8 sm:space-y-12">
-        <InView><h2 className={h2}>{h.popular}</h2></InView>
-        <Suspense fallback={<div className="h-[272px]" />}>
-          <Popular />
-        </Suspense>
-      </section>
 
       <section className="space-y-8 sm:space-y-12">
         <InView><h2 className={`${h2} max-w-4xl`}>{h.kindsTitle}</h2></InView>
