@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
-import { hit, tooManyPages, tooManySearches } from "./limit.ts";
+import { mock, test } from "node:test";
+import { counting, hit, tooManyPages, tooManySearches } from "./limit.ts";
 
 const CHROME = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36";
 const OLD_SAFARI = "Mozilla/5.0 (iPhone; CPU iPhone OS 15_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.0 Mobile/15E148 Safari/604.1";
@@ -36,6 +36,17 @@ test("filling the counters does not set anyone else's back to zero", () => {
   for (let i = 0; i < 3; i++) hit("victim", 3);
   for (let i = 0; i < 50_010; i++) { hit(`junk:${i}`, 1); if (i % 1000 === 0) hit("victim", 3); }
   assert.equal(hit("victim", 3), false);
+});
+
+test("an address is forgotten when its time is up, not when the server restarts", () => {
+  mock.timers.enable({ apis: ["Date"], now: Date.now() + 86_400_000 });
+  hit("someone", 5); // a day later: everything counted above is gone
+  assert.equal(counting(), 1);
+  tooManyPages(CHROME, "document", "5.5.5.5");
+  mock.timers.tick(3_600_000);
+  hit("another", 5);
+  assert.equal(counting(), 1);
+  mock.timers.reset();
 });
 
 test("searches: 120 a minute for each address", () => {

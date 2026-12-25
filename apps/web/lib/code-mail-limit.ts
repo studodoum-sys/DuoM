@@ -1,3 +1,4 @@
+import { dayId } from "./client-ip.ts";
 import { hit } from "./limit.ts";
 
 // The sign-in library lets one caller send three code mails a minute, on each of these three paths. That is enough to fill
@@ -9,5 +10,5 @@ const FROM_ONE = 20; // a day, from one caller: a class or an office signs up fr
 
 export function tooManyCodes(path: string | undefined, email: unknown, ip: string) {
   if (!path || !SENDS.has(path)) return false;
-  return !hit(`code:${ip}`, FROM_ONE, 24 * HOUR) || !hit(`code:${String(email).trim().toLowerCase()}`, TO_ONE, HOUR);
+  return !hit(`code-day:${dayId(ip)}`, FROM_ONE, 24 * HOUR) || !hit(`code:${String(email).trim().toLowerCase()}`, TO_ONE, HOUR);
 }

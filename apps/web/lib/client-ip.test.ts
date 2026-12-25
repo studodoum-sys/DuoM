@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { clientIp, fromAnthropic } from "./client-ip.ts";
+import { clientIp, dayId, fromAnthropic } from "./client-ip.ts";
 
 test("clientIp: the first forwarded address; a sent cf-connecting-ip is not trusted", () => {
   const h = (o: Record<string, string>) => new Headers(o);
@@ -23,6 +23,12 @@ test("clientIp: every address of one IPv6 network counts as one caller", () => {
   assert.equal(ip("2001:db8::1"), "2001:db8:0:0::");
   assert.notEqual(ip("2001:db8:1:3::1"), ip("2001:db8:1:2::1"));
   assert.equal(ip("::ffff:203.0.113.7"), "203.0.113.7");
+});
+
+test("dayId: the same number for the same address, and no address in it", () => {
+  assert.equal(dayId("203.0.113.7"), dayId("203.0.113.7"));
+  assert.match(dayId("203.0.113.7"), /^[0-9a-f]{4}$/);
+  assert.ok(new Set(Array.from({ length: 200 }, (_, i) => dayId(`203.0.113.${i}`))).size > 190);
 });
 
 test("fromAnthropic: only Anthropic's outbound ranges", () => {

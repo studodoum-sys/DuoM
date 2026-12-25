@@ -9,6 +9,7 @@ import { accountsDbNow, getAccountsDb, getDb } from "@/db/client";
 import * as schema from "@/db/schema";
 import { tooManyCodes } from "./code-mail-limit.ts";
 import { emailProblem } from "./email-check.ts";
+import { dropUploads } from "./file-store";
 import { fmt } from "./i18n/config";
 import { getDict } from "./i18n";
 import { codeMailHtml, knownMail, mailConfigured, mailLang, sendMail } from "./mail";
@@ -195,8 +196,12 @@ async function setMaker(login: string | null | undefined, on: boolean) {
   const mine = sql`lower(${schema.items.name}) like ${prefix + "%"}`;
   if (on) await db.update(schema.items).set({ makerVerifiedAt: new Date() }).where(and(mine, isNull(schema.items.makerVerifiedAt)));
   else {
-    await db.delete(schema.items).where(and(mine, eq(schema.items.source, "user"), or(isNull(schema.items.hiddenAt), eq(schema.items.status, "pending"))));
+    const gone = await db
+      .delete(schema.items)
+      .where(and(mine, eq(schema.items.source, "user"), or(isNull(schema.items.hiddenAt), eq(schema.items.status, "pending"))))
+      .returning({ icon: schema.items.icon, iconSource: schema.items.iconSource });
     await db.update(schema.items).set({ makerVerifiedAt: null, makerNote: null }).where(mine);
+    await dropUploads(gone);
   }
 }
 

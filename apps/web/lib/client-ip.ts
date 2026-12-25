@@ -1,3 +1,5 @@
+import { createHmac, randomBytes } from "node:crypto";
+
 // The visitor's address, for the per-IP limits. duom.cloud is served by Cloud Run (Google's front end) and the CLI's API
 // by Vercel; neither has Cloudflare in front (2026-12-13), so cf-connecting-ip is not trusted: anyone could send it.
 // Vercel overwrites x-forwarded-for with the visitor, so its first entry is real. Google's front end keeps a client-sent
@@ -18,6 +20,11 @@ function network(ip: string) {
   const right = tail ? tail.split(":") : [];
   return `${[...left, ...Array<string>(8 - left.length - right.length).fill("0"), ...right].slice(0, 4).join(":")}::`;
 }
+
+// For counts that run a whole day: one of 65,536 numbers, so about as many IPv4 addresses share each and none can be read
+// back from it. The key is made anew at every start and never leaves this process.
+const KEY = randomBytes(32);
+export const dayId = (ip: string) => createHmac("sha256", KEY).update(ip).digest("hex").slice(0, 4);
 
 // Anthropic's published outbound ranges (platform.claude.com/docs/en/api/ip-addresses, checked 2026-12-11): every Claude
 // connector user arrives from these, so one per-IP anonymous limit would be shared by all of them.

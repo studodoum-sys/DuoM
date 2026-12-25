@@ -1,17 +1,26 @@
 // shortcut: in-memory fixed window per process; move to Upstash Redis (plan §4) before running more than one instance
-const windows = new Map<string, { start: number; n: number }>();
+const windows = new Map<string, { end: number; n: number }>();
+let sweepAt = 0;
+export const counting = () => windows.size;
 
+// The privacy policy promises that an address stays in memory for an hour at most: count one for longer than that under
+// dayId (lib/client-ip.ts), never under the address itself.
 export function hit(id: string, limit: number, windowMs = 60_000) {
   const now = Date.now();
+  // Finished counts go, else an address stayed here until the server restarted.
+  if (now >= sweepAt) {
+    sweepAt = now + 60_000;
+    for (const [key, w] of windows) if (now >= w.end) windows.delete(key);
+  }
   const w = windows.get(id);
-  if (!w || now - w.start >= windowMs) {
+  if (!w || now >= w.end) {
     windows.delete(id);
     // Full: the one unused for longest goes. Emptying all of them let anyone reset every limit by filling it.
     for (const oldest of windows.keys()) {
       if (windows.size < 50_000) break;
       windows.delete(oldest);
     }
-    windows.set(id, { start: now, n: 1 });
+    windows.set(id, { end: now + windowMs, n: 1 });
     return true;
   }
   windows.delete(id);

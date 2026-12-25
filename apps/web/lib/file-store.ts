@@ -1,9 +1,9 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { AwsClient } from "aws4fetch";
 import { eq } from "drizzle-orm";
 import { getDb } from "@/db/client";
-import { files } from "@/db/schema";
+import { files, items } from "@/db/schema";
 
 // Stored files (icons and the generic-icon list). With R2_* set they go to Cloudflare R2, so showing an icon never wakes
 // the database; production without R2 (DATABASE_URL set) uses the `files` table; locally, .data/icons.
@@ -50,6 +50,24 @@ export async function putFile(name: string, body: Uint8Array, contentType: strin
   }
   const db = await getDb();
   await db.insert(files).values({ name, type: contentType, body }).onConflictDoUpdate({ target: files.name, set: { type: contentType, body } });
+}
+
+async function deleteFile(name: string) {
+  if (r2) {
+    const res = await r2.fetch(r2Url(name), { method: "DELETE", signal: AbortSignal.timeout(5000) });
+    if (!res.ok && res.status !== 404) throw new Error(`R2 delete ${name}: ${res.status}`);
+  }
+  // Also with R2: getFile would copy an old database row back.
+  if (inDb()) await (await getDb()).delete(files).where(eq(files.name, name));
+  else await rm(join(LOCAL_DIR, name), { force: true });
+}
+
+// A picture a maker uploaded goes once no item shows it (the privacy policy says so). Call it after the items changed, with
+// what they had. Files are named by their content, so another item may show the same one: then it stays.
+export async function dropUploads(had: { icon: string | null; iconSource: string | null }[]) {
+  const db = await getDb();
+  for (const { icon, iconSource } of had)
+    if (icon && iconSource === "upload" && !(await db.$count(items, eq(items.icon, icon)))) await deleteFile(icon.replace("/icons/", "")).catch((e) => console.error("upload not deleted", String(e)));
 }
 
 // R2 only: elsewhere files are read again rather than looked up.

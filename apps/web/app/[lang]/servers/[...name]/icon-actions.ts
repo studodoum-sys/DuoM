@@ -2,10 +2,12 @@
 
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { getDb } from "@/db/client";
 import { revalidateCatalog } from "@/lib/catalog";
 import { items } from "@/db/schema";
 import { getSession } from "@/lib/auth";
+import { dropUploads } from "@/lib/file-store";
 import { resolveIcon, storeIcon } from "@/lib/icons";
 import { sniff } from "@/lib/image";
 import { fmt, LOCALES } from "@/lib/i18n/config";
@@ -43,6 +45,7 @@ export async function uploadIcon(_: IconState, form: FormData): Promise<IconStat
   if (type !== "png" && type !== "jpg" && type !== "webp") return { error: t.icon.badType };
   const stored = await storeIcon(body, type);
   await e.db.update(items).set({ icon: stored.path, iconHash: stored.hash, iconSource: "upload", iconCheckedAt: new Date() }).where(eq(items.name, name));
+  after(() => dropUploads([e.s]));
   refresh(name);
   revalidateCatalog();
   return { ok: t.icon.updated };
@@ -58,6 +61,7 @@ export async function resetIcon(_: IconState, form: FormData): Promise<IconState
     .update(items)
     .set({ icon: found?.path ?? null, iconHash: found?.hash ?? null, iconSource: found?.source ?? null, iconCheckedAt: new Date() })
     .where(eq(items.name, name));
+  after(() => dropUploads([e.s]));
   refresh(name);
   revalidateCatalog();
   return { ok: found ? t.icon.backToAuto : t.icon.noAuto };

@@ -3,7 +3,7 @@ import { and, desc, eq, inArray, isNotNull, isNull, like, lt, ne, notInArray, or
 import sharp from "sharp";
 import type { Db } from "@/db/client";
 import { items } from "@/db/schema";
-import { getFile, putFile, shrinkIcon } from "./file-store";
+import { dropUploads, getFile, putFile, shrinkIcon } from "./file-store";
 import { type ImageType, MIME, usable } from "./image";
 import { faviconCandidates, iconSources } from "./icon-sources";
 import type { ServerJson } from "./install-config";
@@ -122,6 +122,12 @@ const rememberGeneric = async (hashes: string[]) =>
 // Finds icons for up to `limit` listed items, most popular first. Call until remaining is 0.
 // `retryMissing`: look again for every item that ended on the initials tile (after the lookup order changes).
 export async function refreshIcons(db: Db, limit = 200, retryMissing = false) {
+  // A server withdrawn from the registry takes its maker's upload with it.
+  const gone = await db.select({ name: items.name, icon: items.icon, iconSource: items.iconSource }).from(items).where(and(eq(items.iconSource, "upload"), eq(items.status, "deleted")));
+  if (gone.length) {
+    await db.update(items).set({ icon: null, iconHash: null, iconSource: null }).where(inArray(items.name, gone.map((g) => g.name)));
+    await dropUploads(gone);
+  }
   // Items still on GitHub's stock picture go back in the queue (it is skipped now, so this runs dry by itself).
   await db.update(items).set({ iconCheckedAt: null }).where(and(eq(items.iconHash, GITHUB_STOCK_AVATAR), isNotNull(items.iconCheckedAt)));
   if (retryMissing)

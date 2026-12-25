@@ -9,6 +9,7 @@ import { getSession } from "@/lib/auth";
 import { revalidateCatalog } from "@/lib/catalog";
 import { refreshCodeSignals } from "@/lib/code-scan";
 import { looksTest } from "@/lib/derive";
+import { dropUploads } from "@/lib/file-store";
 import { fmt } from "@/lib/i18n/config";
 import { actionT } from "@/lib/i18n/server";
 import { resolveIcon, storeIcon } from "@/lib/icons";
@@ -129,8 +130,8 @@ export async function submitMcp(prev: SubmitState, f: FormData): Promise<SubmitS
     stars: repo.stargazers_count,
     popularity: popularityScore({ stars: repo.stargazers_count, downloads: null, updatedAt: updated, domainVerified: false }),
     makerVerifiedAt: new Date(),
-    // Back to automatic: the old picture stays until the new one is found below.
-    ...(icon ? { icon: icon.path, iconHash: icon.hash, iconSource: "upload", iconCheckedAt: new Date() } : draft.icon ? {} : { iconSource: null }),
+    // Back to automatic: the old picture stays until the new one is found below, but not one the maker uploaded.
+    ...(icon ? { icon: icon.path, iconHash: icon.hash, iconSource: "upload", iconCheckedAt: new Date() } : draft.icon ? {} : { iconSource: null, ...(had?.iconSource === "upload" && { icon: null, iconHash: null }) }),
   };
   const { name, firstSeenAt: _first, category: _category, ...set } = row;
   const [saved] = await db
@@ -145,6 +146,7 @@ export async function submitMcp(prev: SubmitState, f: FormData): Promise<SubmitS
   after(async () => {
     const found = draft.icon ? null : await resolveIcon(json, null, new Set()).catch(() => null);
     if (found) await db.update(items).set({ icon: found.path, iconHash: found.hash, iconSource: found.source, iconCheckedAt: new Date() }).where(and(eq(items.name, name), sql`${items.iconSource} is distinct from 'upload'`));
+    if (had) await dropUploads([had]);
     // Skips one that is still hidden.
     await refreshCodeSignals(db, 1, name).catch((e) => console.error("code check failed", name, e));
     revalidateCatalog();
@@ -159,6 +161,10 @@ export async function removeMcp(f: FormData) {
   const prefix = makerPrefix(session?.user.githubLogin);
   if (!prefix) return;
   const db = await getDb();
-  await db.delete(items).where(and(eq(items.name, String(f.get("name") ?? "")), eq(items.source, "user"), or(isNull(items.hiddenAt), eq(items.status, "pending")), sql`lower(${items.name}) like ${prefix + "%"}`));
+  const gone = await db
+    .delete(items)
+    .where(and(eq(items.name, String(f.get("name") ?? "")), eq(items.source, "user"), or(isNull(items.hiddenAt), eq(items.status, "pending")), sql`lower(${items.name}) like ${prefix + "%"}`))
+    .returning({ icon: items.icon, iconSource: items.iconSource });
   revalidateCatalog();
+  after(() => dropUploads(gone));
 }

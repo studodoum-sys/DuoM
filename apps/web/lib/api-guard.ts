@@ -1,4 +1,4 @@
-import { clientIp, fromAnthropic } from "./client-ip";
+import { clientIp, dayId, fromAnthropic } from "./client-ip";
 import { verifyKey } from "./api-keys";
 import { hit } from "./limit";
 
@@ -29,7 +29,7 @@ export const ok = (body: unknown) => json(body, 200);
 // shortcut: counted in memory like the limits above, so a restart starts over; move with them.
 const DAILY_INSTALLS = 50;
 export const overDailyInstalls = (ip: string) =>
-  hit(`day:${ip}`, DAILY_INSTALLS, 86_400_000)
+  hit(`day:${dayId(ip)}`, DAILY_INSTALLS, 86_400_000)
     ? null
     : json({ error: "daily_limit", message: `${DAILY_INSTALLS} skills and rules a day without an API key. Try again tomorrow, or get a free key at https://duom.cloud/account/keys and set DUOM_API_KEY.` }, 429);
 // Without a key, searching and listing through the API covers MCP servers only (the website stays open to all).
