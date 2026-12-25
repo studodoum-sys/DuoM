@@ -88,7 +88,7 @@ test("check: a package DuoM does not list is answered from its newest release, a
   assert.match(gone.text, /No longer supported/);
   assert.doesNotMatch(gone.text, /@0\.6\.2/, "no command for a package to stay away from");
   const bad = await check(api({ version: "3.1.0", withdrawn: false, vulns: ["GHSA-aaaa-bbbb-cccc"], vulnLevel: "high" }), ["npx -y some-mcp"]);
-  assert.match(bad.text, /Known security problem[^]*osv\.dev\/vulnerability\/GHSA-aaaa-bbbb-cccc/);
+  assert.match(bad.text, /Known security problem[^]*duom\.cloud\/advisory\/GHSA-aaaa-bbbb-cccc/);
   assert.equal(bad.high, 1);
   assert.match((await check(api(null), ["npx -y some-mcp"])).text, /not checked/, "a site that does not send it yet");
 });

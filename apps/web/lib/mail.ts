@@ -3,7 +3,7 @@ import { localePath, pickLocale, type Locale } from "./i18n/config";
 import type { Dict } from "./i18n/en";
 import { dateLong } from "./format";
 import { FIX_GRACE, type LateFix } from "./maker";
-import { CONTACT_EMAIL, SITE } from "./site";
+import { advisoryUrl, CONTACT_EMAIL, SITE } from "./site";
 
 // Account emails (sign-up code, password reset code). Two ways, the first one set wins:
 // - SMTP_USER + SMTP_PASS: a mailbox's SMTP server (Gmail by default, with an app password). Reaches any address, no domain needed.
@@ -117,7 +117,7 @@ export function makerMail(fixes: MakerFix[], stopUrl: string, now = Date.now()) 
   const title = items.length === 1 ? `${items[0].title}: the registry lists a version with a known vulnerability` : `${items.length} of your MCP servers are listed with a known vulnerability`;
   const lead = "A fixed version is out, but the official MCP registry still sends people to the old one.";
   const why = "You get this once per listed version, because you connected the GitHub account that publishes this server to DuoM.";
-  const ids = (a: string[]) => a.map((id) => `<a href="https://osv.dev/vulnerability/${encodeURIComponent(id)}" style="color:#000000">${esc(id)}</a>`).join(", ");
+  const ids = (a: string[]) => a.map((id) => `<a href="${advisoryUrl(id, SITE)}" style="color:#000000">${esc(id)}</a>`).join(", ");
   return {
     subject: title,
     text: [title, lead, ...items.map((f) => `${f.title} (${f.pkg} ${f.listed})\nKnown vulnerabilities in ${f.listed}: ${f.ids.join(", ")}\n${f.out}\n${f.todo}\n${f.then}\n${f.page}`), `${why}\nStop these emails: ${stopUrl}\nContact: ${CONTACT_EMAIL}`].join("\n\n"),
@@ -142,7 +142,7 @@ type WatchMailText = { lead: string; advisory: string; major: string; view: stri
 export function watchMailHtml(p: { title: string; t: WatchMailText; levels: Record<WatchChange["level"], string>; date: string; lang: Locale; changes: WatchChange[]; stopUrl: string }) {
   const { t } = p;
   const word = (l: WatchChange["level"]) => `<span style="color:${{ high: "#dc2626", medium: "#b45309", low: "#2563eb" }[l]};font-weight:600;text-transform:capitalize">${p.levels[l]}</span> `;
-  const ids = (a: string[]) => a.map((id) => `<a href="https://osv.dev/vulnerability/${encodeURIComponent(id)}" style="color:#000000">${esc(id)}</a>`).join(", ");
+  const ids = (a: string[]) => a.map((id) => `<a href="${advisoryUrl(id, SITE)}" style="color:#000000">${esc(id)}</a>`).join(", ");
   const blocks = p.changes
     .map((c) => {
       const lines = [

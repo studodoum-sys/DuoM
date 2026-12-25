@@ -4,6 +4,8 @@ import { itemPath } from "./catalog";
 import { osvBatch, osvLevels } from "./code-scan";
 import { looksTest } from "./derive";
 import { fetchRelease } from "./latest";
+import type { ServerJson } from "./install-config";
+import { packageKey } from "./maker-advisories";
 import type { Signal } from "./signals";
 import { SITE } from "./site";
 
@@ -18,7 +20,8 @@ const MAX = 50;
 const match = (keys: string[]) => {
   const wanted = sql`array[${sql.join(keys.map((k) => sql`${k}`), sql`, `)}]::text[]`;
   return sql`
-  select i.name, i.title, i.version, i.signals, i.signal_level, i.popularity, x.k from items i, unnest(mcp_keys(i.server_json)) x(k)
+  select i.name, i.title, i.version, i.signals, i.signal_level, i.popularity, x.k,
+    (select jsonb_agg(jsonb_build_object('registryType', p->'registryType', 'identifier', p->'identifier', 'version', p->'version')) from jsonb_array_elements(i.server_json->'packages') p) as packages from items i, unnest(mcp_keys(i.server_json)) x(k)
   where i.type = 'mcp' and i.hidden_at is null and i.status = 'active' and mcp_keys(i.server_json) && ${wanted} and x.k = any(${wanted})`;
 };
 
@@ -26,7 +29,15 @@ const match = (keys: string[]) => {
 const otherAddress = (key: string) => (/^url:.*\/sse$/.test(key) ? key.replace(/sse$/, "mcp") : /^url:.*\/mcp$/.test(key) ? key.replace(/mcp$/, "sse") : null);
 const packageOf = (key: string, version: string) => ({ package: { name: key.slice(key.indexOf(":") + 1), ecosystem: key.startsWith("npm:") ? ("npm" as const) : ("PyPI" as const) }, version });
 
-type Row = { name: string; title: string; version: string; signals: Signal[]; signal_level: string | null; popularity: number; k: string };
+type Row = { name: string; title: string; version: string; signals: Signal[]; signal_level: string | null; popularity: number; k: string; packages: ServerJson["packages"] | null };
+
+// The version of the package that was asked about: a registry entry has a number of its own, which npm or PyPI may not have.
+function versionOf(r: Row, key: string) {
+  const type = key.startsWith("npm:") ? "npm" : key.startsWith("pypi:") ? "pypi" : null;
+  if (!type) return r.version;
+  const wanted = packageKey(type, key.slice(type.length + 1));
+  return r.packages?.find((p) => p.registryType === type && packageKey(type, p.identifier) === wanted)?.version ?? null;
+}
 
 export async function auditServers(servers: { key?: unknown; version?: unknown }[]) {
   const asked = servers
@@ -72,7 +83,7 @@ export async function auditServers(servers: { key?: unknown; version?: unknown }
       // Its vulns are asked only when nothing is pinned and DuoM doesn't list the package.
       release: newest ? { ...newest, ...(x.version ? unasked : found) } : null,
       item: r
-        ? { name: r.name, title: r.title, version: r.version, level: r.signal_level, url: `${SITE}${itemPath(r.name, "mcp")}`, signals: r.signals.map(({ ruleId, severity, message, evidence }) => ({ ruleId, severity, message, evidence })) }
+        ? { name: r.name, title: r.title, version: versionOf(r, x.key), level: r.signal_level, url: `${SITE}${itemPath(r.name, "mcp")}`, signals: r.signals.map(({ ruleId, severity, message, evidence }) => ({ ruleId, severity, message, evidence })) }
         : null,
     };
   });

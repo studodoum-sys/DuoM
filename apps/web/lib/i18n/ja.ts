@@ -546,7 +546,7 @@ export const ja: Dict = {
     toolsFailed: "確認不可: サーバーが応答しませんでした",
     checkRegistry: "レジストリ情報",
     checkAdded: "登録情報",
-    checkVulns: "脆弱性 (OSV)",
+    checkVulns: "脆弱性 (OSV・GitHub)",
     checkCode: "パッケージコード",
     checkOk: "確認済み",
     checkDone: "確認済み · バージョン {version} · {date}",

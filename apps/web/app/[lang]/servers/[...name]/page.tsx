@@ -132,7 +132,9 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
   // What the risk check covered, so "no signals" never reads as "checked" when it wasn't.
   const remoteOnly = s.kinds.length > 0 && s.kinds.every((k) => k === "remote");
   const hasPkg = !!json.packages?.some((p) => p.registryType === "npm" || p.registryType === "pypi");
-  const checked = s.codeCheckedVersion === s.version && s.codeCheckedAt ? fmt(t.item.checkDone, { version: s.version, date: dateLong(s.codeCheckedAt, lang) }) : null;
+  // The package's version: the entry has a number of its own.
+  const pkgVersion = json.packages?.find((p) => (p.registryType === "npm" || p.registryType === "pypi") && p.version)?.version ?? s.version;
+  const checked = s.codeCheckedVersion === s.version && s.codeCheckedAt ? fmt(t.item.checkDone, { version: pkgVersion, date: dateLong(s.codeCheckedAt, lang) }) : null;
   // Asked of OSV every day, the code read or not (refreshVulns); only a fixed version can be asked about.
   const daily = json.packages?.some((p) => (p.registryType === "npm" || p.registryType === "pypi") && p.version && PINNED.test(p.version));
   const checks: [string, string][] = [

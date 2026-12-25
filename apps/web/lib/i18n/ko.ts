@@ -546,7 +546,7 @@ export const ko: Dict = {
     toolsFailed: "확인 불가: 서버가 답하지 않았어요",
     checkRegistry: "레지스트리 정보",
     checkAdded: "등록 정보",
-    checkVulns: "취약점 (OSV)",
+    checkVulns: "취약점 (OSV·GitHub)",
     checkCode: "패키지 코드",
     checkOk: "확인함",
     checkDone: "확인함 · 버전 {version} · {date}",

@@ -9,6 +9,7 @@ import { fetchRelease } from "./latest.ts";
 import { fetchPackage, type PackageCode, type PackageType } from "./package-fetch.ts";
 import { isRead, packagesOf, type Reading, saveReading } from "./reading.ts";
 import type { Signal } from "./signals.ts";
+import { scanPackageTools } from "./tools.ts";
 
 export async function readPackage(type: PackageType, id: string, code: PackageCode): Promise<Reading> {
   const a = await abilitiesOf(code.files);
@@ -19,8 +20,8 @@ export async function readPackage(type: PackageType, id: string, code: PackageCo
     type, id, version: code.version, files: a.files, unread: a.unread,
     hosts: cap(a.hosts), env: cap(a.env), runs: cap(a.runs), writes: cap(a.writes), deletes: cap(a.deletes), reads: cap(a.reads), evals: cap(a.evals), listens: cap(a.listens),
     tools: a.tools.slice(0, 400).map((t) => ({ ...t, description: t.description.slice(0, 1500) })),
-    // Both scanners know some rules: one line each.
-    signals: [...new Map([...a.signals, ...same].map((s) => [s.ruleId, s])).values()],
+    // The scanners share some rules: one line each.
+    signals: [...new Map([...a.signals, ...same, ...scanPackageTools(a.tools)].map((s) => [s.ruleId, s])).values()],
     install: type === "npm" ? ["preinstall", "install", "postinstall"].flatMap((h) => (code.scripts[h] ? [`${h}: ${code.scripts[h]}`.slice(0, 200)] : [])) : code.sdist ? ["setup.py"] : [],
     onLoad: cap(a.onLoad), deps: code.deps, outside: code.outside, publisher: code.publisher, maintainers: code.maintainers, provenance: code.provenance, archive: code.archive,
   };

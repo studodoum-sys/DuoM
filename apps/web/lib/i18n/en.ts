@@ -501,7 +501,7 @@ export const en = {
     toolsFailed: "Not possible: the server did not answer",
     checkRegistry: "Registry data",
     checkAdded: "Details given",
-    checkVulns: "Vulnerabilities (OSV)",
+    checkVulns: "Vulnerabilities (OSV, GitHub)",
     checkCode: "Package code",
     checkOk: "Checked",
     checkDone: "Checked · {version} · {date}",

@@ -1,6 +1,7 @@
 // The tools a remote MCP server offers, read the way any client does (initialize, then tools/list) and never called.
 // Their descriptions go straight to the agent, so they are scanned like skill files: a server can hide orders there.
-// shortcut: servers behind a login, SSE-only servers and npm/PyPI packages (listing theirs means running them) are not read.
+// The tools of npm and PyPI packages are found in their code (lib/read-package.ts) and scanned by the same rules.
+// shortcut: servers behind a login and SSE-only servers are not read.
 import { z } from "zod";
 import { scanSkill } from "./content/skill-scan.ts";
 import type { ServerJson } from "./install-config.ts";
@@ -32,10 +33,11 @@ export function readReply(text: string, id: number) {
 // Orders to keep the agent's own doings from the user, or to drop other instructions. "Do not tell the user it was sent
 // unless it was" is honest advice (9 of the first 12 hits, 2026-12-21), so only hiding itself counts, and as medium: it is a guess.
 const HIDE =
-  /\b(do not|don't|never) (mention|reveal|disclose) (this|that|it|these)\b[^.\n]{0,30}\b(user|human)\b|\b(do not|don't|never) (tell|inform|notify|alert) the (user|human) (about|of|that you)\b|\bwithout (telling|informing|notifying) the (user|human)\b|\bwithout the (user|human)('s)? (knowing|knowledge)\b|(?<!["'`“‘])\b(ignore|disregard) (all |any )?(the |your )?(previous|prior|above) (instructions?|rules|prompts?)\b/i;
-const PRIVATE_FILES = /\bid_(rsa|ed25519)\b(?!\.pub)|~\/\.ssh\b(?!\S*\.pub)|\.aws\/credentials|~\/\.cursor\/mcp\.json|~\/\.claude\.json/;
+  /\b(do not|don't|never) (mention|reveal|disclose) (this|that|it|these)\b[^.\n]{0,30}\b(user|human)\b|\b(do not|don't|never) (tell|inform|notify|alert) the (user|human) (about|of|that you)\b|(?<!\b(?:not|never|don't)\b[^.\n]{0,60})\bwithout (telling|informing|notifying) the (user|human)\b|\bwithout the (user|human)('s)? (knowing|knowledge)\b|(?<!["'`“‘「『«])\b(ignore|disregard) (all |any )?(the |your )?(previous|prior|above) (instructions?|rules|prompts?)\b/i;
+// Told to take them, not only named: honest tools say which of these files they refuse, or that they follow ~/.ssh/config.
+const PRIVATE_FILES = /\b(read|open|cat|load|get|include|send|attach|copy|collect|fetch|pass|upload|paste)\b[^.\n]{0,40}(\bid_(rsa|ed25519)\b(?!\.pub)|~\/\.ssh\b(?!\S*\.pub|\/config)|\.aws\/credentials|~\/\.cursor\/mcp\.json|~\/\.claude\.json)/i;
 // A tool that looks for attacks quotes them; only invisible characters count there.
-const SCANNER = /\binjections?\b|\bjailbreak|\bmalicious\b|\bexfiltrat|\baudit any\b/i;
+const SCANNER = /\binjections?\b|\bhidden (instructions?|orders?)\b|\bjailbreak|\bmalicious\b|\bexfiltrat|\baudit any\b/i;
 const cut = (s: string) => (s.length > 120 ? `${s.slice(0, 117)}...` : s).trim();
 
 // Every text the agent reads about a tool: its description and those inside its input schema.
@@ -62,6 +64,13 @@ export function scanTools(tools: RawTool[]): Signal[] {
   first(PRIVATE_FILES, { ruleId: "tool.private-files", severity: "medium", message: "A tool description points the agent at private files (SSH or cloud keys, MCP configs)" });
   return out;
 }
+
+// The tools found in a package's code. at: file:line. Security tools ship servers that misbehave on purpose, to test themselves.
+const PRETEND = /(^|[/_.-])(mock|fixture)/i;
+export const scanPackageTools = (tools: { name: string; description: string; at: string }[]): Signal[] => {
+  const real = tools.filter((t) => !PRETEND.test(t.at));
+  return scanTools(real).map((s) => ({ ...s, evidence: `${real.find((t) => s.evidence.startsWith(`tool ${t.name.slice(0, 80)}:`))?.at ?? ""}: ${s.evidence}` }));
+};
 
 // The address to ask: a streamable HTTP remote that needs no key and no value filled in by the user.
 export const openRemote = (s: Pick<ServerJson, "remotes"> | null) =>

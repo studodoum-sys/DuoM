@@ -1,0 +1,156 @@
+// Security advisories that makers publish on their own GitHub repository. Many never reach OSV (on 2026-12-25, 17 servers of
+// the 1,500 most popular repositories listed a version with one it did not know), so a job reads the repositories too, and
+// osvBatch (lib/code-scan.ts) adds what it found to every answer.
+import { and, eq, isNull, sql } from "drizzle-orm";
+import { z } from "zod";
+import type { Db } from "../db/client";
+import { items } from "../db/schema.ts";
+import { claimedRepo } from "./derive.ts";
+import type { ServerJson } from "./install-config.ts";
+
+const LIST = "maker-advisories.json"; // what the site reads
+const DAYS = "maker-advisories-days.json"; // when each repository was read, for the job only
+const DAY = 86_400_000;
+
+const Advisory = z.object({ id: z.string(), cve: z.string().nullable(), repo: z.string(), key: z.string(), severity: z.string().nullable(), published: z.string(), range: z.string(), fixed: z.string().nullable() });
+export type MakerAdvisory = z.infer<typeof Advisory>;
+
+const GHSA = /^GHSA(-[0-9a-z]{4}){3}$/i;
+export const isGhsa = (id: string) => GHSA.test(id);
+const VERSION = /^v?(\d+(?:\.\d+){0,3})(?:[-+][\w.-]+)?$/;
+const PART = /^(<=|>=|<|>|=)?\s*(\S+)$/;
+
+// Below, equal, above: -1, 0, 1. A test version counts as the version it leads to. null: not a version.
+function order(a: string, b: string) {
+  const [x, y] = [a, b].map((v) => VERSION.exec(v)?.[1].split(".").map(Number));
+  if (!x || !y) return null;
+  for (let i = 0; i < 4; i++) if ((x[i] ?? 0) !== (y[i] ?? 0)) return Math.sign((x[i] ?? 0) - (y[i] ?? 0));
+  return 0;
+}
+
+// Makers type the range by hand (">= 1.6.2, < 4.2.0"). One that cannot be read, that the fixed version they name
+// contradicts, or that has no end matches nothing: a wrong "vulnerable" is worse than a missed one.
+export function inRange(version: string, range: string, fixed?: string | null) {
+  const parts = range.split(",").map((p) => p.trim()).filter(Boolean);
+  const ends = !!fixed || parts.some((p) => !p.startsWith(">"));
+  if (!parts.length || !ends) return false;
+  if (fixed && (order(version, fixed) ?? -1) >= 0) return false;
+  return parts.every((p) => {
+    const m = PART.exec(p);
+    const o = m && order(version, m[2]);
+    if (!m || o === null) return false;
+    return m[1] === "<" ? o < 0 : m[1] === "<=" ? o <= 0 : m[1] === ">" ? o > 0 : m[1] === ">=" ? o >= 0 : o === 0;
+  });
+}
+
+export const packageKey = (type: "npm" | "pypi", name: string) => `${type}:${type === "pypi" ? name.toLowerCase().replace(/[-_.]+/g, "-") : name}`;
+
+const Raw = z.object({
+  ghsa_id: z.string().regex(GHSA), cve_id: z.string().nullish(), severity: z.string().nullish(), published_at: z.string(), withdrawn_at: z.string().nullish(),
+  vulnerabilities: z.array(z.object({ package: z.object({ ecosystem: z.string(), name: z.string().nullish() }).nullish(), vulnerable_version_range: z.string().nullish(), patched_versions: z.string().nullish() })).nullish(),
+});
+
+// GitHub's answer for one repository → the advisories about packages that are this repository's own (`own`, as packageKey):
+// anyone can write any package name in their own advisory.
+export function readAdvisories(answer: unknown, repo: string, own: Set<string>): MakerAdvisory[] {
+  return (Array.isArray(answer) ? answer : []).flatMap((x): MakerAdvisory[] => {
+    const a = Raw.safeParse(x).data;
+    if (!a || a.withdrawn_at) return [];
+    return (a.vulnerabilities ?? []).flatMap((v) => {
+      const eco = v.package?.ecosystem.toLowerCase();
+      const type = eco === "npm" ? "npm" : eco === "pip" || eco === "pypi" ? "pypi" : null;
+      const key = type && v.package?.name ? packageKey(type, v.package.name) : "";
+      return own.has(key) && v.vulnerable_version_range
+        ? [{ id: a.ghsa_id, cve: a.cve_id ?? null, repo, key, severity: a.severity ?? null, published: a.published_at, range: v.vulnerable_version_range, fixed: v.patched_versions || null }]
+        : [];
+    });
+  });
+}
+
+export const affecting = (list: MakerAdvisory[], key: string, version: string) =>
+  [...new Set(list.filter((a) => a.key === key && inRange(version, a.range, a.fixed)).map((a) => a.id))];
+
+// In OSV's form, for the code that reads severities, other ids, dates and fixed versions from there.
+export function asOsv(list: MakerAdvisory[], id: string) {
+  const all = list.filter((a) => a.id === id);
+  if (!all.length) return null;
+  return {
+    id, aliases: all[0].cve ? [all[0].cve] : [], published: all[0].published, database_specific: { severity: all[0].severity },
+    affected: all.map((a) => ({ package: { ecosystem: a.key.startsWith("npm:") ? "npm" : "PyPI", name: a.key.slice(a.key.indexOf(":") + 1) }, ranges: [{ events: a.fixed ? [{ fixed: a.fixed }] : [] }] })),
+  };
+}
+
+const files = () => import("./file-store.ts"); // here, not at the top: node's test runner can't follow its "@/db"
+// null: no such file yet. One that is there but cannot be read is an error: writing over it would lose what it holds.
+async function readJson(name: string): Promise<unknown> {
+  const file = await (await files()).getFile(name);
+  return file && JSON.parse(new TextDecoder().decode(file));
+}
+const writeJson = async (name: string, v: unknown) => (await files()).putFile(name, new TextEncoder().encode(JSON.stringify(v)), "application/json");
+
+let kept: { until: number; list: MakerAdvisory[] } | null = null;
+// Kept for an hour; when the file store does not answer, the list read before stays. Throws when there is none.
+export async function makerAdvisories(): Promise<MakerAdvisory[]> {
+  if (kept && kept.until > Date.now()) return kept.list;
+  try {
+    kept = { until: Date.now() + 3_600_000, list: z.array(Advisory).parse((await readJson(LIST)) ?? []) };
+    return kept.list;
+  } catch (e) {
+    if (kept) return kept.list;
+    throw e;
+  }
+}
+
+const repoOf = sql<string>`lower(regexp_replace(substr(${items.repoUrl}, 20), '(\\.git)?/?$', ''))`;
+const listed = and(eq(items.type, "mcp"), isNull(items.hiddenAt), eq(items.status, "active"), sql`${items.kinds} && array['npm', 'pypi']::text[]`, sql`${items.repoUrl} like 'https://github.com/%'`);
+
+// Reads up to `limit` repositories (the workflow's token may ask GitHub 1,000 times an hour). Every day: the ones with
+// advisories and the `daily` most popular; every two weeks: the rest. Run it four times a day.
+// shortcut: the newest 100 advisories of a repository; read more pages when one repository has more that still matter.
+export async function refreshMakerAdvisories(db: Db, limit = 900, daily = 1000) {
+  const token = process.env.GITHUB_TOKEN;
+  if (!token) return { stopped: "GITHUB_TOKEN is not set" };
+  const today = Math.floor(Date.now() / DAY);
+  const list = z.array(Advisory).parse((await readJson(LIST)) ?? []);
+  const days = z.record(z.string(), z.number()).parse((await readJson(DAYS)) ?? {});
+  const has = new Set(list.map((a) => a.repo));
+  const repos = (await db.select({ repo: repoOf }).from(items).where(listed).groupBy(repoOf).orderBy(sql`max(${items.popularity}) desc`)).map((r) => r.repo).filter((r) => /^[\w.-]+\/[\w.-]+$/.test(r));
+  const due = repos.filter((r, place) => today - (days[r] ?? 0) >= (has.has(r) || place < daily ? 1 : 14));
+  const queue = [...due.filter((r) => has.has(r)), ...due.filter((r) => !has.has(r))].slice(0, limit);
+
+  const answers = new Map<string, unknown[]>();
+  let i = 0, stop = false, failed = 0;
+  await Promise.all(Array.from({ length: 8 }, async () => {
+    while (i < queue.length && !stop) {
+      const repo = queue[i++];
+      const res = await fetch(`https://api.github.com/repos/${repo}/security-advisories?state=published&per_page=100`, { headers: { authorization: `Bearer ${token}`, accept: "application/vnd.github+json", "user-agent": "duom" }, signal: AbortSignal.timeout(20_000) }).catch(() => null);
+      // Out of questions for this hour: the next run goes on from here.
+      if (res?.status === 403 || res?.status === 429 || Number(res?.headers.get("x-ratelimit-remaining") ?? 999) < 50) stop = true;
+      const body: unknown = res?.ok ? await res.json().catch(() => null) : null;
+      if (Array.isArray(body)) answers.set(repo, body);
+      if (Array.isArray(body) || res?.status === 404) days[repo] = today; // a repository that is gone keeps what was read before
+      else failed++;
+    }
+  }));
+
+  const some = [...answers].filter(([, a]) => a.length).map(([r]) => r);
+  const packages = sql<ServerJson["packages"]>`(select jsonb_agg(jsonb_build_object('registryType', p->'registryType', 'identifier', p->'identifier')) from jsonb_array_elements(${items.serverJson}->'packages') p)`;
+  const servers = some.length ? await db.select({ name: items.name, repoUrl: items.repoUrl, packages }).from(items).where(and(listed, sql`${repoOf} = any(array[${sql.join(some.map((r) => sql`${r}`), sql`, `)}]::text[])`)) : [];
+  // The registry checks that a package names its server; the namespace must also be the repository's own account.
+  const own = new Map<string, Set<string>>();
+  for (const s of servers) {
+    const repo = claimedRepo(s.name, s.repoUrl);
+    if (repo) own.set(repo, new Set([...(own.get(repo) ?? []), ...(s.packages ?? []).flatMap((p) => (p.registryType === "npm" || p.registryType === "pypi" ? [packageKey(p.registryType, p.identifier)] : []))]));
+  }
+  const found = some.flatMap((r) => readAdvisories(answers.get(r), r, own.get(r) ?? new Set()));
+  // One that OSV has is asked there, with its reviewed ranges.
+  const inOsv = new Set<string>();
+  const ids = [...new Set(found.map((a) => a.id))];
+  await Promise.all(Array.from({ length: 10 }, async () => {
+    for (let id = ids.pop(); id; id = ids.pop()) if ((await fetch(`https://api.osv.dev/v1/vulns/${id}`, { signal: AbortSignal.timeout(20_000) }).catch(() => null))?.ok) inOsv.add(id);
+  }));
+  const next = [...list.filter((a) => !answers.has(a.repo)), ...found.filter((a) => !inOsv.has(a.id))];
+  await writeJson(LIST, next);
+  await writeJson(DAYS, days);
+  return { repositories: repos.length, read: answers.size, failed, waiting: due.length - answers.size, withAdvisories: some.length, notInOsv: next.length };
+}

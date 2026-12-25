@@ -17,7 +17,7 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
   if (host !== new URL(SITE).host) return { rules: { userAgent: "*", disallow: "/" } };
   return {
     rules: [
-      { userAgent: "*", allow: "/", disallow: ["/api/", "/mcp", "/account", "/admin", "/sign-in", "/sign-up", "/forgot-password", "/ja/servers/", "/zh/servers/"] },
+      { userAgent: "*", allow: "/", disallow: ["/api/", "/advisory/", "/mcp", "/account", "/admin", "/sign-in", "/sign-up", "/forgot-password", "/ja/servers/", "/zh/servers/"] },
       // Kept out: other AI crawlers (no visitors yet) and SEO tools; both cost CPU on every page.
       { userAgent: [...AI_BOTS, ...SEO_BOTS], disallow: "/" },
     ],

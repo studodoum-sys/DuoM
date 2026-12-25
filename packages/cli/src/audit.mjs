@@ -62,7 +62,8 @@ function betterVersion(f, item) {
 }
 
 const NPM = "https://www.npmjs.com/package/";
-const OSV = "https://osv.dev/vulnerability/";
+// Some advisories are only on their maker's repository, where OSV has no page: duom.cloud knows which.
+const advisory = (id) => (id.startsWith("GHSA-") ? "https://duom.cloud/advisory/" : "https://osv.dev/vulnerability/") + id;
 const KNOWN = ["Known security problem", "Attackers can read how to use it."];
 
 // What is wrong with one server, worst first, for `report`, `check` and the daily watch: [{level, title, why, notes: [[label, text]]}]. Low and info signals are not in it.
@@ -78,15 +79,15 @@ export function findings(f, r, sig) {
     const add = ([title, why], ...notes) => out.push({ level, title, why, notes: notes.filter(([, text]) => text) });
     if (s.ruleId === "local.vuln") {
       const bad = r.vulns.find((v) => v.startsWith("MAL-"));
-      const more = ["Read more", OSV + (bad ?? r.vulns[0])];
+      const more = ["Read more", advisory(bad ?? r.vulns[0])];
       if (bad) add(["Malware", `Version ${r.version} was made to do harm.`], ["Fix", `Remove "${f.name}" now. If it ever ran, replace the passwords and keys it could reach.`], more);
       else if (change) add(KNOWN, change, more);
       else add(KNOWN, ["Fix", `Change ${from} to the newest version`], ["Newest", f.id.key.startsWith("npm:") ? NPM + pkg : `https://pypi.org/project/${pkg}/`], more);
     } else if (s.severity !== "high" && s.severity !== "medium") continue;
-    else if (s.ruleId === "local.remote-vuln") add([KNOWN[0], `mcp-remote, which connects to this server, can be attacked.`], ["Fix", `Change mcp-remote@${f.viaAnswer.version} to the newest version`], ["Newest", `${NPM}mcp-remote`], ["Read more", OSV + f.viaAnswer.vulns[0]]);
+    else if (s.ruleId === "local.remote-vuln") add([KNOWN[0], `mcp-remote, which connects to this server, can be attacked.`], ["Fix", `Change mcp-remote@${f.viaAnswer.version} to the newest version`], ["Newest", `${NPM}mcp-remote`], ["Read more", advisory(f.viaAnswer.vulns[0])]);
     else if (s.ruleId === "local.key") add(["Secret key in a project file", "If this file gets to GitHub, others can use your key."], ["Fix", `Move ${s.evidence} to an environment variable. If you shared the file, replace the key.`]);
     else if (s.ruleId === "local.withdrawn") add(RULES[s.ruleId], ["Fix", "Look for the server its maker offers now, and change to that one."], ["Read more", s.evidence]);
-    else add(RULES[s.ruleId] ?? [s.message, ""], ["Fix", "Read the page before you use it again. If you don't trust who made it, remove it."], ["Read more", r?.item?.url ?? (r?.release?.vulns?.[0] && OSV + r.release.vulns[0])]);
+    else add(RULES[s.ruleId] ?? [s.message, ""], ["Fix", "Read the page before you use it again. If you don't trust who made it, remove it."], ["Read more", r?.item?.url ?? (r?.release?.vulns?.[0] && advisory(r.release.vulns[0]))]);
   }
   if (change && !r?.vulns?.length) out.push({ level: "update", title: "Update available", why: `You use ${f.id.version}, DuoM lists ${to}.`, notes: [change, ["What changed", `npx @duom/cli diff ${f.id.key}@${f.id.version} ${to}`]] });
   return out;

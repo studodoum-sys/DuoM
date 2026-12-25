@@ -18,6 +18,7 @@ import { FIX_GRACE } from "./maker.ts";
 import { releasesOf } from "./releases.ts";
 import { PRE } from "./versions.ts";
 import { type Dep, type DepVuln, depKey, depSignals, fixedOnlyInNewerMajor, resolveDeps } from "./deps.ts";
+import { affecting, asOsv, makerAdvisories, packageKey } from "./maker-advisories.ts";
 
 const CODE = /\.(c|m)?js$|(?<!\.d)\.ts$/i;
 const INSTALL_HOOKS = ["preinstall", "install", "postinstall"];
@@ -155,12 +156,22 @@ export async function mcpbCode(url: string, sha256?: string): Promise<Signal[] |
 }
 
 type Query = { package: { name: string; ecosystem: "npm" | "PyPI" }; version: string };
-// One batch call for many packages; each answer lists the vulnerability ids affecting that exact version.
+// One batch call for many packages; each answer lists the vulnerability ids affecting that exact version: OSV's, then the
+// ones only the maker published (lib/maker-advisories.ts).
 export async function osvBatch(queries: Query[]): Promise<(string[] | null)[]> {
   if (!queries.length) return [];
-  const j = await getJson("https://api.osv.dev/v1/querybatch", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ queries }) });
+  const [j, own] = await Promise.all([
+    getJson("https://api.osv.dev/v1/querybatch", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ queries }) }),
+    makerAdvisories().catch(() => null),
+  ]);
   if (!j?.results) return queries.map(() => null);
-  return j.results.map((r: { vulns?: { id: string }[] }) => (r.vulns ?? []).map((v) => v.id));
+  return j.results.map((r: { vulns?: { id: string }[] }, i: number) => {
+    const ids = (r.vulns ?? []).map((v) => v.id);
+    const { package: p, version } = queries[i];
+    // Without the makers' list, what OSV found still counts, but "nothing known" cannot be said.
+    if (!own) return ids.length ? ids : null;
+    return [...new Set([...ids, ...affecting(own, packageKey(p.ecosystem === "npm" ? "npm" : "pypi", p.name), version)])];
+  });
 }
 
 // An advisory's published severity as a signal level. Python's own database (PYSEC) and malware reports (MAL) carry none.
@@ -203,11 +214,12 @@ export async function osvAliases(ids: string[]) {
 // Each advisory's full record, 10 at a time; null where OSV did not answer.
 async function osvAdvisories(ids: string[]) {
   const got = new Map<string, unknown>();
+  const own = await makerAdvisories().catch(() => []);
   let i = 0;
   await Promise.all(Array.from({ length: 10 }, async () => {
     while (i < ids.length) {
       const id = ids[i++];
-      got.set(id, await getJson(`https://api.osv.dev/v1/vulns/${encodeURIComponent(id)}`));
+      got.set(id, asOsv(own, id) ?? (await getJson(`https://api.osv.dev/v1/vulns/${encodeURIComponent(id)}`)));
     }
   }));
   return got;

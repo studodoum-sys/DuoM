@@ -546,7 +546,7 @@ export const zh: Dict = {
     toolsFailed: "无法检查:服务器没有响应",
     checkRegistry: "注册表信息",
     checkAdded: "登记信息",
-    checkVulns: "漏洞 (OSV)",
+    checkVulns: "漏洞 (OSV、GitHub)",
     checkCode: "软件包代码",
     checkOk: "已检查",
     checkDone: "已检查 · 版本 {version} · {date}",
