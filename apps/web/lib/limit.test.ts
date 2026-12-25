@@ -23,7 +23,7 @@ test("each named crawler has its own count; search engines and Claude have none"
   for (let i = 0; i < 100; i++) assert.equal(tooManyPages(some, null, `10.1.0.${i}`), false);
   assert.equal(tooManyPages(some, null, "10.1.1.1"), true);
   assert.equal(tooManyPages("Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)", null, "10.1.1.1"), false);
-  for (const ua of ["Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)", "Mozilla/5.0 (compatible; Yeti/1.1; +https://naver.me/spd)", "Mozilla/5.0 (compatible; ClaudeBot/1.0; +claudebot@anthropic.com)", "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)"])
+  for (const ua of ["Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)", "Mozilla/5.0 (compatible; Yeti/1.1; +https://naver.me/spd)", "Mozilla/5.0 (compatible; ClaudeBot/1.0; +claudebot@anthropic.com)", "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)", "Mozilla/5.0 (compatible; YandexBot/3.0; +http://yandex.com/bots)"])
     for (let i = 0; i < 150; i++) assert.equal(tooManyPages(ua, null, "10.1.2.1"), false);
 });
 
