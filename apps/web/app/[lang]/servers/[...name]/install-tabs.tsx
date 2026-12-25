@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { forWindows, type InstallOption, type KeyVar } from "@/lib/install-config";
+import { forWindows, type BundleFile, type InstallOption, type KeyVar } from "@/lib/install-config";
 import { Code } from "@/app/code";
 import { setClient, useClient } from "@/app/client-pref";
 import { useI18n } from "@/app/i18n";
@@ -18,6 +18,57 @@ const noop = () => () => {};
 const onWindows = () => /Windows/.test(navigator.userAgent);
 
 const supports = (client: string, o: InstallOption) => !(o.launch.type === "sse" && (client === "codex" || client === "grok"));
+
+// A server that comes as one file has no config to write: Claude Desktop installs the file. One row per file (some makers build
+// one for each system).
+export function FilePanel({ files, highSignals }: { files: BundleFile[]; highSignals: string[] }) {
+  const { t } = useI18n();
+  const hashes = files.filter((f) => f.sha256).map((f) => (files.length > 1 ? `${f.sha256}  ${f.file}` : f.sha256));
+  return (
+    <div className="space-y-6 rounded-card bg-surface p-5 sm:p-6">
+      <div className={row}>
+        <span className={rowLabel}>{t.install.installIn}</span>
+        <p className="text-[14px] font-medium sm:pt-2.5">Claude Desktop</p>
+      </div>
+      <div className={row}>
+        <span className={rowLabel}>{t.install.method}</span>
+        <div className="space-y-2">
+          <p className="text-[14px] font-medium sm:pt-2.5">{t.install.methodLocal}</p>
+          <p className="text-pretty text-[13px] text-muted">{t.install.aboutFile}</p>
+        </div>
+      </div>
+      <div className="space-y-4 border-t border-line pt-5">
+        {highSignals.length > 0 && <p className="text-[13px] text-sev-high">{t.install.highConfirm}</p>}
+        {files.map((f) => (
+          <div key={f.url} className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <a
+              href={f.url}
+              rel="noopener noreferrer nofollow"
+              onClick={(e) =>
+                highSignals.length > 0 &&
+                !window.confirm(fmt(t.install.confirmServer, { list: highSignals.map((m) => t.signals.messages[m] ?? m).join("\n- "), runs: f.file })) &&
+                e.preventDefault()
+              }
+              aria-label={`${t.install.downloadFile}: ${f.file}`}
+              className={files.length > 1 ? "press btn btn-soft btn-sm" : "press btn btn-main"}
+            >
+              {t.install.downloadFile}
+            </a>
+            <span className="min-w-0 break-all font-mono text-[12px] text-muted">{f.file}</span>
+          </div>
+        ))}
+        {hashes.length > 0 && (
+          <details className="text-[13px] text-muted">
+            <summary className="cursor-pointer hover:text-fg">{t.install.fileHash}</summary>
+            <div className="mt-3">
+              <Code text={hashes.join("\n")} label="SHA-256" wrap />
+            </div>
+          </details>
+        )}
+      </div>
+    </div>
+  );
+}
 
 // Pick the tool first, then how the server runs (only the ways that tool supports; the easiest, remote, first),
 // then the one action for that pair. What the option needs (env vars or headers) is listed for that option only.

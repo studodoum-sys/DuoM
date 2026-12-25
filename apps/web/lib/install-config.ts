@@ -13,6 +13,7 @@ export type Pkg = {
   runtimeArguments?: Arg[];
   packageArguments?: Arg[];
   environmentVariables?: KeyVar[];
+  fileSha256?: string; // mcpb only
 };
 export type Remote = { type: string; url: string; headers?: KeyVar[] };
 export type ServerJson = {
@@ -72,6 +73,16 @@ export function launches(s: ServerJson): Launch[] {
   }
   return out;
 }
+
+// A server published as one .mcpb file, which Claude Desktop opens and installs itself (github.com/modelcontextprotocol/mcpb).
+// Only release files on the two hosts the registry accepts; a few entries name an .exe or a .zip, which it cannot open.
+export type BundleFile = { url: string; file: string; sha256?: string };
+export const bundleFiles = (s: ServerJson): BundleFile[] =>
+  (s.packages ?? []).flatMap((p) =>
+    p.registryType === "mcpb" && /^https:\/\/(github|gitlab)\.com\/[^?#\s]+\.mcpb$/.test(p.identifier)
+      ? [{ url: p.identifier, file: p.identifier.slice(p.identifier.lastIndexOf("/") + 1), sha256: /^[0-9a-f]{64}$/i.test(p.fileSha256 ?? "") ? p.fileSha256 : undefined }]
+      : [],
+  );
 
 type FileTarget = { format: "json" | "toml"; key?: string; path: { default: string; win32?: string; darwin?: string } };
 type Method = "deeplink" | "command" | "snippet";

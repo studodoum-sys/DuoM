@@ -436,7 +436,7 @@ export async function refreshCodeSignals(db: Db, limit = 300, only?: string) {
       }
       // Platform builds of one bundle hold the same code: the first is enough.
       const bundle = (rows[n].serverJson?.packages ?? []).find((p) => p.registryType === "mcpb");
-      if (bundle) take(await mcpbCode(bundle.identifier, (bundle as { fileSha256?: string }).fileSha256));
+      if (bundle) take(await mcpbCode(bundle.identifier, bundle.fileSha256));
       if (out.length) flagged++;
       await db.update(items).set({ codeSignals: out, codeCheckedVersion: rows[n].version, codeCheckedAt: new Date(), codeRead: read }).where(eq(items.name, rows[n].name));
     }

@@ -11,7 +11,7 @@ import { watchEnabled, watchedNames } from "@/app/watch-actions";
 import { openRemote } from "@/lib/tools";
 import { installedPackage } from "@/lib/watch";
 import { SITE } from "@/lib/site";
-import { installOptions } from "@/lib/install-config";
+import { bundleFiles, installOptions } from "@/lib/install-config";
 import { runLabel } from "@/lib/catalog-params";
 import { decodeSegment } from "@/lib/segment";
 import { ago, dateLong, num } from "@/lib/format";
@@ -40,7 +40,7 @@ import { compareHref } from "@/lib/versions";
 import { PINNED } from "@/lib/code-scan";
 import { IconEditor } from "./icon-editor";
 import { NoteEditor } from "./note-editor";
-import { InstallPanel } from "./install-tabs";
+import { FilePanel, InstallPanel } from "./install-tabs";
 import { CachedReadme as Readme } from "./readme";
 import { Icon } from "@/app/material-icon";
 
@@ -113,6 +113,7 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
 
   const json = s.serverJson;
   const options = installOptions(json);
+  const files = options.length ? [] : bundleFiles(json);
   const highSignals = s.signals.filter((x) => x.severity === "high").map((x) => x.message);
   const website = httpsOnly(s.websiteUrl);
   const repo = httpsOnly(s.repoUrl);
@@ -299,8 +300,17 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
           )}
           {options.length ? (
             <InstallPanel options={options} highSignals={highSignals} />
+          ) : files.length ? (
+            <FilePanel files={files} highSignals={highSignals} />
           ) : (
-            <p className="text-muted">{fmt(t.item.noInstall, { kinds: s.kinds.join(", ") })}</p>
+            <p className="text-muted">
+              {t.item.noInstall}{" "}
+              {repo && (
+                <a href={repo} target="_blank" rel="noopener noreferrer" className="text-fg underline decoration-line underline-offset-2 hover:decoration-fg">
+                  {t.item.noInstallRepo} ↗
+                </a>
+              )}
+            </p>
           )}
           {/* For the maker, so it stays out of the way of someone installing. */}
           {old && latest && (

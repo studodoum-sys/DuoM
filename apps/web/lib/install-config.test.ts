@@ -1,7 +1,7 @@
 // Run: pnpm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { command, configKey, deeplink, forWindows, installOptions, launches, snippet, type ServerJson } from "./install-config.ts";
+import { bundleFiles, command, configKey, deeplink, forWindows, installOptions, launches, snippet, type ServerJson } from "./install-config.ts";
 
 const s: ServerJson = {
   name: "com.githubcard/mcp",
@@ -111,6 +111,19 @@ test("optional named flags are left out, fixed and required ones kept", () => {
     ],
   });
   assert.deepEqual(l.type === "stdio" && l.args, ["-y", "p@1", "--mode", "fast", "--db", "<url>"]);
+});
+
+test("bundleFiles: only .mcpb release files on GitHub and GitLab, with a real SHA-256", () => {
+  const p = (identifier: string, fileSha256?: string, registryType = "mcpb") => ({ registryType, identifier, fileSha256 });
+  const at = "https://github.com/a/b/releases/download/v1/";
+  const of = (...packages: ReturnType<typeof p>[]) => bundleFiles({ name: "a/b", version: "1", packages });
+  assert.deepEqual(of(p(at + "x-darwin.mcpb", "a".repeat(64)), p(at + "x-win.mcpb", "nope")), [
+    { url: at + "x-darwin.mcpb", file: "x-darwin.mcpb", sha256: "a".repeat(64) },
+    { url: at + "x-win.mcpb", file: "x-win.mcpb", sha256: undefined },
+  ]);
+  for (const bad of [at + "x.exe", at + "x.zip", "http://github.com/a/x.mcpb", "https://github.com.evil.test/x.mcpb", "https://github.com@evil.test/x.mcpb", "javascript:alert(1)//x.mcpb", at + "x.exe?f=.mcpb"])
+    assert.deepEqual(of(p(bad)), [], bad);
+  assert.deepEqual(of(p("x.mcpb", undefined, "npm")), []);
 });
 
 test("forWindows: PowerShell keeps a quoted --, Claude Code runs npx through cmd /c", () => {
