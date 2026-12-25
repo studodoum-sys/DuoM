@@ -431,8 +431,8 @@ export const en: DocsContent = {
         <Table
           head={["","How it works"]}
           rows={[
-            ["Start", <span key="0">Press Watch on a server page, or under your results on <Link href="/check" className="underline">Check</Link>.</span>],
-            ["You get an email when", "a new security advisory is published for the version the registry lists, or a new major version is out and the registry still installs an older one. Nothing for what was already there when you started."],
+            ["Start", <span key="0">Press Watch on a server page, or under your results on <Link href="/check" className="underline">Check</Link>. Only the server names are saved.</span>],
+            ["You get an email when", "a new security problem (advisory) is published for the version the registry lists, or a big update (a new major version, 1.x to 2.0) is out and the registry still installs an older one. Nothing for what was already there when you started."],
             ["How often", "At most one email a day for all your servers together. The bell at the top shows the same news."],
             ["Stop", <span key="3">Remove a server in <Link href="/account" className="underline">Settings</Link>, or press Stop these emails at the bottom of any email.</span>],
           ]}

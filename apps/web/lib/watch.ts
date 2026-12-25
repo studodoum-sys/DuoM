@@ -1,6 +1,8 @@
 // Watch alerts (docs/superpowers/specs/2026-12-19-watch-alerts-design.md): the state of a watched server as one string,
 // and what changed between the state last emailed and today's. Only a new advisory or a higher major version fires.
 
+import { fmt } from "./i18n/config.ts";
+
 const major = (v: string | null | undefined) => {
   const n = Number.parseInt(String(v ?? "").replace(/^v/, ""), 10);
   return Number.isFinite(n) ? n : null;
@@ -39,6 +41,13 @@ export function distinct(ids: string[], known: string[], aliases: Map<string, st
     all.forEach((x) => seen.add(x));
     return isNew;
   });
+}
+
+// The subject names the server (the first one of several), so it says something in a full inbox.
+export function watchSubject(t: { subject: string; subjectAdvisory: string; subjectMajor: string }, changed: { title: string; advisories: string[]; major: number | null }[]) {
+  const [c] = changed;
+  const title = c.title.replace(/\s+/g, " ").trim();
+  return fmt(changed.length > 1 ? t.subject : c.advisories.length ? t.subjectAdvisory : t.subjectMajor, { title: title.length > 60 ? `${title.slice(0, 59)}…` : title, more: changed.length - 1, major: c.major ?? "", n: changed.length });
 }
 
 type Pkg = { registryType?: string; identifier?: string; version?: string };

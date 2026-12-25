@@ -408,8 +408,8 @@ export const zh: DocsContent = {
         <Table
           head={["","工作方式"]}
           rows={[
-            ["开始", <span key="0">在服务器页面，或在<Link href="/check" className="underline">检查</Link>结果下方点击关注。</span>],
-            ["什么时候发邮件", "注册表所列版本出现新的安全公告时，或新的主版本已发布而注册表仍安装旧版本时。关注之前已有的情况不会发送。"],
+            ["开始", <span key="0">在服务器页面，或在<Link href="/check" className="underline">检查</Link>结果下方点击关注。只保存服务器名称。</span>],
+            ["什么时候发邮件", "注册表所列版本出现新的安全问题（公告）时，或大版本更新（新的主版本，1.x 到 2.0）已发布而注册表仍安装旧版本时。关注之前已有的情况不会发送。"],
             ["频率", "所有关注的服务器合计每天最多一封。顶部的铃铛也会显示同样的消息。"],
             ["停止", <span key="3">在<Link href="/account" className="underline">设置</Link>中移除服务器，或点击邮件底部的“停止接收邮件”。</span>],
           ]}

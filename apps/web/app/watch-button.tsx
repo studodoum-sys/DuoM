@@ -6,10 +6,11 @@ import { useI18n } from "@/app/i18n";
 import { unwatch, watchEnabled, watchServers } from "@/app/watch-actions";
 import { fmt } from "@/lib/i18n/config";
 
+const line = "order-last basis-full text-pretty text-[13px] leading-5";
 const signIn = (back: string) => `/sign-in?next=${encodeURIComponent(back)}`;
 
 // Under the /check results: watch every watchable server of the pasted config at once. Not signed in: sign in, and
-// come back to /check?watch=<names>, which watches them (WatchFromUrl).
+// come back to /check?watch=<names>, which watches them (WatchFromUrl). Its line sits under the row of buttons (desk.tsx).
 export function WatchAll({ names }: { names: string[] }) {
   const { t, lang } = useI18n();
   const w = t.watch;
@@ -19,10 +20,10 @@ export function WatchAll({ names }: { names: string[] }) {
   const [busy, start] = useTransition();
   useEffect(() => void watchEnabled().then(setOn), []);
   if (!on) return null;
-  if (!names.length) return <p className="mt-3 text-[13px] leading-5 text-muted">{w.none}</p>;
-  if (done !== null) return <p className="mt-3 text-[14px] leading-6">{fmt(w.started, { n: done })}</p>;
+  if (!names.length) return <p className={`${line} text-muted`}>{w.none}</p>;
+  if (done !== null) return <p className={line}>{fmt(w.started, { n: done })}</p>;
   return (
-    <div className="mt-4">
+    <>
       <button
         disabled={busy}
         onClick={() =>
@@ -36,8 +37,8 @@ export function WatchAll({ names }: { names: string[] }) {
       >
         {fmt(w.all, { n: names.length })}
       </button>
-      <p className="mt-2 text-[13px] leading-5 text-muted">{w.allNote}</p>
-    </div>
+      <p className={`${line} text-muted`}>{w.allNote}</p>
+    </>
   );
 }
 
@@ -95,7 +96,7 @@ export function RemoveWatch({ name }: { name: string }) {
   const router = useRouter();
   const [busy, start] = useTransition();
   return (
-    <button disabled={busy} onClick={() => start(async () => (await unwatch(name), router.refresh()))} className="text-[13px] text-muted underline underline-offset-2 hover:text-fg">
+    <button disabled={busy} onClick={() => start(async () => (await unwatch(name), router.refresh()))} className="shrink-0 whitespace-nowrap text-[13px] text-muted underline underline-offset-2 hover:text-fg">
       {t.watch.remove}
     </button>
   );

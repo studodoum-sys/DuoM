@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { changes, distinct, installedPackage, watchKey } from "./watch.ts";
+import { changes, distinct, installedPackage, watchKey, watchSubject } from "./watch.ts";
 
 test("key lists advisory ids and the newer major", () => {
   assert.equal(watchKey([{ ruleId: "code.known-vuln", evidence: "a@1.0.0: GHSA-2, GHSA-1" }], "1.0.0", "3.1.0"), "adv:GHSA-1,GHSA-2|major:3");
@@ -26,4 +26,12 @@ test("a second id of a known vulnerability is not news", () => {
 test("the installed package is the first npm or PyPI one with a version", () => {
   assert.deepEqual(installedPackage({ packages: [{ registryType: "oci", identifier: "x", version: "1" }, { registryType: "pypi", identifier: "p", version: "0.5.1" }] }), { type: "pypi", id: "p", version: "0.5.1" });
   assert.equal(installedPackage({ packages: [] }), null);
+});
+
+test("the subject names the server and what happened", () => {
+  const t = { subject: "Changes in {title} and {more} more", subjectAdvisory: "New security problem in {title}", subjectMajor: "{title}: version {major} is out" };
+  const adv = { title: "A\nB", advisories: ["GHSA-1"], major: 3 }, big = { title: "x".repeat(80), advisories: [], major: 2 };
+  assert.equal(watchSubject(t, [adv]), "New security problem in A B");
+  assert.equal(watchSubject(t, [big]), `${"x".repeat(59)}…: version 2 is out`);
+  assert.equal(watchSubject(t, [adv, big, big]), "Changes in A B and 2 more");
 });

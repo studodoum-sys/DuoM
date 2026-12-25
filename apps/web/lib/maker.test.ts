@@ -1,7 +1,7 @@
 // Run: pnpm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cleanNote, lateFixes, makerLogin, makerPrefix, NOTE_MAX } from "./maker.ts";
+import { cleanNote, fixedIn, lateFixes, makerLogin, makerPrefix, NOTE_MAX } from "./maker.ts";
 
 test("makerLogin: the account in the name, as written; domain names have none", () => {
   assert.equal(makerLogin("io.github.FunplayAI/godot"), "FunplayAI");
@@ -26,6 +26,7 @@ test("lateFixes: a listed vulnerable version with a dated fix, as lib/code-scan.
     { pkg: "@a/b", listed: "1.0.0", ids: ["GHSA-1", "GHSA-2"], fixed: "1.4.0", since: "2026-11-03" },
   ]);
   assert.deepEqual(lateFixes([known, s("code.newer-release", "@a/b@1.4.0")]), [], "date not known yet: wait for it");
+  assert.deepEqual(fixedIn("@a/b@1.4.0"), { since: null, pkg: "@a/b", version: "1.4.0" });
   assert.deepEqual(lateFixes([s("code.newer-release", "since 2026-11-03: @a/b@1.4.0")]), []);
   assert.deepEqual(lateFixes(null), []);
 });

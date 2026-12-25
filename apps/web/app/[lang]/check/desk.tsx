@@ -168,8 +168,12 @@ export function CheckDesk({ popular, malware = false, children }: { popular: Pro
         <Report rows={rows} heading={heading} howPage={malware ? "" : undefined} title={done ? found.title : c.report} foot={`${t.signals.noteMcp}${tab === "pick" ? ` ${c.pickBasis}` : ""}`}>
           {notLooked > 0 && <p className="mt-1 text-[14px] text-muted">{fmt(c.notLooked, { n: notLooked })}</p>}
           {tab === "paste" && pasted && <PinVersions checked={pasted} source={form.source} />}
-          {done && looked > 0 && !(tab === "paste" && form.example) && <ShareResult text={found.share} />}
-          {done && <WatchAll key={rows.map((r) => r.key).join()} names={tab === "pick" ? picked.map((p) => p.name) : (pasted?.flatMap((r) => (r.watch ? [r.watch] : [])) ?? [])} />}
+          {done && (
+            <div className="mt-4 flex flex-wrap items-center gap-2 empty:hidden">
+              <WatchAll key={rows.map((r) => r.key).join()} names={tab === "pick" ? picked.map((p) => p.name) : (pasted?.flatMap((r) => (r.watch ? [r.watch] : [])) ?? [])} />
+              {looked > 0 && !(tab === "paste" && form.example) && <ShareResult text={found.share} />}
+            </div>
+          )}
         </Report>
       ) : (
         <Report rows={malware ? MALWARE_EXAMPLE : EXAMPLE} title={c.reportExample} foot={tab === "pick" ? c.reportEmpty : c.sentEmpty} />

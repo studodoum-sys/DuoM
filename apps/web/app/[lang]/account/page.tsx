@@ -17,6 +17,7 @@ import { act, Row } from "./row";
 import { DefaultTool, DeleteAccount, EditRow, NameForm, NewsRow, PasswordForm, SessionsRow } from "./settings-forms";
 import { Icon } from "@/app/material-icon";
 import { RemoveWatch } from "@/app/watch-button";
+import { getItems } from "@/lib/catalog";
 import { watchEnabled, watchedNames } from "@/app/watch-actions";
 
 export async function generateMetadata() {
@@ -122,7 +123,12 @@ async function Body({ t }: { t: T }) {
             .limit(10),
         )
       : [],
-    watchEnabled().then((on) => (on ? watchedNames() : null)),
+    watchEnabled().then(async (on) => {
+      if (!on) return null;
+      const names = await watchedNames();
+      const found = await getItems(names);
+      return names.map((name) => ({ name, title: found.get(name)?.title ?? name }));
+    }),
   ]);
   const hasPassword = accounts.some((a) => a.providerId === "credential");
   const provider = (id: string) => t.settings.providers[id] ?? id;
@@ -168,12 +174,12 @@ async function Body({ t }: { t: T }) {
           <Row label={t.watch.settings} hint={watched.length ? t.watch.settingsHint : t.watch.empty}>
             {watched.length > 0 && (
               <ul className="space-y-1 pb-1">
-                {watched.map((n) => (
-                  <li key={n} className="flex min-w-0 items-baseline justify-between gap-3">
-                    <Link href={`/servers/${n}`} className="truncate font-mono text-[14px] hover:underline">
-                      {n}
+                {watched.map((w) => (
+                  <li key={w.name} className="flex min-w-0 items-baseline justify-between gap-4">
+                    <Link href={`/servers/${w.name}`} className="truncate hover:underline">
+                      {w.title} <span className="font-mono text-[13px] text-muted max-sm:hidden">{w.name}</span>
                     </Link>
-                    <RemoveWatch name={n} />
+                    <RemoveWatch name={w.name} />
                   </li>
                 ))}
               </ul>

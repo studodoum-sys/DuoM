@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import type { Ref } from "react";
-import { SEV, withLinks } from "@/app/advisory-links";
+import { evidenceText, SEV, withLinks } from "@/app/advisory-links";
 import { useI18n } from "@/app/i18n";
 import { Icon } from "@/app/material-icon";
 import { ServerIcon } from "@/app/server-card";
@@ -27,7 +27,7 @@ export const worst = (r: Pick<ReportRow, "signals">) => Math.max(-1, ...r.signal
 
 // The right side of /check: one line per server with everything DuoM found, under a count of the signals at each level.
 export function Report({ rows, title, foot, heading, howPage = "/malware", children }: { rows: ReportRow[]; title: string; foot?: string; howPage?: string; heading?: Ref<HTMLHeadingElement>; children?: React.ReactNode }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   return (
     <section className="flex min-w-0 flex-col rounded-[24px] bg-surface p-5 sm:p-8">
       <div aria-live="polite" className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
@@ -88,7 +88,7 @@ export function Report({ rows, title, foot, heading, howPage = "/malware", child
                       <span className="min-w-0">
                         <span className="sr-only">{t.signals.severity[s.severity]}: </span>
                         {t.signals.messages[s.message] ?? s.message}
-                        {s.evidence !== r.sub && <span className="block break-words font-mono text-[12px] leading-5 text-muted">{withLinks(s.evidence)}</span>}
+                        {s.evidence !== r.sub && <span className="block break-words font-mono text-[12px] leading-5 text-muted">{withLinks(evidenceText(s, t, lang))}</span>}
                         {s.how && (
                           <Link href={howPage + s.how} className="text-[13px] underline underline-offset-2">
                             {t.check.malHow}

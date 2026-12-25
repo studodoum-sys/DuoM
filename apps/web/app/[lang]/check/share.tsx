@@ -20,14 +20,14 @@ export function ShareResult({ text }: { text: string }) {
     }
   }
   return (
-    <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+    <>
       <button type="button" onClick={() => void share()} className="press btn btn-soft">
         <Icon name={copied ? "check" : "contentCopy"} size={16} />
         {c.share}
       </button>
       <p aria-live="polite" className="text-[13px] leading-5 text-muted">
-        {copied ? c.shareCopied : c.shareNote}
+        {copied && c.shareCopied}
       </p>
-    </div>
+    </>
   );
 }

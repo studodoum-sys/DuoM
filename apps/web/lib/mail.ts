@@ -142,8 +142,8 @@ export function makerMail(fixes: MakerFix[], stopUrl: string, now = Date.now()) 
   };
 }
 
-export type WatchChange = { name: string; title: string; pkg: string; advisories: string[]; level: "high" | "medium" | "low"; major: number | null; installed: string };
-type WatchMailText = { lead: string; advisory: string; major: string; view: string; promise: string; manage: string; stop: string; contact: string };
+export type WatchChange = { name: string; title: string; pkg: string; advisories: string[]; fixed: string | null; level: "high" | "medium" | "low"; major: number | null; installed: string };
+type WatchMailText = { lead: string; advisory: string; fix: string; major: string; view: string; promise: string; manage: string; stop: string; contact: string };
 
 // The daily watch email: one block per changed server between hairlines, the risk word in color, a button to its page.
 export function watchMailHtml(p: { title: string; t: WatchMailText; levels: Record<WatchChange["level"], string>; date: string; lang: Locale; changes: WatchChange[]; stopUrl: string }) {
@@ -154,6 +154,7 @@ export function watchMailHtml(p: { title: string; t: WatchMailText; levels: Reco
     .map((c) => {
       const lines = [
         c.advisories.length ? word(c.level) + t.advisory.replace("{ids}", ids(c.advisories)) : "",
+        c.advisories.length && c.fixed ? esc(t.fix.replaceAll("{v}", c.fixed)) : "",
         c.major !== null ? word("medium") + esc(t.major.replace("{major}", String(c.major)).replace("{installed}", c.installed)) : "",
       ].filter(Boolean);
       const page = SITE + localePath(`/servers/${c.name}`, p.lang);
@@ -168,7 +169,7 @@ export function watchMailHtml(p: { title: string; t: WatchMailText; levels: Reco
   const lead = esc(t.lead.replace("{date}", p.date));
   const manage = SITE + localePath("/account", p.lang);
   return frame({
-    title: p.title,
+    title: esc(p.title),
     preheader: lead,
     footer: `${t.promise}<br><a href="${manage}" style="color:#666666;text-decoration:underline">${t.manage}</a> · <a href="${esc(p.stopUrl)}" style="color:#666666;text-decoration:underline">${t.stop}</a> · ${contactLine(t.contact)}`,
     body: para(lead, "margin:0") + blocks,

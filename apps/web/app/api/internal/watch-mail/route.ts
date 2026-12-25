@@ -11,8 +11,9 @@ import { hasLocale, localePath } from "@/lib/i18n/config";
 import { authorized } from "@/lib/internal-auth";
 import { newerRelease } from "@/lib/latest";
 import { mailConfigured, sendMail, watchMailHtml, type WatchChange } from "@/lib/mail";
+import { fixedIn } from "@/lib/maker";
 import { SITE } from "@/lib/site";
-import { changes, distinct, installedPackage, parts, watchKey } from "@/lib/watch";
+import { changes, distinct, installedPackage, parts, watchKey, watchSubject } from "@/lib/watch";
 import { stopToken } from "@/lib/watch-link";
 
 export const maxDuration = 300;
@@ -53,18 +54,20 @@ export async function POST(req: Request) {
       }
       if (!c.advisories.length && c.major === null) continue;
       const s = (it.codeSignals ?? []).find((s) => s.ruleId === "code.known-vuln")?.severity;
-      changed.push({ name: it.name, title: it.title ?? it.name, pkg: `${pkg.id} ${pkg.version}`, installed: pkg.version, level: s === "medium" || s === "low" ? s : "high", key, ...c });
+      const fixed = (it.codeSignals ?? []).map((s) => (s.ruleId === "code.newer-release" ? fixedIn(s.evidence) : null)).find((f) => f?.pkg === pkg.id)?.version ?? null;
+      changed.push({ name: it.name, title: it.title ?? it.name, pkg: `${pkg.id} ${pkg.version}`, installed: pkg.version, level: s === "medium" || s === "low" ? s : "high", fixed, key, ...c });
     }
     if (!changed.length) continue;
+    changed.sort((a, b) => Number(!a.advisories.length) - Number(!b.advisories.length)); // security problems first
     if (mailedToday + sent >= CAP) {
       capped++;
       continue;
     }
     const lang = hasLocale(rs[0].lang) ? rs[0].lang : "en";
     const w = getDict(lang).watch;
-    const title = changed.length === 1 ? w.mail.subjectOne : w.mail.subject.replace("{n}", String(changed.length));
+    const title = watchSubject(w.mail, changed);
     const stopUrl = `${SITE}${localePath("/watch/stop", lang)}?t=${encodeURIComponent(stopToken(userId))}`;
-    const text = [title, "", ...changed.map((c) => `${c.title} (${c.pkg})\n${[c.advisories.length ? w.mail.advisory.replace("{ids}", c.advisories.join(", ")) : "", c.major !== null ? w.mail.major.replace("{major}", String(c.major)).replace("{installed}", c.installed) : ""].filter(Boolean).join("\n")}\n${SITE}${localePath(`/servers/${c.name}`, lang)}`), "", `${w.mail.stop}: ${stopUrl}`].join("\n");
+    const text = [title, "", ...changed.map((c) => `${c.title} (${c.pkg})\n${[c.advisories.length ? w.mail.advisory.replace("{ids}", c.advisories.join(", ")) : "", c.advisories.length && c.fixed ? w.mail.fix.replaceAll("{v}", c.fixed) : "", c.major !== null ? w.mail.major.replace("{major}", String(c.major)).replace("{installed}", c.installed) : ""].filter(Boolean).join("\n")}\n${SITE}${localePath(`/servers/${c.name}`, lang)}`), "", `${w.mail.stop}: ${stopUrl}`].join("\n");
     try {
       await sendMail(rs[0].email, title, text, watchMailHtml({ title, t: w.mail, levels: getDict(lang).signals.severity, date: dateLong(new Date(), lang), lang, changes: changed, stopUrl }));
     } catch (e) {

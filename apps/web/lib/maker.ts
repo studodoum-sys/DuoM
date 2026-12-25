@@ -11,14 +11,20 @@ export function makerPrefix(login?: string | null) {
 // The GitHub account whose sign-in marks this server's maker. An organization cannot sign in, so its name is shown, never promised.
 export const makerLogin = (name: string) => /^io\.github\.([a-z0-9-]{1,39})\//i.exec(name)?.[1] ?? null;
 
+// What code.newer-release says: the newest version, free of known vulnerabilities, and the day the first such one came out.
+export function fixedIn(evidence: string) {
+  const m = /^(?:since (\S+): )?(.+)@([^@]+)$/.exec(evidence);
+  return m && { since: m[1] || null, pkg: m[2], version: m[3] };
+}
+
 // A server the registry lists at a version with known vulnerabilities while a fixed one has been out since that day, read
 // from the two signals lib/code-scan.ts writes.
 export type LateFix = { pkg: string; listed: string; ids: string[]; fixed: string; since: string };
 export function lateFixes(signals: { ruleId: string; evidence: string }[] | null): LateFix[] {
   return (signals ?? []).flatMap((s) => {
-    const m = s.ruleId === "code.newer-release" ? /^since (\S+): (.+)@([^@]+)$/.exec(s.evidence) : null;
-    if (!m) return [];
-    const [, since, pkg, fixed] = m;
+    const m = s.ruleId === "code.newer-release" ? fixedIn(s.evidence) : null;
+    if (!m?.since) return [];
+    const { since, pkg, version: fixed } = m;
     const known = signals?.find((x) => x.ruleId === "code.known-vuln" && x.evidence.startsWith(`${pkg}@`))?.evidence.slice(pkg.length + 1);
     const [listed, ids] = known?.split(": ") ?? [];
     return listed && ids ? [{ pkg, listed, ids: ids.replace(/ \+\d+$/, "").split(", "), fixed, since }] : [];
