@@ -167,7 +167,7 @@ html, body { overflow-x: clip; }
 }
 @keyframes hero-leave { to { opacity: 0; visibility: hidden; } } /* hidden: nothing out of sight can take the focus */
 @keyframes hero-enter { from { opacity: 0; } }
-.demo-stage { height: 640px; --row: 88px; --drop: 24px; --near: 1.02; --ease-cam: cubic-bezier(0.3, 0.8, 0.2, 1); }
+.demo-stage { height: 640px; --row: 88px; --drop: 24px; --ease-cam: cubic-bezier(0.3, 0.8, 0.2, 1); }
 .demo-view[data-list="true"] { mask-image: linear-gradient(transparent 12px, #000 88px, #000 calc(100% - 88px), transparent); }
 .demo-steps [aria-pressed="true"]::after { content: ""; position: absolute; inset: auto 0 -1px; height: 2px; background: var(--color-fg); transform-origin: 0 0; animation: demo-fill-x var(--len) linear both; }
 .demo-steps[data-paused="true"] ::after { animation-play-state: paused; }
@@ -175,12 +175,11 @@ html, body { overflow-x: clip; }
 @keyframes demo-fill-y { from { transform: scaleY(0); } }
 @media (min-width: 64rem) { .demo-steps [aria-pressed="true"]::after { inset: 0 auto 0 -1px; width: 2px; height: auto; animation-name: demo-fill-y; } }
 @media (min-width: 40rem) { .demo-stage { --row: 116px; --drop: 30px; } }
-@media (min-width: 64rem) { .demo-stage { height: calc(100svh - var(--header)); min-height: 660px; --row: 138px; --drop: 58px; --near: 1.05; } }
-@media (min-width: 80rem) { .demo-stage { --near: 1.2; } }
+@media (min-width: 64rem) { .demo-stage { height: calc(100svh - var(--header)); min-height: 660px; --row: 138px; --drop: 58px; } }
 .demo-scene { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; transition: opacity 450ms; }
 .demo-scene[data-show="true"] { opacity: 1; transition-delay: 200ms; }
 .demo-scene > * { grid-area: 1 / 1; }
-/* The install and check scenes start where the chosen card stood, not in the middle: centered, a short scene left a tall gap under the heading. */
+/* The paste and check scenes start where the chosen card stood, not in the middle: centered, a short scene left a tall gap under the heading. */
 .demo-scene.demo-top { place-items: start center; }
 .demo-top > * { position: relative; top: calc(50% - var(--row) * 1.85 + var(--drop) + 6px); }
 .demo-card { width: min(960px, 100% - 48px); height: calc(var(--row) - 12px); overflow: hidden; border-color: var(--color-line); }
@@ -192,7 +191,6 @@ html, body { overflow-x: clip; }
 .demo-cursor { filter: drop-shadow(0 4px 10px rgb(0 0 0 / 0.6)); }
 .demo-caret { display: inline-block; width: 0.55em; height: 1.1em; margin-left: 2px; vertical-align: -0.18em; background: var(--color-fg); }
 .demo-move { transition: transform 900ms var(--ease-cam), opacity 500ms, border-color 300ms; }
-.demo-fade { transition: opacity 500ms; }
 .demo-in { opacity: 0; transform: translateY(12px); transition: opacity 400ms, transform 500ms var(--ease-cam); }
 .demo-in[data-show="true"] { opacity: 1; transform: none; }
 .in-view > * { opacity: 0; transform: translateY(18px); transition: opacity 600ms, transform 700ms var(--ease-cam, ease-out); }

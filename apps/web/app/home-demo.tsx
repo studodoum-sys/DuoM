@@ -9,20 +9,29 @@ import type { HomeText } from "@/lib/home-text";
 
 export type DemoRow = { name: string; title: string; icon: string | null; by: string; downloads: string };
 
-// How long each beat of the four scenes lasts: choose, read, install, check what you already have.
+// How long each beat of the four scenes lasts: choose, read, paste the config you use, see its problems and the versions to use.
 const SCENES = [
   [700, 700, 700, 1000, 450],
   [700, 650, 650, 650, 2600],
-  [2500, 500, 800, 800, 2200],
-  [1000, 900, 650, 650, 3200],
+  [900, 1100, 3000],
+  [900, 900, 650, 1000, 3800],
 ];
-const COMMAND = "npx @duom/cli add io.github.microsoft/playwright-mcp";
-// `duom audit` on a config with these three entries, 2026-12-16.
+// What /check and its "Pin versions" said about CONFIG on 2026-12-25; no version was recommended for the second one.
 const FOUND = [
-  ["linear", "mcp-remote@0.1.15", "high", "⬣"],
-  ["github", "GITHUB_TOKEN", "medium", "▲"],
-  ["playwright", "@playwright/mcp@latest", "info", "●"],
+  ["linear", "mcp-remote@0.1.15", "high", "⬣", "0.19.0"],
+  ["github", "GITHUB_TOKEN", "medium", "▲", ""],
+  ["playwright", "@playwright/mcp@latest", "info", "●", "0.0.88"],
 ] as const;
+const CONFIG = `{ "mcpServers": {
+  "linear": { "command": "npx", "args": [
+    "mcp-remote@0.1.15",
+    "https://mcp.linear.app/mcp"] },
+  "github": { "command": "npx", "args": [
+    "@modelcontextprotocol/server-github"],
+    "env": { "GITHUB_TOKEN": "ghp_••••••" } },
+  "playwright": { "command": "npx", "args": [
+    "@playwright/mcp@latest"] }
+} }`.split(/(mcp-remote@0\.1\.15|GITHUB_TOKEN|@playwright\/mcp@latest)/); // the odd parts are what the check then names
 
 // The home page's first screen: DuoM at work, playing by itself. Every result in it is one DuoM really gave.
 export function HomeDemo({ text: d, findings, rows, pick }: { text: HomeText["demo"]; findings: string[]; rows: DemoRow[]; pick: number }) {
@@ -112,47 +121,40 @@ export function HomeDemo({ text: d, findings, rows, pick }: { text: HomeText["de
           </svg>
         </div>
 
-        {/* 3: the install, with the lines the command prints. */}
+        {/* 3 and 4: a config is pasted, then its servers are checked one by one. Like the cards, both lead to the real page. */}
         <div className="demo-scene demo-top" {...show(scene === 2)}>
-          <div className="demo-wide demo-move origin-left space-y-3 font-mono text-[14px] leading-relaxed sm:space-y-4 sm:text-[21px]" style={{ transform: on(2, 1) ? "scale(1)" : "scale(var(--near))" }}>
-            <p className="break-words"><span className="text-muted">$ </span>{scene === 2 ? <Typed text={COMMAND} ms={2000} /> : COMMAND}</p>
-            <p className="demo-in text-muted" {...show(on(2, 1))}>Will run on your machine: npx -y @playwright/mcp@0.0.86<br />Risk signals: none found</p>
-            <p className="demo-in" {...show(on(2, 1))}>Install? [y/N] <span className="demo-in" {...show(on(2, 2))}>y</span></p>
-            <p className="demo-in font-semibold" {...show(on(2, 3))}>Added Playwright MCP -&gt; ~/.cursor/mcp.json</p>
-            <p className="demo-in text-muted" {...show(on(2, 4))}>Undo with: npx @duom/cli undo</p>
-          </div>
+          <Link href="/check" prefetch={false} tabIndex={-1} className="demo-wide block font-mono" style={{ pointerEvents: scene === 2 ? "auto" : "none" }}>
+            <span className="block pb-4 text-[14px] text-muted sm:pb-6 sm:text-[18px]">~/.cursor/mcp.json</span>
+            <span className="relative block border-t border-line pt-4 text-[12px] leading-[1.75] sm:pt-6 sm:text-[17px]">
+              <span className={on(2, 1) ? "hidden" : "absolute"}><span className="demo-caret blink" /></span>
+              <span className="demo-in block whitespace-pre-wrap break-words text-muted" {...show(on(2, 1))}>{CONFIG.map((x, i) => (i % 2 ? <span key={x} className="font-semibold text-fg">{x}</span> : x))}</span>
+            </span>
+            <span className="demo-in block pt-4 font-sans text-[14px] text-muted sm:pt-6 sm:text-[18px]" {...show(on(2, 2))}>{d.keys}</span>
+          </Link>
         </div>
-
-        {/* 4: the servers already in a config file, checked one by one. */}
         <div className="demo-scene demo-top" {...show(scene === 3)}>
-          <div className="demo-wide demo-move" style={{ transform: on(3, 4) ? "scale(1.04)" : "scale(1)" }}>
+          <Link href="/check" prefetch={false} tabIndex={-1} className="demo-wide block" style={{ pointerEvents: scene === 3 ? "auto" : "none" }}>
             <p className="pb-4 font-mono text-[14px] text-muted sm:pb-6 sm:text-[18px]">~/.cursor/mcp.json</p>
             <ul>
-              {FOUND.map(([name, what, level, shape], i) => (
-                <li key={name} className="demo-fade flex gap-4 border-t border-line py-4 sm:gap-6 sm:py-5" style={{ opacity: on(3, 4) && i ? 0.35 : 1 }}>
+              {FOUND.map(([name, what, level, shape, use], i) => (
+                <li key={name} className="relative flex gap-4 border-t border-line py-4 sm:gap-6 sm:py-5">
                   <span className={`demo-in w-6 shrink-0 text-center text-[20px] leading-7 sm:text-[26px] sm:leading-9 ${SEV[level]}`} {...show(on(3, i + 1))}>{shape}</span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-[18px] font-semibold leading-7 tracking-[-0.02em] sm:text-[26px] sm:leading-9">{name}</span>
                     <span className="demo-in block text-[14px] sm:text-[18px]" {...show(on(3, i + 1))}>{findings[i]}</span>
                   </span>
-                  <span className="hidden shrink-0 font-mono text-[15px] leading-9 text-muted sm:block">{what}</span>
+                  <span className="absolute right-0 top-4 text-right font-mono text-[14px] leading-7 sm:static sm:shrink-0 sm:text-[15px] sm:leading-9">
+                    <span className="hidden text-muted sm:block">{what}</span>
+                    {use && <span className="demo-in block font-semibold sm:text-[18px] sm:leading-7" {...show(on(3, 4))}>→ {use}</span>}
+                  </span>
                 </li>
               ))}
             </ul>
-          </div>
+          </Link>
         </div>
       </div>
     </div>
   );
-}
-
-function Typed({ text, ms }: { text: string; ms: number }) {
-  const [n, setN] = useState(0);
-  useEffect(() => {
-    const id = setInterval(() => setN((v) => Math.min(text.length, v + 1)), ms / text.length);
-    return () => clearInterval(id);
-  }, [text, ms]);
-  return <>{text.slice(0, n)}<span className="demo-caret" /></>;
 }
 
 // Its children rise in, one after another, when it comes into view.

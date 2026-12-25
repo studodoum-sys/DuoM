@@ -7,7 +7,7 @@ const en = {
   search: "Search",
   placeholder: "Notion, Slack, database…",
   often: "Often searched",
-  findings: ["This version has a known security vulnerability", "A key is written in plain text in a project file", "No version pinned: it can change each time it starts"],
+  findings: ["This version has a known security vulnerability", "A key is written in plain text in this file", "Not pinned: it can change each time it starts"],
   checkMine: "Check my servers",
   careTitle: "Checked, pinned, and easy to undo.",
   // In the order of CARE in app/home.tsx.
@@ -25,17 +25,18 @@ const en = {
   popular: "MCP servers people use most",
   weekly: "{n} downloads a week",
   demo: {
-    alt: "DuoM at work: it picks Playwright MCP from the list, checks its registry data, known vulnerabilities and code, installs it with one command, and finds a risk among servers already in use.",
+    alt: "DuoM at work: it picks Playwright MCP from the list, checks its registry data, known vulnerabilities and code, then takes a pasted config and shows its problems and the versions to use.",
     steps: [
       { name: "Choose", text: "Browse by use or by topic" },
       { name: "Read", text: "Registry, known flaws, code" },
-      { name: "Install", text: "The version DuoM checked" },
-      { name: "Check", text: "The servers you already use, too" },
+      { name: "Paste", text: "The config you use, no sign-in" },
+      { name: "Check", text: "Problems, and versions to use" },
     ],
     read: ["Registry data", "Known vulnerabilities", "Package code"],
     ok: "Checked",
     none: "No risk signals",
     note: "No signals does not mean it is safe.",
+    keys: "Your keys stay in this browser.",
   },
   chat: {
     ask: "Checkout is failing. Find out why, fix it and tell the team.",
@@ -59,7 +60,7 @@ const ko: HomeText = {
   search: "검색",
   placeholder: "노션, 슬랙, 데이터베이스…",
   often: "자주 찾는 것",
-  findings: ["이 버전에 알려진 보안 취약점이 있어요", "프로젝트 파일에 키가 그대로 적혀 있어요", "버전이 고정되지 않아 시작할 때마다 바뀔 수 있어요"],
+  findings: ["이 버전에 알려진 보안 취약점이 있어요", "이 파일에 키가 그대로 적혀 있어요", "버전이 고정되지 않아 시작할 때마다 바뀔 수 있어요"],
   checkMine: "내 서버 검사하기",
   careTitle: "확인하고, 고정하고, 되돌릴 수 있게.",
   // In the order of CARE in app/home.tsx.
@@ -77,17 +78,18 @@ const ko: HomeText = {
   popular: "많이 쓰는 MCP 서버",
   weekly: "주간 다운로드 {n}",
   demo: {
-    alt: "DuoM이 동작하는 모습: 목록에서 Playwright MCP를 고르고, 레지스트리 정보와 알려진 취약점과 코드를 확인하고, 명령 한 줄로 설치한 뒤, 이미 쓰는 서버에서 위험 신호를 찾아요.",
+    alt: "DuoM이 동작하는 모습: 목록에서 Playwright MCP를 고르고, 레지스트리 정보와 알려진 취약점과 코드를 확인한 뒤, 붙여 넣은 설정에서 문제와 바꿀 버전을 찾아요.",
     steps: [
       { name: "고르기", text: "인기순이나 분야로 찾아요" },
       { name: "확인", text: "등록 정보, 취약점, 코드를 봐요" },
-      { name: "설치", text: "확인한 버전으로 넣어요" },
-      { name: "검사", text: "이미 쓰는 서버도 살펴봐요" },
+      { name: "붙여넣기", text: "쓰던 설정 그대로, 가입 없이" },
+      { name: "검사", text: "문제와 바꿀 버전을 알려 줘요" },
     ],
     read: ["레지스트리 정보", "알려진 취약점", "패키지 코드"],
     ok: "확인함",
     none: "위험 신호 없음",
     note: "신호가 없다고 안전한 것은 아니에요.",
+    keys: "키는 이 브라우저 밖으로 나가지 않아요.",
   },
   chat: {
     ask: "결제가 안 돼. 원인을 찾아서 고치고 팀에 알려 줘.",
@@ -109,7 +111,7 @@ const ja: HomeText = {
   search: "検索",
   placeholder: "Notion、Slack、データベース…",
   often: "よく探されるもの",
-  findings: ["このバージョンには既知の脆弱性があります", "プロジェクトのファイルにキーがそのまま書かれています", "バージョンが固定されておらず、起動のたびに変わる可能性があります"],
+  findings: ["このバージョンには既知の脆弱性があります", "このファイルにキーがそのまま書かれています", "バージョンが固定されておらず、起動のたびに変わる可能性があります"],
   checkMine: "使っているサーバーを検査",
   careTitle: "確認して、固定して、元に戻せる。",
   // In the order of CARE in app/home.tsx.
@@ -127,17 +129,18 @@ const ja: HomeText = {
   popular: "よく使われている MCP サーバー",
   weekly: "週間ダウンロード {n}",
   demo: {
-    alt: "DuoM の動き: 一覧から Playwright MCP を選び、レジストリ情報、既知の脆弱性、コードを確認し、コマンド 1 行でインストールし、すでに使っているサーバーからリスクを見つけます。",
+    alt: "DuoM の動き: 一覧から Playwright MCP を選び、レジストリ情報、既知の脆弱性、コードを確認し、貼り付けた設定から問題と使うべきバージョンを見つけます。",
     steps: [
       { name: "選ぶ", text: "人気順や分野から探せます" },
       { name: "確認", text: "登録情報、脆弱性、コード" },
-      { name: "インストール", text: "確認したバージョンを入れます" },
-      { name: "検査", text: "使用中のサーバーも調べます" },
+      { name: "貼り付け", text: "今の設定のまま、登録不要" },
+      { name: "検査", text: "問題と使うべきバージョン" },
     ],
     read: ["レジストリ情報", "既知の脆弱性", "パッケージのコード"],
     ok: "確認済み",
     none: "リスクシグナルなし",
     note: "シグナルがないことは、安全という意味ではありません。",
+    keys: "キーはこのブラウザーの外に出ません。",
   },
   chat: {
     ask: "決済が失敗している。原因を調べて直し、チームに知らせて。",
@@ -159,7 +162,7 @@ const zh: HomeText = {
   search: "搜索",
   placeholder: "Notion、Slack、数据库…",
   often: "常用搜索",
-  findings: ["此版本存在已知安全漏洞", "项目文件中以明文写着密钥", "未固定版本，每次启动都可能变化"],
+  findings: ["此版本存在已知安全漏洞", "此文件中以明文写着密钥", "未固定版本，每次启动都可能变化"],
   checkMine: "检查我的服务器",
   careTitle: "先检查，再固定版本，还能撤销。",
   // In the order of CARE in app/home.tsx.
@@ -177,17 +180,18 @@ const zh: HomeText = {
   popular: "最常用的 MCP 服务器",
   weekly: "每周下载 {n}",
   demo: {
-    alt: "DuoM 的工作过程：从列表中选择 Playwright MCP，检查注册表信息、已知漏洞和代码，用一条命令安装，并在已使用的服务器中发现风险。",
+    alt: "DuoM 的工作过程：从列表中选择 Playwright MCP，检查注册表信息、已知漏洞和代码，再从粘贴的配置中找出问题和该用的版本。",
     steps: [
       { name: "选择", text: "按热度或领域查找" },
       { name: "查看", text: "注册信息、漏洞和代码" },
-      { name: "安装", text: "安装检查过的版本" },
-      { name: "检查", text: "已在使用的服务器也能查" },
+      { name: "粘贴", text: "现有配置直接粘贴，无需注册" },
+      { name: "检查", text: "找出问题和该用的版本" },
     ],
     read: ["注册表信息", "已知漏洞", "软件包代码"],
     ok: "已检查",
     none: "没有风险信号",
     note: "没有信号并不代表安全。",
+    keys: "密钥不会离开此浏览器。",
   },
   chat: {
     ask: "支付失败了。找出原因，修好它，然后通知团队。",
