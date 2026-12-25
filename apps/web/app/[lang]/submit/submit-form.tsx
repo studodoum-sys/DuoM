@@ -94,6 +94,7 @@ function MyCard({ draft, repo }: { draft: Draft; repo: NonNullable<SubmitState["
     auth: null,
     signalCount: 0,
     signalLevel: null,
+    codeRead: null,
     updatedAt: date,
     firstSeenAt: date,
     stars: repo.stars,

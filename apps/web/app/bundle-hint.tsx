@@ -68,7 +68,10 @@ export function BundleHint() {
       />
       <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex justify-center px-3 pb-[max(12px,env(safe-area-inset-bottom))]">
         <div role="status" className="fade-in pointer-events-auto flex max-w-xl items-center gap-4 rounded-card border border-line bg-surface py-3 pl-5 pr-3 text-[14px] leading-5 shadow-[0_12px_32px_rgba(0,0,0,0.45)]">
-          <p className="text-pretty">{t.bundle.hint}</p>
+          <p>
+            <span className="block font-medium">{t.bundle.hint}</span>
+            <span className="mt-0.5 block text-pretty text-[13px] text-muted">{t.bundle.hintNote}</span>
+          </p>
           <button type="button" onClick={dismiss} className="press btn btn-sm btn-main shrink-0">
             {t.bundle.hintOk}
           </button>

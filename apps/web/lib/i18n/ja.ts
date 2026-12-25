@@ -474,7 +474,8 @@ export const ja: Dict = {
     picked: "選んだ項目",
     more: "さらに {n} 件表示",
     less: "表示を減らす",
-    hint: "+ を押して MCP サーバーやスキルをバンドルに追加し、1 行のコマンドでまとめてインストールできます。",
+    hint: "+ を押してバンドルに追加",
+    hintNote: "選んだものをチェックして、まとめて入れます",
     hintOk: "了解",
     installAll: "まとめてインストール",
     show: "コマンドを表示",
@@ -588,6 +589,8 @@ export const ja: Dict = {
   // パッケージのコードがすること(app/code-panel.tsx)と、2つのバージョンの違い(/compare)
   code: {
     title: "コードがすること",
+    detail: "コードがすることの詳細",
+    short: { env: "説明にない設定値", files: "ファイル", runs: "プログラム", more: "{first} ほか {n} 件", both: "書き込みと削除", writes: "書き込み", deletes: "削除", see: "詳しく見る" },
     note: "DuoM が {package} {version} のコードファイル {n} 個を、実行せずに読んで見つけた内容です。項目を押すと、そのコードの行が開きます。ここにないことも、行われる場合があります。",
     kinds: {
       hosts: "接続先",
@@ -673,7 +676,7 @@ export const ja: Dict = {
   },
   install: {
     lmstudioNote: "LM Studio は MCP サーバーしか読まないため、{client} の場合を表示しています。",
-    installFor: "インストール先",
+    needs: "動作に必要なスキルも一緒に入ります: {names}",
     noPlaceSkills: "{client} にはスキルを置く公式の場所がないため、DuoM はインストールしません。別のツールを選ぶか、動作を確認済みなら手動でファイルをコピーしてください。",
     noPlaceRules: "{client} にはルールを置く公式の場所がないため、DuoM はインストールしません。別のツールを選ぶか、動作を確認済みなら手動でファイルをコピーしてください。",
     cliLabel: "プロジェクトのフォルダで実行(DuoM CLI: リスクチェック後に書き込み、npx @duom/cli undo で元に戻せます)",

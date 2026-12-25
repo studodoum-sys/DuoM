@@ -116,7 +116,7 @@ export function BundleTray() {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h2 className="text-[12px] font-semibold uppercase tracking-[0.06em] text-muted">{t.bundle.installAll}</h2>
                     <label className="flex items-center gap-2 text-[13px]">
-                      <span className="text-muted">{t.install.installFor}</span>
+                      <span className="text-muted">{t.install.installIn}</span>
                       <select value={client} onChange={(e) => setClient(e.target.value)} className="h-8 rounded-full border border-line bg-bg px-3 text-[13px] text-fg">
                         {CLIENTS.map((c) => (
                           <option key={c.id} value={c.id}>

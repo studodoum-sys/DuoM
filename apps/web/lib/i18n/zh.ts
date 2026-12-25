@@ -474,7 +474,8 @@ export const zh: Dict = {
     picked: "已选项目",
     more: "再显示 {n} 项",
     less: "显示更少",
-    hint: "点击 + 将 MCP 服务器和技能加入组合,用一行命令一次安装。",
+    hint: "点击 + 加入组合",
+    hintNote: "检查所选项目，一次安装",
     hintOk: "知道了",
     installAll: "一次安装",
     show: "显示安装命令",
@@ -588,6 +589,8 @@ export const zh: Dict = {
   // 软件包代码做了什么(app/code-panel.tsx),以及两个版本之间的变化(/compare)
   code: {
     title: "代码会做什么",
+    detail: "代码行为详情",
+    short: { env: "说明中没有的设置", files: "文件", runs: "程序", more: "{first} 及另外 {n} 项", both: "写入并删除", writes: "写入", deletes: "删除", see: "查看详情" },
     note: "DuoM 没有运行代码，只读取了 {package} {version} 的 {n} 个代码文件，找到了这些内容。点击条目可以打开对应的代码行。这里没有列出的事情也可能发生。",
     kinds: {
       hosts: "连接的地址",
@@ -673,7 +676,7 @@ export const zh: Dict = {
   },
   install: {
     lmstudioNote: "LM Studio 只读取 MCP 服务器,因此这里显示 {client} 的方式。",
-    installFor: "安装到",
+    needs: "会一并安装它需要的技能：{names}",
     noPlaceSkills: "{client} 没有官方文档说明的技能位置,所以 DuoM 不会安装到那里。请选择其他工具,或在确认可用时手动复制文件。",
     noPlaceRules: "{client} 没有官方文档说明的规则位置,所以 DuoM 不会安装到那里。请选择其他工具,或在确认可用时手动复制文件。",
     cliLabel: "在项目文件夹中运行(DuoM CLI:先检查风险再写入;用 npx @duom/cli undo 撤销)",

@@ -6,6 +6,7 @@ import { cacheLife, cacheTag, revalidateTag } from "next/cache";
 import { notFound } from "next/navigation";
 import { getDb, type Db } from "@/db/client";
 import { getFile, putFile } from "./file-store";
+import { requiredSkills } from "./skill-needs";
 import { inSearch } from "./in-search";
 import { relatedServers } from "./related";
 import { OG_IMAGE } from "./site";
@@ -117,6 +118,7 @@ const CARD = {
     auth: items.auth,
     signalCount: items.signalCount,
     signalLevel: items.signalLevel,
+    codeRead: items.codeRead,
     updatedAt: items.registryUpdatedAt,
     firstSeenAt: items.firstSeenAt,
     stars: items.stars,
@@ -502,13 +504,27 @@ export async function homePicks() {
   };
 }
 
+// The skills this one does nothing without (lib/skill-needs.ts), and what those need in turn: same repo, in the catalog.
+export async function skillNeeds(s: Pick<Row, "name" | "readmeMd">) {
+  const repo = s.name.slice(0, s.name.lastIndexOf("/") + 1);
+  const needs = new Map<string, { name: string; title: string }>();
+  for (let from: Pick<Row, "name" | "readmeMd">[] = [s]; from.length; ) {
+    const names = from.flatMap((r) => requiredSkills(r.readmeMd ?? "", r.name.slice(repo.length)).map((slug) => repo + slug));
+    const found = [...(await getItems([...new Set(names)].filter((n) => n !== s.name && !needs.has(n)))).values()].filter((r) => r.type === "skill" && r.status === "active");
+    for (const r of found) needs.set(r.name, { name: r.name, title: r.title });
+    from = found;
+  }
+  return [...needs.values()];
+}
+
 // Everything needed to install one item for one client: the REST install endpoint, the MCP tool and the CLI all use this.
 export async function installPlan(s: Row, client: string) {
   const base = { name: s.name, type: s.type, title: s.title, version: s.version, signals: s.signals, signalSummary: { count: s.signalCount, highest: s.signalLevel } };
   const c = s.content;
   if (s.type === "mcp" && s.serverJson)
     return { ...base, options: installOptions(s.serverJson).map((o) => ({ option: o.label, runs: o.runs, launch: o.launch, ...o.clients.find((x) => x.id === client)! })) };
-  if (c?.kind === "skill") return { ...base, skill: skillInstall(c, s.name.split("/").pop()!, client, s.license) };
+  // needs: installed with it by the CLI (1.4.9 and later).
+  if (c?.kind === "skill") return { ...base, skill: skillInstall(c, s.name.split("/").pop()!, client, s.license), needs: (await skillNeeds(s)).map((n) => n.name) };
   if (c?.kind === "rule") return { ...base, rule: ruleInstall(s.name, c.body, client) };
   if (c?.kind === "stack") {
     const found = await getItems(c.members);

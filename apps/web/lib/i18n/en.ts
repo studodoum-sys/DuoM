@@ -360,7 +360,7 @@ export const en = {
     signalMany: "{n} signals",
     badgeTip: "Based on registry metadata, known vulnerabilities and npm and PyPI package code.",
     noSignalsSkillTip: "No risk signals in the skill's files. Not a safety guarantee.",
-    codeUnknown: "code not visible",
+    codeUnknown: "code not read",
     codeUnknownTip: "DuoM could not read this server's code: it runs on its maker's machines, ships as a Docker image or a binary, or its package could not be downloaded.",
     codePending: "code not checked yet",
     codePendingTip: "DuoM has not read this server's package code yet. It reads packages over the coming weeks, the most popular first. Known vulnerabilities are checked daily for every npm and PyPI package.",
@@ -429,7 +429,8 @@ export const en = {
     picked: "Picked",
     more: "Show {n} more",
     less: "Show less",
-    hint: "Press + to add MCP servers and skills to a bundle, then install them all with one command.",
+    hint: "Press + to add to a bundle",
+    hintNote: "Everything you pick is checked and installed at once",
     hintOk: "Got it",
     installAll: "Install all",
     show: "Show install command",
@@ -543,6 +544,8 @@ export const en = {
   // What a package's code does (app/code-panel.tsx) and what changed between two of its versions (/compare).
   code: {
     title: "What its code does",
+    detail: "What its code does, in detail",
+    short: { env: "Settings not mentioned", files: "Files", runs: "Programs", more: "{first} + {n} more", both: "writes and deletes", writes: "writes", deletes: "deletes", see: "See the details" },
     note: "DuoM read the {n} code files of {package} {version} without running them. Each item opens the line it was found on. Something that is not listed can still happen.",
     kinds: {
       hosts: "Connects to",
@@ -628,7 +631,7 @@ export const en = {
   },
   install: {
     lmstudioNote: "LM Studio reads MCP servers only, so this shows {client}.",
-    installFor: "Install for",
+    needs: "Also installs what it needs: {names}",
     noPlaceSkills: "{client} has no documented place for skills, so DuoM doesn't install them there. Pick another tool, or copy the files by hand if you know it works.",
     noPlaceRules: "{client} has no documented place for rules, so DuoM doesn't install them there. Pick another tool, or copy the files by hand if you know it works.",
     cliLabel: "Run in your project folder (DuoM CLI: risk check, then write; undo with npx @duom/cli undo)",

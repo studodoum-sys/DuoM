@@ -16,6 +16,8 @@ test("badge never says no signals before the code was read, and counts info sign
   assert.equal(badgeText(s({ pending: true })).text, "not checked");
   assert.equal(badgeText(s({ pending: true, signalCount: 1, signalLevel: "high" })).text, "high risk · 1");
   assert.equal(badgeText(s({ infoCount: 2 })).text, "info · 2");
+  assert.equal(badgeText(s({ unread: true })).text, "code not read");
+  assert.equal(badgeText(s({ unread: true, signalCount: 1, signalLevel: "medium" })).text, "caution · 1");
 });
 
 test("badge text is as wide as shields.io makes it", () => {

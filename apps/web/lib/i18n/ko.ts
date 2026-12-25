@@ -474,7 +474,8 @@ export const ko: Dict = {
     picked: "담은 항목",
     more: "{n}개 더 보기",
     less: "줄여 보기",
-    hint: "+를 눌러 MCP 서버와 스킬을 묶음에 담고, 명령 한 줄로 한꺼번에 설치하세요.",
+    hint: "+를 눌러 묶음에 담으세요",
+    hintNote: "고른 것을 검사하고 한 번에 설치해 줘요",
     hintOk: "알겠어요",
     installAll: "한꺼번에 설치",
     show: "설치 명령 보기",
@@ -588,6 +589,8 @@ export const ko: Dict = {
   // 패키지 코드가 하는 일(app/code-panel.tsx)과 두 버전 사이에 달라진 점(/compare)
   code: {
     title: "코드가 하는 일",
+    detail: "코드가 하는 일 자세히",
+    short: { env: "설명에 없는 값", files: "파일", runs: "프로그램", more: "{first} 외 {n}개", both: "쓰고 지워요", writes: "써요", deletes: "지워요", see: "자세히 보기" },
     note: "DuoM이 {package} {version}의 코드 파일 {n}개를 실행하지 않고 읽어서 찾은 내용이에요. 항목을 누르면 그 코드가 있는 줄이 열려요. 여기에 없다고 해서 하지 않는다는 뜻은 아니에요.",
     kinds: {
       hosts: "접속하는 주소",
@@ -673,7 +676,7 @@ export const ko: Dict = {
   },
   install: {
     lmstudioNote: "LM Studio는 MCP 서버만 읽어서 {client} 기준으로 보여 드려요.",
-    installFor: "설치할 도구",
+    needs: "작동에 필요한 스킬도 함께 설치돼요: {names}",
     noPlaceSkills: "{client}에는 스킬을 둘 공식 위치가 없어서 DuoM이 설치하지 않아요. 다른 도구를 고르거나, 동작을 확신하면 직접 파일을 복사하세요.",
     noPlaceRules: "{client}에는 규칙을 둘 공식 위치가 없어서 DuoM이 설치하지 않아요. 다른 도구를 고르거나, 동작을 확신하면 직접 파일을 복사하세요.",
     cliLabel: "프로젝트 폴더에서 실행 (DuoM CLI: 위험 검사 후 설치, npx @duom/cli undo로 되돌리기)",

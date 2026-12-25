@@ -18,7 +18,7 @@ import { ago, dateLong, num } from "@/lib/format";
 import { fmt } from "@/lib/i18n/config";
 import { getLang, getT } from "@/lib/i18n/server";
 import { docInLang, inLang } from "@/lib/translate-page";
-import { CodePanel } from "@/app/code-panel";
+import { CodePanel, CodeSummary } from "@/app/code-panel";
 import { ToolList } from "@/app/tool-list";
 import { TranslatedDoc } from "@/app/translated-doc";
 import { Description } from "@/app/description";
@@ -287,6 +287,14 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
         <section className="min-w-0 space-y-3">
           {/* Phones: one line of risk before install, the details right after it. */}
           <RiskLine count={s.signalCount || s.signals.length} level={s.signalLevel ?? (s.signals.length ? "info" : null)} kinds={s.kinds} codeRead={s.codeRead} label={t.signals.title} />
+          {/* The placeholder keeps the install panel from jumping down when the file has been read. */}
+          {s.codeRead && (
+            <div className="pb-6">
+              <Suspense fallback={<div className="h-[184px]" />}>
+                <CodeSummary json={json} />
+              </Suspense>
+            </div>
+          )}
           <h2 className="text-[20px] font-semibold">{t.item.install}</h2>
           {old && latest && (
             <Later>
@@ -338,15 +346,12 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
             />
           )}
           <div id="risk" className="scroll-mt-32 space-y-4 pt-10 md:hidden [&>div:first-child]:border-t-0 [&>div:first-child]:pt-0">
-  <SignalsPanel
-              signals={s.signals}
-              count={s.signalCount}
-              level={s.signalLevel}
-              type="mcp"
-              kinds={s.kinds}
-              codeRead={s.codeRead}
-              note={t.signals.noteMcp}
-            />
+            {/* Without signals the line above the install panel has said it: only the note is left. */}
+            {s.signals.length ? (
+              <SignalsPanel signals={s.signals} count={s.signalCount} level={s.signalLevel} type="mcp" kinds={s.kinds} codeRead={s.codeRead} note={t.signals.noteMcp} />
+            ) : (
+              <p className="text-[13px] text-muted">{t.signals.noteMcp}</p>
+            )}
             {checksBlock}
             {makerNote}
           </div>

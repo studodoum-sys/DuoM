@@ -4,7 +4,7 @@ import Link from "next/link";
 import { isBot } from "@/lib/bot";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { getItem, getItems, httpsOnly, makerSkills } from "@/lib/catalog";
+import { getItem, getItems, httpsOnly, makerSkills, skillNeeds } from "@/lib/catalog";
 import { makerName } from "@/lib/skill-shelves";
 import { Crumbs } from "./crumbs";
 import { itemHref } from "@/lib/catalog-params";
@@ -47,6 +47,7 @@ export async function ItemDetail({ name: pending }: { name: Promise<string> }) {
   const type = s.type as "skill" | "rule" | "stack";
   const services = s.name === "stack/starter" ? STARTER_SERVICES : []; // the starter's "connect a service you use" list
   const members = c?.kind === "stack" ? await getItems([...c.members, ...services]) : new Map();
+  const needs = c?.kind === "skill" ? await skillNeeds(s) : [];
   const more = c?.kind === "skill" ? await inLang(await makerSkills(s.ownerName, s.name), lang, !bot) : [];
   const maker = c?.kind === "skill" ? makerName(s.ownerName) : s.ownerName;
   const lead = firstSentence(plainSummary(s.description));
@@ -98,7 +99,7 @@ export async function ItemDetail({ name: pending }: { name: Promise<string> }) {
             <div className="flex items-baseline justify-between gap-4">
               <h1 className="flex flex-wrap items-center gap-x-3 gap-y-1 page-title">
                 {s.title}
-                <span className="rounded border border-line px-1.5 text-[12px] font-normal leading-5 text-muted">{t.card.types[s.type]}</span>
+                <span className="font-sans text-[14px] font-normal tracking-normal text-muted">{t.card.types[s.type]}</span>
               </h1>
             </div>
             <div className="flex flex-wrap items-center gap-x-3 text-muted">
@@ -133,9 +134,9 @@ export async function ItemDetail({ name: pending }: { name: Promise<string> }) {
           {/* Phones: one line of risk before install, the details right after it, as on server pages. */}
           <RiskLine count={s.signalCount} level={s.signalLevel} type={type} label={t.signals.title} />
           <h2 className="text-[20px] font-semibold">{t.item.install}</h2>
-          <ItemInstall name={s.name} type={type} highSignals={highSignals} ruleBody={c?.kind === "rule" ? c.body : undefined} sourceUrl={source} />
+          <ItemInstall name={s.name} type={type} highSignals={highSignals} ruleBody={c?.kind === "rule" ? c.body : undefined} sourceUrl={source} needs={needs} />
           <BundleButton item={{ name: s.name, title: s.title, type: s.type, level: s.signalLevel }} />
-          <div id="risk" className="scroll-mt-32 pt-10 md:hidden [&>div:first-child]:border-t-0 [&>div:first-child]:pt-0"><SignalsPanel signals={s.signals} count={s.signalCount} level={s.signalLevel} type={type} note={NOTE[type]} /></div>
+          <div id="risk" className="scroll-mt-32 pt-10 md:hidden [&>div:first-child]:border-t-0 [&>div:first-child]:pt-0">{s.signals.length ? <SignalsPanel signals={s.signals} count={s.signalCount} level={s.signalLevel} type={type} note={NOTE[type]} /> : <p className="text-[13px] text-muted">{NOTE[type]}</p>}</div>
 
           {c?.kind === "stack" && (
             <>
@@ -146,11 +147,11 @@ export async function ItemDetail({ name: pending }: { name: Promise<string> }) {
                 list.length ? (
                   <div key={heading} className="space-y-3">
                     <h2 className="pt-10 text-[20px] font-semibold">{heading}</h2>
-                    <ul className="divide-y divide-line rounded-card border border-line">
+                    <ul className="divide-y divide-line">
                       {list.map((m) => {
                         const r = members.get(m);
                         return (
-                          <li key={m} className="flex items-center gap-3 px-3 py-2.5">
+                          <li key={m} className="flex items-center gap-3 py-3">
                             {r ? (
                               <>
                                 <ServerIcon icon={r.icon} name={r.name} title={r.title} size={32} />
@@ -165,7 +166,7 @@ export async function ItemDetail({ name: pending }: { name: Promise<string> }) {
                                     <SignalBadge count={r.signalCount} level={r.signalLevel} type={r.type} kinds={r.kinds} codeRead={r.codeRead} />
                                   </span>
                                 )}
-                                <span className="rounded border border-line px-1.5 text-[11px] leading-[18px] text-muted">{t.card.types[r.type]}</span>
+                                <span className="shrink-0 text-[12px] text-muted">{t.card.types[r.type]}</span>
                               </>
                             ) : (
                               <span className="text-muted">{fmt(t.item.notInCatalog, { name: m })}</span>

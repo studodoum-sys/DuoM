@@ -38,6 +38,7 @@ function skillStep(info, opts) {
   if (total > MAX_SKILL) throw new Error(`${info.name} is ${Math.round(total / 1e6)} MB, over the ${MAX_SKILL / 1e6} MB limit.`);
   return {
     info,
+    there: existsSync(dir),
     high: highOf(info),
     text: [`${info.title} (${info.name}) @${info.version}`, `Skill folder: ${dir}`, `Files: ${info.skill.files.length} from GitHub at the checked commit (license included), plus a source notice`, ...signalLines(info, "skill files read by DuoM")].join("\n"),
     async apply(meta) {
@@ -105,9 +106,14 @@ async function step(name, client, opts) {
   throw new Error(`${name}: DuoM cannot install this type (${info.type}) yet.`);
 }
 
-// One step per item; a stack expands to its members.
+// One step per item; a stack expands to its members, a skill brings the ones it does nothing without (info.needs, already
+// complete), except those that are in place.
 export async function prepare(name, client, opts) {
-  if (!name.startsWith("stack/")) return [await step(name, client, opts)];
+  if (!name.startsWith("stack/")) {
+    const main = await step(name, client, opts);
+    const needed = await Promise.all((main.info.needs ?? []).map((n) => step(n, client, opts)));
+    return [main, ...needed.filter((s) => !s.there)];
+  }
   const info = await installInfo(name, client);
   const members = info.members.filter((m) => m.available);
   if (!client && members.some((m) => m.type === "mcp"))

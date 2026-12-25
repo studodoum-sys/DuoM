@@ -127,7 +127,7 @@ async function Servers({ topic }: { topic: Topic }) {
                 <p className="mt-1.5 text-[15px] leading-relaxed text-muted">{s.description}</p>
                 <ul className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-muted">
                   <li>
-                    <SignalBadge count={s.signalCount} level={s.signalLevel} kinds={s.kinds} />
+                    <SignalBadge count={s.signalCount} level={s.signalLevel} kinds={s.kinds} codeRead={s.codeRead} />
                   </li>
                   {(remote || local) && <li>{remote && local ? c.both : remote ? c.remote : c.local}</li>}
                   {s.auth === "key" && <li>{c.key}</li>}

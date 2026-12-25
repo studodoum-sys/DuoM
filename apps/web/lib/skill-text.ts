@@ -35,11 +35,25 @@ const BROAD = new Set(["other", "ai", "files", "productivity", "search", "memory
 const DESIGN = /\b(ui|ux|visual design|frontend design|design systems?|css|tailwind|typography|shadcn)\b/;
 const DEV = /\b(code|coding|codebase|tests?|tdd|test-driven|unit tests?|debug\w*|bugs?|refactor\w*|commits?|branch\w*|pull requests?|prs?|git|reviews?|specs?|tickets?|architecture|implement\w*|prototyp\w*|typescript|javascript|python|rust|golang|java|kotlin|swift|dart|flutter|csharp|dotnet\w*|mstest|xunit|blazor|maui|react|vue|svelte|next\.?js|apis?|sdks?|programming|software|engineering|scaffold\w*|lint\w*|compil\w*|backend|domain model\w*|mcp servers?)\b/;
 
+// What the skills' own names say, before the MCP list, whose words are about services.
+const NAMED: [string, RegExp][] = [
+  ["files", /\b(xlsx|pptx|docx|pdf|slides|spreadsheets?|presentations?)\b/],
+  ["marketing", /\b(cold email|revops|copywriting|outreach|analytics|churn|pricing|launch)\b/],
+  ["design", /\b(theme|canvas|brand)\b/],
+  ["dev", /\b(migrations?|react|next|nextjs|skills|skill creator|wizard|worktrees?|tdd|tests?|testing|debugging|agents)\b/],
+];
+
 export function classifySkill(slug: string, description: string): string {
-  const t = `${slug.replace(/-/g, " ")} ${description}`.toLowerCase();
-  const named = classify(slug.replace(/-/g, " ")); // the name says it best: "agent-browser" is about browsers, whatever its text mentions
+  const name = slug.replace(/-/g, " ").toLowerCase();
+  const own = NAMED.find(([, re]) => re.test(name));
+  if (own) return own[0];
+  const named = classify(name); // the name says it best: "agent-browser" is about browsers, whatever its text mentions
   if (named !== "other") return named;
-  const first = classify(t);
+  // Then its first sentence: later ones list everything it touches, and one "database" there put a spreadsheet skill in Databases.
+  const lead = plainSummary(description).replace(/\([^)]*\)/g, "").split(/(?<=[.!?。！？])\s/)[0].toLowerCase();
+  const first = classify(lead);
   if (!BROAD.has(first)) return first;
-  return DESIGN.test(t) ? "design" : DEV.test(t) ? "dev" : first;
+  const t = `${name} ${lead}`;
+  if (DESIGN.test(t)) return "design";
+  return DEV.test(t) ? "dev" : first;
 }

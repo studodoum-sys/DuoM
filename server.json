@@ -9,12 +9,12 @@
     "subfolder": "packages/cli"
   },
   "websiteUrl": "https://duom.cloud",
-  "version": "1.4.8",
+  "version": "1.4.9",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "@duom/cli",
-      "version": "1.4.8",
+      "version": "1.4.9",
       "transport": {
         "type": "stdio"
       },

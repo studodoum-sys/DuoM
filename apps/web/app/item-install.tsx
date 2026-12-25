@@ -1,5 +1,8 @@
 "use client";
 
+import Link from "next/link";
+import { Fragment } from "react";
+import { itemHref } from "@/lib/catalog-params";
 import { CLIENTS } from "@/lib/install-config";
 import { CLIENT_TARGETS, duomAdd, ruleBlock } from "@/lib/item-install";
 import { fmt } from "@/lib/i18n/config";
@@ -11,10 +14,10 @@ import { useI18n } from "./i18n";
 // LM Studio reads MCP servers only: no skills or rules.
 const TARGETS = CLIENTS.filter((c) => c.id !== "lmstudio");
 
-type Props = { name: string; type: "skill" | "rule" | "stack"; highSignals: string[]; ruleBody?: string; sourceUrl?: string };
+type Props = { name: string; type: "skill" | "rule" | "stack"; highSignals: string[]; ruleBody?: string; sourceUrl?: string; needs?: { name: string; title: string }[] };
 
 // Install box for skills, rules and stacks: one DUOM CLI command per client, plus the manual way.
-export function ItemInstall({ name, type, highSignals, ruleBody, sourceUrl }: Props) {
+export function ItemInstall({ name, type, highSignals, ruleBody, sourceUrl, needs = [] }: Props) {
   const saved = useClient();
   const { t: tr } = useI18n();
   const client = TARGETS.find((c) => c.id === saved) ?? TARGETS.find((c) => c.id === "claude-code")!;
@@ -32,7 +35,7 @@ export function ItemInstall({ name, type, highSignals, ruleBody, sourceUrl }: Pr
   return (
     <div className="space-y-5 rounded-card bg-surface p-5 sm:p-6">
       <label className="flex flex-wrap items-center gap-3 text-[14px]">
-        <span className="text-muted">{tr.install.installFor}</span>
+        <span className="text-muted">{tr.install.installIn}</span>
         <select
           value={client.id}
           onChange={(e) => setClient(e.target.value)}
@@ -53,6 +56,20 @@ export function ItemInstall({ name, type, highSignals, ruleBody, sourceUrl }: Pr
         </p>
       ) : (
         <>
+          {needs.length > 0 && (
+            <p className="text-pretty text-[14px]">
+              {rich(tr.install.needs, {
+                names: needs.map((n, i) => (
+                  <Fragment key={n.name}>
+                    {i > 0 && ", "}
+                    <Link href={itemHref(n.name, "skill")} className="font-medium underline decoration-line underline-offset-2 hover:decoration-fg">
+                      {n.title}
+                    </Link>
+                  </Fragment>
+                )),
+              })}
+            </p>
+          )}
           <Code text={duomAdd(name, client.id)} beforeCopy={confirmHigh} label={tr.install.cliLabel} />
           <p className="text-[13px] text-muted">
             {rich(tr.install.writesTo, { where })}

@@ -1,7 +1,7 @@
 // The README badge: "DuoM | no signals", "DuoM | caution · 3" ... Only fixed words and a count go in, nothing from the server.
 const COLORS = { high: "#dc2626", medium: "#b45309", other: "#6b7280", none: "#007ec6" };
 
-type BadgeItem = { signalCount: number; signalLevel: string | null; infoCount?: number; pending?: boolean };
+type BadgeItem = { signalCount: number; signalLevel: string | null; infoCount?: number; pending?: boolean; unread?: boolean };
 
 export function badgeText(s: BadgeItem | null) {
   if (!s) return { text: "not listed", color: COLORS.other };
@@ -11,6 +11,8 @@ export function badgeText(s: BadgeItem | null) {
   // Nothing found yet in a package DuoM has not read: never shown as "no signals".
   if (s.pending) return { text: "not checked", color: COLORS.other };
   if (s.infoCount) return { text: `info · ${s.infoCount}`, color: COLORS.other };
+  // A server that runs on its maker's machines, a Docker image or a binary: there was no code to look at.
+  if (s.unread) return { text: "code not read", color: COLORS.other };
   return { text: "no signals", color: COLORS.none };
 }
 

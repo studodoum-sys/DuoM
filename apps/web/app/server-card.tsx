@@ -59,6 +59,14 @@ export function ServerIcon({ icon, name, title, size = 40 }: { icon: string | nu
 // No code was read: a remote-only server runs on its maker's machines; codeRead false is a Docker image, a binary or a failed download.
 const remoteOnly = (kinds: string[] | null | undefined) => !!kinds?.length && kinds.every((k) => k === "remote");
 
+const codeUnread = (kinds: string[] | null | undefined, codeRead: boolean | null | undefined) => remoteOnly(kinds) || codeRead === false;
+
+// A list says nothing for a server without signals, so it says when that is only because no code could be read.
+function Unread({ s }: { s: CardRow }) {
+  const { t } = useI18n();
+  return s.type === "mcp" && !s.signalCount && codeUnread(s.kinds, s.codeRead) ? <span className="inline-block first-letter:uppercase" title={t.card.codeUnknownTip}>{t.card.codeUnknown}</span> : null;
+}
+
 // Never reads as a safety stamp: no signals is grey text with what was (and wasn't) checked in its tooltip.
 // Signals keep the severity tokens, shape as well as color (⬣ high, ▲ medium, ● low).
 export function SignalBadge({ count, level, type = "mcp", kinds, codeRead }: { count: number; level: string | null; type?: string; kinds?: string[] | null; codeRead?: boolean | null }) {
@@ -67,7 +75,7 @@ export function SignalBadge({ count, level, type = "mcp", kinds, codeRead }: { c
     return (
       <span className="text-muted" title={type === "skill" ? t.card.noSignalsSkillTip : t.card.noSignalsTip}>
         {t.card.noSignals}
-        {type === "mcp" && (remoteOnly(kinds) || codeRead === false) && <span title={t.card.codeUnknownTip}> · {t.card.codeUnknown}</span>}
+        {type === "mcp" && codeUnread(kinds, codeRead) && <span title={t.card.codeUnknownTip}> · {t.card.codeUnknown}</span>}
         {/* null: the code job has not reached it yet (undefined: a caller that doesn't know, such as the list card) */}
         {type === "mcp" && codeRead === null && !remoteOnly(kinds) && <span title={t.card.codePendingTip}> · {t.card.codePending}</span>}
       </span>
@@ -172,6 +180,7 @@ export function ServerRow({ s, sort = "popular", badge = false, category = true 
             <SignalBadge count={s.signalCount} level={s.signalLevel} />
           </span>
         )}
+        <Unread s={s} />
         <div className="flex gap-x-4 whitespace-nowrap md:w-[124px] md:flex-col md:items-end md:gap-y-0.5" suppressHydrationWarning>
           {numbers.map((x, i) => (
             <span key={i} className={i ? "" : "text-fg"}>
@@ -231,6 +240,7 @@ export function ServerCard({ s, sort = "popular" }: { s: CardRow; sort?: string 
               <SignalBadge count={s.signalCount} level={s.signalLevel} />
             </span>
           )}
+          <Unread s={s} />
           {s.stars != null && <Stars n={s.stars} />}
           {!!s.weeklyDownloads && <Downloads n={s.weeklyDownloads} />}
         </div>

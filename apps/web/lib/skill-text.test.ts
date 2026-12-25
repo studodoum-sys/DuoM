@@ -24,3 +24,10 @@ test("skills about writing code go to developer tools, not to whatever word come
   assert.equal(classifySkill("frontend-design", "Guidance for distinctive, intentional visual design when building new UI."), "design");
   assert.equal(classifySkill("copywriting", "Write or rewrite marketing copy for a homepage or landing page."), "marketing");
 });
+
+test("a skill's name and first sentence decide its category, not a word further down", () => {
+  assert.equal(classifySkill("xlsx", "Use this skill any time a spreadsheet is involved. Also for data pasted from a database."), "files");
+  assert.equal(classifySkill("deprecation-and-migration", "Manages deprecation and migration. Use when a database schema or SQL changes."), "dev");
+  assert.equal(classifySkill("cold-email", "Write B2B cold emails."), "marketing");
+  assert.equal(classifySkill("bigquery-basics", "Manages datasets, tables, and jobs in BigQuery."), "database");
+});

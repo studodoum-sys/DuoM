@@ -11,7 +11,7 @@ export async function GET(_: Request, { params }: RouteContext<"/badge/[...name]
   const live = s && s.status === "active" ? s : null;
   // An MCP server whose package code was not read for its current version yet (remote-only servers have none to read).
   const pending = !!live && live.type === "mcp" && !live.kinds.every((k) => k === "remote") && live.codeCheckedVersion !== live.version;
-  const item = live && { signalCount: live.signalCount, signalLevel: live.signalLevel, infoCount: live.signals.length - live.signalCount, pending };
+  const item = live && { signalCount: live.signalCount, signalLevel: live.signalLevel, infoCount: live.signals.length - live.signalCount, pending, unread: live.type === "mcp" && !live.codeRead };
   return new Response(badgeSvg(badgeText(item)), {
     headers: {
       "content-type": "image/svg+xml",
