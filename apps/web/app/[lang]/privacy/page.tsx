@@ -59,6 +59,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           제작자에게 알림 메일도 보내요. GitHub로 확인한 내 서버의 취약한 버전이 레지스트리에 올라가 있고 고친 버전이 나왔으면, 가입한 이메일로 버전마다 한 번 알려요.
           이때 알린 서버와 버전, 메일을 그만 받기로 했는지를 저장해요.
         </p>
+        <p>Resend로 메일을 보내지 못할 때는 우리 Gmail로 대신 보내요. 새로 저장하는 정보는 없어요.</p>
 
         <h2>2026년 12월 26일부터 추가되는 내용</h2>
         <p>
@@ -161,7 +162,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
             ["Google LLC", "Google 로그인 (이 방식을 고를 때만)", "미국", "Google 로그인 과정에서 이용자가 Google에 직접 제공하는 정보"],
             ["GitHub, Inc.", "GitHub 로그인 (이 방식을 고를 때만)", "미국", "GitHub 로그인 과정에서 이용자가 GitHub에 직접 제공하는 정보"],
             ["Resend", "메일 발송 (이메일 확인 코드, 비밀번호 재설정 코드, 지켜보기 메일과 제작자 알림 메일, 운영자에게 가는 신고·대기 명단 알림)", "미국", "이메일 주소, 메일 내용"],
-            ["Google LLC (Gmail)", "운영자 메일함 (신고·대기 명단 알림과 문의 메일 받기)", "미국", "이메일 주소, 신고·문의 내용"],
+            ["Google LLC (Gmail)", "운영자 메일함 (신고·대기 명단 알림과 문의 메일 받기). 1월 2일부터 Resend로 보내지 못한 메일 대신 발송", "미국", "이메일 주소, 신고·문의 내용, 대신 보낸 메일 내용"],
           ]}
         />
         <p>
@@ -252,6 +253,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           <li>2026년 12월 22일: 설정 검사가 패키지 이름을 npm과 PyPI에도 묻는다는 내용과 CLI의 자동 확인(직접 켤 때만) 추가. 새로 저장하는 정보는 없어요</li>
           <li>2026년 12월 22일: 버전 비교가 패키지 이름과 버전을 보낸다는 내용 추가. 새로 저장하는 개인정보는 없어요</li>
           <li>2026년 12월 24일: 카탈로그 데이터베이스 운영을 Neon에서 Supabase(12월 17일부터 사용)로 변경 (12월 17일 공지)</li>
+          <li>2027년 1월 2일: Resend로 보내지 못한 메일을 Gmail로 대신 발송 (2026년 12월 26일 공지)</li>
           <li>2027년 1월 2일: 지켜보는 서버의 설정에 고정된 버전 저장, 새 동작 알림 추가 (2026년 12월 23일 공지)</li>
           <li>2027년 1월 2일: 제작자 알림 메일과 그 기록 추가 (2026년 12월 24일 공지)</li>
           <li>2026년 12월 26일: 서버 지켜보기(선택)와 지켜보기 메일 추가 (12월 19일 공지)</li>
@@ -278,6 +280,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           We also email makers. If the registry lists a vulnerable version of a server we know is yours through GitHub, and a fixed one is out, we tell you once per version at your account&apos;s email address.
           We store which servers and versions we told you about, and whether you stopped these emails.
         </p>
+        <p>When Resend cannot send an email, our Gmail account sends it instead. Nothing new is stored.</p>
 
         <h2>What is added on December 26, 2026</h2>
         <p>
@@ -382,7 +385,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
             ["Google LLC", "Google sign-in (only if you choose it)", "USA", "What you give Google directly while signing in"],
             ["GitHub, Inc.", "GitHub sign-in (only if you choose it)", "USA", "What you give GitHub directly while signing in"],
             ["Resend", "Sending email (email check code, password reset code, watch and maker emails, report and waitlist notices to the operator)", "USA", "Email address, the email's content"],
-            ["Google LLC (Gmail)", "The operator's mailbox (report and waitlist notices, your emails to us)", "USA", "Email address, what you wrote"],
+            ["Google LLC (Gmail)", "The operator's mailbox (report and waitlist notices, your emails to us). From January 2, sending emails Resend could not send", "USA", "Email address, what you wrote, the content of those emails"],
           ]}
         />
         <p>
@@ -473,6 +476,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           <li>December 22, 2026: added that config checks also ask npm and PyPI about package names, and the CLI's daily check (only if you turn it on). Nothing new is stored</li>
           <li>December 22, 2026: added that comparing versions sends the package name and versions. No new personal data is stored</li>
           <li>December 24, 2026: catalog database moved from Neon to Supabase (in use since December 17; announced December 17)</li>
+          <li>January 2, 2027: Gmail sends emails that Resend could not send (announced December 26, 2026)</li>
           <li>January 2, 2027: added storing the version pinned in your config for a watched server, and emails about new behavior (announced December 23, 2026)</li>
           <li>January 2, 2027: added maker emails and the record of them (announced December 24, 2026)</li>
           <li>December 26, 2026: added watching servers (optional) and watch emails (announced December 19)</li>

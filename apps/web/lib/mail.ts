@@ -1,38 +1,45 @@
 import nodemailer, { type Transporter } from "nodemailer";
-import { localePath, pickLocale, type Locale } from "./i18n/config";
-import type { Dict } from "./i18n/en";
-import { dateLong } from "./format";
-import { FIX_GRACE, type LateFix } from "./maker";
-import { advisoryUrl, CONTACT_EMAIL, SITE } from "./site";
+import { localePath, pickLocale, type Locale } from "./i18n/config.ts";
+import type { Dict } from "./i18n/en.ts";
+import { dateLong } from "./format.ts";
+import { FIX_GRACE, type LateFix } from "./maker.ts";
+import { advisoryUrl, CONTACT_EMAIL, SITE } from "./site.ts";
 
-// Account emails (sign-up code, password reset code). Two ways, the first one set wins:
-// - SMTP_USER + SMTP_PASS: a mailbox's SMTP server (Gmail by default, with an app password). Reaches any address, no domain needed.
+// Two ways to send. With both set, the mailbox is the spare: it sends what Resend could not take.
 // - RESEND_API_KEY + EMAIL_FROM: Resend. Reaches any address only once EMAIL_FROM is on a domain verified in Resend.
+// - SMTP_USER + SMTP_PASS: a mailbox's SMTP server (Gmail by default, with an app password). Reaches any address, no domain needed.
 // With neither, sign-up needs no code and "Forgot password?" is hidden.
 const smtp = () => !!(process.env.SMTP_USER && process.env.SMTP_PASS);
-export const mailConfigured = () => smtp() || !!(process.env.RESEND_API_KEY && process.env.EMAIL_FROM);
+const resend = () => !!(process.env.RESEND_API_KEY && process.env.EMAIL_FROM);
+export const mailConfigured = () => smtp() || resend();
 
 let transport: Transporter | undefined;
 
 export async function sendMail(to: string, subject: string, text: string, html?: string) {
-  if (smtp()) {
-    transport ??= nodemailer.createTransport({
-      host: process.env.SMTP_HOST || "smtp.gmail.com",
-      port: Number(process.env.SMTP_PORT) || 465,
-      secure: (Number(process.env.SMTP_PORT) || 465) === 465,
-      auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+  if (resend()) {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { authorization: `Bearer ${process.env.RESEND_API_KEY}`, "content-type": "application/json" },
+      body: JSON.stringify({ from: process.env.EMAIL_FROM, reply_to: CONTACT_EMAIL, to: [to], subject, text, html }),
+      signal: AbortSignal.timeout(15_000),
+    }).catch((e: unknown) => {
+      if (!smtp()) throw e;
+      return null;
     });
-    // Gmail rewrites any other sender to the signed-in mailbox anyway.
-    await transport.sendMail({ from: `DuoM <${process.env.SMTP_USER}>`, replyTo: CONTACT_EMAIL, to, subject, text, html });
-    return;
+    if (res?.ok) return;
+    const why = res ? `resend responded ${res.status}: ${(await res.text()).slice(0, 200)}` : "resend did not answer";
+    // An address Resend calls invalid is invalid for the spare too; a used-up quota or an outage is not the mail's fault.
+    if (!smtp() || res?.status === 400 || res?.status === 422) throw new Error(why);
+    console.error(`mail: ${why.split(":")[0]}, sent from the spare mailbox`);
   }
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { authorization: `Bearer ${process.env.RESEND_API_KEY}`, "content-type": "application/json" },
-    body: JSON.stringify({ from: process.env.EMAIL_FROM, reply_to: CONTACT_EMAIL, to: [to], subject, text, html }),
-    signal: AbortSignal.timeout(15_000),
+  transport ??= nodemailer.createTransport({
+    host: process.env.SMTP_HOST || "smtp.gmail.com",
+    port: Number(process.env.SMTP_PORT) || 465,
+    secure: (Number(process.env.SMTP_PORT) || 465) === 465,
+    auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
   });
-  if (!res.ok) throw new Error(`resend responded ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  // Gmail rewrites any other sender to the signed-in mailbox anyway.
+  await transport.sendMail({ from: `DuoM <${process.env.SMTP_USER}>`, replyTo: CONTACT_EMAIL, to, subject, text, html });
 }
 
 // The reader's language, as the site picks it (lang cookie, then Accept-Language): auth endpoints get no route params.
