@@ -9,7 +9,7 @@ export type Pick = { name: string; why: Text; needs: Text };
 export type Goal = { id: string; title: Text; picks: Pick[] };
 
 const NOTHING: Text = { en: "Nothing", ko: "없음", ja: "なし", zh: "无" };
-const account = (service: string): Text => ({ en: `A ${service} account`, ko: `${service} 계정`, ja: `${service} アカウント`, zh: `${service} 账号` });
+const account = (service: string): Text => ({ en: `${/^[AEIOU]/.test(service) ? "An" : "A"} ${service} account`, ko: `${service} 계정`, ja: `${service} アカウント`, zh: `${service} 账号` });
 
 export const GOALS: Goal[] = [
   {
