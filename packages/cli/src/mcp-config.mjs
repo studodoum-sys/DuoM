@@ -59,7 +59,7 @@ export function parseTomlServers(text) {
 // Every server in one config file, as [{name, where, server}]. Claude Code also keeps servers per project in ~/.claude.json.
 export function serversIn(cfg, text) {
   if (cfg.format === "toml") return Object.entries(parseTomlServers(text)).map(([name, server]) => ({ name, where: "", server }));
-  const doc = JSON.parse(stripJsonc(text));
+  const doc = JSON.parse(stripJsonc(text).trim() || "{}"); // Antigravity starts with an empty file
   const list = (obj, where) => Object.entries(obj && typeof obj === "object" ? obj : {}).map(([name, server]) => ({ name, where, server }));
   const out = list(doc?.[cfg.key], "");
   if (cfg.format === "claude") for (const [dir, p] of Object.entries(doc?.projects ?? {})) out.push(...list(p?.mcpServers, dir));
@@ -156,8 +156,8 @@ function commandsIn(text) {
   return out.filter((words) => words.length);
 }
 
-// Options of "<tool> mcp add" that are followed by a value (Claude Code, Codex, Gemini CLI).
-const ADD_FLAGS = new Set("-t --transport -s --scope -e --env -H --header --url --client-id --callback-port --bearer-token-env-var --timeout --description --include-tools --exclude-tools".split(" "));
+// Options of "<tool> mcp add" that are followed by a value (Claude Code, Codex, Antigravity, Gemini CLI).
+const ADD_FLAGS = new Set("-t --type --transport -s --scope -e --env -H --header --url --client-id --callback-port --bearer-token-env-var --timeout --description --include-tools --exclude-tools".split(" "));
 const isUrl = (s) => /^https?:\/\/\S+$/i.test(s ?? "");
 const jsonServer = (text, name) => {
   try {
@@ -196,8 +196,8 @@ function fromAdd(words) {
   return name && isUrl(url) ? [{ name, server: server({ url }) }] : [];
 }
 
-// The servers an install command would add, as [{name, server}], without running it: "claude mcp add" and the same in Codex and
-// Gemini CLI, "code --add-mcp", the npx, uvx or docker command itself, or the server's address. [] for anything else.
+// The servers an install command would add, as [{name, server}], without running it: "claude mcp add" and the same in Codex,
+// Antigravity and Gemini CLI, "code --add-mcp", the npx, uvx or docker command itself, or the server's address. [] for anything else.
 export function fromCommand(text) {
   return commandsIn(text).flatMap((words) => {
     if (/^[$>%]$/.test(words[0])) words = words.slice(1);

@@ -117,6 +117,7 @@ on:
       - "**/.mcp.json"
       - "**/.cursor/mcp.json"
       - "**/.vscode/mcp.json"
+      - "**/.agents/mcp_config.json"
       - "**/.gemini/settings.json"
       - "**/.codex/config.toml"
   schedule:
@@ -183,6 +184,7 @@ API キーがない場合、エージェントが見られるのは MCP サー�
 | Claude Code | `claude-code` |
 | Cursor | `cursor` |
 | Codex | `codex` |
+| Antigravity | `antigravity` |
 | Gemini CLI | `gemini` |
 | VS Code (Copilot) | `vscode` |
 | LM Studio | `lmstudio` |

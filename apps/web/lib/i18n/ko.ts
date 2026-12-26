@@ -780,6 +780,10 @@ export const ko: Dict = {
     verifyTerminal: "작동 확인: 터미널에서 {cmd} 실행",
     verifyInside: "작동 확인: {client} 안에서 {cmd} 입력",
     verifyPalette: "작동 확인: 명령 팔레트에서 {cmd} 실행",
+    verifyMenu: "작동 확인: {client}에서 {cmd} 열기",
+    pasteAddress: "앱의 {place}에 붙여 넣기",
+    findFile: "앱에서 파일 찾기: {place}",
+    notFor: "{client}에서는 이 서버를 쓸 수 없어요. 다른 도구를 골라 주세요.",
     runsOnLabel: "내 컴퓨터에서 실행되는 것",
   },
   maker: {

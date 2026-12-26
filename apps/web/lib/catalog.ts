@@ -15,7 +15,7 @@ import { getDict } from "./i18n";
 import { inLang } from "./translate-page";
 import { items, translations, type ItemType } from "@/db/schema";
 import { itemHref, RUNS, type ListParams } from "./catalog-params";
-import { bundleFiles, installOptions } from "./install-config";
+import { bundleFiles, installOptions, runsIn } from "./install-config";
 import { TESTY_SQL } from "./derive";
 import { searchPhrase, searchWords, TITLE_LEAD } from "./search-words";
 import { pickTopic, type Topic, TOPICS, topicsOf, wordPattern } from "./topics";
@@ -409,7 +409,8 @@ export async function itemMeta(name: string, lang: string) {
   let description = about;
   if (s.type === "mcp" && s.serverJson) {
     // Only the tools its install panel covers: a file opens in Claude Desktop alone, and some servers have no steps yet.
-    const [first, all] = installOptions(s.serverJson).length ? ["Claude Code, Cursor", "Claude Code, Cursor, VS Code"] : bundleFiles(s.serverJson).length ? ["Claude Desktop", "Claude Desktop"] : [];
+    const options = installOptions(s.serverJson);
+    const [first, all] = options.length ? ["Claude Code, Cursor", `Claude Code, Cursor, ${options.some((o) => runsIn("antigravity", o.launch)) ? "Antigravity, " : ""}VS Code`] : bundleFiles(s.serverJson).length ? ["Claude Desktop", "Claude Desktop"] : [];
     // People search "<name> mcp"; about half of the servers leave the word out of their own name.
     title = fmt(m.mcpTitle, { title: /mcp/i.test(s.title) ? s.title : `${s.title} MCP`, install: first ? fmt(m.mcpTitleInstall, { tools: first }) : "" });
     description = `${safetyAnswer(s, getDict(l).safe, l).found} ${clip} ${official}${all ? fmt(m.mcpDesc, { tools: all }) : ""}`.trim();
@@ -543,7 +544,7 @@ export async function installPlan(s: Row, client: string) {
   const base = { name: s.name, type: s.type, title: s.title, version: s.version, signals: s.signals, signalSummary: { count: s.signalCount, highest: s.signalLevel } };
   const c = s.content;
   if (s.type === "mcp" && s.serverJson)
-    return { ...base, options: installOptions(s.serverJson).map((o) => ({ option: o.label, runs: o.runs, launch: o.launch, ...o.clients.find((x) => x.id === client)! })) };
+    return { ...base, options: installOptions(s.serverJson).filter((o) => runsIn(client, o.launch)).map((o) => ({ option: o.label, runs: o.runs, launch: o.launch, ...o.clients.find((x) => x.id === client)! })) };
   // needs: installed with it by the CLI (1.4.9 and later).
   if (c?.kind === "skill") return { ...base, skill: skillInstall(c, s.name.split("/").pop()!, client, s.license), needs: (await skillNeeds(s)).map((n) => n.name) };
   if (c?.kind === "rule") return { ...base, rule: ruleInstall(s.name, c.body, client) };

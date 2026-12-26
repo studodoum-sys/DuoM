@@ -1,6 +1,6 @@
 // Korean how-to guides at /ko/guides/<slug>. Static text: no database reads, so they cost almost nothing to serve.
 // Claude Code facts checked against https://code.claude.com/docs/en/mcp on 2026-12-12; Cursor paths and the deeplink
-// format come from lib/install-config.ts. The recommendation numbers are a snapshot of the catalog on that date.
+// format come from lib/install-config.ts; Antigravity against https://antigravity.google/docs/mcp and its agy 1.5.29 on 2026-12-26. The recommendation numbers are a snapshot of the catalog on that date.
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { itemHref } from "@/lib/catalog-params";
@@ -196,6 +196,82 @@ const cursor: Guide = {
   ),
 };
 
+const antigravity: Guide = {
+  slug: "antigravity-mcp",
+  title: "Antigravity(안티그래비티)에 MCP 서버 연결하는 법",
+  description: "주소만 붙여 넣는 방법, mcp_config.json 위치와 형식, 연결 확인, 안 될 때 볼 것을 정리했어요.",
+  updated: "2026년 12월 26일",
+  body: (
+    <>
+      <p>
+        Antigravity는 구글이 만든 AI 코딩 도구예요. MCP 서버를 연결하는 방법은 두 가지예요. 인터넷에 있는 원격 서버는 주소만 붙여 넣으면 되고, 내 컴퓨터에서 실행하는 서버는
+        설정 파일에 적어요. 서버마다 어느 쪽인지, 무엇을 붙여 넣을지는 {to("/ko/servers", "DuoM 서버 페이지")}에서 설치할 곳을 Antigravity로 고르면 나와요.
+      </p>
+
+      <h2>원격 서버: 주소만 붙여 넣기</h2>
+      <ol>
+        <li>Antigravity 앱 옆 메뉴에서 <b>Plugins</b>를 누르고 <b>Installed</b>를 열어요.</li>
+        <li><b>MCP Servers</b>의 <b>+</b>를 누르고, 검색 칸 옆의 <b>+ Custom</b>을 눌러요.</li>
+        <li><b>Server URL</b>에 서버 주소를 넣고 <b>Continue</b>, <b>Add</b>를 차례로 눌러요.</li>
+        <li>로그인이 필요한 서버는 목록에 <b>Authenticate</b>가 보여요. 눌러서 로그인하고, 받은 코드를 붙여 넣으세요.</li>
+      </ol>
+      <p>
+        MCP Servers가 안 보이면 <b>Settings &gt; General &gt; Interface Layout</b>을 <b>Software Engineering</b>으로 바꾸세요. Knowledge Work 화면에서는 숨겨져 있어요.
+      </p>
+
+      <h2>내 컴퓨터에서 실행하는 서버: 설정 파일</h2>
+      <Table
+        head={["범위", "파일", "쓰는 곳"]}
+        rows={[
+          ["전체", <code key="a">~/.gemini/config/mcp_config.json</code>, "모든 프로젝트 (Windows는 C:\\Users\\내이름\\.gemini\\config\\mcp_config.json)"],
+          ["프로젝트", <code key="b">.agents/mcp_config.json</code>, "그 프로젝트 폴더에서만"],
+        ]}
+      />
+      <p>
+        앱의 MCP Servers 제목 옆 <b>Copy Config File Path</b>를 누르면 파일 위치가 복사돼요. 파일이 비어 있어도 괜찮아요. 아래처럼 <code>mcpServers</code> 안에 서버
+        이름별로 적어요.
+      </p>
+      <Block>{`{
+  "mcpServers": {
+    "playwright": {
+      "command": "npx",
+      "args": ["-y", "@playwright/mcp"]
+    },
+    "duom": {
+      "serverUrl": "https://duom.cloud/mcp"
+    }
+  }
+}`}</Block>
+      <p>
+        키가 필요한 서버는 <code>env</code>에 키를 넣어요. 프로젝트용 파일은 git에 올라가기 쉬우니, 키는 전체용 파일에 두는 편이 안전해요.
+      </p>
+
+      <h2>터미널로 추가하기</h2>
+      <p>Antigravity CLI를 쓴다면 명령 한 줄로도 돼요.</p>
+      <Block>{`agy mcp add playwright -- npx -y @playwright/mcp
+agy mcp add duom https://duom.cloud/mcp`}</Block>
+      <p>DuoM CLI는 설치 전에 위험 신호를 보여 주고, 나중에 되돌릴 수 있어요. 설정 파일도 알아서 고쳐 줘요.</p>
+      <Block>{`${NPX} add io.github.microsoft/playwright-mcp --client antigravity`}</Block>
+
+      <h2>연결 확인</h2>
+      <p>
+        앱에서는 같은 MCP Servers 목록에서, CLI에서는 <code>/mcp</code>를 입력해서 봐요. 처음에는 서버의 기능을 쓸 때마다 허락할지 물어봐요. 안 될 때는 대부분 다음 중
+        하나예요.
+      </p>
+      <ul>
+        <li>JSON 문법 오류: 쉼표가 빠졌거나 하나 더 있는 경우가 가장 많아요.</li>
+        <li>Node.js가 없음: <code>npx</code>로 실행하는 서버는 Node.js가, <code>uvx</code>로 실행하는 서버는 uv가 있어야 해요.</li>
+        <li>옛 방식의 주소: Antigravity는 SSE 방식의 원격 서버를 지원하지 않아요.</li>
+        <li>다른 도구의 설정을 그대로 옮김: Gemini CLI의 <code>httpUrl</code>은 읽지 않아요. <code>serverUrl</code>로 바꾸세요.</li>
+      </ul>
+      <p>
+        무엇부터 깔지 모르겠다면 {to("/ko/start", "처음 쓰는 사람을 위한 추천")}을, 설치 전에 볼 것은{" "}
+        {to("/ko/guides/mcp-security-checklist", "MCP 서버 설치 전에 확인할 보안 위험 5가지")}를 보세요.
+      </p>
+    </>
+  ),
+};
+
 const security: Guide = {
   slug: "mcp-security-checklist",
   title: "MCP 서버 설치 전에 확인할 보안 위험 5가지",
@@ -256,10 +332,10 @@ const security: Guide = {
         신호와 설명을 확인하세요.
       </p>
       <p>
-        설치 방법은 {to("/ko/guides/claude-code-mcp", "Claude Code")}, {to("/ko/guides/cursor-mcp", "Cursor")} 안내를 보세요.
+        설치 방법은 {to("/ko/guides/claude-code-mcp", "Claude Code")}, {to("/ko/guides/cursor-mcp", "Cursor")}, {to("/ko/guides/antigravity-mcp", "Antigravity")} 안내를 보세요.
       </p>
     </>
   ),
 };
 
-export const GUIDES: Guide[] = [claudeCode, cursor, security];
+export const GUIDES: Guide[] = [claudeCode, cursor, antigravity, security];

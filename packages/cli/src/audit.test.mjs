@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { collect, columns, configFiles, identify, localSignals, looks, parseTomlServers, report, serversIn, stripJsonc } from "./audit.mjs";
+import { collect, columns, configFiles, fromCommand, identify, localSignals, looks, parseTomlServers, report, serversIn, stripJsonc } from "./audit.mjs";
 
 test("identify: npx, uvx, docker, remote, mcp-remote, Windows cmd /c, local scripts", () => {
   assert.deepEqual(identify({ command: "npx", args: ["-y", "@playwright/mcp@0.0.40"] }), { key: "npm:@playwright/mcp", version: "0.0.40", runs: "npx -y @playwright/mcp@0.0.40" });
@@ -20,6 +20,18 @@ test("identify: npx, uvx, docker, remote, mcp-remote, Windows cmd /c, local scri
   assert.equal(identify({ command: "npx", args: ["mcp-remote", "https://x.dev/sse"] }).key, "url:x.dev/sse");
   assert.equal(identify({ command: "node", args: ["C:/me/server.js"] }).local, true);
   assert.equal(identify({ command: "uvx", args: ["git+https://github.com/a/b"] }).local, true);
+});
+
+test("Antigravity: its file, an empty one, and its own add command", () => {
+  const home = mkdtempSync(join(tmpdir(), "duom-ag-"));
+  mkdirSync(join(home, ".gemini", "config"), { recursive: true });
+  const file = join(home, ".gemini", "config", "mcp_config.json");
+  writeFileSync(file, ""); // how Antigravity leaves it until a server is added
+  assert.deepEqual(collect({ home, cwd: home, env: {} }), { found: [], problems: [] });
+  writeFileSync(file, JSON.stringify({ mcpServers: { duom: { serverUrl: "https://duom.cloud/mcp" } } }));
+  assert.deepEqual(collect({ home, cwd: home, env: {} }).found.map((f) => [f.tool, f.id.key]), [["Antigravity", "url:duom.cloud/mcp"]]);
+  assert.deepEqual(fromCommand('agy mcp add --type http -H "Authorization: Bearer x" duom https://duom.cloud/mcp'), [{ name: "duom", server: { url: "https://duom.cloud/mcp", headers: { Authorization: "Bearer x" } } }]);
+  assert.deepEqual(fromCommand("agy mcp add -e TOKEN=x github -- npx -y a@1.0.0").map((x) => [x.name, x.server.args]), [["github", ["-y", "a@1.0.0"]]]);
 });
 
 test("localSignals: plain-text keys by name only, never the value; placeholders and ${VAR} are fine", () => {

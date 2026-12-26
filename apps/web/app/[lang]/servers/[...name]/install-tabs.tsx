@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { forWindows, type BundleFile, type InstallOption, type KeyVar } from "@/lib/install-config";
+import { ANTIGRAVITY_MENU, forWindows, runsIn, type BundleFile, type InstallOption, type KeyVar } from "@/lib/install-config";
 import { Code } from "@/app/code";
 import { setClient, useClient } from "@/app/client-pref";
 import { useI18n } from "@/app/i18n";
@@ -13,11 +13,8 @@ import { Icon } from "@/app/material-icon";
 const row = "grid gap-x-4 gap-y-2 sm:grid-cols-[104px_minmax(0,1fr)]";
 const rowLabel = "text-[14px] text-muted sm:pt-2.5";
 
-// Codex and Grok have no SSE transport: those options are not offered to them.
 const noop = () => () => {};
 const onWindows = () => /Windows/.test(navigator.userAgent);
-
-const supports = (client: string, o: InstallOption) => !(o.launch.type === "sse" && (client === "codex" || client === "grok"));
 
 // A server that comes as one file has no config to write: Claude Desktop installs the file. One row per file (some makers build
 // one for each system).
@@ -77,7 +74,7 @@ export function InstallPanel({ options, highSignals }: { options: InstallOption[
   const clientId = useClient();
   const [open, setOpen] = useState(false);
   const menu = useRef<HTMLDivElement>(null);
-  const usable = options.map((o, i) => ({ o, i })).filter(({ o }) => supports(clientId, o));
+  const usable = options.map((o, i) => ({ o, i })).filter(({ o }) => runsIn(clientId, o.launch));
   const easiest = usable.find(({ o }) => o.launch.type !== "stdio") ?? usable[0];
   const [picked, setPicked] = useState<number | null>(null);
   const here = useSyncExternalStore(noop, onWindows, () => false);
@@ -98,7 +95,57 @@ export function InstallPanel({ options, highSignals }: { options: InstallOption[
     };
   }, [open]);
 
-  if (!cur) return null;
+  const clients = (cur?.o ?? options[0])?.clients ?? [];
+  const label = clients.find((x) => x.id === clientId)?.label ?? "";
+  const picker = (
+    <div className={row}>
+    <span className={rowLabel}>{t.install.installIn}</span>
+    <div className="relative w-fit" ref={menu}>
+      <button
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+        aria-label={`${t.install.installIn} ${label}`}
+        className="press flex h-10 items-center gap-2 rounded-btn bg-bg px-4 text-[14px]"
+      >
+        <span className="font-medium">{label}</span>
+        <Icon name="expandMore" size={16} className="text-muted" />
+      </button>
+      {open && (
+        <ul role="listbox" className="pop absolute z-20 mt-2 w-64 rounded-card border border-line bg-surface p-1 shadow-lg">
+          {clients.map((x) => (
+            <li key={x.id}>
+              <button
+                role="option"
+                aria-selected={x.id === clientId}
+                onClick={() => {
+                  setClient(x.id);
+                  setPicked(null);
+                  setOpen(false);
+                }}
+                className="flex w-full items-center gap-2 rounded-sm px-3 py-2 text-left text-[14px] hover:bg-line"
+              >
+                <span className="w-4 text-accent" aria-hidden>
+                  {x.id === clientId && <Icon name="check" size={16} />}
+                </span>
+                <span className="flex-1">{x.label}</span>
+                <span className="text-[12px] text-muted">{x.deeplink ? t.install.oneClick : x.command ? t.install.command : t.install.config}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+    </div>
+  );
+  if (!options.length) return null;
+  if (!cur)
+    return (
+      <div className="space-y-6 rounded-card bg-surface p-5 sm:p-6">
+        {picker}
+        <p className="text-pretty text-[14px] text-muted">{fmt(t.install.notFor, { client: label })}</p>
+      </div>
+    );
   const o = cur.o;
   const c = o.clients.find((x) => x.id === clientId)!;
   const vars = o.launch.vars ?? [];
@@ -121,48 +168,12 @@ export function InstallPanel({ options, highSignals }: { options: InstallOption[
     return twins ? `${plain} (${isLocal ? x.label : x.launch.type.toUpperCase()})` : plain;
   };
   const verify = VERIFY[c.id];
+  // Antigravity takes a remote server's address in its own window; the file is for the other ways.
+  const address = typeof c.entry?.serverUrl === "string" ? c.entry.serverUrl : null;
 
   return (
     <div className="space-y-6 rounded-card bg-surface p-5 sm:p-6">
-      <div className={row}>
-      <span className={rowLabel}>{t.install.installIn}</span>
-      <div className="relative w-fit" ref={menu}>
-        <button
-          aria-haspopup="listbox"
-          aria-expanded={open}
-          onClick={() => setOpen(!open)}
-          aria-label={`${t.install.installIn} ${c.label}`}
-          className="press flex h-10 items-center gap-2 rounded-btn bg-bg px-4 text-[14px]"
-        >
-          <span className="font-medium">{c.label}</span>
-          <Icon name="expandMore" size={16} className="text-muted" />
-        </button>
-        {open && (
-          <ul role="listbox" className="pop absolute z-20 mt-2 w-64 rounded-card border border-line bg-surface p-1 shadow-lg">
-            {o.clients.map((x) => (
-              <li key={x.id}>
-                <button
-                  role="option"
-                  aria-selected={x.id === clientId}
-                  onClick={() => {
-                    setClient(x.id);
-                    setPicked(null);
-                    setOpen(false);
-                  }}
-                  className="flex w-full items-center gap-2 rounded-sm px-3 py-2 text-left text-[14px] hover:bg-line"
-                >
-                  <span className="w-4 text-accent" aria-hidden>
-                    {x.id === clientId && <Icon name="check" size={16} />}
-                  </span>
-                  <span className="flex-1">{x.label}</span>
-                  <span className="text-[12px] text-muted">{x.deeplink ? t.install.oneClick : x.command ? t.install.command : t.install.config}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-      </div>
+      {picker}
 
       {/* Where it runs, in plain words; the technical name (npx, Remote (HTTP)) is in the tooltip. */}
       <div className={row}>
@@ -229,7 +240,7 @@ export function InstallPanel({ options, highSignals }: { options: InstallOption[
         <summary className="cursor-pointer hover:text-fg">{t.install.otherWays}</summary>
         <div className="mt-3 space-y-3">
           <Code text={c.duom} label={t.install.cliBackup} />
-          {(c.deeplink || c.command) && <Code text={c.snippet} label={fmt(t.install.manualConfig, { file: c.file.path.default })} />}
+          {(c.deeplink || c.command || address) && <Code text={c.snippet} label={fmt(t.install.manualConfig, { file: c.file.path.default })} />}
           <Code text={o.runs} label={t.install.runsOnLabel} wrap />
         </div>
       </details>
@@ -255,7 +266,9 @@ export function InstallPanel({ options, highSignals }: { options: InstallOption[
                 {win ? t.install.showUnix : t.install.showWindows}
               </button>
             )}
-            {!c.command && <Code text={c.snippet} beforeCopy={confirmHigh} label={fmt(t.install.addToFile, { file: c.file.path.default })} />}
+            {address && <Code text={address} beforeCopy={confirmHigh} label={fmt(t.install.pasteAddress, { place: `${ANTIGRAVITY_MENU} > + > Custom` })} />}
+            {!c.command && !address && <Code text={c.snippet} beforeCopy={confirmHigh} label={fmt(t.install.addToFile, { file: c.file.path.default })} />}
+            {c.id === "antigravity" && !address && <p className="text-pretty text-[13px] text-muted">{fmt(t.install.findFile, { place: `${ANTIGRAVITY_MENU} > Copy Config File Path` })}</p>}
             <Summary />
           </>
         )}
@@ -289,10 +302,11 @@ const TOOLS: Record<string, { name: string; url: string }> = {
 
 // How to see the server is connected, only for tools where the place is known. shortcut: Cursor, LM Studio and Grok
 // are left out until their current menu path is checked by hand.
-const VERIFY: Record<string, { how: "verifyTerminal" | "verifyInside" | "verifyPalette"; cmd: string }> = {
+const VERIFY: Record<string, { how: "verifyTerminal" | "verifyInside" | "verifyPalette" | "verifyMenu"; cmd: string }> = {
   "claude-code": { how: "verifyTerminal", cmd: "claude mcp list" },
   codex: { how: "verifyTerminal", cmd: "codex mcp list" },
   gemini: { how: "verifyInside", cmd: "/mcp" },
+  antigravity: { how: "verifyMenu", cmd: ANTIGRAVITY_MENU },
   vscode: { how: "verifyPalette", cmd: "MCP: List Servers" },
 };
 

@@ -1,6 +1,7 @@
 // Turns an official-registry server.json into copy-paste install configs per client.
 // Formats checked against each client's docs, 2026-12: Cursor and LM Studio deeplinks (base64 inner server object),
 // VS Code `vscode:mcp/install?<url-encoded {name, ...server}>`, Grok Build ~/.grok/config.toml + `grok mcp add`.
+// Antigravity: antigravity.google/docs/mcp, and the file its own `agy mcp add` (1.5.29) writes is the one made here.
 // Deeplinks can break with client updates, so the copyable snippet is always offered too.
 
 export type Arg = { type: "positional" | "named"; name?: string; value?: string; valueHint?: string; default?: string; isRequired?: boolean };
@@ -101,10 +102,15 @@ export const CLIENTS = [
   { id: "claude-code", label: "Claude Code", method: "command", file: { format: "json", key: "mcpServers", path: { default: "~/.claude.json" } } },
   { id: "codex", label: "Codex", method: "command", file: { format: "toml", path: { default: "~/.codex/config.toml" } } },
   { id: "grok", label: "Grok Build", method: "command", file: { format: "toml", path: { default: "~/.grok/config.toml" } } },
+  { id: "antigravity", label: "Antigravity", method: "snippet", file: { format: "json", key: "mcpServers", path: { default: "~/.gemini/config/mcp_config.json" } } },
   { id: "gemini", label: "Gemini CLI", method: "snippet", file: { format: "json", key: "mcpServers", path: { default: "~/.gemini/settings.json" } } },
 ] as const satisfies readonly { id: string; label: string; method: Method; file: FileTarget }[];
 export type ClientId = (typeof CLIENTS)[number]["id"];
 export const isClient = (id: string): id is ClientId => CLIENTS.some((c) => c.id === id);
+// Where Antigravity's app keeps its servers: antigravity.google/docs/mcp, 2026-12-26.
+export const ANTIGRAVITY_MENU = "Plugins > Installed > MCP Servers";
+// Codex, Grok Build and Antigravity have no SSE transport.
+export const runsIn = (client: string, l: Launch) => !(l.type === "sse" && ["codex", "grok", "antigravity"].includes(client));
 
 // The server's name in the user's config. Most companies publish theirs as "com.notion/mcp": called "mcp", Notion and Slack
 // would take each other's place, so a last part that says nothing is replaced by the maker's.
@@ -132,6 +138,8 @@ export function entry(client: ClientId, l: Launch): Record<string, unknown> {
       return stdio
         ? { command: l.command, args: l.args, ...opt("env", l.env) }
         : { [l.type === "http" ? "httpUrl" : "url"]: l.url, ...opt("headers", l.headers) };
+    case "antigravity":
+      return stdio ? { command: l.command, args: l.args, ...opt("env", l.env) } : { serverUrl: l.url, ...opt("headers", l.headers) };
     default: // cursor, lmstudio
       return stdio ? { command: l.command, args: l.args, ...opt("env", l.env) } : { url: l.url, ...opt("headers", l.headers) };
   }

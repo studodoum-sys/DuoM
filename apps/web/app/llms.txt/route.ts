@@ -18,7 +18,7 @@ const body = `# DuoM
 - [Compare versions](${SITE}/compare): what changed in the code between two versions of an npm or PyPI package (new addresses, programs, files, settings, tools and tool descriptions, publisher), with file and line. Also \`npx @duom/cli diff <package>@<version>\`.
 - [Servers by topic](${SITE}/topics): MCP servers for GitHub, PostgreSQL, Slack, browsers and more, official ones first, with risk signals.
 - [DuoM Check](https://github.com/marketplace/actions/duom-check): GitHub Action that checks MCP config files in pull requests, \`uses: studodoum-sys/DuoM@v1\`.
-- [CLI on npm](https://www.npmjs.com/package/@duom/cli): \`npx @duom/cli add <name> --client <claude-code|cursor|codex|gemini|vscode|lmstudio|grok>\`, \`npx @duom/cli undo\`.
+- [CLI on npm](https://www.npmjs.com/package/@duom/cli): \`npx @duom/cli add <name> --client <claude-code|cursor|codex|antigravity|gemini|vscode|lmstudio|grok>\`, \`npx @duom/cli undo\`.
 
 ## REST API
 

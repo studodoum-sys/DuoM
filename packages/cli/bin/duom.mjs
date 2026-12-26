@@ -7,7 +7,7 @@ import { parseArgs } from "node:util";
 import { lastAdd, removeItem, undoLast, undoPlan } from "../src/files.mjs";
 import { prepare } from "../src/items.mjs";
 
-const CLIENTS = ["cursor", "vscode", "lmstudio", "claude-code", "codex", "grok", "gemini"];
+const CLIENTS = ["cursor", "vscode", "lmstudio", "claude-code", "codex", "grok", "antigravity", "gemini"];
 const USAGE = `duom: install MCP servers, skills, rules and stacks with a risk check, backup and undo
 
   duom add <name> [<name> ...] [--client <${CLIENTS.join("|")}>] [--global] [--option N] [--yes] [--allow-high]
@@ -15,7 +15,7 @@ const USAGE = `duom: install MCP servers, skills, rules and stacks with a risk c
     <name> is what the item's DuoM page shows, for example:
       io.github.owner/repo            MCP server  (needs --client)
       skill/owner/repo/skill-name     skill       -> the tool's skills folder (.claude/skills, .cursor/skills,
-                                                   .github/skills, .gemini/skills; .agents/skills for codex or no --client)
+                                                   .github/skills, .gemini/skills; .agents/skills for codex, antigravity or no --client)
       rule/nextjs                     rule        -> one marked block in AGENTS.md (CLAUDE.md for claude-code,
                                                    GEMINI.md for gemini); the rest of the file is left alone
       stack/nextjs-supabase           stack       -> every member above (needs --client if it has MCP servers)
@@ -35,8 +35,8 @@ const USAGE = `duom: install MCP servers, skills, rules and stacks with a risk c
                        (claude mcp add ..., npx ..., docker run ..., or the server's address). Nothing is
                        installed or run. Exits with 1 when it finds a high risk
   duom audit [--all]   check the MCP servers already set up in your AI tools (Claude Code, Claude Desktop,
-                       Cursor, VS Code, Windsurf, Gemini CLI, LM Studio, Codex, Grok Build; this folder's
-                       project files too) for risk signals and known vulnerabilities. Reads only.
+                       Cursor, VS Code, Windsurf, Antigravity, Gemini CLI, LM Studio, Codex, Grok Build;
+                       this folder's project files too) for risk signals and known vulnerabilities. Reads only.
                        --all shows the details of every server
   duom diff <package>[@<version>] [<newer version>]
                        what changed in an npm or PyPI package's code before you update: new addresses, programs,

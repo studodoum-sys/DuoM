@@ -21,8 +21,12 @@ export const installInfo = (name, client = "") =>
 // What will change on disk for one install option; shared by the CLI and the local MCP server.
 export function plan(info, optionIndex = 0) {
   const o = info.options[optionIndex];
+  if (!info.options.length) throw new Error(`${info.title} has no install option for this tool. Its page on DuoM shows the ones it has.`);
   if (!o) throw new Error(`No install option ${optionIndex}. Options: ${info.options.map((x, i) => `${i}=${x.option}`).join(", ")}`);
-  const name = info.name.split("/").pop().replace(/[^\w-]/g, "-");
+  // The same name the site's snippets use (configKey in apps/web/lib/install-config.ts): "com.notion/mcp" is notion, not mcp.
+  const [space = "", last = space] = info.name.split("/");
+  const maker = /^(mcp|server|mcp[-_]?server|remote)$/i.test(last) ? space.split(".").filter((x) => !/^(mcp|api|www)$/i.test(x)).pop() : undefined;
+  const name = (maker || last).replace(/[^\w-]/g, "-");
   const high = info.signals.filter((s) => s.severity === "high");
   const blanks = o.launch.type === "stdio" ? o.launch.env : o.launch.headers;
   return { o, name, high, blanks };

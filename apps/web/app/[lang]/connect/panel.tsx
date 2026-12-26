@@ -4,7 +4,7 @@ import { setClient, useClient } from "@/app/client-pref";
 import { Code } from "@/app/code";
 import { useI18n } from "@/app/i18n";
 import { fmt } from "@/lib/i18n/config";
-import type { InstallOption } from "@/lib/install-config";
+import { ANTIGRAVITY_MENU, type InstallOption } from "@/lib/install-config";
 
 // Pick the tool, then its one action. The choice is the one the install panels remember.
 export function ConnectPanel({ clients }: { clients: InstallOption["clients"] }) {
@@ -36,6 +36,8 @@ export function ConnectPanel({ clients }: { clients: InstallOption["clients"] })
         </div>
       ) : c.command ? (
         <Code text={c.command} label={t.install.runInTerminal} wrap />
+      ) : typeof c.entry?.serverUrl === "string" ? (
+        <Code text={c.entry.serverUrl} label={fmt(t.install.pasteAddress, { place: `${ANTIGRAVITY_MENU} > + > Custom` })} wrap />
       ) : (
         <Code text={c.snippet} label={fmt(t.install.addToFile, file)} />
       )}

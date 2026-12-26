@@ -10,7 +10,7 @@ import { api, installInfo } from "./api.mjs";
 import { Gateway, hasCommand, KEYS_FILE, loadKeys, pinnedTools, pinTools, resolveLaunch, toolDiff } from "./gateway.mjs";
 import { prepare } from "./items.mjs";
 
-const CLIENTS = ["cursor", "vscode", "lmstudio", "claude-code", "codex", "grok", "gemini"];
+const CLIENTS = ["cursor", "vscode", "lmstudio", "claude-code", "codex", "grok", "antigravity", "gemini"];
 const text = (t) => ({ content: [{ type: "text", text: typeof t === "string" ? t : JSON.stringify(t) }] });
 // No high signals: Accept alone approves (the box starts checked). High signals: the box must be ticked on purpose.
 const approval = (high, title) => ({

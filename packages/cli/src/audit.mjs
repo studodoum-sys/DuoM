@@ -19,6 +19,8 @@ export function configFiles({ home = homedir(), cwd = process.cwd(), platform = 
     { tool: "VS Code", file: join(appData, "Code", "User", "mcp.json"), format: "json", key: "servers", scope: "user" },
     { tool: "VS Code", file: join(cwd, ".vscode", "mcp.json"), format: "json", key: "servers", scope: "project" },
     { tool: "Windsurf", file: join(home, ".codeium", "windsurf", "mcp_config.json"), format: "json", key: "mcpServers", scope: "user" },
+    { tool: "Antigravity", file: join(home, ".gemini", "config", "mcp_config.json"), format: "json", key: "mcpServers", scope: "user" },
+    { tool: "Antigravity", file: join(cwd, ".agents", "mcp_config.json"), format: "json", key: "mcpServers", scope: "project" },
     { tool: "Gemini CLI", file: join(home, ".gemini", "settings.json"), format: "json", key: "mcpServers", scope: "user" },
     { tool: "Gemini CLI", file: join(cwd, ".gemini", "settings.json"), format: "json", key: "mcpServers", scope: "project" },
     { tool: "LM Studio", file: join(home, ".lmstudio", "mcp.json"), format: "json", key: "mcpServers", scope: "user" },
@@ -229,7 +231,7 @@ export function report(found, results, { problems = [], home = homedir(), all = 
 export async function audit(api, ctx = {}) {
   ctx.onStep?.("Reading the settings of your AI tools");
   const { found, problems } = collect(ctx);
-  if (!found.length) return { text: ["", "No MCP servers found on this computer, so there is nothing to check.", "Looked in Claude Code, Claude Desktop, Cursor, VS Code, Windsurf, Gemini CLI, LM Studio, Codex and Grok Build.", ...problems.map((p) => `Could not read ${p}`), ""].join("\n"), high: 0 };
+  if (!found.length) return { text: ["", "No MCP servers found on this computer, so there is nothing to check.", "Looked in Claude Code, Claude Desktop, Cursor, VS Code, Windsurf, Antigravity, Gemini CLI, LM Studio, Codex and Grok Build.", ...problems.map((p) => `Could not read ${p}`), ""].join("\n"), high: 0 };
   ctx.onStep?.(`Checking ${plural(found.length, "MCP server")}`);
   const { results, offline } = await lookup(api, found);
   return report(found, results, { ...ctx, problems, offline });

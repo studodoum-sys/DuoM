@@ -117,6 +117,7 @@ on:
       - "**/.mcp.json"
       - "**/.cursor/mcp.json"
       - "**/.vscode/mcp.json"
+      - "**/.agents/mcp_config.json"
       - "**/.gemini/settings.json"
       - "**/.codex/config.toml"
   schedule:
@@ -183,6 +184,7 @@ Without an API key the agent sees MCP servers only; add a free [API key](https:/
 | Claude Code | `claude-code` |
 | Cursor | `cursor` |
 | Codex | `codex` |
+| Antigravity | `antigravity` |
 | Gemini CLI | `gemini` |
 | VS Code (Copilot) | `vscode` |
 | LM Studio | `lmstudio` |

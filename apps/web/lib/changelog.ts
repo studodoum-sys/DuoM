@@ -13,6 +13,77 @@ export type Entry = { id: string; date: string; areas: Area[]; image?: string; d
 
 export const CHANGELOG: Entry[] = [
   {
+    id: "antigravity",
+    date: "2026-12-26",
+    areas: ["website", "cli"],
+    doc: {
+      en: {
+        title: "DuoM installs into Google Antigravity",
+        summary: "Pick Antigravity on a server page, or add servers with one command.",
+        changes: [
+          "Server pages: a remote server shows the one address to paste, a local one the lines for the settings file.",
+          "CLI 1.4.10: --client antigravity adds servers and skills, and undo takes them out again.",
+          "audit also checks the servers already in your Antigravity settings.",
+          "When a tool cannot run a server, the page now says so. Before, the install box disappeared.",
+        ],
+        steps: [
+          { text: "Add a server from the terminal.", code: "npx @duom/cli@latest add io.github.microsoft/playwright-mcp --client antigravity" },
+          { text: "In the app, look under Plugins > Installed > MCP Servers." },
+        ],
+        why: "Many people start with Antigravity, and DuoM had no instructions for it.",
+        links: [["/docs#install-mcp", "MCP servers in the docs"]],
+      },
+      ko: {
+        title: "Antigravity에도 설치할 수 있어요",
+        summary: "서버 페이지에서 Antigravity를 고르거나, 명령어 한 줄로 추가하세요.",
+        changes: [
+          "서버 페이지: 원격 서버는 붙여 넣을 주소 하나를, 내 컴퓨터에서 실행하는 서버는 설정 파일에 넣을 내용을 보여 줘요.",
+          "CLI 1.4.10: --client antigravity로 서버와 스킬을 추가하고, undo로 되돌려요.",
+          "audit이 Antigravity 설정에 이미 있는 서버도 검사해요.",
+          "고른 도구에서 쓸 수 없는 서버라면 이제 그렇다고 알려 줘요. 전에는 설치 칸이 통째로 사라졌어요.",
+        ],
+        steps: [
+          { text: "터미널에서 서버를 추가해요.", code: "npx @duom/cli@latest add io.github.microsoft/playwright-mcp --client antigravity" },
+          { text: "앱에서는 Plugins > Installed > MCP Servers에서 확인해요." },
+        ],
+        why: "Antigravity로 시작하는 사람이 많은데, DuoM에는 설치 방법이 없었어요.",
+        links: [["/guides/antigravity-mcp", "Antigravity 연결 안내"]],
+      },
+      ja: {
+        title: "Google Antigravity にもインストールできます",
+        summary: "サーバーページで Antigravity を選ぶか、コマンド 1 行で追加できます。",
+        changes: [
+          "サーバーページ: リモートサーバーは貼り付けるアドレスを、自分のコンピュータで動くサーバーは設定ファイルに書く内容を表示します。",
+          "CLI 1.4.10: --client antigravity でサーバーとスキルを追加し、undo で元に戻せます。",
+          "audit は Antigravity の設定にあるサーバーも確認します。",
+          "選んだツールで使えないサーバーは、そのように表示します。以前はインストール欄が消えていました。",
+        ],
+        steps: [
+          { text: "ターミナルからサーバーを追加します。", code: "npx @duom/cli@latest add io.github.microsoft/playwright-mcp --client antigravity" },
+          { text: "アプリでは Plugins > Installed > MCP Servers で確認できます。" },
+        ],
+        why: "Antigravity から始める人が多いのに、DuoM には手順がありませんでした。",
+        links: [["/docs#install-mcp", "ドキュメントの MCP サーバー"]],
+      },
+      zh: {
+        title: "现在也能安装到 Google Antigravity",
+        summary: "在服务器页面选择 Antigravity，或用一条命令添加。",
+        changes: [
+          "服务器页面：远程服务器显示要粘贴的地址，本地运行的服务器显示要写入配置文件的内容。",
+          "CLI 1.4.10：用 --client antigravity 添加服务器和技能，用 undo 撤销。",
+          "audit 也会检查 Antigravity 配置中已有的服务器。",
+          "所选工具无法使用某个服务器时，页面会直接说明。以前安装区域会整个消失。",
+        ],
+        steps: [
+          { text: "在终端添加服务器。", code: "npx @duom/cli@latest add io.github.microsoft/playwright-mcp --client antigravity" },
+          { text: "在应用中打开 Plugins > Installed > MCP Servers 查看。" },
+        ],
+        why: "很多人从 Antigravity 开始，而 DuoM 之前没有对应的说明。",
+        links: [["/docs#install-mcp", "文档中的 MCP 服务器"]],
+      },
+    },
+  },
+  {
     id: "what-to-install",
     date: "2026-12-26",
     areas: ["website"],

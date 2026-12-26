@@ -780,6 +780,10 @@ export const ja: Dict = {
     verifyTerminal: "動作確認: ターミナルで {cmd} を実行",
     verifyInside: "動作確認: {client} で {cmd} を入力",
     verifyPalette: "動作確認: コマンドパレットで {cmd} を実行",
+    verifyMenu: "動作確認: {client} で {cmd} を開く",
+    pasteAddress: "アプリの {place} に貼り付け",
+    findFile: "アプリでファイルを探す: {place}",
+    notFor: "{client} ではこのサーバーを使えません。ほかのツールを選んでください。",
     runsOnLabel: "あなたのマシンで実行されるもの",
   },
   maker: {

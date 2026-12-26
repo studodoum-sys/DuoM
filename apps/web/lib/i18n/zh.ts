@@ -780,6 +780,10 @@ export const zh: Dict = {
     verifyTerminal: "确认是否生效:在终端运行 {cmd}",
     verifyInside: "确认是否生效:在 {client} 中输入 {cmd}",
     verifyPalette: "确认是否生效:在命令面板中运行 {cmd}",
+    verifyMenu: "确认是否生效：在 {client} 中打开 {cmd}",
+    pasteAddress: "粘贴到应用的 {place}",
+    findFile: "在应用中找到该文件：{place}",
+    notFor: "{client} 无法使用这个服务器，请选择其他工具。",
     runsOnLabel: "在你电脑上运行的内容",
   },
   maker: {

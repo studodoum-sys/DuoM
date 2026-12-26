@@ -39,7 +39,7 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL(SITE),
     title: { default: t.meta.title, template: "%s · DuoM" },
     description: t.meta.description,
-    keywords: ["MCP server", "MCP directory", "agent skills", "AI agent", "Claude Code", "Cursor", "Codex", "Gemini CLI", "AGENTS.md rules"],
+    keywords: ["MCP server", "MCP directory", "agent skills", "AI agent", "Claude Code", "Cursor", "Codex", "Antigravity", "Gemini CLI", "AGENTS.md rules"],
     openGraph: { type: "website", siteName: "DuoM", title: t.meta.title, description: t.meta.description, images: [OG_IMAGE] },
     twitter: { card: "summary_large_image" },
   };

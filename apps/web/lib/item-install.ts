@@ -11,10 +11,11 @@ export const CLIENT_TARGETS: Record<string, { label: string; skills?: { folder: 
   codex: { label: "Codex", skills: { folder: ".agents/skills", global: "~/.agents/skills" }, rules: "AGENTS.md", source: "https://developers.openai.com/codex/skills" },
   cursor: { label: "Cursor", skills: { folder: ".cursor/skills", global: "~/.cursor/skills" }, rules: "AGENTS.md", source: "https://cursor.com/docs/skills" },
   vscode: { label: "VS Code (Copilot)", skills: { folder: ".github/skills", global: "~/.copilot/skills" }, rules: "AGENTS.md", source: "https://code.visualstudio.com/docs/copilot/customization/agent-skills" },
+  antigravity: { label: "Antigravity", skills: { folder: ".agents/skills", global: "~/.gemini/config/skills" }, rules: "AGENTS.md", source: "https://antigravity.google/docs/skills/" },
   gemini: { label: "Gemini CLI", skills: { folder: ".gemini/skills", global: "~/.gemini/skills" }, rules: "GEMINI.md", source: "https://geminicli.com/docs/cli/skills/" },
   grok: { label: "Grok Build", source: "https://docs.x.ai/build/features/mcp-servers" }, // MCP only: no documented skills folder or rules file
 };
-// No client given: the shared Agent Skills folder, read by Codex, Cursor, VS Code and Gemini CLI (not Claude Code).
+// No client given: the shared Agent Skills folder, read by Codex, Cursor, VS Code, Antigravity and Gemini CLI (not Claude Code).
 const DEFAULT_SKILLS = { folder: ".agents/skills", global: "~/.agents/skills" };
 
 export const supports = (client: string, kind: "skills" | "rules") => !client || !!CLIENT_TARGETS[client]?.[kind];

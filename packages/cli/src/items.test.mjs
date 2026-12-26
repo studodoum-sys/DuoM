@@ -24,3 +24,11 @@ test("a skill brings the skills it needs, once, and not those already in place",
     delete process.env.DUOM_API_URL;
   }
 });
+
+test("a server called just mcp goes in under its maker's name, and a tool with no option says so", async () => {
+  const { plan } = await import("./api.mjs"); // after the first test set the address it asks
+  const o = { option: "Remote (HTTP)", launch: { type: "http", headers: [] } };
+  const named = (name) => plan({ name, title: "X", signals: [], options: [o] }).name;
+  assert.deepEqual(["com.notion/mcp", "com.figma.mcp/mcp", "io.github.microsoft/playwright-mcp"].map(named), ["notion", "figma", "playwright-mcp"]);
+  assert.throws(() => plan({ name: "a/b", title: "X", signals: [], options: [] }), /no install option for this tool/);
+});

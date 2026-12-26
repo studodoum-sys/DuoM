@@ -117,6 +117,7 @@ on:
       - "**/.mcp.json"
       - "**/.cursor/mcp.json"
       - "**/.vscode/mcp.json"
+      - "**/.agents/mcp_config.json"
       - "**/.gemini/settings.json"
       - "**/.codex/config.toml"
   schedule:
@@ -183,6 +184,7 @@ API 키가 없으면 에이전트는 MCP 서버만 볼 수 있어요. 무료 [AP
 | Claude Code | `claude-code` |
 | Cursor | `cursor` |
 | Codex | `codex` |
+| Antigravity | `antigravity` |
 | Gemini CLI | `gemini` |
 | VS Code (Copilot) | `vscode` |
 | LM Studio | `lmstudio` |

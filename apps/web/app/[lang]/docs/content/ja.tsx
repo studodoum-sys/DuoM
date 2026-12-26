@@ -72,7 +72,7 @@ export const ja: DocsContent = {
       </Section>
 
       <Section id="mcp" title="MCP サーバーを詳しく">
-        <p>MCP サーバーは、エージェントが外部サービスや自分のコンピュータ上のプログラムを直接使えるようにする接続部品です。MCP(Model Context Protocol)は Anthropic が 2024 年 11 月に公開したオープン標準なので、1 つのサーバーを Claude Code、Codex、Cursor、VS Code、Gemini CLI などで共通に使えます。</p>
+        <p>MCP サーバーは、エージェントが外部サービスや自分のコンピュータ上のプログラムを直接使えるようにする接続部品です。MCP(Model Context Protocol)は Anthropic が 2024 年 11 月に公開したオープン標準なので、1 つのサーバーを Claude Code、Codex、Cursor、VS Code、Antigravity、Gemini CLI などで共通に使えます。</p>
         <H3>3 つの部分</H3>
         <ul className="list-disc space-y-2 pl-5">
           <li><b>ホスト</b>: 使っている AI ツールです。Claude Code や Cursor など。</li>
@@ -115,7 +115,7 @@ export const ja: DocsContent = {
       </Section>
 
       <Section id="skills" title="エージェントスキルを詳しく">
-        <p>スキルはエージェントに渡す業務マニュアルです。人が初めての仕事でマニュアルを開くように、エージェントもその作業が必要になったときにスキルを開き、書かれた手順どおりに進めます。同じスキルフォルダを Claude Code、Codex、Cursor、VS Code、Gemini CLI が共通で読みます。</p>
+        <p>スキルはエージェントに渡す業務マニュアルです。人が初めての仕事でマニュアルを開くように、エージェントもその作業が必要になったときにスキルを開き、書かれた手順どおりに進めます。同じスキルフォルダを Claude Code、Codex、Cursor、VS Code、Antigravity、Gemini CLI が共通で読みます。</p>
         <Video {...SKILLS_VIDEO} play="再生" />
         <H3>フォルダの中身</H3>
         <Block>{SKILL_TREE}</Block>
@@ -215,7 +215,7 @@ export const ja: DocsContent = {
           head={["種類", "内容", "インストール先", "名前の形"]}
           rows={[
             ["MCP サーバー", "エージェントに新しいツール(GitHub、データベース、ブラウザなど)を与えるプログラム。", "ツールの MCP 設定ファイル", <C key="m">io.github.owner/repo</C>],
-            ["スキル", "SKILL.md を含むフォルダー。タスクで必要になったときにエージェントが読み込む指示(スクリプトを含むことも)。Claude Code、Codex、Cursor、Gemini CLI などが同じ標準を読みます。", "ツールのスキルフォルダー(下記参照)", <C key="s">skill/owner/repo/name</C>],
+            ["スキル", "SKILL.md を含むフォルダー。タスクで必要になったときにエージェントが読み込む指示(スクリプトを含むことも)。Claude Code、Codex、Cursor、Antigravity、Gemini CLI などが同じ標準を読みます。", "ツールのスキルフォルダー(下記参照)", <C key="s">skill/owner/repo/name</C>],
             ["ルール", "DuoM がフレームワークごとに書いたコーディングルール。エージェントがすべてのタスクで読みます。", "AGENTS.md、CLAUDE.md、GEMINI.md", <C key="r">rule/nextjs</C>],
             ["スタック", "特定の状況(例: Next.js + Supabase)向けの MCP サーバー・スキル・ルールのセット。", "メンバーごとにそれぞれの場所", <C key="k">stack/nextjs-supabase</C>],
           ]}
@@ -247,6 +247,9 @@ export const ja: DocsContent = {
           head={["ツール", "方法", "設定ファイル (macOS / Linux)", "Windows"]}
           how={{ deeplink: "ワンクリックリンク(コマンドと設定も)", command: "ターミナルコマンド", snippet: "設定スニペット", linux: "Linux" }}
         />
+        <Muted>
+          Antigravity はアプリの <b>Plugins &gt; Installed &gt; MCP Servers</b> でつなぎます。リモートサーバーは <b>+</b> と <b>Custom</b> を押してアドレスを入れるだけです。自分のコンピュータで動くサーバーは <b>Copy Config File Path</b> でファイルの場所をコピーして書きます。SSE 方式のサーバーには対応していません。
+        </Muted>
         <Block label="DuoM CLI で(上のすべてのツールで動作。--option で別の実行方法を選択)">{SAMPLES.mcp}</Block>
         <Muted>
           API キーがリンクやコマンドに入ることはありません。設定には空の値(例: <C>&quot;GITHUB_TOKEN&quot;: &quot;&quot;</C>)が入り、何を入力するかは
@@ -262,7 +265,7 @@ export const ja: DocsContent = {
         <SkillFoldersTable head={["ツール", "プロジェクトのフォルダー", "--global の場合", "確認したドキュメント"]} unsupported="非対応: 文書化されたスキルフォルダーなし" docs="ドキュメント" />
         <Block>{SAMPLES.skill}</Block>
         <Muted>
-          <C>--client</C> なしの場合、Codex、Cursor、VS Code、Gemini CLI が共通で読む <C>.agents/skills</C> に入ります。Claude Code はこのフォルダーを
+          <C>--client</C> なしの場合、Codex、Cursor、VS Code、Antigravity、Gemini CLI が共通で読む <C>.agents/skills</C> に入ります。Claude Code はこのフォルダーを
           読まないので、<C>--client claude-code</C> を付けてください。上の各フォルダーはそれぞれのツールの公式ドキュメントで確認したものです(2026 年
           12 月)。文書化されたフォルダーがないツールは推測せずに拒否します。Gemini CLI はスキルを新しい機能としており、一部の Cursor ユーザーから{" "}
           <C>.agents/skills</C> の認識が不安定との報告があるため、Cursor には <C>.cursor/skills</C> を使います。既存のフォルダーは上書きしません。スキルの

@@ -77,7 +77,7 @@ export const ko: DocsContent = {
       </Section>
 
       <Section id="mcp" title="MCP 서버 자세히">
-        <p>MCP 서버는 에이전트가 바깥 서비스나 내 컴퓨터의 프로그램을 직접 쓰게 해 주는 연결 장치예요. MCP(Model Context Protocol)는 Anthropic이 2024년 11월에 공개한 열린 표준이라, 서버 하나를 만들면 Claude Code, Codex, Cursor, VS Code, Gemini CLI 같은 여러 도구에서 함께 쓸 수 있어요.</p>
+        <p>MCP 서버는 에이전트가 바깥 서비스나 내 컴퓨터의 프로그램을 직접 쓰게 해 주는 연결 장치예요. MCP(Model Context Protocol)는 Anthropic이 2024년 11월에 공개한 열린 표준이라, 서버 하나를 만들면 Claude Code, Codex, Cursor, VS Code, Antigravity, Gemini CLI 같은 여러 도구에서 함께 쓸 수 있어요.</p>
         <H3>세 부분으로 나뉘어요</H3>
         <ul className="list-disc space-y-2 pl-5">
           <li><b>호스트</b>: 내가 쓰는 AI 도구예요. Claude Code, Cursor 같은 것이에요.</li>
@@ -120,7 +120,7 @@ export const ko: DocsContent = {
       </Section>
 
       <Section id="skills" title="에이전트 스킬 자세히">
-        <p>스킬은 에이전트에게 주는 업무 매뉴얼이에요. 사람이 처음 맡은 일을 할 때 매뉴얼을 펴 보듯, 에이전트도 그 일이 필요할 때 스킬을 펴서 적힌 순서대로 일해요. 같은 스킬 폴더를 Claude Code, Codex, Cursor, VS Code, Gemini CLI가 함께 읽어요.</p>
+        <p>스킬은 에이전트에게 주는 업무 매뉴얼이에요. 사람이 처음 맡은 일을 할 때 매뉴얼을 펴 보듯, 에이전트도 그 일이 필요할 때 스킬을 펴서 적힌 순서대로 일해요. 같은 스킬 폴더를 Claude Code, Codex, Cursor, VS Code, Antigravity, Gemini CLI가 함께 읽어요.</p>
         <Video {...SKILLS_VIDEO} play="재생" />
         <H3>폴더 안에 있는 것</H3>
         <Block>{SKILL_TREE}</Block>
@@ -220,7 +220,7 @@ export const ko: DocsContent = {
           head={["종류", "무엇인가요", "설치되는 곳", "이름 형태"]}
           rows={[
             ["MCP 서버", "에이전트에 새 도구(GitHub, 데이터베이스, 브라우저 등)를 주는 프로그램이에요.", "도구의 MCP 설정 파일", <C key="m">io.github.owner/repo</C>],
-            ["스킬", "SKILL.md가 든 폴더예요. 작업에 필요할 때 에이전트가 불러오는 지침(가끔 스크립트 포함)이에요. Claude Code, Codex, Cursor, Gemini CLI 등이 같은 표준을 읽어요.", "도구의 스킬 폴더(아래 참고)", <C key="s">skill/owner/repo/name</C>],
+            ["스킬", "SKILL.md가 든 폴더예요. 작업에 필요할 때 에이전트가 불러오는 지침(가끔 스크립트 포함)이에요. Claude Code, Codex, Cursor, Antigravity, Gemini CLI 등이 같은 표준을 읽어요.", "도구의 스킬 폴더(아래 참고)", <C key="s">skill/owner/repo/name</C>],
             ["규칙", "DuoM이 프레임워크별로 쓴 코딩 규칙으로, 에이전트가 모든 작업에서 읽어요.", "AGENTS.md, CLAUDE.md 또는 GEMINI.md", <C key="r">rule/nextjs</C>],
             ["스택", "한 상황(예: Next.js + Supabase)에 맞춘 MCP 서버·스킬·규칙 묶음이에요.", "구성원마다 각자의 위치", <C key="k">stack/nextjs-supabase</C>],
           ]}
@@ -252,13 +252,16 @@ export const ko: DocsContent = {
           head={["도구", "방법", "설정 파일 (macOS / Linux)", "Windows"]}
           how={{ deeplink: "원클릭 링크 (명령과 설정도 제공)", command: "터미널 명령", snippet: "설정 조각", linux: "Linux" }}
         />
+        <Muted>
+          Antigravity는 앱의 <b>Plugins &gt; Installed &gt; MCP Servers</b>에서 연결해요. 원격 서버는 <b>+</b>와 <b>Custom</b>을 눌러 주소만 넣고, 내 컴퓨터에서 실행하는 서버는 <b>Copy Config File Path</b>로 파일 위치를 복사해서 적어요. SSE 방식의 서버는 지원하지 않아요. <Link href="/ko/guides/antigravity-mcp" className="text-fg underline">자세한 방법</Link>
+        </Muted>
         <Block label="DuoM CLI로 (위의 모든 도구에서 동작, --option으로 다른 실행 방식 선택)">{SAMPLES.mcp}</Block>
         <Muted>
           API 키는 링크나 명령에 절대 넣지 않아요. 설정에는 빈 값(예: <C>&quot;GITHUB_TOKEN&quot;: &quot;&quot;</C>)이 들어가고, 무엇을 채워야 하는지는
           페이지의 <b>필요한 것</b>에 나와요. DuoM은 내 키를 볼 수 없어요.
         </Muted>
         <Muted>
-          처음이라면 <Link href="/ko/guides" className="text-fg underline">MCP 안내</Link>를 먼저 보세요. Claude Code와 Cursor 설치법, 설치 전 보안 확인, 용도별 추천을 정리했어요.
+          처음이라면 <Link href="/ko/guides" className="text-fg underline">MCP 안내</Link>를 먼저 보세요. Claude Code, Cursor, Antigravity 설치법과 설치 전 보안 확인을 정리했어요. 무엇을 깔지 모르겠다면 <Link href="/ko/start" className="text-fg underline">추천 서버</Link>부터 보세요.
         </Muted>
       </Section>
 
@@ -270,7 +273,7 @@ export const ko: DocsContent = {
         <SkillFoldersTable head={["도구", "프로젝트 폴더", "--global일 때", "확인한 문서"]} unsupported="지원 안 함: 문서화된 스킬 폴더 없음" docs="문서" />
         <Block>{SAMPLES.skill}</Block>
         <Muted>
-          <C>--client</C> 없이 설치하면 Codex, Cursor, VS Code, Gemini CLI가 함께 읽는 공용 폴더 <C>.agents/skills</C>에 들어가요. Claude Code는 이
+          <C>--client</C> 없이 설치하면 Codex, Cursor, VS Code, Antigravity, Gemini CLI가 함께 읽는 공용 폴더 <C>.agents/skills</C>에 들어가요. Claude Code는 이
           폴더를 읽지 않으니 <C>--client claude-code</C>를 붙이세요. 위 폴더는 모두 각 도구의 공식 문서에서 확인했어요(2026년 12월). 문서화된 폴더가
           없는 도구는 추측하지 않고 거절해요. Gemini CLI는 스킬을 새 기능으로 표시하고, 일부 Cursor 사용자는 <C>.agents/skills</C>가 잘 인식되지
           않는다고 해서 Cursor에는 <C>.cursor/skills</C>를 써요. 이미 있는 폴더는 덮어쓰지 않아요. 스킬의 라이선스 파일과 출처를 적은{" "}

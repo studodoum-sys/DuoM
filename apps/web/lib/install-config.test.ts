@@ -1,7 +1,7 @@
 // Run: pnpm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { bundleFiles, command, configKey, deeplink, forWindows, installOptions, launches, snippet, type ServerJson } from "./install-config.ts";
+import { bundleFiles, command, configKey, deeplink, forWindows, installOptions, launches, runsIn, snippet, type ServerJson } from "./install-config.ts";
 
 const s: ServerJson = {
   name: "com.githubcard/mcp",
@@ -53,6 +53,15 @@ test("a server called just mcp takes its maker's name", () => {
   assert.equal(key("io.github.microsoft/playwright-mcp"), "playwright-mcp");
 });
 
+// The same objects "agy mcp add" 1.5.29 wrote for these two servers (2026-12-26), without its "disabled": false.
+test("Antigravity: its own field for an address, and no SSE", () => {
+  assert.deepEqual(JSON.parse(snippet("antigravity", "ghcard", npm)), { mcpServers: { ghcard: { command: "npx", args: ["-y", "@ghcardhq/ghcard@0.2.0", "mcp"], env: { GHCARD_API_KEY: "" } } } });
+  assert.deepEqual(JSON.parse(snippet("antigravity", "mcp", remote)), { mcpServers: { mcp: { serverUrl: "https://githubcard.com/mcp", headers: { Authorization: "" } } } });
+  const [sse] = launches({ name: "a/b", version: "", remotes: [{ type: "sse", url: "https://x.dev/sse" }] });
+  assert.deepEqual(["antigravity", "codex", "cursor", "claude-code"].map((c) => runsIn(c, sse)), [false, false, true, true]);
+  assert.equal(runsIn("antigravity", remote), true);
+});
+
 test("snippets per client", () => {
   assert.deepEqual(JSON.parse(snippet("cursor", "mcp", npm)), {
     mcpServers: { mcp: { command: "npx", args: ["-y", "@ghcardhq/ghcard@0.2.0", "mcp"], env: { GHCARD_API_KEY: "" } } },
@@ -83,7 +92,7 @@ test("deeplinks carry the server object and no secret values", () => {
 test("install options bundle every client and the exact command that runs", () => {
   const [o] = installOptions(s);
   assert.equal(o.runs, "npx -y @ghcardhq/ghcard@0.2.0 mcp");
-  assert.equal(o.clients.length, 7);
+  assert.equal(o.clients.length, 8);
   assert.equal(o.clients.find((c) => c.id === "grok")!.duom, "npx @duom/cli add com.githubcard/mcp --client grok");
 });
 

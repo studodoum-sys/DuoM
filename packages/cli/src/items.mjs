@@ -117,6 +117,6 @@ export async function prepare(name, client, opts) {
   const info = await installInfo(name, client);
   const members = info.members.filter((m) => m.available);
   if (!client && members.some((m) => m.type === "mcp"))
-    throw new Error(`${info.title} includes MCP servers, which need a client: add --client <cursor|vscode|claude-code|codex|grok|gemini>.`);
+    throw new Error(`${info.title} includes MCP servers, which need a client: add --client <cursor|vscode|claude-code|codex|grok|antigravity|gemini>.`);
   return Promise.all(members.map((m) => step(m.name, client, opts)));
 }

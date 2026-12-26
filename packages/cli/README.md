@@ -22,7 +22,7 @@ npx @duom/cli watch
 
 Several names install as one bundle: one question, and one `undo` takes them all out.
 
-Clients: Claude Code, Cursor, VS Code (Copilot), Codex, Gemini CLI, LM Studio, Grok.
+Clients: Claude Code, Cursor, VS Code (Copilot), Codex, Antigravity, Gemini CLI, LM Studio, Grok.
 
 - Before writing anything, `duom` shows the item's risk signals and asks; high ones always ask again unless you pass `--allow-high`.
 - Your existing config is backed up to `~/.duom`. `undo` first shows what the last add put in and where, then takes out only that after you confirm (`--yes` skips the question).
@@ -30,11 +30,11 @@ Clients: Claude Code, Cursor, VS Code (Copilot), Codex, Gemini CLI, LM Studio, G
 
 ## Before you install one (check)
 
-Put `npx @duom/cli check` in front of the install command from any page: `claude mcp add`, `codex mcp add`, `gemini mcp add`, `code --add-mcp`, `npx`, `uvx`, `docker run`, or the server's address. Nothing is installed or run. It shows the server's risk signals and known vulnerabilities, says when its maker no longer supports the package, and prints the same command with a fixed version. An npm or PyPI package that DuoM does not list is still checked for known vulnerabilities in its newest version. The exit code is 1 when a high risk is found.
+Put `npx @duom/cli check` in front of the install command from any page: `claude mcp add`, `codex mcp add`, `agy mcp add`, `gemini mcp add`, `code --add-mcp`, `npx`, `uvx`, `docker run`, or the server's address. Nothing is installed or run. It shows the server's risk signals and known vulnerabilities, says when its maker no longer supports the package, and prints the same command with a fixed version. An npm or PyPI package that DuoM does not list is still checked for known vulnerabilities in its newest version. The exit code is 1 when a high risk is found.
 
 ## Check what you already have (audit)
 
-`duom audit` reads the MCP servers already set up in Claude Code, Claude Desktop, Cursor, VS Code, Windsurf, Gemini CLI, LM Studio, Codex and Grok Build (and this folder's project files), and shows for each one DuoM's risk signals, known vulnerabilities in the exact version you run, keys written in plain text, folders opened too wide (your whole computer, your home folder or one with secret keys), and versions that are not pinned. It changes nothing. Every problem is shown under the server that has it, with how to fix it; `--all` adds the command, DuoM page and notes of every server. Only package names, pinned versions and server addresses are sent to DuoM; an address that looks like it holds a personal token is not sent at all.
+`duom audit` reads the MCP servers already set up in Claude Code, Claude Desktop, Cursor, VS Code, Windsurf, Antigravity, Gemini CLI, LM Studio, Codex and Grok Build (and this folder's project files), and shows for each one DuoM's risk signals, known vulnerabilities in the exact version you run, keys written in plain text, folders opened too wide (your whole computer, your home folder or one with secret keys), and versions that are not pinned. It changes nothing. Every problem is shown under the server that has it, with how to fix it; `--all` adds the command, DuoM page and notes of every server. Only package names, pinned versions and server addresses are sent to DuoM; an address that looks like it holds a personal token is not sent at all.
 
 ## See what an update changes (diff)
 

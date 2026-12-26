@@ -76,7 +76,7 @@ export const en: DocsContent = {
       </Section>
 
       <Section id="mcp" title="MCP servers in depth">
-        <p>An MCP server is a connector that lets an agent use an outside service or a program on your computer directly. MCP (Model Context Protocol) is an open standard Anthropic published in November 2024, so one server works in many tools: Claude Code, Codex, Cursor, VS Code, Gemini CLI and more.</p>
+        <p>An MCP server is a connector that lets an agent use an outside service or a program on your computer directly. MCP (Model Context Protocol) is an open standard Anthropic published in November 2024, so one server works in many tools: Claude Code, Codex, Cursor, VS Code, Antigravity, Gemini CLI and more.</p>
         <H3>Three parts</H3>
         <ul className="list-disc space-y-2 pl-5">
           <li><b>Host</b>: the AI tool you use, such as Claude Code or Cursor.</li>
@@ -119,7 +119,7 @@ export const en: DocsContent = {
       </Section>
 
       <Section id="skills" title="Agent skills in depth">
-        <p>A skill is a work manual for an agent. The way a person opens the manual for a task they have not done before, an agent opens a skill when the task comes up and follows the steps in it. Claude Code, Codex, Cursor, VS Code and Gemini CLI all read the same skill folders.</p>
+        <p>A skill is a work manual for an agent. The way a person opens the manual for a task they have not done before, an agent opens a skill when the task comes up and follows the steps in it. Claude Code, Codex, Cursor, VS Code, Antigravity and Gemini CLI all read the same skill folders.</p>
         <Video {...SKILLS_VIDEO} play="Play" />
         <H3>What is in the folder</H3>
         <Block>{SKILL_TREE}</Block>
@@ -219,7 +219,7 @@ export const en: DocsContent = {
           head={["Type", "What it is", "Where it lands", "Name looks like"]}
           rows={[
             ["MCP server", "A program that gives the agent new tools (GitHub, a database, a browser).", "Your client's MCP config file", <C key="m">io.github.owner/repo</C>],
-            ["Skill", "A folder with a SKILL.md: instructions (and sometimes scripts) the agent loads when a task needs them. One standard read by Claude Code, Codex, Cursor, Gemini CLI and others.", "Your tool's skills folder (see below)", <C key="s">skill/owner/repo/name</C>],
+            ["Skill", "A folder with a SKILL.md: instructions (and sometimes scripts) the agent loads when a task needs them. One standard read by Claude Code, Codex, Cursor, Antigravity, Gemini CLI and others.", "Your tool's skills folder (see below)", <C key="s">skill/owner/repo/name</C>],
             ["Rule", "Coding rules for one framework, written by DuoM, that the agent reads on every task.", "AGENTS.md, CLAUDE.md or GEMINI.md", <C key="r">rule/nextjs</C>],
             ["Stack", "A ready-made set of MCP servers, skills and rules for one situation, e.g. Next.js + Supabase.", "Each member in its own place", <C key="k">stack/nextjs-supabase</C>],
           ]}
@@ -251,6 +251,9 @@ export const en: DocsContent = {
           head={["Tool", "How", "Config file (macOS / Linux)", "Windows"]}
           how={{ deeplink: "One-click link (also a command and a config)", command: "Terminal command", snippet: "Config snippet", linux: "Linux" }}
         />
+        <Muted>
+          Antigravity: open <b>Plugins &gt; Installed &gt; MCP Servers</b> in the app. For a remote server press <b>+</b>, then <b>Custom</b>, and paste its address. For a local one, <b>Copy Config File Path</b> gives the file's place. It does not support SSE servers.
+        </Muted>
         <Block label="with the DuoM CLI (works for every tool above; --option picks another way to run it)">{SAMPLES.mcp}</Block>
         <Muted>
           API keys are never put into links or commands. The config gets an empty value (for example <C>&quot;GITHUB_TOKEN&quot;: &quot;&quot;</C>) and
@@ -266,7 +269,7 @@ export const en: DocsContent = {
         <SkillFoldersTable head={["Tool", "Project folder", "With --global", "Checked against"]} unsupported="Not supported: no documented skills folder" docs="docs" />
         <Block>{SAMPLES.skill}</Block>
         <Muted>
-          Without <C>--client</C> a skill goes to <C>.agents/skills</C>, the shared folder Codex, Cursor, VS Code and Gemini CLI read. Claude Code does
+          Without <C>--client</C> a skill goes to <C>.agents/skills</C>, the shared folder Codex, Cursor, VS Code, Antigravity and Gemini CLI read. Claude Code does
           not read it, so pass <C>--client claude-code</C> there. Each folder above comes from that tool&apos;s own documentation (checked December
           2026); a tool with no documented folder is refused instead of guessed. Gemini CLI marks skills as a newer feature, and some Cursor users
           report <C>.agents/skills</C> being picked up unreliably, which is why DuoM uses <C>.cursor/skills</C> for Cursor. DuoM refuses to overwrite a

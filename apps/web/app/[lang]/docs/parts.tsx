@@ -171,6 +171,7 @@ on:
       - "**/.mcp.json"
       - "**/.cursor/mcp.json"
       - "**/.vscode/mcp.json"
+      - "**/.agents/mcp_config.json"
       - "**/.gemini/settings.json"
       - "**/.codex/config.toml"
   schedule:

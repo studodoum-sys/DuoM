@@ -66,7 +66,7 @@ export const zh: DocsContent = {
       </Section>
 
       <Section id="mcp" title="深入了解 MCP 服务器">
-        <p>MCP 服务器是一种连接器,让代理能直接使用外部服务或你电脑上的程序。MCP(Model Context Protocol)是 Anthropic 在 2024 年 11 月公开的开放标准,所以一个服务器可以同时在 Claude Code、Codex、Cursor、VS Code、Gemini CLI 等工具里使用。</p>
+        <p>MCP 服务器是一种连接器,让代理能直接使用外部服务或你电脑上的程序。MCP(Model Context Protocol)是 Anthropic 在 2024 年 11 月公开的开放标准,所以一个服务器可以同时在 Claude Code、Codex、Cursor、VS Code、Antigravity、Gemini CLI 等工具里使用。</p>
         <H3>分为三部分</H3>
         <ul className="list-disc space-y-2 pl-5">
           <li><b>主机</b>: 你使用的 AI 工具,例如 Claude Code、Cursor。</li>
@@ -109,7 +109,7 @@ export const zh: DocsContent = {
       </Section>
 
       <Section id="skills" title="深入了解代理技能">
-        <p>技能是给代理的工作手册。就像人第一次做某项工作时会翻开手册,代理也会在需要这项工作时打开技能,按里面写的步骤去做。Claude Code、Codex、Cursor、VS Code 和 Gemini CLI 读取的是同样的技能文件夹。</p>
+        <p>技能是给代理的工作手册。就像人第一次做某项工作时会翻开手册,代理也会在需要这项工作时打开技能,按里面写的步骤去做。Claude Code、Codex、Cursor、VS Code、Antigravity 和 Gemini CLI 读取的是同样的技能文件夹。</p>
         <Video {...SKILLS_VIDEO} play="播放" />
         <H3>文件夹里有什么</H3>
         <Block>{SKILL_TREE}</Block>
@@ -209,7 +209,7 @@ export const zh: DocsContent = {
           head={["类型", "是什么", "安装到哪里", "名称形式"]}
           rows={[
             ["MCP 服务器", "为智能体提供新工具(GitHub、数据库、浏览器等)的程序。", "你的工具的 MCP 配置文件", <C key="m">io.github.owner/repo</C>],
-            ["技能", "包含 SKILL.md 的文件夹:智能体在任务需要时加载的说明(有时带脚本)。Claude Code、Codex、Cursor、Gemini CLI 等都读取同一标准。", "你的工具的技能文件夹(见下文)", <C key="s">skill/owner/repo/name</C>],
+            ["技能", "包含 SKILL.md 的文件夹:智能体在任务需要时加载的说明(有时带脚本)。Claude Code、Codex、Cursor、Antigravity、Gemini CLI 等都读取同一标准。", "你的工具的技能文件夹(见下文)", <C key="s">skill/owner/repo/name</C>],
             ["规则", "DuoM 为某个框架编写的编码规则,智能体每次任务都会读取。", "AGENTS.md、CLAUDE.md 或 GEMINI.md", <C key="r">rule/nextjs</C>],
             ["组合", "针对某种场景(如 Next.js + Supabase)准备好的一组 MCP 服务器、技能和规则。", "每个成员各自的位置", <C key="k">stack/nextjs-supabase</C>],
           ]}
@@ -239,6 +239,9 @@ export const zh: DocsContent = {
           head={["工具", "方式", "配置文件 (macOS / Linux)", "Windows"]}
           how={{ deeplink: "一键链接(也提供命令和配置)", command: "终端命令", snippet: "配置片段", linux: "Linux" }}
         />
+        <Muted>
+          Antigravity 在应用的 <b>Plugins &gt; Installed &gt; MCP Servers</b> 中连接。远程服务器:点击 <b>+</b> 和 <b>Custom</b>,粘贴地址即可。本地运行的服务器:用 <b>Copy Config File Path</b> 复制文件位置后写入。不支持 SSE 服务器。
+        </Muted>
         <Block label="使用 DuoM CLI(适用于上面所有工具;--option 选择其他运行方式)">{SAMPLES.mcp}</Block>
         <Muted>
           API 密钥永远不会放进链接或命令中。配置里是空值(例如 <C>&quot;GITHUB_TOKEN&quot;: &quot;&quot;</C>),需要填写什么列在页面的<b>所需内容</b>里。
@@ -254,7 +257,7 @@ export const zh: DocsContent = {
         <SkillFoldersTable head={["工具", "项目文件夹", "使用 --global 时", "参考文档"]} unsupported="不支持:没有文档记载的技能文件夹" docs="文档" />
         <Block>{SAMPLES.skill}</Block>
         <Muted>
-          不加 <C>--client</C> 时,技能会放到 <C>.agents/skills</C>,这是 Codex、Cursor、VS Code 和 Gemini CLI 共同读取的文件夹。Claude Code 不读取它,
+          不加 <C>--client</C> 时,技能会放到 <C>.agents/skills</C>,这是 Codex、Cursor、VS Code、Antigravity 和 Gemini CLI 共同读取的文件夹。Claude Code 不读取它,
           所以请加上 <C>--client claude-code</C>。上面的每个文件夹都来自对应工具的官方文档(2026 年 12 月核实);没有文档记载文件夹的工具会被拒绝,而不是靠猜。
           Gemini CLI 将技能标为较新的功能,部分 Cursor 用户反映 <C>.agents/skills</C> 识别不稳定,所以 DuoM 为 Cursor 使用 <C>.cursor/skills</C>。DuoM
           不会覆盖已存在的文件夹。技能的许可证文件和注明来源的 <C>DUOM-SOURCE.txt</C> 会一并安装。

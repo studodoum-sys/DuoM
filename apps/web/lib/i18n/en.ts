@@ -732,6 +732,10 @@ export const en = {
     verifyTerminal: "Check it works: run {cmd} in a terminal.",
     verifyInside: "Check it works: type {cmd} in {client}.",
     verifyPalette: "Check it works: run {cmd} from the Command Palette.",
+    verifyMenu: "Check it works: open {cmd} in {client}.",
+    pasteAddress: "In the app, paste into {place}",
+    findFile: "Find the file in the app: {place}",
+    notFor: "{client} cannot run this server. Pick another tool.",
     runsOnLabel: "What runs on your machine",
   },
   maker: {

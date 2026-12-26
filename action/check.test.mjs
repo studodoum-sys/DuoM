@@ -21,7 +21,7 @@ const vulnerable = async (_, { servers }) => ({ results: servers.map((s) => ({ .
 const mcp = (servers) => JSON.stringify({ mcpServers: servers }, null, 2);
 
 test("looks for project files only, never the user's own", () => {
-  assert.deepEqual(PROJECT_FILES.map((c) => c.file).sort(), [".codex/config.toml", ".cursor/mcp.json", ".gemini/settings.json", ".mcp.json", ".vscode/mcp.json"]);
+  assert.deepEqual(PROJECT_FILES.map((c) => c.file).sort(), [".agents/mcp_config.json", ".codex/config.toml", ".cursor/mcp.json", ".gemini/settings.json", ".mcp.json", ".vscode/mcp.json"]);
 });
 
 test("finds config files in subfolders and points at the server's line", async () => {
