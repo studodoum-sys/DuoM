@@ -13,7 +13,9 @@ export function safetyAnswer(s: Checked, t: Dict["safe"], lang: string): { found
     const read = s.tools && "list" in s.tools && s.toolsCheckedAt;
     return { found, basis: read ? `${t.remote} ${fmt(t.tools, { date: dateLong(read, lang) })}` : t.remote };
   }
-  if (!s.codeCheckedAt || s.codeCheckedVersion !== s.version) return { found, basis: t.pending };
+  if (!s.codeCheckedAt || !s.codeCheckedVersion) return { found, basis: t.pending };
+  // A release since then: the page still shows what the version before it does.
+  if (s.codeCheckedVersion !== s.version) return { found, basis: s.codeRead ? fmt(t.older, { version: s.codeCheckedVersion, date: dateLong(s.codeCheckedAt, lang) }) : t.pending };
   // The package's version: the entry has a number of its own.
   const own = s.serverJson?.packages?.find((p) => (p.registryType === "npm" || p.registryType === "pypi") && p.version);
   const about = { version: own?.version ?? s.version, date: dateLong(s.codeCheckedAt, lang) };

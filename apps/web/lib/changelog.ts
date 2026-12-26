@@ -13,6 +13,65 @@ export type Entry = { id: string; date: string; areas: Area[]; image?: string; d
 
 export const CHANGELOG: Entry[] = [
   {
+    id: "claude-guides",
+    date: "2026-12-26",
+    areas: ["website"],
+    doc: {
+      en: {
+        title: "Tell us when a check looks wrong, and new guides in Korean",
+        summary: "A check result now shows where to write if it looks wrong, and there are five step-by-step guides in Korean.",
+        changes: [
+          "Under a check result there is an address to write to. No sign-in, and nothing about your config is sent unless you write it.",
+          "When a server has just released a new version, its page now says which older version was read and when.",
+          "Korean guides for connecting Notion, Hangul (HWP) files, Figma, Obsidian and Blender to Claude.",
+          "Corrected: Figma's free plan allows 20 reads a month, not 6.",
+        ],
+        steps: [{ text: "Paste an install command or config and press Check." }],
+        why: "Somebody who gets a confusing result had no quick way to say so.",
+        links: [["/check", "Check your servers"]],
+      },
+      ko: {
+        title: "클로드에 노션, 한글 파일, 피그마, 옵시디언, 블렌더 연결하는 법",
+        summary: "서비스마다 따라 하는 안내 글 5개가 생겼고, 검사 결과가 이상할 때 알려 줄 곳도 생겼어요.",
+        changes: [
+          "클로드 앱과 Claude Code에서 연결하는 순서, 해 볼 말, 연결이 안 될 때 볼 것을 적었어요.",
+          "검사 결과 아래에 의견을 보낼 주소가 있어요. 로그인은 필요 없고, 직접 쓰지 않으면 설정 내용은 보내지 않아요.",
+          "새 버전이 막 나온 서버는 언제 어떤 버전의 코드를 읽었는지 알려 줘요.",
+          "바로잡았어요: 피그마 무료 요금제는 한 달에 6번이 아니라 20번까지 읽어요.",
+        ],
+        steps: [{ text: "연결하고 싶은 서비스의 글을 열고 순서대로 따라 해 보세요." }],
+        why: "구글에 '클로드 노션 연결'을 쓰면 '연결 안됨'이 함께 떠요. 그 답을 한곳에 적었어요.",
+        links: [["/ko/guides", "안내 글 보기"]],
+      },
+      ja: {
+        title: "チェック結果がおかしいときの連絡先と、韓国語のガイド",
+        summary: "チェック結果の下に連絡先を載せ、韓国語の手順ガイドを 5 本追加しました。",
+        changes: [
+          "チェック結果の下に連絡先があります。ログインは不要で、自分で書かない限り設定の内容は送られません。",
+          "新しいバージョンが出たばかりのサーバーは、いつ、どのバージョンのコードを読んだかを表示します。",
+          "Notion、韓国語のハングル (HWP) ファイル、Figma、Obsidian、Blender を Claude につなぐ韓国語ガイドです。",
+          "訂正：Figma の無料プランで読み取れるのは月 6 回ではなく 20 回までです。",
+        ],
+        steps: [{ text: "インストールコマンドか設定を貼り付けて、チェックを押してください。" }],
+        why: "結果がわかりにくいとき、すぐに伝える方法がありませんでした。",
+        links: [["/check", "サーバーをチェックする"]],
+      },
+      zh: {
+        title: "检查结果有问题时可以告诉我们，并新增韩语指南",
+        summary: "检查结果下方有了联系地址，并新增 5 篇韩语分步指南。",
+        changes: [
+          "检查结果下方有联系地址。无需登录，除非你自己写出来，否则不会发送配置内容。",
+          "刚发布新版本的服务器，页面会说明何时读过哪个版本的代码。",
+          "把 Notion、韩文 (HWP) 文件、Figma、Obsidian 和 Blender 连接到 Claude 的韩语指南。",
+          "更正：Figma 免费版每月可读取 20 次，不是 6 次。",
+        ],
+        steps: [{ text: "粘贴安装命令或配置，然后点击检查。" }],
+        why: "以前结果看不懂时，没有快速告诉我们的办法。",
+        links: [["/check", "检查你的服务器"]],
+      },
+    },
+  },
+  {
     id: "claude-connectors",
     date: "2026-12-26",
     areas: ["website"],

@@ -1,0 +1,471 @@
+// "클로드에 ○○ 연결하는 법": one guide per service, for people who search for it in Korean and mostly use the Claude app.
+// Read on 2026-12-26 at support.claude.com (connectors, local MCP servers), developers.notion.com/guides/mcp, developers.figma.com,
+// and the pages of kordoc, mcp-obsidian, Local REST API and MCP for Blender. kordoc was also run in Claude Code on Windows that day.
+import type { ReactNode } from "react";
+import { Block } from "../docs/parts";
+import { out, server, Table, to, type Guide } from "./parts";
+
+const UPDATED = "2026년 12월 26일";
+
+// Every <h2> stands in the guide itself, not in the shared pieces: the section list on the left is made from the body's own <h2>s (app/legal.tsx).
+
+// A connector on Claude's own list (lib/claude-directory.json).
+const Listed = ({ id, name, ko }: { id: string; name: string; ko: string }) => (
+  <>
+    <p>웹, 컴퓨터, 휴대폰 앱에서 모두 돼요. 설치할 것은 없어요.</p>
+    <ol>
+      <li>{out(`https://claude.ai/directory/${id}`, `클로드에서 ${ko} 커넥터 열기`)}를 눌러요.</li>
+      <li>
+        <strong>연결(Connect)</strong>을 누르고 {ko}에 로그인한 다음 허용해요.
+      </li>
+      <li>
+        새 대화를 열고, 대화창의 <strong>+</strong> &gt; <strong>Connectors</strong>에서 {name}이 켜져 있는지 확인해요.
+      </li>
+    </ol>
+    <p>
+      직접 찾으려면 대화창의 <strong>+</strong> &gt; <strong>Connectors</strong> &gt; <strong>Manage connectors</strong>에서 <strong>+</strong>를 누르고 {name}을 검색하세요.
+    </p>
+  </>
+);
+
+// A server that runs on the reader's computer goes into the desktop app's settings file.
+const Desktop = ({ config, children }: { config: string; children?: ReactNode }) => (
+  <>
+    <ol>
+      <li>
+        클로드 앱에서 <strong>설정(Settings) &gt; 개발자(Developer) &gt; 설정 편집(Edit Config)</strong>을 눌러요.
+      </li>
+      <li>
+        열린 파일(<code>claude_desktop_config.json</code>)에 아래 내용을 넣고 저장해요. 이미 다른 서버가 있으면 <code>mcpServers</code> 안에 이 서버만 더해요.
+      </li>
+      <li>클로드 앱을 완전히 종료하고 다시 열어요. Windows는 작업 표시줄 오른쪽 아이콘에서 종료해야 꺼져요.</li>
+    </ol>
+    <Block>{config}</Block>
+    {children}
+  </>
+);
+
+const Say = ({ lines }: { lines: string[] }) => (
+  <ul>
+    {lines.map((l) => (
+      <li key={l}>&quot;{l}&quot;</li>
+    ))}
+  </ul>
+);
+
+const Fails = ({ rows }: { rows: [string, ReactNode][] }) => (
+  <Table head={["이럴 때", "이렇게 하세요"]} rows={rows} />
+);
+
+const COMPANY: [string, ReactNode] = ["회사 클로드 계정이에요", "Team, Enterprise 요금제는 회사 관리자가 커넥터를 먼저 켜야 해요."];
+const OFF = (name: string): [string, ReactNode] => [
+  "연결했는데 쓰지를 않아요",
+  <>
+    대화창의 <strong>+</strong> &gt; <strong>Connectors</strong>에서 {name}을 켜고, 질문에 &quot;{name}에서&quot;라고 넣어 보세요.
+  </>,
+];
+const NO_UVX: [string, ReactNode] = [
+  "spawn uvx ENOENT 오류",
+  <>
+    앱이 uv를 못 찾은 거예요. Windows는 <code>{`"command": "cmd"`}</code>, <code>args</code> 맨 앞에 <code>{`"/c", "uvx"`}</code>를 넣으세요. Mac은 터미널에서 <code>which uvx</code>로 나온 전체 경로를 <code>command</code>에 넣으세요.
+  </>,
+];
+const Uv = () => (
+  <>
+    <p>uv는 파이썬으로 만든 서버를 실행해 주는 무료 프로그램이에요. 터미널에 한 줄을 넣고, 끝나면 터미널을 새로 여세요.</p>
+    <Block label="Windows">winget install --id=astral-sh.uv -e</Block>
+    <Block label="Mac">brew install uv</Block>
+  </>
+);
+const More = ({ name, title }: { name: string; title: string }) => (
+  <p>
+    연결하기 전에 {server(name, `${title}의 위험 신호와 코드가 하는 일`)}을 볼 수 있어요. 다른 연결이 궁금하면 {to("/ko/connectors", "클로드 커넥터 추천")}을 보세요.
+  </p>
+);
+
+const notion: Guide = {
+  slug: "claude-notion",
+  title: "클로드에 노션 연결하는 법, 연결이 안 될 때 볼 것",
+  description: "클로드 앱과 Claude Code에 노션을 연결하는 방법이에요. 설치 없이 로그인만 하면 되고, 연결이 안 될 때 볼 것도 정리했어요.",
+  updated: UPDATED,
+  servers: ["com.notion/mcp"],
+  body: (
+    <>
+      <p>
+        노션을 연결하면 클로드가 내 노션 페이지를 찾아 읽고, 새 페이지도 써 줘요. 노션이 직접 만든 공식 연결이고, 클로드와 노션 모두 무료 요금제에서 돼요.
+      </p>
+
+      <h2>클로드 앱에서 연결하기</h2>
+      <Listed id="69f3a300-cc60-48c4-b237-dfac56530dbf" name="Notion" ko="노션" />
+
+      <h2>Claude Code에서 연결하기</h2>
+      <p>터미널에 이 한 줄을 넣어요.</p>
+      <Block>claude mcp add --transport http notion https://mcp.notion.com/mcp</Block>
+      <p>
+        Claude Code를 새로 열고 <code>/mcp</code>에서 notion을 골라 로그인해요. 모든 프로젝트에서 쓰려면 <code>add</code> 뒤에 <code>--scope user</code>를 넣으세요.
+      </p>
+
+      <h2>이렇게 말해 보세요</h2>
+      <Say
+        lines={[
+          "노션에서 여행 준비 페이지를 찾아서 준비물만 뽑아 줘.",
+          "지금까지 나눈 대화를 요약해서 노션에 새 페이지로 저장해 줘.",
+          "노션 할 일 목록에서 이번 주에 끝내야 하는 것만 알려 줘.",
+        ]}
+      />
+
+      <h2>연결이 안 될 때</h2>
+      <Fails
+        rows={[
+          OFF("Notion"),
+          ["페이지를 못 찾아요", "클로드는 내 노션 계정이 볼 수 있는 페이지만 봐요. 다른 워크스페이스로 로그인하지 않았는지 확인하세요."],
+          ["게스트로 초대받은 노션이에요", "게스트는 연결할 수 없어요. 그 워크스페이스의 멤버여야 해요."],
+          COMPANY,
+          [
+            "노션에 Disabled by admin이라고 나와요",
+            "회사 노션 관리자가 허용한 AI만 쓸 수 있게 해 둔 거예요. 관리자에게 클로드를 허용해 달라고 하세요.",
+          ],
+          [
+            "로그인이 자꾸 실패해요",
+            <>
+              커넥터에서 연결 해제(Disconnect)를 누르고 다시 연결하세요. Claude Code는 <code>/mcp</code>에서 다시 로그인해요.
+            </>,
+          ],
+        ]}
+      />
+      <p>
+        노션 토큰을 만들어 넣으라는 글은 옛 방법이에요. 그 방법에 쓰는 <code>notion-mcp-server</code>는 노션이 더 이상 관리하지 않아요.
+      </p>
+
+      <h2>알아 둘 것</h2>
+      <p>클로드는 내 노션 권한을 그대로 써요. 내가 고칠 수 있는 페이지는 클로드도 고칠 수 있으니, 처음에는 고치기 전에 물어보게 두세요.</p>
+      <More name="com.notion/mcp" title="노션 서버" />
+    </>
+  ),
+};
+
+const hwp: Guide = {
+  slug: "claude-hwp",
+  title: "클로드로 한글 파일(HWP) 읽는 법",
+  description: "클로드가 hwp, hwpx 파일을 읽게 하는 두 가지 방법이에요. 한 번만이면 PDF로, 자주면 무료 도구 kordoc을 연결해요. 직접 해 본 결과도 적었어요.",
+  updated: UPDATED,
+  servers: ["io.github.chrisryugj/kordoc"],
+  body: (
+    <>
+      <p>
+        한글 파일을 클로드에 그냥 주면 못 읽거나, 일부를 빠뜨릴 때가 있어요. 연습용 안내문으로 해 봤더니 맨 아래 할인 문장을 놓쳐서 금액을 틀렸어요(
+        {out("https://www.youtube.com/shorts/_rfXSrap-cY", "1분 영상")}).
+      </p>
+
+      <h2>한 번만 읽으면 된다면: PDF로 저장하기</h2>
+      <p>
+        한글에서 <strong>파일 &gt; PDF로 저장하기</strong>로 저장하고, 그 PDF를 클로드 대화창에 올리세요. 설치할 것이 없어요.
+      </p>
+
+      <h2>자주 읽는다면: kordoc 연결하기</h2>
+      <p>
+        kordoc은 hwp와 hwpx를 AI가 읽을 수 있는 글로 바꿔 주는 무료 도구예요. 한국 공무원이 만들었어요. 내 컴퓨터에서 실행되고, {out("https://nodejs.org/ko", "Node.js")} 20 이상이 있어야 해요.
+      </p>
+      <h3>Claude Code</h3>
+      <Block label="Windows (PowerShell)">{"claude mcp add kordoc '--' cmd /c npx -y kordoc mcp"}</Block>
+      <Block label="Mac">claude mcp add kordoc -- npx -y kordoc mcp</Block>
+      <h3>클로드 앱</h3>
+      <p>컴퓨터에 설치한 앱에서만 돼요. 웹과 휴대폰에서는 이 방법을 쓸 수 없어요.</p>
+      <Desktop
+        config={`{
+  "mcpServers": {
+    "kordoc": {
+      "command": "cmd",
+      "args": ["/c", "npx", "-y", "kordoc", "mcp"]
+    }
+  }
+}`}
+      >
+        <p>
+          Mac은 <code>command</code>를 <code>{`"npx"`}</code>로, <code>args</code>를 <code>{`["-y", "kordoc", "mcp"]`}</code>로 바꾸세요.
+        </p>
+      </Desktop>
+
+      <h2>이렇게 말해 보세요</h2>
+      <Say
+        lines={[
+          "안내문.hwp 읽고 신청 기간과 준비물만 알려 줘.",
+          "이 폴더에 있는 hwp 파일을 모두 읽고 한 줄씩 요약해 줘.",
+          "C:\\Users\\내이름\\Desktop\\안내문.hwp에서 표만 뽑아 줘.",
+        ]}
+      />
+      <p>
+        클로드 앱에서는 파일 위치까지 적어야 해요. Windows에서 파일을 <strong>Shift + 오른쪽 클릭</strong>하고 <strong>경로로 복사</strong>를 누르면 돼요.
+      </p>
+
+      <h2>직접 해 봤어요</h2>
+      <p>2026년 12월 26일에 Windows의 Claude Code에 kordoc을 연결하고, 연습용으로 만든 코딩교실 안내문(hwp)을 주었어요.</p>
+      <Table
+        head={["물어본 것", "답", "걸린 시간"]}
+        rows={[
+          ["반마다 요일, 시간, 수강료, 재료비를 표로 정리", "세 반 모두 맞았어요", "14초"],
+          ["이 동네에 사는 중학생이 내는 돈", "맨 아래 50% 할인까지 읽고 15,000원으로 맞혔어요", "12초"],
+        ]}
+      />
+      <p>클로드 앱에서는 아직 해 보지 않았어요. 위 방법은 클로드와 kordoc의 안내를 따른 거예요.</p>
+
+      <h2>연결이 안 될 때</h2>
+      <Fails
+        rows={[
+          ["npx를 찾을 수 없다고 나와요", "Node.js를 설치하고 터미널이나 클로드 앱을 완전히 껐다 켜세요."],
+          [
+            "Windows 앱에서 서버가 안 켜져요",
+            <>
+              <code>command</code>가 <code>{`"npx"`}</code>로 되어 있으면 위처럼 <code>{`"cmd"`}</code>로 바꾸세요.
+            </>,
+          ],
+          ["파일을 못 읽었다고 해요", "암호가 걸렸거나 배포용으로 잠근 문서인지 확인하세요."],
+          ["스캔한 문서가 오래 걸려요", "글자를 알아보는 파일(약 18MB)을 처음 한 번 내려받아서 그래요."],
+        ]}
+      />
+
+      <h2>알아 둘 것</h2>
+      <p>파일은 내 컴퓨터에서 바꾸지만, 읽은 글은 클로드로 보내져요. 주민등록번호 같은 개인정보가 든 문서는 주지 마세요. 금액이나 날짜는 원본과 한 번 비교하세요.</p>
+      <More name="io.github.chrisryugj/kordoc" title="kordoc" />
+    </>
+  ),
+};
+
+const figma: Guide = {
+  slug: "claude-figma",
+  title: "클로드에 피그마 연결하는 법과 무료 한도",
+  description: "클로드 앱과 Claude Code에 피그마를 연결하고, 디자인을 읽히고 코드로 바꾸는 방법이에요. 요금제마다 몇 번 쓸 수 있는지도 적었어요.",
+  updated: UPDATED,
+  servers: ["com.figma.mcp/mcp"],
+  body: (
+    <>
+      <p>
+        피그마를 연결하면 클로드가 디자인의 배치, 색, 부품을 읽고 코드로 옮겨 줘요. 피그마가 직접 만든 공식 연결이에요. 무료 요금제도 되지만, 읽을 수 있는 횟수가 적어요.
+      </p>
+
+      <h2>클로드 앱에서 연결하기</h2>
+      <Listed id="c758d038-d8eb-4421-b426-9dd68dc7f84a" name="Figma" ko="피그마" />
+
+      <h2>Claude Code에서 연결하기</h2>
+      <p>피그마는 플러그인으로 설치하라고 권해요. 연결과 피그마용 스킬이 함께 들어가요.</p>
+      <Block>claude plugin install figma@claude-plugins-official</Block>
+      <p>플러그인을 못 쓰면 주소로 연결해요.</p>
+      <Block>claude mcp add --transport http figma https://mcp.figma.com/mcp</Block>
+      <p>
+        Claude Code를 새로 열고 <code>/mcp</code>에서 figma를 고른 다음 <strong>Authenticate</strong>, <strong>Allow access</strong>를 눌러요.
+      </p>
+
+      <h2>무료로 몇 번 쓸 수 있나요?</h2>
+      <p>디자인을 읽는 횟수에 한도가 있어요. 한 번 물어볼 때 여러 번 읽을 수도 있어서, 무료라면 작은 화면 하나씩 물어보는 게 좋아요.</p>
+      <Table
+        head={["요금제와 좌석", "읽는 횟수"]}
+        rows={[
+          ["무료(Starter)", "한 달 20번"],
+          ["유료 요금제의 View, Collab 좌석", "한 달 20번"],
+          ["유료 요금제의 Dev 좌석", "하루 200번 (Enterprise는 600번)"],
+          ["Professional, 교육용의 Full 좌석", "하루 5,000번"],
+        ]}
+      />
+      <p>
+        피그마에 새로 그리거나 고치는 기능은 이 횟수에 들어가지 않는 것도 있어요. 한도는 바뀔 수 있으니{" "}
+        {out("https://developers.figma.com/docs/figma-mcp-server/rate-limits-access/", "피그마 안내")}에서 확인하세요.
+      </p>
+
+      <h2>디자인 읽히기</h2>
+      <ol>
+        <li>
+          피그마에서 화면 하나를 <strong>오른쪽 클릭</strong>하고 <strong>Copy link to selection</strong>을 눌러요.
+        </li>
+        <li>클로드에 링크를 붙여 넣고 할 일을 말해요.</li>
+      </ol>
+      <h2>이렇게 말해 보세요</h2>
+      <Say
+        lines={[
+          "이 화면의 배치와 색을 설명해 줘. 파일은 고치지 마. (링크)",
+          "이 버튼을 HTML과 CSS로 만들어 줘. (링크)",
+          "로그인 과정을 FigJam에 순서도로 그려 줘.",
+        ]}
+      />
+
+      <h2>연결이 안 될 때</h2>
+      <Fails
+        rows={[
+          OFF("Figma"),
+          ["rate limit이라고 나와요", "읽는 횟수를 다 쓴 거예요. 무료는 다음 달에 다시 쓸 수 있어요."],
+          [
+            "파일을 볼 수 없다고 해요",
+            <>
+              &quot;피그마의 whoami로 어떤 계정인지 알려 줘&quot;라고 해 보세요. 그 계정으로 파일이 열려야 해요.
+            </>,
+          ],
+          ["연결은 됐는데 기능이 안 보여요", "피그마에 다시 로그인하고 클로드를 껐다 켜세요."],
+          COMPANY,
+        ]}
+      />
+      <More name="com.figma.mcp/mcp" title="피그마 서버" />
+    </>
+  ),
+};
+
+const obsidian: Guide = {
+  slug: "claude-obsidian",
+  title: "클로드에 옵시디언 연결하는 법",
+  description: "클로드가 옵시디언 노트를 찾고, 읽고, 새로 쓰게 하는 방법이에요. 플러그인 켜기부터 연결이 안 될 때까지 순서대로 적었어요.",
+  updated: UPDATED,
+  servers: ["io.github.MarkusPfundstein/mcp-obsidian"],
+  body: (
+    <>
+      <p>
+        옵시디언 노트는 내 컴퓨터에 있어서, 클로드도 <strong>컴퓨터에 설치한 앱</strong>이나 Claude Code여야 해요. 웹과 휴대폰에서는 이 방법을 쓸 수 없어요. 필요한 것은 모두 무료예요.
+      </p>
+
+      <h2>1. 옵시디언에서 플러그인 켜기</h2>
+      <ol>
+        <li>
+          옵시디언 <strong>설정 &gt; 커뮤니티 플러그인(Community plugins)</strong>에서 <strong>Local REST API</strong>를 찾아 설치하고 켜요.
+        </li>
+        <li>
+          <strong>설정 &gt; Local REST API</strong>를 열고 API 키를 복사해요. 이 키가 있으면 내 노트를 모두 볼 수 있으니 다른 사람에게 보내지 마세요.
+        </li>
+      </ol>
+
+      <h2>2. uv 설치하기</h2>
+      <Uv />
+
+      <h2>3. 클로드에 연결하기</h2>
+      <h3>클로드 앱</h3>
+      <Desktop
+        config={`{
+  "mcpServers": {
+    "obsidian": {
+      "command": "uvx",
+      "args": ["mcp-obsidian"],
+      "env": { "OBSIDIAN_API_KEY": "복사한_키" }
+    }
+  }
+}`}
+      />
+      <h3>Claude Code</h3>
+      <Block label="Windows (PowerShell)">{"claude mcp add obsidian -e OBSIDIAN_API_KEY=복사한_키 '--' uvx mcp-obsidian"}</Block>
+      <Block label="Mac">claude mcp add obsidian -e OBSIDIAN_API_KEY=복사한_키 -- uvx mcp-obsidian</Block>
+
+      <p>쓰는 동안에는 옵시디언이 켜져 있어야 해요.</p>
+
+      <h2>이렇게 말해 보세요</h2>
+      <Say
+        lines={[
+          "옵시디언에서 지난번 회의 노트를 찾아서 요약해 줘.",
+          "옵시디언 노트 중에 독서 이야기가 나오는 것만 모아 줘.",
+          "이 내용을 옵시디언에 '오늘 배운 것'이라는 새 노트로 저장해 줘.",
+        ]}
+      />
+
+      <h2>연결이 안 될 때</h2>
+      <Fails
+        rows={[
+          NO_UVX,
+          ["연결을 거부당했다고 나와요", "옵시디언이 꺼져 있거나 플러그인이 꺼진 거예요. 옵시디언을 먼저 켜세요."],
+          [
+            "보관함(vault)을 두 개 열었어요",
+            "두 보관함이 같은 번호(27124)를 써서 하나만 켜져요. 하나를 닫거나, 한쪽 플러그인 설정에서 번호를 바꾸세요.",
+          ],
+          ["401이나 키 오류가 나와요", "플러그인 설정의 키를 다시 복사해서 넣고, 클로드를 껐다 켜세요."],
+        ]}
+      />
+
+      <h2>알아 둘 것</h2>
+      <p>이 서버는 노트를 고치고 지울 수도 있어요. 처음에는 보관함을 복사해 두고, 클로드가 지우려고 할 때 허락할지 꼭 읽어 보세요.</p>
+      <More name="io.github.MarkusPfundstein/mcp-obsidian" title="옵시디언 서버" />
+    </>
+  ),
+};
+
+const blender: Guide = {
+  slug: "claude-blender",
+  title: "클로드에 블렌더 연결하는 법 (블렌더 MCP)",
+  description: "말로 부탁하면 클로드가 블렌더에서 3D를 만들어요. 설치 한 줄로 연결하는 방법과 연결이 안 될 때 볼 것이에요.",
+  updated: UPDATED,
+  servers: ["io.github.ahujasid/mcp-for-blender"],
+  body: (
+    <>
+      <p>
+        블렌더를 연결하면 &quot;방에 책상이랑 의자 놓아 줘&quot;처럼 말로 3D를 만들 수 있어요. 여기서는 가장 많이 쓰이는 무료 도구인 MCP for Blender를 써요. 이 도구로{" "}
+        {out("https://www.youtube.com/shorts/EaTjssJFjq4", "평면도 한 장을 3D 집으로 만든 영상")}도 있어요.
+      </p>
+      <p>
+        내 컴퓨터의 블렌더를 움직이는 거라서, 클로드도 <strong>컴퓨터에 설치한 앱</strong>이나 Claude Code여야 해요. 블렌더는 3.0 이상이면 돼요.
+      </p>
+
+      <h2>1. uv 설치하기</h2>
+      <Uv />
+
+      <h2>2. 한 줄로 연결하기</h2>
+      <p>새로 연 터미널에 이 한 줄을 넣어요. 컴퓨터에 있는 AI 앱을 찾아서 어디에 연결할지 묻고, 블렌더 애드온도 설치해 줘요.</p>
+      <Block>uvx mcp-for-blender setup</Block>
+
+      <h2>3. 켜기</h2>
+      <ol>
+        <li>클로드를 완전히 종료하고 다시 열어요. Windows는 작업 표시줄 오른쪽 아이콘에서 종료해야 꺼져요.</li>
+        <li>
+          블렌더를 열고 <strong>N</strong> 키를 눌러 옆에 <strong>MCP for Blender</strong> 탭이 있는지 봐요. 꺼져 있으면 <strong>Start MCP Server</strong>를 눌러요.
+        </li>
+        <li>클로드에게 만들고 싶은 것을 말해요.</li>
+      </ol>
+
+      <h2>직접 연결하기</h2>
+      <p>한 줄 설치가 안 되면 애드온과 연결을 따로 해요. 먼저 애드온이에요.</p>
+      <Block>uvx mcp-for-blender install-addon</Block>
+      <p>
+        블렌더 <strong>Edit &gt; Preferences &gt; Add-ons</strong>에서 <strong>MCP for Blender</strong>를 켜요. 그다음 클로드에 연결해요.
+      </p>
+      <h3>Claude Code</h3>
+      <Block label="Windows (PowerShell)">{"claude mcp add blender '--' uvx mcp-for-blender"}</Block>
+      <Block label="Mac">claude mcp add blender -- uvx mcp-for-blender</Block>
+      <h3>클로드 앱</h3>
+      <Desktop
+        config={`{
+  "mcpServers": {
+    "blender": {
+      "command": "uvx",
+      "args": ["mcp-for-blender"]
+    }
+  }
+}`}
+      />
+
+      <h2>이렇게 말해 보세요</h2>
+      <Say
+        lines={[
+          "블렌더에 나무 책상을 만들고 위에 노트북을 올려 줘.",
+          "지금 장면을 보고 조명을 저녁 분위기로 바꿔 줘.",
+          "가로 4m, 세로 3m인 방을 만들고 창문을 하나 내 줘.",
+        ]}
+      />
+
+      <h2>연결이 안 될 때</h2>
+      <Fails
+        rows={[
+          NO_UVX,
+          ["블렌더에 연결하지 못했다고 나와요", "블렌더가 열려 있고 애드온의 서버가 켜져 있는지 보세요. 첫 번째 부탁만 실패하고 그다음부터 되기도 해요."],
+          ["시간 초과(timeout)가 나와요", "한 번에 하나씩 작게 나눠서 부탁하세요."],
+          ["클로드 앱과 Cursor에 둘 다 연결했어요", "한 번에 하나만 켜세요."],
+          ["Windows에서 4551 오류가 나와요", "Windows의 스마트 앱 컨트롤이 막은 거예요. 만든 사람의 안내에 다른 설치 방법이 있어요."],
+        ]}
+      />
+
+      <h2>알아 둘 것</h2>
+      <ul>
+        <li>클로드가 블렌더 안에서 코드를 실행해요. 시작하기 전에 작업을 꼭 저장하세요.</li>
+        <li>이 도구는 어떤 기능을 썼는지 같은 사용 기록을 이름 없이 보내요. 부탁한 말과 화면은 내가 켜야만 보내요.</li>
+        <li>
+          블렌더가 직접 만든 {server("org.blender/mcp", "공식 블렌더 MCP")}도 있어요. 블렌더 5.1 이상과 컴퓨터용 클로드 앱에서 돼요.
+        </li>
+      </ul>
+      <More name="io.github.ahujasid/mcp-for-blender" title="MCP for Blender" />
+    </>
+  ),
+};
+
+export const CONNECT: Guide[] = [notion, hwp, figma, obsidian, blender];
+// The guide a server's page points to.
+export const guideFor = (server: string) => CONNECT.find((g) => g.servers?.includes(server));

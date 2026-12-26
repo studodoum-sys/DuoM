@@ -11,6 +11,7 @@ import { WatchAll, WatchFromUrl } from "@/app/watch-button";
 import { pickedIn, readable, type Checked } from "@/lib/check-config";
 import { fmt } from "@/lib/i18n/config";
 import { isMalware, reported } from "@/lib/malware";
+import { CONTACT_EMAIL } from "@/lib/site";
 import { Checker, useChecker } from "./checker";
 import { PinVersions } from "./pin";
 import { Report, worst, type ReportRow } from "./report";
@@ -173,6 +174,12 @@ export function CheckDesk({ popular, malware = false, children }: { popular: Pro
                 <Link href="/connect" prefetch={false} className="mt-3 block w-fit text-[14px] text-fg underline decoration-line underline-offset-2 hover:decoration-fg">
                   {t.connect.link}
                 </Link>
+              )}
+              {/* The address is the link: many computers have no mail app to open it with, and it can be copied. */}
+              {done && (
+                <span className="mt-3 block">
+                  {c.wrong} <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("DuoM check")}`} className="whitespace-nowrap underline underline-offset-2 hover:text-fg">{CONTACT_EMAIL}</a>
+                </span>
               )}
             </>
           }>

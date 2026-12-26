@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { GUIDES } from "./content";
+import { GROUPS } from "./content";
 
 const TITLE = "MCP 안내";
-const DESCRIPTION = "Claude Code, Cursor, Antigravity에 MCP 서버를 설치하는 법, 설치 전 보안 확인을 한국어로 정리했어요.";
+const DESCRIPTION = "클로드에 노션, 한글 파일, 피그마, 옵시디언, 블렌더를 연결하는 법과 MCP 서버 설치, 설치 전 보안 확인을 정리했어요.";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/guides">) {
   if ((await params).lang !== "ko") return {};
@@ -18,16 +18,21 @@ export default async function GuidesPage({ params }: PageProps<"/[lang]/guides">
         <h1 className="page-title">{TITLE}</h1>
         <p className="text-muted">{DESCRIPTION}</p>
       </header>
-      <ul className="divide-y divide-line border-y border-line">
-        {GUIDES.map((g) => (
-          <li key={g.slug}>
-            <Link href={`/ko/guides/${g.slug}`} className="group block space-y-1 py-4">
-              <span className="block font-semibold underline-offset-4 group-hover:underline">{g.title}</span>
-              <span className="block text-[14px] text-muted">{g.description}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      {GROUPS.map((group) => (
+        <section key={group.title}>
+          <h2 className="mb-2 text-[20px] font-semibold">{group.title}</h2>
+          <ul className="divide-y divide-line">
+            {group.guides.map((g) => (
+              <li key={g.slug}>
+                <Link href={`/ko/guides/${g.slug}`} className="group block space-y-1 py-4">
+                  <span className="block font-semibold underline-offset-4 group-hover:underline">{g.title}</span>
+                  <span className="block text-pretty text-[14px] text-muted">{g.description}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
     </div>
   );
 }

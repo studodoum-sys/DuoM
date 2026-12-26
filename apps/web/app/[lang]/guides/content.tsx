@@ -1,43 +1,11 @@
 // Korean how-to guides at /ko/guides/<slug>. Static text: no database reads, so they cost almost nothing to serve.
 // Claude Code facts checked against https://code.claude.com/docs/en/mcp on 2026-12-12; Cursor paths and the deeplink
 // format come from lib/install-config.ts; Antigravity against https://antigravity.google/docs/mcp and its agy 1.5.29 on 2026-12-26. The recommendation numbers are a snapshot of the catalog on that date.
-import Link from "next/link";
-import type { ReactNode } from "react";
-import { itemHref } from "@/lib/catalog-params";
 import { NPX, Block } from "../docs/parts";
-
-export type Guide = { slug: string; title: string; description: string; updated: string; body: ReactNode };
+import { CONNECT } from "./connect";
+import { Table, to, type Guide } from "./parts";
 
 const UPDATED = "2026년 12월 12일";
-const to = (href: string, text: string) => (
-  <Link href={href} className="text-fg underline">
-    {text}
-  </Link>
-);
-const server = (name: string, text: string) => to(`/ko${itemHref(name, "mcp")}`, text);
-
-function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
-  return (
-    <table>
-      <thead>
-        <tr>
-          {head.map((h) => (
-            <th key={h}>{h}</th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((r, i) => (
-          <tr key={i}>
-            {r.map((c, j) => (
-              <td key={j}>{c}</td>
-            ))}
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
-}
 
 const claudeCode: Guide = {
   slug: "claude-code-mcp",
@@ -338,4 +306,8 @@ const security: Guide = {
   ),
 };
 
-export const GUIDES: Guide[] = [claudeCode, cursor, antigravity, security];
+export const GROUPS: { title: string; guides: Guide[] }[] = [
+  { title: "클로드에 연결하기", guides: CONNECT },
+  { title: "도구별 설치와 보안", guides: [claudeCode, cursor, antigravity, security] },
+];
+export const GUIDES = GROUPS.flatMap((g) => g.guides);

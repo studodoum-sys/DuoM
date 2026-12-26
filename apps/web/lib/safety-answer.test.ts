@@ -17,7 +17,8 @@ test("a clean server is never called safe, and names the package's version", () 
 });
 
 test("the answer never claims more than was read", () => {
-  assert.equal(says({ codeCheckedVersion: "1.0.0" }).basis, en.safe.pending); // checked, but an older version
+  assert.match(says({ codeCheckedVersion: "1.0.0" }).basis, /not read the code of this new version yet.*December 26, 2026.*version 1\.0\.0/); // read, but an older version
+  assert.equal(says({ codeCheckedVersion: "1.0.0", codeRead: false }).basis, en.safe.pending);
   assert.match(says({ codeRead: false }).basis, /could not read its code/);
   assert.equal(says({ kinds: ["remote"] }).basis, en.safe.remote);
   const image = { ...clean.serverJson, packages: [{ registryType: "oci", identifier: "x", transport: { type: "stdio" } }] } as Checked["serverJson"];

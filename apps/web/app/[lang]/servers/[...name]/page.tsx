@@ -28,6 +28,7 @@ import { Crumbs } from "@/app/crumbs";
 import { topicLabel, topicsOf } from "@/lib/topics";
 import { SignalsPanel } from "@/app/signals-panel";
 import { safetyAnswer } from "@/lib/safety-answer";
+import { guideFor } from "../../guides/connect";
 import { officialFor } from "@/lib/known-servers";
 import { koName } from "@/lib/ko-names";
 import { vendorOf } from "@/lib/vendors";
@@ -136,6 +137,7 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
   const safe = safetyAnswer(s, t.safe, lang);
   const official = officialFor(s.name);
   const ko = lang === "ko" && koName(s.name, s.title);
+  const guide = lang === "ko" ? guideFor(s.name) : undefined; // guides are in Korean only
 
   // What the risk check covered, so "no signals" never reads as "checked" when it wasn't.
   const remoteOnly = s.kinds.length > 0 && s.kinds.every((k) => k === "remote");
@@ -325,6 +327,11 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
             </div>
           )}
           <h2 className="text-[20px] font-semibold">{ko ? `${ko} MCP ${t.item.install}` : t.item.install}</h2>
+          {guide && (
+            <p className="text-[14px]">
+              <Link href={`/ko/guides/${guide.slug}`} className="underline decoration-line underline-offset-2 hover:decoration-fg">{guide.title}</Link>
+            </p>
+          )}
           {old && latest && (
             <Later>
               {latest.then((v) => v && (
