@@ -6,7 +6,7 @@ import { items } from "@/db/schema";
 // About 43,000 of 61,000 on 2026-12-25; with the other pages it must stay under the 50,000 addresses of one sitemap.
 export const inSearch = sql<boolean>`(${items.popularity} >= 20 or coalesce(${items.listScore}, ${items.popularity}) >= 5)`;
 
-// The date a server's page changed, for the sitemaps.
-// Every server page got a new title and the "Is it safe?" answer on 2026-12-26 (Korean time): without that date Google keeps the old ones.
+// The date a server's or a skill's page changed, for the sitemaps. On 2026-12-26 (Korean time) every server page got a new title and
+// the "Is it safe?" answer, and every skill page a new title and the steps for the Claude app: without that date Google keeps the old ones.
 const PAGE_CHANGED = new Date("2026-12-25T15:00:00Z");
-export const serverChanged = (updated: Date) => (updated > PAGE_CHANGED ? updated : PAGE_CHANGED);
+export const pageChanged = (updated: Date) => (updated > PAGE_CHANGED ? updated : PAGE_CHANGED);

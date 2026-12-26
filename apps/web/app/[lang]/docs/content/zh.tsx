@@ -250,6 +250,7 @@ export const zh: DocsContent = {
       </Section>
 
       <Section id="install-skill" title="安装技能">
+        <p>要装到 Claude 应用，请在技能页面选择 Claude 应用，下载 ZIP 后上传到 claude.ai/plugins。以下是编程工具的安装方法。</p>
         <Muted>
           技能是一个文件夹。安装就是把 DuoM 检查过的那个提交中的文件夹,复制到你的工具读取技能的位置。默认安装到当前项目;加上 <C>--global</C>{" "}
           可在所有项目中使用。

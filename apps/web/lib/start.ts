@@ -5,7 +5,7 @@
 import type { Locale } from "./i18n/config";
 
 type Text = Record<Locale, string>;
-export type Pick = { name: string; why: Text; needs: Text };
+export type Pick = { name: string; why: Text; needs?: Text };
 export type Goal = { id: string; title: Text; picks: Pick[] };
 
 const NOTHING: Text = { en: "Nothing", ko: "없음", ja: "なし", zh: "无" };
@@ -228,9 +228,9 @@ export const GOALS: Goal[] = [
 ];
 
 // Only what the catalog still has and does not flag as high risk; a goal without picks goes too.
-export function offered<C extends { name: string; signalLevel: string | null }>(cards: C[]) {
+export function offered<C extends { name: string; signalLevel: string | null }>(cards: C[], goals = GOALS) {
   const ok = new Map(cards.filter((c) => c.signalLevel !== "high").map((c) => [c.name, c]));
-  return GOALS.map((g) => ({ ...g, picks: g.picks.flatMap((p) => { const card = ok.get(p.name); return card ? [{ ...p, card }] : []; }) })).filter((g) => g.picks.length);
+  return goals.map((g) => ({ ...g, picks: g.picks.flatMap((p) => { const card = ok.get(p.name); return card ? [{ ...p, card }] : []; }) })).filter((g) => g.picks.length);
 }
 
 const count = GOALS.reduce((n, g) => n + g.picks.length, 0);

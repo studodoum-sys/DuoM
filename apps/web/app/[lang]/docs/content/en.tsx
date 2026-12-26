@@ -262,6 +262,7 @@ export const en: DocsContent = {
       </Section>
 
       <Section id="install-skill" title="Install a skill">
+        <p>For the Claude app, choose Claude app on the skill&apos;s page: it gives you a ZIP to upload at claude.ai/plugins. The rest of this section is for coding tools.</p>
         <Muted>
           A skill is a folder. Installing it means copying that folder, at the commit DuoM checked, into the place your tool reads skills from. By
           default it goes into the current project; add <C>--global</C> to make it available in every project.

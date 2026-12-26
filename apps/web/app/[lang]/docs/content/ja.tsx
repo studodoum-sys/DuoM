@@ -258,6 +258,7 @@ export const ja: DocsContent = {
       </Section>
 
       <Section id="install-skill" title="スキルのインストール">
+        <p>Claude アプリに入れるときは、スキルのページで Claude アプリを選びます。ZIP をダウンロードして claude.ai/plugins にアップロードしてください。以下はコーディングツール向けの説明です。</p>
         <Muted>
           スキルはフォルダーです。インストールとは、DuoM がチェックしたコミットのそのフォルダーを、ツールがスキルを読む場所にコピーすることです。既定では
           現在のプロジェクトに入り、<C>--global</C> を付けるとすべてのプロジェクトで使えます。

@@ -2,13 +2,13 @@ import type { MetadataRoute } from "next";
 import { cacheLife, cacheTag } from "next/cache";
 import { CATALOG_TAG, itemPath, sitemapRows } from "@/lib/catalog";
 import { LOCALES, localePath } from "@/lib/i18n/config";
-import { serverChanged } from "@/lib/in-search";
+import { pageChanged } from "@/lib/in-search";
 import { SITE } from "@/lib/site";
 import { GUIDES } from "@/app/[lang]/guides/content";
 import { CHANGELOG } from "@/lib/changelog";
 import { TOPICS } from "@/lib/topics";
 
-const PAGES = ["/", "/?type=mcp", "/?type=skill", "/?type=stack", "/?type=rule", "/start", "/topics", "/checked", ...TOPICS.map((t) => `/topics/${t.slug}`), "/check", "/connect", "/malware", "/compare", "/docs", "/changelog", "/makers", "/submit", "/terms", "/privacy", "/research/mcp-registry-versions", "/research/mcp-server-code", ...CHANGELOG.map((e) => `/changelog/${e.id}`)];
+const PAGES = ["/", "/?type=mcp", "/?type=skill", "/?type=stack", "/?type=rule", "/start", "/skills", "/topics", "/checked", ...TOPICS.map((t) => `/topics/${t.slug}`), "/check", "/connect", "/malware", "/compare", "/docs", "/changelog", "/makers", "/submit", "/terms", "/privacy", "/research/mcp-registry-versions", "/research/mcp-server-code", ...CHANGELOG.map((e) => `/changelog/${e.id}`)];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   "use cache"; // built once and served from the CDN; jobs refresh it through the catalog tag
@@ -23,6 +23,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }),
     // Korean-only guides: no other languages to list.
     ...["", ...GUIDES.map((g) => `/${g.slug}`)].map((p) => ({ url: `${SITE}/ko/guides${p}` })),
-    ...rows.map((r) => ({ url: SITE + itemPath(r.name, r.type), lastModified: r.type === "mcp" ? serverChanged(r.updated) : r.updated })),
+    ...rows.map((r) => ({ url: SITE + itemPath(r.name, r.type), lastModified: r.type === "mcp" || r.type === "skill" ? pageChanged(r.updated) : r.updated })),
   ];
 }

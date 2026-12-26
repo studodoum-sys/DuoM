@@ -27,6 +27,7 @@ import { releaseVersion } from "./latest";
 import { peek } from "./skill-peek";
 import { safetyAnswer } from "./safety-answer";
 import { GOALS } from "./start";
+import { SKILL_GOALS } from "./skill-start";
 
 export const PAGE_SIZE = 30;
 
@@ -323,12 +324,12 @@ export async function checkedServers() {
     .filter((c) => c.servers.length);
 }
 
-// The cards of /start (lib/start.ts), in no order.
-export async function startCards() {
+// The cards of /start (lib/start.ts) or /skills (lib/skill-start.ts), in no order.
+export async function startCards(type: "mcp" | "skill") {
   "use cache";
   cacheTag(CATALOG_TAG);
   cacheLife("days");
-  return (await cardsOf(await getDb(), GOALS.flatMap((g) => g.picks.map((p) => p.name)))).filter((c) => c.type === "mcp");
+  return (await cardsOf(await getDb(), (type === "mcp" ? GOALS : SKILL_GOALS).flatMap((g) => g.picks.map((p) => p.name)))).filter((c) => c.type === type);
 }
 
 async function pickedChecked(db: Db): Promise<Lists["checked"]> {
@@ -405,7 +406,7 @@ export async function itemMeta(name: string, lang: string) {
   const [{ description: about }] = await inLang([s], l, false); // stored translation only, no new work for a crawler
   const cut = about.length > 110 ? `${about.slice(0, 109).trimEnd()}…` : about.trim();
   const clip = /[.!?。！？…]$/.test(cut) ? cut : `${cut}${l === "ja" || l === "zh" ? "。" : "."}`; // registry text often has no full stop
-  const official = s.featured ? m.officialServer : "";
+  const official = s.featured ? (s.type === "skill" ? m.officialSkill : m.officialServer) : "";
   let title = s.title;
   let description = about;
   if (s.type === "mcp" && s.serverJson) {
@@ -434,7 +435,8 @@ export async function itemMeta(name: string, lang: string) {
 // An item's address with each name segment URL-encoded.
 export const itemPath = (name: string, type: string) => itemHref(name, type).split("/").map(encodeURIComponent).join("/");
 
-// Every item page a search engine should know: listed, active, not hidden. Most popular first, under the 50,000-URL sitemap limit.
+// Every item page a search engine should know: listed, active, not hidden. Under the 50,000-URL sitemap limit the least popular
+// servers fall out; skills, rules and stacks never do (DuoM's own rules and stacks have no popularity).
 export async function sitemapRows() {
   "use cache";
   cacheTag(CATALOG_TAG);
@@ -446,7 +448,7 @@ export async function sitemapRows() {
     // shortcut: Googlebot reads up to 5,000 of these pages a day, fine on Cloud Run; back to popularity 20 (~5,000 servers) on a
     // host with little free CPU (Vercel ran out of it on 2026-12-12).
     .where(and(eq(items.status, "active"), isNull(items.hiddenAt), eq(items.listed, true), or(ne(items.type, "mcp"), inSearch)))
-    .orderBy(desc(items.popularity), asc(items.name))
+    .orderBy(sql`${items.type} = 'mcp'`, desc(items.popularity), asc(items.name))
     .limit(49_000);
 }
 

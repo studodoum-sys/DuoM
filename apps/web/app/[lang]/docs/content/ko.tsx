@@ -266,6 +266,7 @@ export const ko: DocsContent = {
       </Section>
 
       <Section id="install-skill" title="스킬 설치">
+        <p>Claude 앱에 넣으려면 스킬 페이지에서 Claude 앱을 고르세요. ZIP을 받아 claude.ai/plugins에 올리면 돼요. 아래는 코딩 도구에 설치하는 방법이에요.</p>
         <Muted>
           스킬은 폴더예요. 설치는 DuoM이 검사한 커밋의 그 폴더를 도구가 스킬을 읽는 곳에 복사하는 거예요. 기본으로는 현재 프로젝트에 들어가고,{" "}
           <C>--global</C>을 붙이면 모든 프로젝트에서 쓸 수 있어요.

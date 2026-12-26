@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { cacheLife, cacheTag } from "next/cache";
 import { CATALOG_TAG, itemPath, sitemapRows } from "@/lib/catalog";
 import { localePath } from "@/lib/i18n/config";
-import { serverChanged } from "@/lib/in-search";
+import { pageChanged } from "@/lib/in-search";
 import { SITE } from "@/lib/site";
 
 // /ko-servers/sitemap.xml: the Korean pages of the servers people know (popularity 30 and up, about 4,000). A file of its own,
@@ -12,5 +12,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   "use cache";
   cacheTag(CATALOG_TAG);
   cacheLife("days");
-  return (await sitemapRows()).filter((r) => r.type === "mcp" && r.known).map((r) => ({ url: SITE + localePath(itemPath(r.name, r.type), "ko"), lastModified: serverChanged(r.updated) }));
+  return (await sitemapRows()).filter((r) => r.type === "mcp" && r.known).map((r) => ({ url: SITE + localePath(itemPath(r.name, r.type), "ko"), lastModified: pageChanged(r.updated) }));
 }

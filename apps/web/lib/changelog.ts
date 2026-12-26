@@ -13,6 +13,61 @@ export type Entry = { id: string; date: string; areas: Area[]; image?: string; d
 
 export const CHANGELOG: Entry[] = [
   {
+    id: "claude-skills",
+    date: "2026-12-26",
+    areas: ["website"],
+    doc: {
+      en: {
+        title: "Which Claude skill first, and how to add it to the Claude app",
+        summary: "A page with 13 skills to start with, and steps for the Claude app on every skill page.",
+        changes: [
+          "Skill picks for design, writing, social media, learning, code and pictures. None asks for an account or a key.",
+          "Skill pages now have steps for the Claude app: download the ZIP and upload it. Before, they only covered coding tools.",
+          "A skill that gets a high risk signal leaves the picks by itself.",
+        ],
+        steps: [{ text: "Open the page, find what you want to do and add just one skill." }],
+        why: "Skills work in the Claude app too, even on the free plan, but DuoM did not say how to add one there.",
+        links: [["/skills", "Which Claude skill first?"]],
+      },
+      ko: {
+        title: "클로드 스킬 추천 페이지와 Claude 앱 설치 방법",
+        summary: "처음 쓰기 좋은 스킬 13개를 골랐고, 스킬 페이지마다 Claude 앱에 넣는 방법을 넣었어요.",
+        changes: [
+          "디자인, 글쓰기, SNS, 공부, 코딩, 그림에 쓰는 스킬이에요. 모두 계정이나 키가 필요 없어요.",
+          "스킬 페이지에 Claude 앱 설치 방법이 생겼어요. ZIP을 받아 올리면 돼요. 전에는 코딩 도구 방법만 있었어요.",
+          "높은 위험 신호가 생긴 스킬은 추천에서 저절로 빠져요.",
+        ],
+        steps: [{ text: "페이지를 열고 하고 싶은 일을 찾아 하나만 넣어 보세요." }],
+        why: "스킬은 Claude 앱에서도 쓸 수 있고 무료 요금제도 되는데, DuoM에는 앱에 넣는 방법이 없었어요.",
+        links: [["/skills", "클로드 스킬, 뭐부터 쓸까요?"]],
+      },
+      ja: {
+        title: "Claude スキルのおすすめページと、Claude アプリへの入れ方",
+        summary: "最初に使いやすいスキルを 13 個選び、各スキルのページに Claude アプリへの入れ方を載せました。",
+        changes: [
+          "デザイン、文章、SNS、学習、コード、絵のスキルです。どれもアカウントやキーは不要です。",
+          "スキルのページに Claude アプリの手順ができました。ZIP をダウンロードしてアップロードするだけです。以前はコーディングツールの手順だけでした。",
+          "高いリスクシグナルが出たスキルは、自動でおすすめから外れます。",
+        ],
+        steps: [{ text: "ページを開き、やりたいことを見つけて 1 つだけ入れてみてください。" }],
+        why: "スキルは Claude アプリでも、無料プランでも使えますが、DuoM にはアプリへの入れ方がありませんでした。",
+        links: [["/skills", "Claude スキル、どれから使う？"]],
+      },
+      zh: {
+        title: "Claude 技能推荐页面，以及如何装到 Claude 应用",
+        summary: "选出 13 个适合入门的技能，并在每个技能页面加上 Claude 应用的安装步骤。",
+        changes: [
+          "涵盖设计、写作、社交媒体、学习、编程和图片，全部不需要账号或密钥。",
+          "技能页面新增 Claude 应用的步骤：下载 ZIP 再上传即可。以前只有编程工具的步骤。",
+          "出现高风险信号的技能会自动从推荐中移除。",
+        ],
+        steps: [{ text: "打开页面，找到想做的事，先只装一个。" }],
+        why: "Claude 应用也能使用技能，免费版也可以，但 DuoM 以前没有说明如何装到应用里。",
+        links: [["/skills", "先用哪个 Claude 技能？"]],
+      },
+    },
+  },
+  {
     id: "antigravity",
     date: "2026-12-26",
     areas: ["website", "cli"],

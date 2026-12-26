@@ -1,5 +1,6 @@
 // How skills and rules land on disk, per client. MCP servers use lib/install-config.ts. Pure: no DB.
 import type { ItemContent } from "@/db/schema";
+import type { Locale } from "./i18n/config";
 
 type SkillContent = Extract<ItemContent, { kind: "skill" }>;
 
@@ -52,5 +53,14 @@ export function ruleInstall(name: string, body: string, client: string) {
   if (!supports(client, "rules")) return unsupported(client, "rules file");
   return { file: CLIENT_TARGETS[client]?.rules ?? "AGENTS.md", block: ruleBlock(name, body) };
 }
+
+// The Claude app takes a skill as a ZIP, on every plan (support.claude.com, 2026-12-26).
+export const CLAUDE_PLUGINS = "https://claude.ai/plugins";
+export const CLAUDE_SKILLS_HELP: Record<Locale, string> = {
+  en: "https://support.claude.com/en/articles/12512180",
+  ko: "https://support.claude.com/ko/articles/12512180",
+  ja: "https://support.claude.com/ja/articles/12512180",
+  zh: "https://support.claude.com/zh-CN/articles/12512180",
+};
 
 export const duomAdd = (name: string, client?: string) => `npx @duom/cli add ${name}${client ? ` --client ${client}` : ""}`;
