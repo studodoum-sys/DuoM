@@ -210,25 +210,25 @@ const antigravity: Guide = {
 
       <h2>원격 서버: 주소만 붙여 넣기</h2>
       <ol>
-        <li>Antigravity 앱 옆 메뉴에서 <b>Plugins</b>를 누르고 <b>Installed</b>를 열어요.</li>
-        <li><b>MCP Servers</b>의 <b>+</b>를 누르고, 검색 칸 옆의 <b>+ Custom</b>을 눌러요.</li>
-        <li><b>Server URL</b>에 서버 주소를 넣고 <b>Continue</b>, <b>Add</b>를 차례로 눌러요.</li>
-        <li>로그인이 필요한 서버는 목록에 <b>Authenticate</b>가 보여요. 눌러서 로그인하고, 받은 코드를 붙여 넣으세요.</li>
+        <li>Antigravity 앱 옆 메뉴에서 <strong>Plugins</strong>를 누르고 <strong>Installed</strong>를 열어요.</li>
+        <li><strong>MCP Servers</strong>의 <strong>+</strong>를 누르고, 검색 칸 옆의 <strong>+ Custom</strong>을 눌러요.</li>
+        <li><strong>Server URL</strong>에 서버 주소를 넣고 <strong>Continue</strong>, <strong>Add</strong>를 차례로 눌러요.</li>
+        <li>로그인이 필요한 서버는 목록에 <strong>Authenticate</strong>가 보여요. 눌러서 로그인하고, 받은 코드를 붙여 넣으세요.</li>
       </ol>
       <p>
-        MCP Servers가 안 보이면 <b>Settings &gt; General &gt; Interface Layout</b>을 <b>Software Engineering</b>으로 바꾸세요. Knowledge Work 화면에서는 숨겨져 있어요.
+        MCP Servers가 안 보이면 <strong>Settings &gt; General &gt; Interface Layout</strong>을 <strong>Software Engineering</strong>으로 바꾸세요. Knowledge Work 화면에서는 숨겨져 있어요.
       </p>
 
       <h2>내 컴퓨터에서 실행하는 서버: 설정 파일</h2>
       <Table
         head={["범위", "파일", "쓰는 곳"]}
         rows={[
-          ["전체", <code key="a">~/.gemini/config/mcp_config.json</code>, "모든 프로젝트 (Windows는 C:\\Users\\내이름\\.gemini\\config\\mcp_config.json)"],
+          ["전체", <code key="a">~/.gemini/config/mcp_config.json</code>, "모든 프로젝트"],
           ["프로젝트", <code key="b">.agents/mcp_config.json</code>, "그 프로젝트 폴더에서만"],
         ]}
       />
       <p>
-        앱의 MCP Servers 제목 옆 <b>Copy Config File Path</b>를 누르면 파일 위치가 복사돼요. 파일이 비어 있어도 괜찮아요. 아래처럼 <code>mcpServers</code> 안에 서버
+        Windows에서 전체용 파일은 <code>{"C:\\Users\\내이름\\.gemini\\config\\mcp_config.json"}</code>이에요. 앱의 MCP Servers 제목 옆 <strong>Copy Config File Path</strong>를 누르면 파일 위치가 복사돼요. 파일이 비어 있어도 괜찮아요. 아래처럼 <code>mcpServers</code> 안에 서버
         이름별로 적어요.
       </p>
       <Block>{`{

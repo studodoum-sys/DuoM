@@ -52,7 +52,7 @@ export function Code({ text, label, beforeCopy, wrap = false }: { text: string; 
   return (
     <div className="code-box overflow-hidden rounded-card border border-line bg-bg">
       <div className="flex items-center justify-between gap-3 border-b border-line py-1 pl-3 pr-1 text-[12px] text-muted">
-        <span className="truncate">{label}</span>
+        <span className="min-w-0 wrap-anywhere">{label}</span>
         <CopyButton text={text} target={ref} beforeCopy={beforeCopy} />
       </div>
       <pre ref={ref} className={pre}>

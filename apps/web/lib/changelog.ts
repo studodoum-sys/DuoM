@@ -30,7 +30,7 @@ export const CHANGELOG: Entry[] = [
           { text: "Add a server from the terminal.", code: "npx @duom/cli@latest add io.github.microsoft/playwright-mcp --client antigravity" },
           { text: "In the app, look under Plugins > Installed > MCP Servers." },
         ],
-        why: "Many people start with Antigravity, and DuoM had no instructions for it.",
+        why: "DuoM had no instructions for Antigravity until now.",
         links: [["/docs#install-mcp", "MCP servers in the docs"]],
       },
       ko: {
@@ -46,7 +46,7 @@ export const CHANGELOG: Entry[] = [
           { text: "터미널에서 서버를 추가해요.", code: "npx @duom/cli@latest add io.github.microsoft/playwright-mcp --client antigravity" },
           { text: "앱에서는 Plugins > Installed > MCP Servers에서 확인해요." },
         ],
-        why: "Antigravity로 시작하는 사람이 많은데, DuoM에는 설치 방법이 없었어요.",
+        why: "지금까지 DuoM에는 Antigravity에 설치하는 방법이 없었어요.",
         links: [["/guides/antigravity-mcp", "Antigravity 연결 안내"]],
       },
       ja: {
@@ -62,7 +62,7 @@ export const CHANGELOG: Entry[] = [
           { text: "ターミナルからサーバーを追加します。", code: "npx @duom/cli@latest add io.github.microsoft/playwright-mcp --client antigravity" },
           { text: "アプリでは Plugins > Installed > MCP Servers で確認できます。" },
         ],
-        why: "Antigravity から始める人が多いのに、DuoM には手順がありませんでした。",
+        why: "これまで DuoM には Antigravity の手順がありませんでした。",
         links: [["/docs#install-mcp", "ドキュメントの MCP サーバー"]],
       },
       zh: {
@@ -78,7 +78,7 @@ export const CHANGELOG: Entry[] = [
           { text: "在终端添加服务器。", code: "npx @duom/cli@latest add io.github.microsoft/playwright-mcp --client antigravity" },
           { text: "在应用中打开 Plugins > Installed > MCP Servers 查看。" },
         ],
-        why: "很多人从 Antigravity 开始，而 DuoM 之前没有对应的说明。",
+        why: "此前 DuoM 没有针对 Antigravity 的说明。",
         links: [["/docs#install-mcp", "文档中的 MCP 服务器"]],
       },
     },
