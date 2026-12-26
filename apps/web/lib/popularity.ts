@@ -1,4 +1,4 @@
-import { and, asc, eq, gte, inArray, isNotNull, isNull, lt, or, sql } from "drizzle-orm";
+import { and, eq, gte, inArray, isNotNull, isNull, lt, or, sql } from "drizzle-orm";
 import type { Db } from "../db/client";
 import { items } from "../db/schema.ts";
 import { claimedRepo, namespaceDomain, sameSite } from "./derive.ts";
@@ -106,7 +106,8 @@ async function githubStars(repos: string[], token: string) {
 }
 
 
-const stale = () => and(eq(items.type, "mcp"), or(isNull(items.popularityCheckedAt), lt(items.popularityCheckedAt, new Date(Date.now() - DAY))));
+// Listed servers only: nothing else is ranked in front of visitors, and one run counts about 9,000 of them.
+const stale = () => and(eq(items.type, "mcp"), eq(items.listed, true), eq(items.status, "active"), or(isNull(items.popularityCheckedAt), lt(items.popularityCheckedAt, new Date(Date.now() - DAY))));
 
 // Refreshes up to `limit` MCP servers whose numbers are missing or a day old. Call repeatedly until remaining is 0.
 // Run daily: each call is one batch, so GitHub's hourly limit is spread across calls.
@@ -115,7 +116,9 @@ export async function refreshPopularity(db: Db, limit = 3000) {
     .select({ name: items.name, repoUrl: items.repoUrl, json: items.serverJson, updatedAt: items.registryUpdatedAt, oldDownloads: items.weeklyDownloads, oldScored: items.scoredDownloads })
     .from(items)
     .where(stale())
-    .orderBy(asc(items.popularityCheckedAt))
+    // Never counted first (a plain ascending order put them last, and until 2026-12-26 they were never reached), then the oldest,
+    // a popular one counting as half a day older per point: the top is recounted on every run, the long tail in turn.
+    .orderBy(sql`${items.popularityCheckedAt} - ${items.popularity} * interval '12 hours' asc nulls first`)
     .limit(limit);
 
   const pkgs = (r: (typeof rows)[number], type: string) => (r.json?.packages ?? []).filter((p) => p.registryType === type).map((p) => p.identifier);

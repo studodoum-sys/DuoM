@@ -11,6 +11,7 @@ const body = `# DuoM
 - [Remote MCP server](${SITE}/mcp): Streamable HTTP, read-only. Tools: search_catalog, get_item, get_install_plan, check_servers.
 - Plugin for Claude ([plugin directory](${CLAUDE_PLUGIN_URL}), or \`claude plugin marketplace add studodoum-sys/DuoM\`, then \`claude plugin install duom@duom\`) and Codex (\`codex plugin marketplace add studodoum-sys/DuoM\`, then \`codex plugin add duom@duom\`): the remote server plus skills that check a project's MCP servers and compare new ones.
 - Local MCP gateway: \`npx -y --prefer-online @duom/cli@1.4 mcp\`. Lets an agent search, install items, and start a catalog server and call its tools after the user approves it.
+- [What to install first](${SITE}/start): a few MCP servers per goal (code, websites, notes, design, 3D, games, music and video, automation) for people new to MCP, with what each one needs and its risk signals.
 - [DuoM checked](${SITE}/checked) ([Markdown](${SITE}/checked.md)): per category, popular MCP servers with no risk signals, package code read, and an up-to-date registry version.
 - [Config checker](${SITE}/check): a person pastes an MCP config and sees each server's risk signals and known vulnerabilities. No sign-in.
 - [Hacked servers](${SITE}/malware): MCP packages with a version reported as malware on OSV, the exact versions, and how to check a computer.

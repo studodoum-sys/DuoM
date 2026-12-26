@@ -13,6 +13,65 @@ export type Entry = { id: string; date: string; areas: Area[]; image?: string; d
 
 export const CHANGELOG: Entry[] = [
   {
+    id: "what-to-install",
+    date: "2026-12-26",
+    areas: ["website"],
+    doc: {
+      en: {
+        title: "A page for \"Not sure what to install?\"",
+        summary: "Pick what you want to do and get one or two servers, with what each one needs.",
+        changes: [
+          "Eight goals, from writing code to 3D, games, music and automation, with 15 servers.",
+          "Each server says why it is there, what you need first, and the risk signals DuoM found.",
+          "A server that gets a high risk signal leaves the page by itself.",
+          "Popularity scores: about 46,000 servers had never had their stars and downloads counted, so Context7, Supabase and Linear stood far too low. They are counted now.",
+        ],
+        steps: [{ text: "Open the page, find your goal and install just one server." }],
+        why: "A list of 61,000 servers does not help someone who is just starting.",
+        links: [["/start", "Not sure what to install?"]],
+      },
+      ko: {
+        title: "“뭘 깔지 모르겠다면” 페이지가 생겼어요",
+        summary: "하고 싶은 일을 고르면 서버를 한두 개만 추천하고, 준비할 것도 알려 줘요.",
+        changes: [
+          "코딩부터 3D, 게임, 음악, 자동화까지 여덟 가지 일에 맞는 서버 15개를 골랐어요.",
+          "서버마다 추천한 이유, 준비할 것, DuoM이 찾은 위험 신호를 보여 줘요.",
+          "높은 위험 신호가 생긴 서버는 추천에서 저절로 빠져요.",
+          "인기 점수: 서버 약 4만 6천 개의 별과 다운로드 수를 한 번도 세지 않아서 Context7, Supabase, Linear가 너무 아래에 있었어요. 이제 모두 셌어요.",
+        ],
+        steps: [{ text: "페이지를 열고 하고 싶은 일을 찾아 하나만 설치해 보세요." }],
+        why: "서버 6만 1천 개의 목록은 이제 막 시작한 사람에게 도움이 되지 않아요.",
+        links: [["/start", "뭘 깔지 모르겠다면"]],
+      },
+      ja: {
+        title: "「何を入れるか迷ったら」ページができました",
+        summary: "やりたいことを選ぶと、サーバーを 1〜2 個だけおすすめし、必要なものも示します。",
+        changes: [
+          "コードから 3D、ゲーム、音楽、自動化まで、8 つの目的に合うサーバーを 15 個選びました。",
+          "サーバーごとに、おすすめの理由、必要なもの、DuoM が見つけたリスクシグナルを示します。",
+          "高いリスクシグナルが出たサーバーは、自動でページから外れます。",
+          "人気スコア: 約 46,000 のサーバーでスターとダウンロード数が一度も数えられておらず、Context7、Supabase、Linear の順位が低すぎました。すべて数え直しました。",
+        ],
+        steps: [{ text: "ページを開き、目的を見つけて 1 つだけ入れてみてください。" }],
+        why: "61,000 件の一覧は、始めたばかりの人の助けになりません。",
+        links: [["/start", "何を入れるか迷ったら"]],
+      },
+      zh: {
+        title: "新页面：不知道装什么？",
+        summary: "选择想做的事，只推荐一两个服务器，并写明需要准备什么。",
+        changes: [
+          "从写代码到 3D、游戏、音乐和自动化，为八类用途挑选了 15 个服务器。",
+          "每个服务器都写明推荐理由、需要准备什么，以及 DuoM 发现的风险信号。",
+          "出现高风险信号的服务器会自动从页面移除。",
+          "人气分数：约 46,000 个服务器从未统计过星标和下载量，因此 Context7、Supabase 和 Linear 排得太低。现在已全部统计。",
+        ],
+        steps: [{ text: "打开页面，找到你的目标，先只安装一个。" }],
+        why: "61,000 个服务器的列表帮不了刚起步的人。",
+        links: [["/start", "不知道装什么？"]],
+      },
+    },
+  },
+  {
     id: "is-it-safe",
     date: "2026-12-26",
     areas: ["website", "safety"],

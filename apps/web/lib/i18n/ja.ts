@@ -323,6 +323,7 @@ export const ja: Dict = {
     },
     resultsFor: "「{q}」の検索結果",
     byService: "サービス別に見る",
+    start: "何を入れるか迷ったら",
     empty: "まだ何もありません。先にレジストリ同期とコンテンツ取り込みを実行してください(README 参照)。",
     noMatch: "一致する項目がありません。",
     sorts: { popular: "人気順", updated: "更新順", new: "新着" },

@@ -323,6 +323,7 @@ export const ko: Dict = {
     },
     resultsFor: "‘{q}’ 검색 결과",
     byService: "서비스별로 보기",
+    start: "뭘 깔지 모르겠다면",
     empty: "아직 아무것도 없어요. 레지스트리 동기화와 콘텐츠 가져오기를 먼저 실행하세요(README 참고).",
     noMatch: "일치하는 항목이 없어요.",
     sorts: { popular: "인기순", updated: "업데이트순", new: "신규" },

@@ -323,6 +323,7 @@ export const zh: Dict = {
     },
     resultsFor: "“{q}”的搜索结果",
     byService: "按服务浏览",
+    start: "不知道装什么？",
     empty: "这里还没有内容。请先运行注册表同步和内容导入(见 README)。",
     noMatch: "没有匹配的结果。",
     sorts: { popular: "热门", updated: "最近更新", new: "最新" },

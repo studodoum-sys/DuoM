@@ -323,6 +323,7 @@ export const en = {
     },
     resultsFor: "Results for “{q}”",
     byService: "Browse by service",
+    start: "Not sure what to install?",
     empty: "Nothing here yet. Run the registry sync and the content import first (see README).",
     noMatch: "Nothing matches.",
     sorts: { popular: "Popular", updated: "Updated", new: "New" } as Record<string, string>,

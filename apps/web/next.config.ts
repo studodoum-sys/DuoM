@@ -28,10 +28,11 @@ const nextConfig: NextConfig = {
   outputFileTracingExcludes: { "/**": ["./.data/**/*"] },
   // Addresses people type or cut short: a list exists for both, the page itself does not.
   async redirects() {
-    return ["", "/:lang(ko|ja|zh)"].flatMap((lang) => [
+    const old = { source: "/ko/guides/mcp-recommendations", destination: "/ko/start", permanent: true };
+    return [old, ...["", "/:lang(ko|ja|zh)"].flatMap((lang) => [
       { source: `${lang}/servers`, destination: `${lang || "/"}?type=mcp`, permanent: false },
       { source: `${lang}/research`, destination: `${lang}/research/mcp-registry-versions`, permanent: false },
-    ]);
+    ])];
   },
   // Pages can't be framed by another site (clickjacking on account and admin buttons). Icons and the API set their own headers.
   async headers() {

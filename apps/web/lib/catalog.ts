@@ -25,6 +25,7 @@ import { isCurrent } from "./code-scan";
 import { releaseVersion } from "./latest";
 import { peek } from "./skill-peek";
 import { safetyAnswer } from "./safety-answer";
+import { GOALS } from "./start";
 
 export const PAGE_SIZE = 30;
 
@@ -319,6 +320,14 @@ export async function checkedServers() {
   return picked
     .map((c) => ({ category: c.category, servers: c.servers.flatMap((s) => { const card = cards.get(s.name); return card?.signalCount === 0 ? [{ ...card, version: s.version }] : []; }) }))
     .filter((c) => c.servers.length);
+}
+
+// The cards of /start (lib/start.ts), in no order.
+export async function startCards() {
+  "use cache";
+  cacheTag(CATALOG_TAG);
+  cacheLife("days");
+  return (await cardsOf(await getDb(), GOALS.flatMap((g) => g.picks.map((p) => p.name)))).filter((c) => c.type === "mcp");
 }
 
 async function pickedChecked(db: Db): Promise<Lists["checked"]> {

@@ -91,7 +91,12 @@ export function CatalogControls({ params, total, makers, cats = CATS, shelves }:
           {!shown.q && (
             <p className="text-pretty text-[15px] leading-relaxed text-muted">
               {t.catalog.kinds[kind].text}{" "}
-              {isMcp && <Link href="/topics" className="whitespace-nowrap text-fg underline decoration-line underline-offset-4 hover:decoration-fg">{t.catalog.byService}</Link>}
+              {isMcp && (
+                <span className="inline-flex flex-wrap gap-x-4">
+                  <Link href="/start" className="whitespace-nowrap text-fg underline decoration-line underline-offset-4 hover:decoration-fg">{t.catalog.start}</Link>
+                  <Link href="/topics" className="whitespace-nowrap text-fg underline decoration-line underline-offset-4 hover:decoration-fg">{t.catalog.byService}</Link>
+                </span>
+              )}
               {shown.type === "skill" && <Link href="/docs#skills" className="whitespace-nowrap text-fg underline decoration-line underline-offset-4 hover:decoration-fg">{t.catalog.whatSkill}</Link>}
             </p>
           )}

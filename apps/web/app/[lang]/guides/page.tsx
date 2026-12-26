@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { GUIDES } from "./content";
 
 const TITLE = "MCP 안내";
-const DESCRIPTION = "Claude Code와 Cursor에 MCP 서버를 설치하는 법, 설치 전 보안 확인, 용도별 추천을 한국어로 정리했어요.";
+const DESCRIPTION = "Claude Code와 Cursor에 MCP 서버를 설치하는 법, 설치 전 보안 확인을 한국어로 정리했어요.";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/guides">) {
   if ((await params).lang !== "ko") return {};
