@@ -66,9 +66,21 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
               "@context": "https://schema.org",
               "@graph": [
                 {
+                  "@type": "Organization",
+                  "@id": `${SITE}/#org`,
+                  name: "DuoM",
+                  alternateName: "DuoM MCP",
+                  url: SITE,
+                  logo: `${SITE}/duom-mark.png`,
+                  sameAs: ["https://github.com/studodoum-sys/DuoM", "https://www.npmjs.com/package/@duom/cli", "https://x.com/official_duom", "https://www.youtube.com/@DuoM-mcp", "https://www.instagram.com/duom.mcp/", "https://www.tiktok.com/@duom.mcp"],
+                },
+                {
                   "@type": "WebSite",
                   name: "DuoM",
+                  // "DuoM" alone is also a cosmetics brand in Korea: the second name is the one people can find us by.
+                  alternateName: ["DuoM MCP", "duom.cloud"],
                   url: SITE,
+                  publisher: { "@id": `${SITE}/#org` },
                   description: t.meta.description,
                   inLanguage: lang,
                   potentialAction: { "@type": "SearchAction", target: `${SITE}/?q={search_term_string}`, "query-input": "required name=search_term_string" },
@@ -81,7 +93,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
                   applicationCategory: "DeveloperApplication",
                   operatingSystem: "Windows, macOS, Linux",
                   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-                  sameAs: ["https://x.com/official_duom", "https://github.com/studodoum-sys/DuoM"],
+                  publisher: { "@id": `${SITE}/#org` },
                 },
               ],
             }).replace(/</g, String.fromCharCode(92) + "u003c"), // "<" escaped so third-party text can never close the script tag

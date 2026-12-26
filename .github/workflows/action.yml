@@ -12,6 +12,8 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    env:
+      DUOM_TEST: "1" # our own run: not counted as a visitor's check
     steps:
       - uses: actions/checkout@v7
       - run: node --test action/check.test.mjs
