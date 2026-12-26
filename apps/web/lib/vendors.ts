@@ -48,6 +48,10 @@ export const OFFICIAL: Record<string, string> = {
   "com.figma.mcp": "Figma",
   "com.canva.mcp": "Canva",
   "io.github.googleapis": "Google",
+  "io.github.googleanalytics": "Google",
+  "io.github.googleads": "Google",
+  "io.github.line": "LINE",
+  "io.github.excalidraw": "Excalidraw",
   "io.github.aws": "AWS",
   "io.github.awslabs": "AWS",
   // Not in the MCP Registry: added by DuoM below.

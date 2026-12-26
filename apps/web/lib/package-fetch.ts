@@ -5,7 +5,8 @@ import { untar } from "./content/tar.ts";
 import { within } from "./within.ts";
 import { unzip } from "./zip.ts";
 
-const MAX = { tarball: 15 * 1024 * 1024, unpacked: 80 * 1024 * 1024 };
+// Room for a package that brings its own data (n8n-mcp: 40 MB with a database inside).
+const MAX = { tarball: 45 * 1024 * 1024, unpacked: 130 * 1024 * 1024 };
 const MAX_FILE = 10_000_000;
 
 export type PackageType = "npm" | "pypi";

@@ -1,12 +1,14 @@
 import { mergeCodeSignals, refreshCodeSignals } from "./code-scan.ts";
 import { domainVerified, popularityScore } from "./popularity-score.ts";
-import { desc, eq, isNotNull, sql } from "drizzle-orm";
+import { isDeepStrictEqual } from "node:util";
+import { and, desc, eq, inArray, isNotNull, or, sql } from "drizzle-orm";
 import type { Db } from "@/db/client";
 import { items, syncRuns } from "@/db/schema";
 import type { ServerJson } from "./install-config";
 import { derive } from "./derive";
 import { repoKey } from "./popularity";
-import { lookUpPackage } from "./submit";
+import { belongs, KNOWN, knownJson, knownName, knownPackage } from "./known-servers";
+import { lookUpPackage, lookUpRepo } from "./submit";
 import { VENDOR_SERVERS } from "./vendors";
 
 const API = "https://registry.modelcontextprotocol.io/v0/servers";
@@ -87,9 +89,10 @@ export async function syncRegistry(db: Db, full = false) {
     } while (cursor);
     await syncVendors(db);
     const added = await refreshAdded(db);
+    const known = await syncKnown(db);
     await mergeCodeSignals(db); // the upsert rewrote signals from metadata alone
     await db.update(syncRuns).set({ finishedAt: new Date(), count }).where(eq(syncRuns.id, run.id));
-    return { incremental: !!last, count, added };
+    return { incremental: !!last, count, added, known };
   } catch (e) {
     await db.update(syncRuns).set({ count, error: String(e) }).where(eq(syncRuns.id, run.id));
     throw e;
@@ -113,6 +116,56 @@ export async function refreshAdded(db: Db) {
   }
   return { checked: rows.length, updated };
 }
+
+// Popular servers whose makers never published them to the registry (lib/known-servers.ts). A package that no longer belongs
+// to the repository, or did not answer, keeps its last version. Never overwrites a row of the same name from elsewhere.
+export async function syncKnown(db: Db) {
+  const names = KNOWN.map(knownName);
+  const have = new Map((await db.select({ name: items.name, source: items.source, status: items.status, category: items.category, json: items.serverJson }).from(items).where(or(eq(items.source, "known"), inArray(items.name, names)))).map((r) => [r.name, r]));
+  // Published to the registry by its maker since, under any name: that entry takes over.
+  const urls = KNOWN.flatMap((k) => [`https://github.com/${k.repo}`, `https://github.com/${k.repo}.git`].map((u) => u.toLowerCase()));
+  const official = await db.select({ repoUrl: items.repoUrl }).from(items).where(and(eq(items.source, "official"), eq(items.status, "active"), inArray(sql`lower(${items.repoUrl})`, urls)));
+  const published = new Set(official.map((r) => repoKey(r.repoUrl)));
+  const wanted = KNOWN.filter((k) => !published.has(k.repo.toLowerCase()));
+
+  const gone = [...have.values()].filter((r) => r.source === "known" && r.status === "active" && !wanted.some((k) => knownName(k) === r.name)).map((r) => r.name);
+  if (gone.length) await db.update(items).set({ status: "deleted" }).where(inArray(items.name, gone));
+
+  const updated: string[] = [];
+  const skipped: string[] = [];
+  const packages = await Promise.all(wanted.map(knownPackage).map((p) => p && lookUpPackage(p.type, p.id)));
+  for (const [i, k] of wanted.entries()) {
+    const name = knownName(k);
+    const old = have.get(name);
+    if (old && old.source !== "known") continue;
+    const now = packages[i];
+    if (knownPackage(k) && !(now && belongs(k, now.repos))) {
+      skipped.push(name);
+      continue;
+    }
+    const json = knownJson(k, now ? now.version : "remote");
+    if (old?.status === "active" && old.category === k.category && isDeepStrictEqual(old.json, JSON.parse(JSON.stringify(json)))) continue;
+    const repo = await lookUpRepo(...ownerRepo(k.repo));
+    if (!repo) {
+      skipped.push(name);
+      continue;
+    }
+    const { firstSeenAt, popularity, ...derived } = toRow(json, "active", new Date(repo.pushed_at), new Date());
+    const row = { ...derived, category: k.category, categorySource: "manual" };
+    await db
+      .insert(items)
+      .values({ ...row, firstSeenAt, popularity, source: "known" })
+      .onConflictDoUpdate({ target: items.name, setWhere: eq(items.source, "known"), set: row });
+    await refreshCodeSignals(db, 1, name).catch((e) => console.error("code check failed", name, e));
+    updated.push(name);
+  }
+  if (skipped.length) console.log("known servers without an answer", skipped.join(", "));
+  return { checked: wanted.length, updated: updated.length, skipped: skipped.length, gone: gone.length };
+}
+const ownerRepo = (repo: string): [string, string] => {
+  const at = repo.indexOf("/");
+  return [repo.slice(0, at), repo.slice(at + 1)];
+};
 
 // Official servers the registry lacks (lib/vendors.ts). Never overwrites a registry row of the same name.
 const ADDED = new Date("2026-12-06T00:00:00Z");

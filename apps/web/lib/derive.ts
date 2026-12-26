@@ -79,7 +79,7 @@ export const sameSite = (website: string | null | undefined, domain: string) => 
 export const icon = (s: ServerJson & { icons?: { src?: string }[] }) =>
   s.icons?.map((i) => i.src).find((u) => u?.startsWith("https://")) ?? null;
 
-const SECRET_NAME = /key|token|secret|password|auth/i;
+const SECRET_NAME = /key|token|secret|password|auth|credential|service_?account/i;
 // "key": needs a credential; "none": runs without one; null: unknown (remote with no declared headers may use OAuth)
 export function auth(s: ServerJson): "key" | "none" | null {
   const envs = (s.packages ?? []).flatMap((p) => p.environmentVariables ?? []);

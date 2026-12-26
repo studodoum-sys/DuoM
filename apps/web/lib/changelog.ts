@@ -13,6 +13,65 @@ export type Entry = { id: string; date: string; areas: Area[]; image?: string; d
 
 export const CHANGELOG: Entry[] = [
   {
+    id: "popular-servers-added",
+    date: "2026-12-26",
+    areas: ["website", "safety"],
+    doc: {
+      en: {
+        title: "42 popular servers that were missing",
+        summary: "Blender, n8n, Unity, Jira, Obsidian and more can now be found and checked on DuoM.",
+        changes: [
+          "Their makers never published them to the official MCP Registry, so DuoM did not have them.",
+          "We read each maker's own setup guide and made sure the package is really theirs.",
+          "They go through the same checks as every other server, and new versions are picked up every day.",
+          "Their pages say that DuoM added them. If the maker publishes to the registry, that entry takes over.",
+        ],
+        steps: [{ text: "Search for a server you know, such as Blender or n8n." }],
+        why: "Many people meet MCP through these servers, and a search for them here found nothing.",
+        links: [["/servers/io.github.ahujasid/mcp-for-blender", "MCP for Blender"], ["/servers/io.github.czlonkowski/n8n-mcp", "n8n-MCP"], ["/servers/io.github.CoplayDev/unity-mcp", "MCP for Unity"], ["/docs#what", "Where servers come from"]],
+      },
+      ko: {
+        title: "빠져 있던 유명한 서버 42개를 넣었어요",
+        summary: "Blender, n8n, Unity, Jira, Obsidian 같은 서버를 이제 DuoM에서 찾고 검사할 수 있어요.",
+        changes: [
+          "제작자가 공식 MCP 레지스트리에 올리지 않아서 DuoM에도 없던 서버들이에요.",
+          "제작자의 설치 안내를 하나씩 읽고, 패키지가 정말 제작자의 것인지 확인했어요.",
+          "다른 서버와 똑같이 검사하고, 새 버전도 매일 확인해요.",
+          "페이지에 DuoM이 추가했다고 적혀 있어요. 제작자가 레지스트리에 올리면 그 항목으로 바뀌어요.",
+        ],
+        steps: [{ text: "Blender나 n8n처럼 아는 서버를 검색해 보세요." }],
+        why: "이런 서버로 MCP를 처음 만나는 사람이 많은데, 여기서 검색하면 나오지 않았어요.",
+        links: [["/servers/io.github.ahujasid/mcp-for-blender", "MCP for Blender"], ["/servers/io.github.czlonkowski/n8n-mcp", "n8n-MCP"], ["/servers/io.github.CoplayDev/unity-mcp", "MCP for Unity"], ["/docs#what", "서버를 가져오는 곳"]],
+      },
+      ja: {
+        title: "なかった有名サーバー 42 個を追加しました",
+        summary: "Blender、n8n、Unity、Jira、Obsidian などのサーバーを DuoM で探してチェックできます。",
+        changes: [
+          "作者が公式 MCP Registry に公開していないため、DuoM にもなかったサーバーです。",
+          "作者のセットアップ手順を一つずつ読み、パッケージが本当に作者のものか確認しました。",
+          "ほかのサーバーと同じチェックを行い、新しいバージョンも毎日確認します。",
+          "ページには DuoM が追加したと書いてあります。作者がレジストリに公開すると、その項目に切り替わります。",
+        ],
+        steps: [{ text: "Blender や n8n など、知っているサーバーを検索してみてください。" }],
+        why: "こうしたサーバーで MCP を知る人が多いのに、ここで検索しても見つかりませんでした。",
+        links: [["/servers/io.github.ahujasid/mcp-for-blender", "MCP for Blender"], ["/servers/io.github.czlonkowski/n8n-mcp", "n8n-MCP"], ["/servers/io.github.CoplayDev/unity-mcp", "MCP for Unity"], ["/docs#what", "サーバーの取得元"]],
+      },
+      zh: {
+        title: "补上了 42 个缺少的热门服务器",
+        summary: "现在可以在 DuoM 找到并检查 Blender、n8n、Unity、Jira、Obsidian 等服务器。",
+        changes: [
+          "这些服务器的开发者没有发布到官方 MCP Registry，所以 DuoM 之前也没有。",
+          "我们逐一阅读了开发者的安装说明，并确认包确实属于开发者。",
+          "它们和其他服务器接受同样的检查，新版本也会每天更新。",
+          "页面上写明由 DuoM 添加。如果开发者发布到注册表，会换成该条目。",
+        ],
+        steps: [{ text: "搜索你知道的服务器，例如 Blender 或 n8n。" }],
+        why: "很多人通过这些服务器第一次接触 MCP，但之前在这里搜不到。",
+        links: [["/servers/io.github.ahujasid/mcp-for-blender", "MCP for Blender"], ["/servers/io.github.czlonkowski/n8n-mcp", "n8n-MCP"], ["/servers/io.github.CoplayDev/unity-mcp", "MCP for Unity"], ["/docs#what", "服务器的来源"]],
+      },
+    },
+  },
+  {
     id: "agent-checks-first",
     date: "2026-12-26",
     areas: ["safety"],

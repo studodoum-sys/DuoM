@@ -552,6 +552,7 @@ export const en = {
     similar: "Similar servers",
     metaSource: "Source",
     sourceVendor: "The company's own docs (added by DuoM, not in the MCP Registry)",
+    sourceKnown: "The maker's GitHub repository (added by DuoM, not in the MCP Registry)",
     sourceRegistry: "Official MCP Registry",
     sourceUser: "Added to DuoM by its maker, not from the official MCP Registry",
     details: "Details",

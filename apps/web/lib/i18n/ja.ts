@@ -600,6 +600,7 @@ export const ja: Dict = {
     similar: "似ているサーバー",
     metaSource: "出典",
     sourceVendor: "会社の公式ドキュメント (MCP Registry にないため DuoM が追加)",
+    sourceKnown: "作者の GitHub リポジトリ (MCP Registry にないため DuoM が追加)",
     sourceRegistry: "公式 MCP Registry",
     sourceUser: "作者が DuoM に直接登録 (公式 MCP Registry 外)",
     details: "情報",

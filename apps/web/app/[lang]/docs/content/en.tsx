@@ -225,7 +225,7 @@ export const en: DocsContent = {
           ]}
         />
         <Muted>
-          MCP servers come from the official MCP Registry and are updated automatically. Skills are imported from public GitHub repositories, only
+          MCP servers come from the official MCP Registry and are updated automatically. DuoM added some popular ones that are not there, after checking the package against the maker&apos;s GitHub repository; once the maker publishes to the registry, that entry takes over. Skills are imported from public GitHub repositories, only
           when their license allows it, pinned to the exact commit DuoM checked. Rules and stacks are written by DuoM.
         </Muted>
       </Section>

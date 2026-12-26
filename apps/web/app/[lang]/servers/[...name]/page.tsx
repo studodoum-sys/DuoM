@@ -138,7 +138,7 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
   // Asked of OSV every day, the code read or not (refreshVulns); only a fixed version can be asked about.
   const daily = json.packages?.some((p) => (p.registryType === "npm" || p.registryType === "pypi") && p.version && PINNED.test(p.version));
   const checks: [string, string][] = [
-    [s.source === "user" ? t.item.checkAdded : t.item.checkRegistry, t.item.checkOk],
+    [s.source === "user" || s.source === "known" ? t.item.checkAdded : t.item.checkRegistry, t.item.checkOk],
     [t.item.checkVulns, remoteOnly ? t.item.checkRemote : !hasPkg ? t.item.checkNoPkg : (checked ?? (daily ? t.item.checkDaily : t.item.checkPending))],
     [t.item.checkCode, remoteOnly ? t.item.checkRemote : !checked ? t.item.checkPending : s.codeRead ? checked : t.item.checkUnread],
   ];
@@ -185,6 +185,8 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
     </div>
   );
   const topics = topicsOf(s.name, s.title);
+  // Added by DuoM, not by the registry: where the details come from.
+  const addedFrom = s.source === "vendor" ? website : s.source === "known" ? repo : null;
   const meta: [string, React.ReactNode][] = [
     [t.item.metaCategory, t.categories[s.category]],
     ...(topics.length
@@ -220,9 +222,9 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
     [t.item.metaId, <span key="id" className="break-all font-mono text-[12px]">{s.name}</span>],
     [
       t.item.metaSource,
-      s.source === "vendor" && s.websiteUrl ? (
-        <a key="src" href={s.websiteUrl} target="_blank" rel="noopener noreferrer" className="underline decoration-line underline-offset-2 hover:decoration-fg">
-          {t.item.sourceVendor}
+      addedFrom ? (
+        <a key="src" href={addedFrom} target="_blank" rel="noopener noreferrer" className="underline decoration-line underline-offset-2 hover:decoration-fg">
+          {s.source === "vendor" ? t.item.sourceVendor : t.item.sourceKnown}
         </a>
       ) : (
         s.source === "user" ? t.item.sourceUser : t.item.sourceRegistry

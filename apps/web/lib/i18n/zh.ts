@@ -600,6 +600,7 @@ export const zh: Dict = {
     similar: "类似的服务器",
     metaSource: "来源",
     sourceVendor: "公司官方文档 (MCP Registry 中没有,由 DuoM 添加)",
+    sourceKnown: "开发者的 GitHub 仓库 (MCP Registry 中没有,由 DuoM 添加)",
     sourceRegistry: "官方 MCP Registry",
     sourceUser: "由开发者直接添加到 DuoM（非官方 MCP Registry）",
     details: "信息",

@@ -215,7 +215,7 @@ export const zh: DocsContent = {
           ]}
         />
         <Muted>
-          MCP 服务器来自官方 MCP Registry,并自动更新。技能只从许可证允许的公开 GitHub 仓库导入,并固定在 DuoM 检查过的提交上。规则和组合由 DuoM 编写。
+          MCP 服务器来自官方 MCP Registry,并自动更新。注册表中没有的热门服务器,由 DuoM 核对开发者的 GitHub 仓库和包后添加;开发者发布到注册表后,会换成该条目。技能只从许可证允许的公开 GitHub 仓库导入,并固定在 DuoM 检查过的提交上。规则和组合由 DuoM 编写。
         </Muted>
       </Section>
 

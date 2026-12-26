@@ -600,6 +600,7 @@ export const ko: Dict = {
     similar: "비슷한 서버",
     metaSource: "출처",
     sourceVendor: "회사 공식 문서 (MCP 레지스트리에 없어서 DuoM이 추가)",
+    sourceKnown: "제작자의 GitHub 저장소 (MCP 레지스트리에 없어서 DuoM이 추가)",
     sourceRegistry: "공식 MCP 레지스트리",
     sourceUser: "제작자가 DuoM에 직접 등록 (공식 MCP 레지스트리 아님)",
     details: "정보",
