@@ -46,6 +46,15 @@ test("fail-on: high by default, medium includes a committed key, never only warn
   rmSync(dir, { recursive: true, force: true });
 });
 
+test("a home folder left open warns, and fails only from medium", async () => {
+  const dir = repo({ ".mcp.json": mcp({ a: { command: "npx", args: ["pkg@1.0.0", "/Users/me"] } }) });
+  const r = await check(clean, dir, "high");
+  assert.equal(r.failed, 0);
+  assert.ok(r.out.some((l) => l.startsWith("::warning file=.mcp.json,line=3,") && l.includes("home folder") && l.includes("/Users/me")));
+  assert.equal((await check(clean, dir, "medium")).failed, 1);
+  rmSync(dir, { recursive: true, force: true });
+});
+
 test("a hostile server name cannot start a workflow command or break the summary", async () => {
   const dir = repo({ ".mcp.json": mcp({ "x\n::add-mask::y | <img src=x> [a](http://b)": { command: "npx", args: ["pkg@1.0.0"] } }) });
   const r = await check(vulnerable, dir, "high");

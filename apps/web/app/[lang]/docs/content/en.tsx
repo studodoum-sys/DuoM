@@ -347,7 +347,7 @@ export const en: DocsContent = {
       </Section>
 
       <Section id="pull-requests" title="Check pull requests">
-        <Muted>DuoM Check is a GitHub Action. When a pull request changes an MCP config file, it marks risk signals, known vulnerabilities in the pinned versions and keys written in plain text on the lines they come from. It needs no account or API key.</Muted>
+        <Muted>DuoM Check is a GitHub Action. When a pull request changes an MCP config file, it marks risk signals, known vulnerabilities in the pinned versions, keys written in plain text and folders opened too wide on the lines they come from. It needs no account or API key.</Muted>
         <Block label=".github/workflows/duom-check.yml">{SAMPLES.check}</Block>
         <Muted>The weekly run checks the same files again, so a vulnerability published after you pinned a version still fails the check, and GitHub emails you about the failed run. It fails on a high signal. Add <C>with: {"{ fail-on: medium }"}</C> to be stricter, or <C>never</C> to only report. Only package names, pinned versions and server addresses are sent to DuoM. Skills in the repository are not checked. If DuoM can&apos;t be reached, it warns, and servers it could not look up don&apos;t fail the check.</Muted>
         <p>
@@ -370,6 +370,7 @@ export const en: DocsContent = {
               "Skill",
               "Every file of the skill: invisible characters that hide text (skill.hidden-text), instructions hidden in HTML comments, sending secret files or keys to a web address (skill.exfil-instruction), downloading and running code (skill.remote-exec), and whether it ships scripts (skill.scripts).",
             ],
+            ["Your config", "When you check a config: keys written in plain text, versions that are not pinned, and folders opened too wide (the whole computer, your home folder, or one with secret keys such as ~/.ssh). Keys and folder paths are never sent to DuoM."],
             ["Rule", "Written by DuoM; plain text the agent reads. Nothing runs."],
             ["Stack", "The signals of all its members, shown together."],
           ]}

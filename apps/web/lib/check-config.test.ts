@@ -54,6 +54,16 @@ test("a key pasted as plain text is a caution, as in the example on the page, an
   assert.deepEqual(r.signals.map((s) => [s.severity, s.evidence]), [["medium", "NOTES_KEY"], ["info", "npx notes"]]);
 });
 
+test("a home folder opened to a server is a caution, and the folder is never sent", async () => {
+  let sent = "";
+  const [r] = await checkServers(readPasted("npx -y files-mcp@1.0.0 /Users/me"), "web", async (_, init) => {
+    sent = String(init?.body);
+    return Response.json({ results: [{ version: "1.0.0", vulns: [], item: null }] });
+  });
+  assert.deepEqual(r.signals.map((s) => [s.severity, s.evidence]), [["medium", "/Users/me"]]);
+  assert.ok(!sent.includes("Users"));
+});
+
 test("reads an install command or an address too, and tells it from a name", () => {
   assert.deepEqual(names("claude mcp add playwright npx @playwright/mcp@latest"), ["playwright"]);
   assert.deepEqual(names("npx -y x-mcp"), ["x-mcp"]);

@@ -350,7 +350,7 @@ export const ko: DocsContent = {
       </Section>
 
       <Section id="pull-requests" title="풀 리퀘스트 검사">
-        <Muted>DuoM Check는 GitHub Action이에요. 풀 리퀘스트가 MCP 설정 파일을 바꾸면 위험 신호, 고정된 버전의 알려진 취약점, 그대로 적힌 키를 해당 줄에 표시해요. 계정이나 API 키는 필요 없어요.</Muted>
+        <Muted>DuoM Check는 GitHub Action이에요. 풀 리퀘스트가 MCP 설정 파일을 바꾸면 위험 신호, 고정된 버전의 알려진 취약점, 그대로 적힌 키, 너무 넓게 연 폴더를 해당 줄에 표시해요. 계정이나 API 키는 필요 없어요.</Muted>
         <Block label=".github/workflows/duom-check.yml">{SAMPLES.check}</Block>
         <Muted>매주 한 번 같은 파일을 다시 검사해요. 그래서 버전을 고정한 뒤에 공개된 취약점도 잡아내고, 검사가 실패하면 GitHub가 메일로 알려 줘요. 높은 위험 신호가 있으면 실패로 처리해요. 더 엄격하게 하려면 <C>with: {"{ fail-on: medium }"}</C>을 추가하고, 알리기만 하려면 <C>never</C>로 하세요. DuoM에는 패키지 이름, 고정된 버전, 서버 주소만 보내요. 저장소에 든 스킬은 검사하지 않아요. DuoM에 연결할 수 없으면 경고를 남기고, 조회하지 못한 서버 때문에 실패시키지는 않아요.</Muted>
         <p>
@@ -372,6 +372,7 @@ export const ko: DocsContent = {
               "스킬",
               "스킬의 모든 파일: 글을 숨기는 보이지 않는 문자(skill.hidden-text), HTML 주석에 숨긴 지침, 비밀 파일이나 키를 웹 주소로 보내기(skill.exfil-instruction), 코드를 내려받아 실행하기(skill.remote-exec), 스크립트 포함 여부(skill.scripts).",
             ],
+            ["내 설정", "설정을 검사할 때 봐요: 그대로 적힌 키, 고정되지 않은 버전, 너무 넓게 연 폴더(컴퓨터 전체, 홈 폴더, ~/.ssh처럼 비밀 키가 든 폴더). 키와 폴더 주소는 DuoM에 보내지 않아요."],
             ["규칙", "DuoM이 쓴, 에이전트가 읽는 일반 글이에요. 아무것도 실행되지 않아요."],
             ["스택", "모든 구성원의 신호를 한꺼번에 보여 줘요."],
           ]}

@@ -34,6 +34,38 @@ test("localSignals: plain-text keys by name only, never the value; placeholders 
   assert.match(localSignals(u, identify(u), "user")[0].message, /No version pinned/);
 });
 
+test("localSignals: a folder too wide to open, named after the package or mounted into a container", () => {
+  const rule = (command, ...args) => localSignals({ command, args }, identify({ command, args }), "user").filter((s) => s.ruleId.startsWith("local.open-")).map((s) => [s.ruleId.slice(11), s.evidence])[0] ?? null;
+  const fs = (...args) => rule("npx", "-y", "@modelcontextprotocol/server-filesystem@2.6.0", ...args);
+  for (const p of ["/", "C:\\", "c:/", "/mnt/c"]) assert.deepEqual(fs(p), ["computer", p], p);
+  for (const p of ["~", "~/", "/Users/me", "/home/me/", "C:\\Users\\me", "C:/Users/me", "%USERPROFILE%", "$HOME", "${HOME}", "${env:HOME}", "${userHome}", "/root", "/Users", "/mnt/c/Users/me"]) assert.deepEqual(fs(p), ["home", p], p);
+  for (const p of ["~/.ssh", "/Users/me/.aws/credentials", "C:\\Users\\me\\.kube", "~/.config/gcloud"]) assert.deepEqual(fs(p), ["keys", p], p);
+  for (const p of ["/Users/me/Documents", "~/code", "C:\\Users\\me\\Desktop", "D:\\", ".", "/data", "~/.sshfs", "~/.config", "/home/me/.awsome", "--readonly"]) assert.equal(fs(p), null, p);
+  assert.deepEqual(fs("/Users/me/code", "~/.ssh", "/", "/"), ["computer", "/"], "the worst one, once");
+  assert.deepEqual([fs("--root=~"), fs("--root", "/"), fs("--path", "/"), fs("--base-path=/")], [["home", "~"], ["computer", "/"], null, null], "part of a web address is not a folder");
+  assert.equal(rule("npx", "--prefix=~/", "-y", "x-mcp", "--root", "/code"), null, "npx's own option");
+  assert.deepEqual(rule("cmd", "/c", "npx", "-y", "x-mcp", "C:\\"), ["computer", "C:\\"]);
+  assert.deepEqual(rule("uvx", "--from", "mcp-files==1.0", "mcp-files", "~"), ["home", "~"]);
+  assert.equal(rule("npx", "mcp-remote", "https://x.dev/mcp", "/"), null);
+  const docker = (...args) => rule("docker", "run", "-i", "--rm", ...args);
+  assert.deepEqual(docker("-v", "/:/host", "mcp/x"), ["computer", "/"]);
+  assert.deepEqual(docker("-v", "${env:HOME}:/h:ro", "mcp/x", "/h"), ["home", "${env:HOME}"]);
+  assert.deepEqual(docker("--volume=C:\\Users\\me:/h", "mcp/x"), ["home", "C:\\Users\\me"]);
+  assert.deepEqual(docker("--mount", "type=bind,src=/Users/me,dst=/projects", "mcp/x"), ["home", "/Users/me"]);
+  assert.equal(docker("-v", "/Users/me/code:/", "-v", "data:/root", "mcp/filesystem", "/"), null, "a folder inside the container");
+  assert.deepEqual(docker("-v", "~/.aws:/root/.aws", "mcp/notes"), ["keys", "~/.aws"]);
+  assert.equal(docker("-v", "~/.aws:/root/.aws", "mcp/aws-docs"), null, "what an AWS server is for");
+});
+
+test("report: a home folder that is open is something to look at, with what to change", () => {
+  const server = { command: "npx", args: ["files-mcp@1.0.0", "/Users/me"] };
+  const { text, high } = report([{ tool: "Cursor", file: "/h/.cursor/mcp.json", scope: "user", where: "", name: "files", server, id: identify(server) }], [{ version: "1.0.0", vulns: [], item: null }], { home: "/h" });
+  assert.match(text, /Your whole home folder is open to it: It can reach every file/);
+  assert.match(text, /Fix: Change \/Users\/me to only the folder it needs/);
+  assert.match(text, /1 to look at/);
+  assert.equal(high, 0);
+});
+
 test("config readers: JSONC, TOML with multi-line arrays, Claude Code projects", () => {
   assert.deepEqual(JSON.parse(stripJsonc('{\n // note\n "servers": {"a": {"url": "https://x//y"},}, /* c */\n}')), { servers: { a: { url: "https://x//y" } } });
   const toml = `model = "o3"\n[mcp_servers.git]\ncommand = "uvx"\nargs = [\n  "mcp-server-git==2.1.0",\n  '--repo', # comment\n]\n[mcp_servers.git.env]\nGIT_TOKEN = "abc12345678"\n[mcp_servers."my-web"]\nurl = 'https://w.dev/mcp'\n[profiles.x]\ncommand = "nope"\n`;

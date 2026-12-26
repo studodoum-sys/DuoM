@@ -34,7 +34,7 @@ Put `npx @duom/cli check` in front of the install command from any page: `claude
 
 ## Check what you already have (audit)
 
-`duom audit` reads the MCP servers already set up in Claude Code, Claude Desktop, Cursor, VS Code, Windsurf, Gemini CLI, LM Studio, Codex and Grok Build (and this folder's project files), and shows for each one DuoM's risk signals, known vulnerabilities in the exact version you run, keys written in plain text, and versions that are not pinned. It changes nothing. Every problem is shown under the server that has it, with how to fix it; `--all` adds the command, DuoM page and notes of every server. Only package names, pinned versions and server addresses are sent to DuoM; an address that looks like it holds a personal token is not sent at all.
+`duom audit` reads the MCP servers already set up in Claude Code, Claude Desktop, Cursor, VS Code, Windsurf, Gemini CLI, LM Studio, Codex and Grok Build (and this folder's project files), and shows for each one DuoM's risk signals, known vulnerabilities in the exact version you run, keys written in plain text, folders opened too wide (your whole computer, your home folder or one with secret keys), and versions that are not pinned. It changes nothing. Every problem is shown under the server that has it, with how to fix it; `--all` adds the command, DuoM page and notes of every server. Only package names, pinned versions and server addresses are sent to DuoM; an address that looks like it holds a personal token is not sent at all.
 
 ## See what an update changes (diff)
 

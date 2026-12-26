@@ -292,6 +292,45 @@ export function shown(argv) {
 }
 const PLACEHOLDER = /^(\$\{.*\}|\$\w+|<.*>|\{\{.*\}\}|your[\w-]*|x{3,}.*|\*+|changeme|\s*)$/i;
 
+// Folders too wide to hand to any server, worst first. Only the folder itself: one inside it is a choice someone made.
+const HOME = String.raw`(?:~|\$\{?(?:env:)?(?:HOME|USERPROFILE|userHome)\}?|%USERPROFILE%|/root|(?:/Users|/home|(?:/mnt)?/c/Users|c:[\\/]+Users)[\\/]+[^\\/]+)`;
+const WIDE = [
+  ["local.open-computer", /^(\/|\/mnt\/c\/?|c:[\\/]*)$/i, "Your whole computer is open to it. List only the folders you use"],
+  ["local.open-home", new RegExp(`^(${HOME}|/Users|/home|c:[\\\\/]+Users)[\\\\/]*$`, "i"), "Your whole home folder is open to it. List only the folders you use"],
+  ["local.open-keys", new RegExp(`^${HOME}[\\\\/]+\\.(?:config[\\\\/]+)?(ssh|aws|gnupg|kube|gcloud)(?![\\w-])`, "i"), "A folder with secret keys is open to it"],
+];
+
+// The folders of this computer a config opens to a package or a container: what is written after the package's name, or
+// mounted before the image's name (what comes after an image is inside the container). shortcut: a program already on this
+// disk is not read, because where its own arguments start is unknown; add it when people ask.
+function foldersOf(server, id) {
+  const args = (server.args ?? []).map(String);
+  const [, kind, name] = id.key?.match(/^(npm|pypi|oci):(.+)$/) ?? [];
+  const at = kind ? args.findIndex((a) => (kind === "oci" ? ociKey(a) === id.key : (kind === "npm" ? npmSpec : pySpec)(a)?.name === name)) : -1;
+  if (at < 0) return [];
+  if (kind !== "oci")
+    return args.slice(at + 1).flatMap((a, i) => {
+      const [, flag = args[at + i], path = a] = a.match(/^(--?[\w-]+)=(.*)$/s) ?? [];
+      // "--path /mcp" and "--prefix /" are part of a web address, not a folder.
+      return /^-.*(path|prefix|route|endpoint|url)$/i.test(flag) && /^\/\w*$/.test(path) ? [] : [path];
+    });
+  return args.slice(0, at).flatMap((a, i) => {
+    const mount = /^(-v|--volume|--mount)$/.test(args[i - 1] ?? "") ? a : a.match(/^(?:--volume=|--mount=|-v=?)(.+)$/)?.[1];
+    const path = mount?.match(/(?:^|,)(?:src|source)=([^,]+)/)?.[1] ?? mount?.match(/^(\$\{[^}]*\}[^:]*|[a-z]:[\\/][^:]*|[^:]+):/i)?.[1];
+    return path ? [path] : [];
+  });
+}
+
+function openFolder(server, id) {
+  const folders = foldersOf(server, id);
+  for (const [ruleId, wide, message] of WIDE) {
+    // An AWS server that gets ~/.aws only gets what it is for.
+    const hit = folders.filter((p) => wide.test(p) && !(ruleId === "local.open-keys" && id.key.replace(/k8s/g, "kube").includes(p.match(wide)[1].toLowerCase())));
+    if (hit.length) return [{ ruleId, severity: "medium", message, evidence: [...new Set(hit)].join(", ") }];
+  }
+  return [];
+}
+
 // Checks made here without asking DuoM. Never prints a value, only the name it was found under.
 export function localSignals(server, id, scope) {
   const out = [];
@@ -303,6 +342,7 @@ export function localSignals(server, id, scope) {
   // A project file usually goes into git with the code, so a key in it is likely to be shared. A pasted one could be either.
   if (literal.length)
     out.push({ ruleId: "local.key", severity: scope === "user" ? "info" : "medium", message: `A key is written in plain text in this ${scope === "project" ? "project file (often committed to git)" : "file"}`, evidence: literal.join(", ") });
+  out.push(...openFolder(server, id));
   if (id.key && /^(npm|pypi):/.test(id.key) && !id.version) out.push({ ruleId: "local.unpinned", severity: "info", message: "No version pinned: it runs whatever release is newest each time it starts", evidence: id.runs });
   if (id.privateUrl) out.push({ ruleId: "local.private-url", severity: "info", message: "The address looks like it holds a personal token, so it was not sent to DuoM or shown in full", evidence: id.runs });
   if (id.local) out.push({ ruleId: "local.program", severity: "info", message: "Runs a program or script from this computer, which DuoM cannot look up", evidence: id.runs });

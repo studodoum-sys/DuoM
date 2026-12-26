@@ -329,7 +329,7 @@ export const zh: DocsContent = {
       </Section>
 
       <Section id="pull-requests" title="检查拉取请求">
-        <Muted>DuoM Check 是一个 GitHub Action。当拉取请求修改 MCP 配置文件时,它会在对应的行上标出风险信号、固定版本的已知漏洞和明文写入的密钥。不需要账号或 API 密钥。</Muted>
+        <Muted>DuoM Check 是一个 GitHub Action。当拉取请求修改 MCP 配置文件时,它会在对应的行上标出风险信号、固定版本的已知漏洞、明文写入的密钥和开放范围过大的文件夹。不需要账号或 API 密钥。</Muted>
         <Block label=".github/workflows/duom-check.yml">{SAMPLES.check}</Block>
         <Muted>每周会重新检查同样的文件,所以固定版本之后才公开的漏洞也会让检查失败,GitHub 会发邮件通知你。出现高风险信号时检查失败。想更严格,请添加 <C>with: {"{ fail-on: medium }"}</C>;只想报告,请设为 <C>never</C>。只会向 DuoM 发送包名、固定的版本和服务器地址。不检查仓库中的技能。无法连接 DuoM 时会给出警告,不会因为未能查询的服务器而失败。</Muted>
         <p>
@@ -349,6 +349,7 @@ export const zh: DocsContent = {
               "技能",
               "技能的每个文件:隐藏文字的不可见字符(skill.hidden-text)、藏在 HTML 注释里的指令、把密钥文件或密钥发送到网址(skill.exfil-instruction)、下载并运行代码(skill.remote-exec),以及是否附带脚本(skill.scripts)。",
             ],
+            ["你的配置", "检查配置时查看:明文写入的密钥、未固定的版本,以及开放范围过大的文件夹(整台电脑、主文件夹,或 ~/.ssh 这类存有密钥的文件夹)。密钥和文件夹路径不会发送给 DuoM。"],
             ["规则", "由 DuoM 编写,是智能体读取的纯文本。不会运行任何东西。"],
             ["组合", "汇总显示所有成员的信号。"],
           ]}

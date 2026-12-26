@@ -86,6 +86,7 @@ export function findings(f, r, sig) {
     } else if (s.severity !== "high" && s.severity !== "medium") continue;
     else if (s.ruleId === "local.remote-vuln") add([KNOWN[0], `mcp-remote, which connects to this server, can be attacked.`], ["Fix", `Change mcp-remote@${f.viaAnswer.version} to the newest version`], ["Newest", `${NPM}mcp-remote`], ["Read more", advisory(f.viaAnswer.vulns[0])]);
     else if (s.ruleId === "local.key") add(["Secret key in a project file", "If this file gets to GitHub, others can use your key."], ["Fix", `Move ${s.evidence} to an environment variable. If you shared the file, replace the key.`]);
+    else if (s.ruleId.startsWith("local.open-")) add(RULES[s.ruleId], ["Fix", `Change ${s.evidence} to only the folder it needs`]);
     else if (s.ruleId === "local.withdrawn") add(RULES[s.ruleId], ["Fix", "Look for the server its maker offers now, and change to that one."], ["Read more", s.evidence]);
     else add(RULES[s.ruleId] ?? [s.message, ""], ["Fix", "Read the page before you use it again. If you don't trust who made it, remove it."], ["Read more", r?.item?.url ?? (r?.release?.vulns?.[0] && advisory(r.release.vulns[0]))]);
   }

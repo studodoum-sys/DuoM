@@ -34,7 +34,7 @@ function problemsIn(found, results) {
     signalsFor(f, results[i]).flatMap((s) => {
       const [bad] = findings(f, results[i], [s]).filter((b) => b.level !== "update");
       if (!bad) return [];
-      const who = s.ruleId === "local.key" ? `${f.file} ${f.name}` : (f.id.key ?? f.name);
+      const who = /^local\.(key|open-)/.test(s.ruleId) ? `${f.file} ${f.name}` : (f.id.key ?? f.name);
       const advisories = s.ruleId === "local.vuln" ? results[i].vulns : (s.evidence?.match(/\b(?:GHSA|CVE|PYSEC|MAL)-[\w-]+/g) ?? [s.ruleId]);
       return [{ name: f.name, tool: f.tool, title: bad.title, fix: bad.notes.find(([label]) => label === "Fix")?.[1], ids: advisories.map((a) => `${who} ${a}`) }];
     }),

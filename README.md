@@ -107,7 +107,7 @@ npx @duom/cli undo
 The CLI checks the risk signals again, backs up every file it changes, and `remove` takes out exactly what it added.
 
 ### Check pull requests (GitHub Action)
-DuoM Check reads the MCP config files in your repository when a pull request changes them. It marks risk signals, known vulnerabilities in the pinned versions and keys written in plain text on the lines they come from, and fails on a high signal. It needs no account or token.
+DuoM Check reads the MCP config files in your repository when a pull request changes them. It marks risk signals, known vulnerabilities in the pinned versions, keys written in plain text and folders opened too wide on the lines they come from, and fails on a high signal. It needs no account or token.
 ```yaml
 # .github/workflows/duom-check.yml
 name: DuoM Check

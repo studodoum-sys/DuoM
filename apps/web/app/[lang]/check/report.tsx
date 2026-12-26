@@ -85,7 +85,7 @@ export function Report({ rows, title, foot, heading, howPage = "/malware", child
                       <span aria-hidden className={`shrink-0 ${SEV[s.severity]}`}>
                         {SHAPE[s.severity]}
                       </span>
-                      <span className="min-w-0">
+                      <span className="min-w-0 text-balance">
                         <span className="sr-only">{t.signals.severity[s.severity]}: </span>
                         {t.signals.messages[s.message] ?? s.message}
                         {s.evidence !== r.sub && <span className="block break-words font-mono text-[12px] leading-5 text-muted">{withLinks(evidenceText(s, t, lang))}</span>}

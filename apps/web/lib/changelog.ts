@@ -13,6 +13,65 @@ export type Entry = { id: string; date: string; areas: Area[]; image?: string; d
 
 export const CHANGELOG: Entry[] = [
   {
+    id: "wide-folders",
+    date: "2026-12-26",
+    areas: ["safety"],
+    doc: {
+      en: {
+        title: "Check warns when a server can open your whole home folder",
+        summary: "If your config opens your whole computer, your home folder or a folder with secret keys to a server, Check now says so.",
+        changes: [
+          "It looks at the folders written after a package's name and at the ones a Docker command mounts.",
+          "It is a caution, not a high risk: the server may be fine, the folder is just too wide.",
+          "The folder is read in your browser and never sent to DuoM.",
+          "The GitHub Action shows it as a warning. It fails the check only with fail-on: medium.",
+        ],
+        steps: [{ text: "Paste your config on the Check page and press Check." }],
+        why: "In 470 uses of the filesystem server in public configs on GitHub, 41 opened the whole home folder or the whole computer.",
+        links: [["/check", "Check an MCP config"], ["/docs#risk", "How signals work"]],
+      },
+      ko: {
+        title: "홈 폴더 전체를 연 설정을 검사에서 알려 줘요",
+        summary: "설정이 컴퓨터 전체, 홈 폴더, 비밀 키가 든 폴더를 서버에 열어 두면 이제 검사에서 알려 줘요.",
+        changes: [
+          "패키지 이름 뒤에 적힌 폴더와 Docker 명령이 연결하는 폴더를 봐요.",
+          "높음이 아니라 주의예요. 서버가 나쁜 게 아니라 폴더가 너무 넓은 거예요.",
+          "폴더 주소는 브라우저 안에서만 읽고 DuoM에 보내지 않아요.",
+          "GitHub Action에서는 경고로 보여요. fail-on: medium일 때만 실패해요.",
+        ],
+        steps: [{ text: "검사 페이지에 설정을 붙여 넣고 검사를 누르세요." }],
+        why: "GitHub에 공개된 설정에서 파일 서버를 쓴 470건 중 41건이 홈 폴더나 컴퓨터 전체를 열어 두고 있었어요.",
+        links: [["/check", "MCP 설정 검사"], ["/docs#risk", "위험 신호 설명"]],
+      },
+      ja: {
+        title: "ホームフォルダー全体を開いた設定をチェックでお知らせ",
+        summary: "設定がコンピューター全体、ホームフォルダー、秘密のキーが入ったフォルダーをサーバーに開いていると、チェックでお知らせします。",
+        changes: [
+          "パッケージ名の後に書かれたフォルダーと、Docker コマンドがマウントするフォルダーを見ます。",
+          "高ではなく注意です。サーバーが悪いのではなく、フォルダーが広すぎるだけです。",
+          "フォルダーの場所はブラウザの中だけで読み、DuoM には送りません。",
+          "GitHub Action では警告として表示します。fail-on: medium のときだけ失敗します。",
+        ],
+        steps: [{ text: "チェックのページに設定を貼り付けて、チェックを押してください。" }],
+        why: "GitHub で公開されている設定でファイルサーバーが使われていた 470 件のうち、41 件がホームフォルダーかコンピューター全体を開いていました。",
+        links: [["/check", "MCP 設定をチェック"], ["/docs#risk", "リスクシグナルの説明"]],
+      },
+      zh: {
+        title: "检查会提醒你:整个主文件夹对服务器开放",
+        summary: "如果配置把整台电脑、主文件夹或存有密钥的文件夹开放给服务器，检查现在会提醒你。",
+        changes: [
+          "查看写在包名后面的文件夹，以及 Docker 命令挂载的文件夹。",
+          "这是注意，不是高风险：服务器不一定有问题，只是文件夹范围太大。",
+          "文件夹路径只在浏览器中读取，不会发送给 DuoM。",
+          "GitHub Action 会显示为警告，只有设置 fail-on: medium 时才会失败。",
+        ],
+        steps: [{ text: "在检查页面粘贴配置，然后点击检查。" }],
+        why: "在 GitHub 公开配置中，文件服务器的 470 次使用里有 41 次开放了整个主文件夹或整台电脑。",
+        links: [["/check", "检查 MCP 配置"], ["/docs#risk", "风险信号说明"]],
+      },
+    },
+  },
+  {
     id: "fix-out-30-days",
     date: "2026-12-24",
     areas: ["safety"],
