@@ -13,6 +13,61 @@ export type Entry = { id: string; date: string; areas: Area[]; image?: string; d
 
 export const CHANGELOG: Entry[] = [
   {
+    id: "search-and-categories",
+    date: "2026-12-26",
+    areas: ["website"],
+    doc: {
+      en: {
+        title: "Search and categories that find the right server",
+        summary: "The server most people mean comes first, and categories say what a server is for.",
+        changes: [
+          "Search: popular servers are no longer pushed down because their name starts with \"MCP\". \"blender\" now shows MCP for Blender first.",
+          "Search in Korean, Japanese and Chinese answers in about a second. It could take more than ten.",
+          "Categories: two thirds of all servers were listed under Developer tools. They are now sorted by what they do.",
+        ],
+        steps: [{ text: "Search for a tool you use, or pick a category above the list." }],
+        why: "The address of a server's maker was read as a subject, and a name that starts with the search word always won, however little it was used.",
+        links: [["/servers", "MCP servers"]],
+      },
+      ko: {
+        title: "찾는 서버가 바로 나오는 검색과 분류",
+        summary: "많이 쓰는 서버가 먼저 나오고, 분류는 서버가 하는 일을 따라가요.",
+        changes: [
+          "검색: 이름이 “MCP”로 시작한다고 인기 서버가 뒤로 밀리지 않아요. “블렌더”를 찾으면 MCP for Blender가 맨 앞이에요.",
+          "한국어·일본어·중국어 검색이 1초쯤에 끝나요. 전에는 10초가 넘기도 했어요.",
+          "분류: 서버 셋 중 둘이 “개발 도구”에 들어가 있었어요. 이제 하는 일에 따라 나눠요.",
+        ],
+        steps: [{ text: "쓰는 도구 이름을 검색하거나 목록 위에서 분류를 골라 보세요." }],
+        why: "제작자 주소를 주제로 잘못 읽었고, 거의 안 쓰는 서버도 이름이 검색어로 시작하면 무조건 앞에 나왔어요.",
+        links: [["/servers", "MCP 서버"]],
+      },
+      ja: {
+        title: "探しているサーバーがすぐ見つかる検索と分類",
+        summary: "よく使われるサーバーが先に出て、分類はサーバーの役割に合います。",
+        changes: [
+          "検索: 名前が「MCP」で始まる人気サーバーが後ろに回らなくなりました。「blender」では MCP for Blender が先頭です。",
+          "日本語・韓国語・中国語の検索が 1 秒ほどで終わります。以前は 10 秒を超えることもありました。",
+          "分類: 全体の 3 分の 2 が「開発ツール」に入っていました。今は役割ごとに分けています。",
+        ],
+        steps: [{ text: "使っているツールの名前で検索するか、一覧の上で分類を選んでください。" }],
+        why: "作者のアドレスを主題と読み違え、ほとんど使われていないサーバーでも名前が検索語で始まれば必ず先に出ていました。",
+        links: [["/servers", "MCP サーバー"]],
+      },
+      zh: {
+        title: "更容易找到目标服务器的搜索和分类",
+        summary: "常用的服务器排在前面，分类按服务器的用途划分。",
+        changes: [
+          "搜索：名称以“MCP”开头的热门服务器不再被排到后面。搜索“blender”，第一个就是 MCP for Blender。",
+          "中文、韩文和日文搜索大约 1 秒完成，以前有时超过 10 秒。",
+          "分类：以前三分之二的服务器都在“开发工具”里，现在按用途划分。",
+        ],
+        steps: [{ text: "搜索你在用的工具，或在列表上方选择分类。" }],
+        why: "作者的地址被误当成主题，而名称以搜索词开头的服务器即使很少有人用也总排在最前。",
+        links: [["/servers", "MCP 服务器"]],
+      },
+    },
+  },
+  {
     id: "popular-servers-added",
     date: "2026-12-26",
     areas: ["website", "safety"],

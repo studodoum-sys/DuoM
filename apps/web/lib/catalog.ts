@@ -17,7 +17,7 @@ import { items, translations, type ItemType } from "@/db/schema";
 import { itemHref, RUNS, type ListParams } from "./catalog-params";
 import { installOptions } from "./install-config";
 import { TESTY_SQL } from "./derive";
-import { searchPhrase, searchWords } from "./search-words";
+import { searchPhrase, searchWords, TITLE_LEAD } from "./search-words";
 import { pickTopic, type Topic, TOPICS, topicsOf, wordPattern } from "./topics";
 import { ruleInstall, skillInstall } from "./item-install";
 import { CATEGORIES } from "./categories";
@@ -34,14 +34,15 @@ const searchText = sql`(${items.title} || ' ' || ${searchName} || ' ' || ${items
 const likeOf = (q: string) => `%${q.replace(/[\\%_]/g, "\\$&")}%`;
 
 // Every word must be there, in any order. A word not in Latin letters is also looked for in the translated descriptions
-// (documents, stored as "doc:...", are left out).
+// (documents, stored as "doc:...", are left out). As an array, those names are found first and both halves use an index: with "in (select ...)"
+// a Korean search read all 110,000 rows and took 10 to 18 seconds.
 const matches = (q: string) =>
   and(
     ...searchWords(q).map(({ text, english }) =>
       or(
         sql`${searchText} ILIKE ${likeOf(english ?? text)}`,
         /[^\x00-\x7f]/.test(text)
-          ? sql`${items.name} in (select ${translations.name} from ${translations} where ${translations.name} not like 'doc:%' and ${translations.text} ILIKE ${likeOf(text)})`
+          ? sql`${items.name} = any(array(select ${translations.name} from ${translations} where ${translations.name} not like 'doc:%' and ${translations.text} ILIKE ${likeOf(text)}))`
           : undefined,
       ),
     ),
@@ -88,18 +89,19 @@ const ORDER: Record<string, SQL[]> = {
   new: [desc(items.firstSeenAt), asc(items.name)],
 };
 
-// With a query: the company's own MCP server ("notion" listed a stranger's server with 6 stars first), the exact title, then titles that start with it, then it anywhere in the title or name, then description-only
-// matches. Without the "starts with" step, "postgres" listed a dozen "Oracle To Postgres ..." skills before any Postgres server.
+// With a query, how well the title fits adds points to the popularity (0 to 100): the company's own MCP server always first ("notion" listed a stranger's
+// server with 6 stars first), then the exact title, titles that start with it, it anywhere in the title or name, and description-only matches.
+// As fixed steps instead of points, "blender" listed five servers with at most 41 stars before MCP for Blender (41,000). The other two sorts keep the steps.
+const subject = sql`regexp_replace(${items.title}, ${TITLE_LEAD}, '', 'i')`;
 const order = (p: ListParams) => {
   if (!p.q) return ORDER[p.sort];
   const q = searchPhrase(p.q);
-  return [
-    sql`case when ${items.featured} and ${items.type} = 'mcp' and ${items.title} ILIKE ${likeOf(q).slice(1)} then 0
-      when lower(${items.title}) = lower(${q}) then 1
-      when ${items.title} ILIKE ${likeOf(q).slice(1)} then 2
-      when ${items.title} ILIKE ${likeOf(q)} or ${searchName} ILIKE ${likeOf(q)} then 3 else 4 end`,
-    ...ORDER[p.sort],
-  ];
+  const starts = likeOf(q).slice(1);
+  const fit = sql`case when ${items.featured} and ${items.type} = 'mcp' and ${items.title} ILIKE ${starts} then 200
+      when lower(${subject}) = lower(${q}) then 40
+      when ${items.title} ILIKE ${starts} or ${subject} ILIKE ${starts} then 30
+      when ${items.title} ILIKE ${likeOf(q)} or ${searchName} ILIKE ${likeOf(q)} then 20 else 0 end`;
+  return [p.sort === "popular" ? sql`${fit} + coalesce(${items.listScore}, ${items.popularity}) desc` : sql`${fit} desc`, ...ORDER[p.sort]];
 };
 
 // List and count change only when a job runs (sync, icons, popularity, content import), and counting tens of

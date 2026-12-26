@@ -1,6 +1,6 @@
 // Fields DUOM adds on top of a registry server.json. Pure functions: computed at sync time and stored.
 import type { ServerJson } from "./install-config.ts";
-import { classify } from "./categories.ts";
+import { classifyServer } from "./categories.ts";
 import { scanMetadata, type Signal } from "./signals.ts";
 import { vendorOf } from "./vendors.ts";
 
@@ -111,7 +111,7 @@ export function derive(s: ServerJson) {
     ownerName: o.name,
     ownerAvatar: o.avatar,
     auth: auth(s),
-    category: classify(`${s.name} ${s.title ?? ""} ${s.description ?? ""}`),
+    category: classifyServer(s.name, s.title ?? "", s.description ?? ""),
     // A company's own server is listed even without a public repo (most hosted servers have none).
     listed: listed(s) || !!vendorOf(s.name),
     featured: !!vendorOf(s.name),

@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { auth, claimedRepo, derive, displayTitle, listed, namespaceDomain, owner, ownRepo, sameSite, humanize } from "./derive.ts";
-import { classify } from "./categories.ts";
+import { classify, classifyServer } from "./categories.ts";
 import { scanMetadata } from "./signals.ts";
 
 test("display title falls back to repo, then namespace", () => {
@@ -38,6 +38,12 @@ test("categories", () => {
   assert.equal(classify("Query PostgreSQL databases"), "database");
   assert.equal(classify("Create GitHub issues"), "dev");
   assert.equal(classify("Totally unrelated thing"), "other");
+  // The owner half of a registry name says nothing: "io.github." made nearly every server a developer tool.
+  assert.equal(classifyServer("io.github.haris-musa/excel-mcp-server", "Excel MCP Server", "Create and edit Excel files with AI."), "files");
+  assert.equal(classifyServer("io.github.someone/thing", "Thing", "A Model Context Protocol server for AI agents"), "other");
+  // The name wins over the description, and a subject wins over a word like "search".
+  assert.equal(classifyServer("io.github.x/kubernetes-mcp", "Kubernetes", "Search logs in a database"), "cloud");
+  assert.equal(classifyServer("io.github.x/vault", "Vault", "Read, write and search Obsidian notes"), "productivity");
 });
 
 test("metadata signals", () => {

@@ -33,6 +33,9 @@ export function searchWords(q: string): SearchWord[] {
   return (kept.length ? kept : all).map((text) => (Object.hasOwn(ENGLISH, text) ? { text, english: ENGLISH[text] } : { text }));
 }
 
+// "MCP for Blender" and "MCP Server for MySQL" start with their subject once this is gone. Also used as a Postgres pattern.
+export const TITLE_LEAD = "^mcp[ -]+(server[ -]+)?(for )?";
+
 // The same search in English, for comparing with titles.
 export const searchPhrase = (q: string) =>
   searchWords(q)
