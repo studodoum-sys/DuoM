@@ -441,7 +441,7 @@ export async function sitemapRows() {
   cacheLife("days"); // the sitemap is fetched often; read the ~49k rows once, not on every fetch
   const db = await getDb();
   return db
-    .select({ name: items.name, type: items.type, updated: items.registryUpdatedAt, known: sql<boolean>`${items.popularity} >= 20` })
+    .select({ name: items.name, type: items.type, updated: items.registryUpdatedAt, known: sql<boolean>`${items.popularity} >= 30` })
     .from(items)
     // shortcut: Googlebot reads up to 5,000 of these pages a day, fine on Cloud Run; back to popularity 20 (~5,000 servers) on a
     // host with little free CPU (Vercel ran out of it on 2026-12-12).
