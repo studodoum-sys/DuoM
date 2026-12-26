@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { checkServers, outgoing, pickedIn, pinRows, readable, readPasted, withPins } from "./check-config.ts";
+import { report } from "../../../packages/cli/src/audit.mjs";
+import { identify } from "../../../packages/cli/src/mcp-config.mjs";
+import { checkServers, outgoing, pickedIn, pinRows, readable, readPasted, withPins, type Checked } from "./check-config.ts";
 
 const names = (t: string) => readPasted(t).map((s) => s.name);
 
@@ -128,6 +130,43 @@ test("no version for a server with a high signal, no whole file for Claude Code'
 test("no answer from DuoM is shown as not checked, not as clean", async () => {
   const out = await checkServers(config, "web", async () => new Response("{}", { status: 429 }));
   assert.equal(out[0].state, "failed");
+  assert.ok(out.every((r) => r.checked === "none"));
+});
+
+// One server and DuoM's answer to it (null: no answer). The page and `duom audit` have to say the same about each.
+const item = { title: "G", version: "1.4.0", url: "https://duom.cloud/servers/a/g", signals: [] };
+const nothing = { version: null, vulns: null, item: null };
+const npx = (...args: string[]) => ({ command: "npx", args });
+const CASES: [what: string, server: object, answer: object | null, checked: Checked["checked"], basis?: string][] = [
+  ["listed, no version written", npx("g"), { ...nothing, item }, "full", "1.4.0"],
+  ["listed, the written version asked about", npx("g@2.0.0"), { version: "2.0.0", vulns: [], item }, "full", "2.0.0"],
+  ["listed, the written version is the one DuoM checked", npx("g@1.4.0"), { version: "1.4.0", vulns: null, item }, "full", "1.4.0"],
+  ["listed, no answer about the written version", npx("g@2.0.0"), { version: "2.0.0", vulns: null, item }, "part"],
+  ["listed, a range is written", npx("g@^1.0.0"), { ...nothing, item }, "part"],
+  ["listed, at an address", { url: "https://a.dev/mcp" }, { ...nothing, item }, "full"],
+  ["not listed, the written version asked about", npx("g@1.0.0"), { version: "1.0.0", vulns: [], item: null }, "part", "1.0.0"],
+  ["not listed, its newest version asked about", npx("g"), { ...nothing, release: { version: "3.0.0", withdrawn: false, vulns: [] } }, "part", "3.0.0"],
+  ["not listed, no answer about the written version", npx("g@1.0.0"), { version: "1.0.0", vulns: null, item: null }, "none"],
+  ["not listed, no answer about its newest version", npx("g"), { ...nothing, release: { version: "3.0.0", withdrawn: false, vulns: null } }, "none"],
+  ["not listed, at an address", { url: "https://a.dev/mcp" }, nothing, "none"],
+  ["DuoM did not answer", npx("g"), null, "none"],
+  ["an address with a personal key in it", { url: "https://a.dev/s/0123456789abcdef0123456789abcdef/mcp" }, null, "none"],
+  ["a program on this computer", { command: "node", args: ["C:/tools/server.js"] }, null, "none"],
+];
+for (const [what, server, answer, checked, basis] of CASES)
+  test(`how much was checked, the same here and in the CLI: ${what}`, async () => {
+    const pasted = readPasted(JSON.stringify({ mcpServers: { a: server } }));
+    const [r] = await checkServers(pasted, "web", async () => (answer ? Response.json({ results: [answer] }) : new Response("{}", { status: 503 })));
+    assert.equal(r.checked, checked);
+    assert.equal(r.basis?.version, basis, "a version is named only when the answer is about it");
+    const { text } = report([{ ...pasted[0], tool: "T", file: "/h/c.json", where: "", scope: "user", id: identify(server) }], [answer], { home: "/h" });
+    assert.match(text, { full: /-- a {2}no problems found/, part: /-- a {2}partly checked: /, none: /-- a {2}not checked: / }[checked]);
+  });
+
+test("the warnings of the config itself stay when nothing could be looked up", async () => {
+  const [a, b] = await checkServers(readPasted('{"mcpServers":{"a":{"command":"npx","args":["notes"],"env":{"NOTES_KEY":"abcd1234efgh5678"}},"b":{"command":"uvx","args":["--from","zotero-mcp-server==0.18.1","zotero-mcp"]}}}'), "web", async () => new Response("{}", { status: 503 }));
+  assert.deepEqual([a.checked, a.signals[0].severity, a.signals[0].evidence], ["none", "medium", "NOTES_KEY"]);
+  assert.match(b.signals[0].message, /reported as malware/, "a version written there that nobody could check may be the bad one");
 });
 
 test("says which version each package answer is about: the pinned one, or DuoM's newest when none is pinned", async () => {

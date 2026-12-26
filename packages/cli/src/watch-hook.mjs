@@ -55,8 +55,10 @@ export async function run(ask, { baseline = false, now = Date.now(), ...ctx }) {
   const { results, offline } = await lookup(ask, found);
   if (offline) {
     if (baseline) throw new Error(`DuoM could not be reached (${offline}). Nothing was changed. Try again in a moment.`);
-    save(ctx.home, { ...state, failedAt: now });
-    return null;
+    if (!results.some(Boolean) && !found.some((f) => f.viaAnswer)) {
+      save(ctx.home, { ...state, failedAt: now });
+      return null;
+    }
   }
   const told = { ...state.told };
   const news = problemsIn(found, results).filter(({ ids }) => {
@@ -64,7 +66,8 @@ export async function run(ask, { baseline = false, now = Date.now(), ...ctx }) {
     if (due || baseline) for (const id of ids) told[id] = [baseline ? TIMES : (told[id]?.[0] ?? 0) + 1, today];
     return due;
   });
-  save(ctx.home, { day: today, checked: { ...checked, [ctx.cwd]: servers }, told });
+  // Remember warnings already shown, but leave an incomplete folder due for retry.
+  save(ctx.home, offline ? { ...state, failedAt: now, told } : { day: today, checked: { ...checked, [ctx.cwd]: servers }, told });
   if (baseline) return news.length;
   if (!news.length) return null;
   // Names come from config files and texts from a server: nothing in them may redraw the terminal.

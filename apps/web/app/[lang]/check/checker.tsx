@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import { inputCls } from "@/app/field";
 import { useI18n } from "@/app/i18n";
-import { checkServers, outgoing, readPasted, type Checked } from "@/lib/check-config";
+import { createCheck, outgoing, readPasted, type Checked } from "@/lib/check-config";
 
 const EXAMPLE = `{
   "mcpServers": {
@@ -34,8 +34,30 @@ export function useChecker(onResults: (r: Checked[] | null) => void) {
   const [source, setSource] = useState(""); // what the answers are about: the text field can change after a check, and a file is shown there in short
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const current = useRef<ReturnType<typeof createCheck> | null>(null);
+  const [retryText, setRetryText] = useState<string | null>(null);
+
+  async function attempt(check: ReturnType<typeof createCheck>, input: string) {
+    setBusy(true);
+    try {
+      const { checked, retryable } = await check();
+      if (current.current !== check) return;
+      setRetryText(retryable ? input : null);
+      if (!retryable) current.current = null;
+      onResults(checked.sort((a, b) => worst(b) - worst(a)));
+    } finally {
+      if (!current.current || current.current === check) setBusy(false);
+    }
+  }
+
+  function retry() {
+    if (!busy && current.current && retryText === text) return attempt(current.current, text);
+  }
 
   async function run(pasted: string, whole = pasted) {
+    current.current = null;
+    setRetryText(null);
+    setBusy(false);
     setText(pasted);
     setSource(whole);
     setError("");
@@ -47,9 +69,8 @@ export function useChecker(onResults: (r: Checked[] | null) => void) {
       return setError(c.unreadable);
     }
     if (!servers.length) return setError(c.none);
-    setBusy(true);
-    const checked = await checkServers(servers, pasted === EXAMPLE ? "example" : "web").finally(() => setBusy(false));
-    onResults(checked.sort((a, b) => worst(b) - worst(a)));
+    current.current = createCheck(servers, pasted === EXAMPLE ? "example" : "web");
+    await attempt(current.current, pasted);
   }
 
   // Read here, never uploaded. Only its servers go into the field: ~/.claude.json also holds the history of every project.
@@ -67,7 +88,7 @@ export function useChecker(onResults: (r: Checked[] | null) => void) {
     await run(JSON.stringify({ mcpServers }, null, 2), whole);
   }
 
-  return { text, setText, source, busy, error, run, open, example: text === EXAMPLE };
+  return { text, setText, source, busy, error, run, open, retry: retryText === text ? retry : null, example: text === EXAMPLE };
 }
 
 // where: the list of config file places, which only /check has.

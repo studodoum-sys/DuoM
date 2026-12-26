@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { RULES } from "./audit-rules.mjs";
-import { fromCommand, goodVersion, identify, lookup, pinnedFor, serversIn, signalsFor } from "./mcp-config.mjs";
+import { coverage, fromCommand, goodVersion, identify, lookup, pinnedFor, serversIn, signalsFor } from "./mcp-config.mjs";
 export * from "./mcp-config.mjs";
 
 // Where each tool keeps its MCP servers. scope "project" files live in the folder you run audit in and often go into git.
@@ -96,15 +96,18 @@ export function findings(f, r, sig) {
   return out;
 }
 
-// The state of one server that has no problem to show. "Not checked" is never shown as a good result.
-function stateOf(f, r, sig) {
+const WHY = { private: "its address may hold a personal key", local: "not a public package", failed: "DuoM did not answer", unlisted: "not in DuoM's list" };
+// Report coverage even when a warning or an update takes the main line.
+function stateOf(f, r, sig, hasFindings) {
   const low = sig.find((s) => s.severity === "low");
-  const why = f.id.privateUrl ? "its address may hold a personal key" : !f.id.key ? "not a public package" : !r ? "DuoM did not answer" : !r.item ? "not in DuoM's list" : "";
-  const state = !why
+  const { level, why, version, missed } = coverage(f, r);
+  const state = level === "full"
     ? low ? `no big problems, ${(RULES[low.ruleId]?.[0] ?? low.message).toLowerCase()}` : "no problems found"
-    : r?.vulns && f.id.version ? `partly checked: no known security problems in ${f.id.version}`
-    : r?.release?.vulns ? `partly checked: no known security problems in its newest version, ${r.release.version}` : `not checked: ${why}`;
-  return { why, state };
+    : missed ? `partly checked: ${missed} itself was not checked`
+    : level === "part" && !version ? `partly checked: checked mcp-remote@${f.id.via.version}, but not the server (${WHY[why]})`
+    : level === "part" && hasFindings ? `partly checked: only version ${version} was checked for known vulnerabilities`
+    : level === "part" ? `partly checked: no known security problems in ${version === f.id.version ? "" : "its newest version, "}${version}` : `not checked: ${WHY[why]}`;
+  return { full: level === "full", state };
 }
 
 // accent is the pale yellow of the moving mark in bin/duom.mjs. Everything else is one of the terminal's own colors, so it can
@@ -161,11 +164,11 @@ export function report(found, results, { problems = [], home = homedir(), all = 
     const sig = signalsFor(f, r);
     const bad = findings(f, r, sig);
     const has = (id) => sig.find((s) => s.ruleId === id && s.severity === "info");
-    const { why, state } = stateOf(f, r, sig);
+    const { full, state } = stateOf(f, r, sig, bad.length > 0);
     const key = bad.length ? JSON.stringify([f.name, bad]) : "";
     const same = seen.get(key);
     if (key && !same) seen.set(key, placeOf(f));
-    return { f, r, sig, bad, same, level: bad[0]?.level ?? (why ? "unknown" : "ok"), words: [state, ...(has("local.unpinned") ? ["no version set"] : []), ...(has("local.key") ? [`key in plain text (${has("local.key").evidence})`] : [])].join(", "), loose: has("local.unpinned"), key: has("local.key") };
+    return { f, r, sig, bad, same, full, level: bad[0]?.level ?? (full ? "ok" : "unknown"), words: [state, ...(has("local.unpinned") ? ["no version set"] : []), ...(has("local.key") ? [`key in plain text (${has("local.key").evidence})`] : [])].join(", "), loose: has("local.unpinned"), key: has("local.key") };
   });
 
   lines.push("");
@@ -191,6 +194,7 @@ export function report(found, results, { problems = [], home = homedir(), all = 
         put([under, [`${dot} `, b.level]], [under, ["  "]], [b.title, b.level], [b.why ? `: ${b.why}` : ""]);
         for (const [label, text] of b.notes) note(label, text);
       }
+    if (bad.length && !x.full) note("Coverage", x.words);
     if (!all) return;
     note("Runs", f.id.runs);
     if (r?.item) note("Page", r.item.url);
@@ -259,9 +263,9 @@ Or paste it at https://duom.cloud/check`);
     const r = results[i];
     const sig = signalsFor(f, r);
     const bad = findings(f, r, sig);
-    const { why, state } = stateOf(f, r, sig);
+    const { full, state } = stateOf(f, r, sig, bad.length > 0);
     if (sig.some((s) => s.severity === "high")) high++;
-    lines.push("", `${paint(bad[0]?.level ?? (why ? "bold" : "ok"), clean(f.name))}${bad.length ? "" : `  ${state}`}`, `  ${paint("dim", `Runs: ${clean(f.id.runs)}`)}`);
+    lines.push("", `${paint(bad[0]?.level ?? (full ? "ok" : "bold"), clean(f.name))}${bad.length && full ? "" : `  ${clean(state)}`}`, `  ${paint("dim", `Runs: ${clean(f.id.runs)}`)}`);
     for (const b of bad) {
       lines.push(`  ${paint(b.level, b.title)}${b.why ? `: ${clean(b.why)}` : ""}`);
       // The advice of audit is for a server already in use.

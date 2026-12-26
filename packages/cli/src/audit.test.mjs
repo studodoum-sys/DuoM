@@ -157,6 +157,22 @@ test("mcp-remote: the address is looked up, and its own version is checked too",
   assert.match(sig[0].message, /mcp-remote, which connects to this server/);
 });
 
+test("a listed server is not called clean when the version written there was not checked", () => {
+  const f = (name, server) => ({ tool: "T", file: "/h/c.json", where: "", scope: "user", name, server, id: identify(server) });
+  const item = { title: "G", url: "u", version: "1.4.0", signals: [] };
+  const line = (server, answer, via) => report([{ ...f("a", server), ...(via && { viaAnswer: via }) }], [answer]).text.match(/-- a {2}(.*)/)[1];
+  // OSV did not answer, or the version is a range nobody can ask about.
+  assert.equal(line({ command: "npx", args: ["g@2.0.0"] }, { version: "2.0.0", vulns: null, item }), "partly checked: g@2.0.0 itself was not checked");
+  assert.equal(line({ command: "npx", args: ["g@^1.0.0"] }, { version: null, vulns: null, item }), "partly checked: g@^1.0.0 itself was not checked");
+  // The version DuoM lists was checked by DuoM itself.
+  assert.equal(line({ command: "npx", args: ["g@1.4.0"] }, { version: "1.4.0", vulns: null, item }), "no problems found");
+  assert.equal(line({ command: "npx", args: ["g@2.0.0"] }, { version: "2.0.0", vulns: [], item }), "no problems found");
+  const via = { command: "npx", args: ["mcp-remote@0.1.37", "https://a.dev/mcp"] };
+  const remote = { version: null, vulns: null, item };
+  assert.equal(line(via, remote, { version: "0.1.37", vulns: null }), "partly checked: mcp-remote@0.1.37 itself was not checked");
+  assert.equal(line(via, remote, { version: "0.1.37", vulns: [] }), "no problems found");
+});
+
 test("a server nobody looked up never reads as a good result", () => {
   const f = (name, server) => ({ tool: "T", file: "/h/c.json", where: "", scope: "user", name, server, id: identify(server) });
   const mine = f("mine", { command: "node", args: ["a.js"] });

@@ -1,7 +1,7 @@
 // The /check page: reads a pasted MCP config in the browser and asks DuoM about the servers in it. The text itself never
 // leaves the browser; lookup() sends package names, pinned versions and server addresses only, as `duom audit` does.
 import { z } from "zod";
-import { auditQueries, base, fromCommand, identify, lookup, rewritten, serversIn, signalsFor, specOf, stripJsonc, withVersion } from "../../../packages/cli/src/mcp-config.mjs";
+import { auditQueries, base, coverage, fromCommand, identify, lookup, rewritten, serversIn, signalsFor, specOf, stripJsonc, withVersion } from "../../../packages/cli/src/mcp-config.mjs";
 import { isMalware, reported, type Shown } from "./malware.ts";
 import type { Pin } from "./pin-choice.ts";
 
@@ -56,12 +56,13 @@ const Level = z.enum(["low", "medium", "high"]).nullish();
 const Answer = z.object({
   results: z.array(
     z.object({
+      key: z.string().optional(),
       version: z.string().nullable(),
       vulns: z.array(z.string()).nullable(),
       vulnLevel: Level,
       release: z.object({ version: z.string(), withdrawn: z.boolean(), vulns: z.array(z.string()).nullable(), vulnLevel: Level }).nullish(),
-      item: z.object({ title: z.string(), version: z.string().nullable(), url: z.string(), signals: z.array(z.object({ ruleId: z.string(), severity: z.enum(["info", "low", "medium", "high"]), message: z.string(), evidence: z.string() })) }).nullable(),
-    }),
+      item: z.object({ title: z.string(), version: z.string().nullable(), url: z.url(), signals: z.array(z.object({ ruleId: z.string(), severity: z.enum(["info", "low", "medium", "high"]), message: z.string(), evidence: z.string() })) }).nullable(),
+    }).nullable().catch(null), // Retain valid neighbours when one answer cannot be read.
   ),
 });
 
@@ -70,7 +71,8 @@ const Answer = z.object({
 export type Unpinned = { key: string; spec: string; now?: string; why?: "malware" | "vuln" | "risk" };
 
 // "unlisted": DuoM answered that it doesn't know it. "failed": DuoM did not answer. "local": nothing to look up.
-export type Checked = { name: string; runs: string; title?: string; href?: string; state: "listed" | "unlisted" | "failed" | "local"; signals: Shown[]; basis?: { version: string; pinned: boolean }; watch?: string; pin?: Unpinned };
+// checked: how much of it was, by the rule `duom audit` uses (coverage). missed: a version written there that could not be checked.
+export type Checked = { name: string; runs: string; title?: string; href?: string; state: "listed" | "unlisted" | "failed" | "local"; checked: "full" | "part" | "none"; missed?: string; signals: Shown[]; basis?: { version: string; pinned: boolean }; watch?: string; pin?: Unpinned };
 
 const identified = (servers: Pasted) => servers.map((s) => ({ ...s, scope: "pasted", id: identify(s.server) }));
 
@@ -91,31 +93,46 @@ function unpinned(f: Found, r: { vulns: string[] | null } | null, known: (Shown 
 }
 
 export async function checkServers(servers: Pasted, from: "web" | "example", ask: typeof fetch = fetch): Promise<Checked[]> {
+  return (await createCheck(servers, from, ask)()).checked;
+}
+
+// A retry belongs to this exact input, even if the editor has changed since.
+export function createCheck(servers: Pasted, from: "web" | "example", ask: typeof fetch = fetch) {
   const found = identified(servers);
-  const { results } = await lookup(async (path: string, body: object) => {
+  const answers = new Map();
+  const request = async (path: string, body: object) => {
     const r = await ask(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...body, from }) });
     if (!r.ok) throw new Error(String(r.status));
     return Answer.parse(await r.json());
-  }, found);
-  return found.map((f, i) => {
-    const r = results[i];
-    const known = signalsFor(f, r);
-    const past = "version" in f.id && f.id.version ? [] : reported({ key: f.id.key, command: base(f.server.command) });
-    const signals = [...known.filter((s) => s.severity === "high"), ...past, ...known.filter((s) => s.severity !== "high")];
-    return {
-      name: f.name,
-      runs: f.id.runs,
-      title: r?.item?.title,
-      href: r?.item ? new URL(r.item.url).pathname : undefined,
-      state: !f.id.key ? "local" : !r ? "failed" : r.item ? "listed" : "unlisted",
-      signals,
-      pin: unpinned(f, r, known),
-      // Which version the answer is about: the one pinned in the config, or else DuoM's newest (a package only; a remote server has no version to pin).
-      // The catalog name, when it can be watched (a listed package; app/watch-actions.ts checks again).
-      watch: r?.item && /^(npm|pypi):/.test(f.id.key ?? "") ? decodeURIComponent(new URL(r.item.url).pathname.replace(/^\/(?:[a-z]{2}\/)?servers\//, "")) : undefined,
-      basis: !/^(npm|pypi):/.test(f.id.key ?? "") ? undefined : r?.version ? { version: r.version, pinned: true } : r?.item?.version ? { version: r.item.version, pinned: false } : r?.release?.vulns ? { version: r.release.version, pinned: false } : undefined,
-    };
-  });
+  };
+  return async () => {
+    const { results, offline } = await lookup(request, found, answers);
+    return { checked: found.map((f, i) => describe(f, results[i])), retryable: !!offline };
+  };
+}
+
+function describe(f: Found, r: z.infer<typeof Answer>["results"][number] | null): Checked {
+  const known = signalsFor(f, r);
+  const { level, version, missed } = coverage(f, r);
+  // A version written there that OSV answered about needs no guess from the list of past reports.
+  const past = "version" in f.id && f.id.version && r?.vulns ? [] : reported({ key: f.id.key, command: base(f.server.command) });
+  const about = missed ? undefined : (version ?? (r?.vulns ? r.version : r?.item?.version));
+  const signals = [...known.filter((s) => s.severity === "high"), ...past, ...known.filter((s) => s.severity !== "high")];
+  return {
+    name: f.name,
+    runs: f.id.runs,
+    title: r?.item?.title,
+    href: r?.item ? new URL(r.item.url).pathname : undefined,
+    state: !f.id.key ? "local" : !r ? "failed" : r.item ? "listed" : "unlisted",
+    checked: level,
+    missed,
+    signals,
+    pin: f.id.key && !r ? undefined : unpinned(f, r, known),
+    // Which version the answer is about: the one pinned in the config, or else DuoM's newest (a package only; a remote server has no version to pin).
+    // The catalog name, when it can be watched (a listed package; app/watch-actions.ts checks again).
+    watch: r?.item && /^(npm|pypi):/.test(f.id.key ?? "") ? decodeURIComponent(new URL(r.item.url).pathname.replace(/^\/(?:[a-z]{2}\/)?servers\//, "")) : undefined,
+    basis: /^(npm|pypi):/.test(f.id.key ?? "") && about ? { version: about, pinned: "version" in f.id && about === f.id.version } : undefined,
+  };
 }
 
 const PinWhy = z.enum(["newest", "wait", "fix", "older"]);

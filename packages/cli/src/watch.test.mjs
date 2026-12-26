@@ -6,9 +6,9 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { check } from "./audit.mjs";
+import { check, report } from "./audit.mjs";
 import { addHook, removeHook, undoLast } from "./files.mjs";
-import { fromCommand, identify, pinned } from "./mcp-config.mjs";
+import { fromCommand, identify, lookup, pinned, signalsFor } from "./mcp-config.mjs";
 import { isOn, turnOff, turnOn } from "./watch.mjs";
 import { run } from "./watch-hook.mjs";
 
@@ -114,6 +114,48 @@ const setup = (config) => {
 };
 const PW = { command: "npx", args: ["@playwright/mcp@1.0.0"] };
 const answers = (vulns) => async (path, body) => ({ results: body.servers.map((s) => ({ version: s.version ?? null, vulns, vulnLevel: "high", item: null })) });
+
+const many = (n) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`p${i}`, { command: "npx", args: [`pkg-${i}@1.0.0`] }]));
+const batch = async (_, { servers }) => {
+  if (servers[0].key === "npm:pkg-50") throw new Error("down");
+  return { results: servers.map((s) => ({ ...s, item: null, vulns: s.key === "npm:pkg-0" ? ["GHSA-first"] : [] })) };
+};
+
+test("a warning never hides a missing lookup or implies that a vulnerable version was clean", async () => {
+  const server = { ...PW, env: { API_KEY: "fake-test-secret" } };
+  const f = { name: "pw", server, id: identify(server), scope: "project", tool: "T", file: "test.json" };
+  const { text } = report([f], [null], { offline: "timeout" });
+  assert.match(text, /Secret key in a project file/);
+  assert.match(text, /Coverage: not checked: DuoM did not answer/);
+  assert.doesNotMatch(text, /fake-test-secret/);
+  const bad = await check(answers(["MAL-1"]), ["npx", "pkg@1.0.0"]);
+  assert.equal(bad.high, 1);
+  assert.match(bad.text, /partly checked[^]*Malware/);
+  assert.doesNotMatch(bad.text, /no known security problems/);
+});
+
+test("a missed batch never erases earlier warnings or shifts later answers", async () => {
+  const found = Object.values(many(101)).map((server) => ({ server, id: identify(server) }));
+  for (const api of [batch, async (path, body) => body.servers[0].key === "npm:pkg-50" ? { results: [{}] } : batch(path, body)]) {
+    const { results, offline } = await lookup(api, found);
+    assert.ok(offline);
+    assert.equal(results.length, 101);
+    assert.equal(signalsFor(found[0], results[0])[0]?.severity, "high");
+    assert.equal(results[49].key, "npm:pkg-49");
+    assert.ok(results.slice(50, 100).every((r) => r === null));
+    assert.equal(results[100].key, "npm:pkg-100");
+  }
+});
+
+test("watch keeps new warnings after a partial outage and retries only after the cooldown", async () => {
+  const ctx = setup(many(51));
+  const now = new Date(2026, 1, 1, 12).getTime();
+  await assert.rejects(run(batch, { ...ctx, now, baseline: true }), /Nothing was changed/);
+  assert.match(await run(batch, { ...ctx, now }), /1 new problem[^]*p0 /);
+  const recovered = async (path, body) => body.servers[0].key === "npm:pkg-50" ? answers(["GHSA-last"])(path, body) : batch(path, body);
+  assert.equal(await run(recovered, { ...ctx, now: now + 60000 }), null);
+  assert.match(await run(recovered, { ...ctx, now: now + 3700000 }), /1 new problem[^]*p50 /);
+});
 
 test("watch: settings keep everything else, turning it on twice adds nothing, and off or undo takes out only ours", async () => {
   const ctx = setup({ pw: PW });

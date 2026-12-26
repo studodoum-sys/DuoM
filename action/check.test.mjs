@@ -73,6 +73,24 @@ test("DuoM not answering warns and keeps the local checks; a broken file is name
   rmSync(dir, { recursive: true, force: true });
 });
 
+test("one failed batch keeps earlier findings and distinguishes partial results from missing ones", async (t) => {
+  const servers = Object.fromEntries(Array.from({ length: 51 }, (_, i) => [`s${i}`, { command: "npx", args: [`pkg-${i}@1.0.0`] }]));
+  const dir = repo({ ".mcp.json": mcp(servers) });
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const api = async (_, { servers }) => {
+    if (servers.length === 1) throw new Error("timeout");
+    return { results: servers.map((s, i) => ({ ...s, vulns: i ? [] : ["GHSA-first"], item: null })) };
+  };
+  const r = await check(api, dir, "high");
+  assert.equal(r.failed, 1);
+  assert.match(r.summary, /Fails .*s0<br>.*Partly checked.*GHSA-first/);
+  assert.match(r.summary, /Partly checked .*s49<br>/);
+  assert.match(r.summary, /Not checked .*s50<br>/);
+  assert.doesNotMatch(r.summary, /\| OK \||No risk signals found/);
+  assert.ok(r.out.some((l) => l.startsWith("::warning::") && l.includes("timeout")));
+  assert.equal((await check(api, dir, "never")).failed, 0);
+});
+
 test("checking one folder keeps paths from the top of the repository", async () => {
   const dir = repo({ ".mcp.json": mcp({ a: { command: "npx", args: ["pkg@1.0.0"] } }), "app/.mcp.json": mcp({ b: { command: "npx", args: ["pkg@1.0.0"] } }) });
   const r = await check(vulnerable, join(dir, "app"), "high");

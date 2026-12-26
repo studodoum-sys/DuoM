@@ -9,12 +9,13 @@ import { Icon } from "@/app/material-icon";
 import { ServerIcon } from "@/app/server-card";
 import { WatchAll, WatchFromUrl } from "@/app/watch-button";
 import { pickedIn, readable, type Checked } from "@/lib/check-config";
+import { summary } from "@/lib/check-summary";
 import { fmt } from "@/lib/i18n/config";
 import { isMalware, reported } from "@/lib/malware";
 import { CONTACT_EMAIL } from "@/lib/site";
 import { Checker, useChecker } from "./checker";
 import { PinVersions } from "./pin";
-import { Report, worst, type ReportRow } from "./report";
+import { Report, type ReportRow } from "./report";
 import { ShareResult } from "./share";
 
 const Pick = z.object({ name: z.string(), title: z.string(), icon: z.string().nullable() });
@@ -29,6 +30,7 @@ const Detail = z.object({
 type Pick = z.infer<typeof Pick>;
 type Hit = z.infer<typeof Hits>["servers"][number];
 type Detail = z.infer<typeof Detail>;
+type Answer = Detail | "unlisted" | "failed"; // "unlisted": DuoM answered that it doesn't know the name. "failed": no answer
 
 // What `duom audit` said about three entries of one config on 2026-12-16 (also on the home page).
 const EXAMPLE: ReportRow[] = [
@@ -49,10 +51,10 @@ const path = (name: string) => name.split("/").map(encodeURIComponent).join("/")
 export function CheckDesk({ popular, malware = false, children }: { popular: Promise<Pick[]>; malware?: boolean; children: React.ReactNode }) {
   const { t } = useI18n();
   const c = t.check;
-  const m = t.malware;
   const [tab, setTab] = useState<"pick" | "paste">(malware ? "paste" : "pick");
   const [picked, setPicked] = useState<Pick[]>([]); // newest first, so its answer is at the top
-  const [answers, setAnswers] = useState<Record<string, Detail | "failed">>({});
+  const [answers, setAnswers] = useState<Record<string, Answer>>({});
+  const [retrying, setRetrying] = useState(false);
   const [pasted, setPasted] = useState<Checked[] | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
 
@@ -73,7 +75,7 @@ export function CheckDesk({ popular, malware = false, children }: { popular: Pro
     if (answers[p.name] && answers[p.name] !== "failed") return;
     const r = await fetch(`/api/v1/servers/${path(p.name)}`).catch(() => null);
     const d = Detail.safeParse(r?.ok ? await r.json().catch(() => null) : null);
-    setAnswers((now) => ({ ...now, [p.name]: d.success ? d.data : "failed" }));
+    setAnswers((now) => ({ ...now, [p.name]: d.success ? d.data : r?.status === 404 ? "unlisted" : "failed" }));
   }
   // From a server's page: the link knows only its name, the answer brings the title and the icon.
   const fromLink = useEffectEvent((name: string) => {
@@ -88,16 +90,36 @@ export function CheckDesk({ popular, malware = false, children }: { popular: Pro
     return () => cancelAnimationFrame(id);
   }, []);
   const remove = (name: string) => setPicked((now) => now.filter((x) => x.name !== name));
+  const failedPicks = picked.filter((p) => answers[p.name] === "failed");
+  async function retryPicks() {
+    setRetrying(true);
+    try {
+      await Promise.all(failedPicks.map(add));
+    } finally {
+      setRetrying(false);
+    }
+  }
+  const retry = tab === "pick" ? (failedPicks.length ? retryPicks : null) : form.retry;
+  const pending = tab === "pick" ? retrying : form.busy;
 
-  const rows: ReportRow[] | null =
+  // What the row says under its signals: what the answer is about, or why there is none.
+  const noteOf = ({ signals, state, basis, missed }: Checked) => {
+    if (isMalware(signals)) return c.malFix;
+    if (state === "failed") return c.failed;
+    if (missed) return fmt(c.missed, { v: missed });
+    if (!basis) return state === "unlisted" ? c.unlisted : undefined;
+    return fmt(state === "unlisted" ? (basis.pinned ? c.unlistedPinned : c.unlistedNewest) : basis.pinned ? c.basisPinned : c.basisLatest, { v: basis.version });
+  };
+  const rows: (ReportRow & { checked: Checked["checked"]; basis?: Checked["basis"] })[] | null =
     tab === "pick"
       ? picked.length
         ? picked.map((p) => {
             const a = answers[p.name];
             const base = { key: p.name, title: p.title, icon: p.icon, onRemove: () => remove(p.name) };
-            if (!a) return { ...base, busy: true, signals: [] };
-            if (a === "failed") return { ...base, signals: [], note: c.failed };
-            return { ...base, title: a.title, icon: a.icon, signals: [...a.signals.filter((s) => s.severity === "high"), ...reported({ name: p.name }), ...a.signals.filter((s) => s.severity !== "high")], sub: a.version ?? undefined, href: a.url.replace(/^https?:\/\/[^/]+/, "") };
+            if (!a) return { ...base, busy: true, checked: "none", signals: [] };
+            const past = reported({ name: p.name }); // known here, whatever DuoM answers
+            if (a === "failed" || a === "unlisted") return { ...base, checked: "none", signals: past, note: c[a] };
+            return { ...base, title: a.title, icon: a.icon, checked: "full", signals: [...a.signals.filter((s) => s.severity === "high"), ...past, ...a.signals.filter((s) => s.severity !== "high")], sub: a.version ?? undefined, href: a.url.replace(/^https?:\/\/[^/]+/, "") };
           })
         : null
       : (pasted?.map((r, i) => ({
@@ -105,20 +127,14 @@ export function CheckDesk({ popular, malware = false, children }: { popular: Pro
           title: r.name,
           href: r.href,
           sub: r.runs,
+          checked: r.checked,
+          basis: r.basis,
           signals: r.signals,
-          note: isMalware(r.signals) ? c.malFix : r.state === "failed" ? c.failed : r.state === "unlisted" ? (r.basis && !r.basis.pinned ? fmt(c.unlistedNewest, { v: r.basis.version }) : c.unlisted) : r.basis && fmt(r.basis.pinned ? c.basisPinned : c.basisLatest, { v: r.basis.version }),
+          note: noteOf(r),
         })) ?? null);
-  const high = rows?.filter((r) => worst(r) === 3).length ?? 0;
-  const caution = rows?.filter((r) => worst(r) === 2).length ?? 0;
-  const done = rows?.every((r) => !r.busy);
-  const bad = rows?.filter((r) => isMalware(r.signals)).length ?? 0;
-  const notLooked = tab === "paste" ? (pasted?.filter((r) => r.state === "local" || r.state === "failed").length ?? 0) : 0;
-
-  // What a shared result counts: the servers that were really looked up.
-  const looked = tab === "paste" ? (pasted?.filter((r) => (r.state !== "local" && r.state !== "failed") || worst(r) === 3).length ?? 0) : picked.filter((p) => answers[p.name] !== "failed").length;
-  const found = malware
-    ? { title: bad ? fmt(m.found, { n: looked, bad }) : looked ? fmt(m.clean, { n: looked }) : c.report, share: fmt(bad ? m.shareFound : m.shareClean, { n: looked, bad }) }
-    : { title: high ? fmt(c.foundHigh, { n: rows?.length ?? 0, high }) : fmt(caution ? c.foundCaution : c.foundNone, { n: rows?.length ?? 0, caution }), share: fmt(high ? c.shareHigh : c.shareNone, { n: looked, high }) };
+  const found = rows?.every((r) => !r.busy) ? summary(rows, t, malware) : null; // null: still looking
+  const looked = !!rows?.some((r) => r.checked !== "none");
+  const watchable = tab === "pick" ? picked.map((p) => p.name).filter((name) => typeof answers[name] === "object") : (pasted?.flatMap((r) => (r.watch ? [r.watch] : [])) ?? []);
 
   return (
     <div className="grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] xl:gap-x-16">
@@ -167,28 +183,33 @@ export function CheckDesk({ popular, malware = false, children }: { popular: Pro
         )}
       </div>
       {rows ? (
-        <Report rows={rows} heading={heading} howPage={malware ? "" : undefined} title={done ? found.title : c.report} foot={
+        <Report rows={rows} heading={heading} howPage={malware ? "" : undefined} title={found?.title ?? c.report} foot={
             <>
-              {`${t.signals.noteMcp}${tab === "pick" ? ` ${c.pickBasis}` : ""}`}
-              {done && looked > 0 && (
+              {`${t.signals.noteMcp}${tab === "pick" && (looked || !found) ? ` ${c.pickBasis}` : ""}`}
+              {found && looked && (
                 <Link href="/connect" prefetch={false} className="mt-3 block w-fit text-[14px] text-fg underline decoration-line underline-offset-2 hover:decoration-fg">
                   {t.connect.link}
                 </Link>
               )}
               {/* The address is the link: many computers have no mail app to open it with, and it can be copied. */}
-              {done && (
+              {found && (
                 <span className="mt-3 block">
                   {c.wrong} <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("DuoM check")}`} className="whitespace-nowrap underline underline-offset-2 hover:text-fg">{CONTACT_EMAIL}</a>
                 </span>
               )}
             </>
           }>
-          {notLooked > 0 && <p className="mt-1 text-[14px] text-muted">{fmt(c.notLooked, { n: notLooked })}</p>}
+          {found?.rest && <p className="mt-1 text-[14px] text-muted">{found.rest}</p>}
+          {found && retry && (
+            <button type="button" className="press btn btn-soft btn-sm mt-3" disabled={pending} onClick={retry}>
+              {pending ? c.looking : c.retryFailed}
+            </button>
+          )}
           {tab === "paste" && pasted && <PinVersions checked={pasted} source={form.source} />}
-          {done && (
+          {found && (
             <div className="mt-4 flex flex-wrap items-center gap-2 empty:hidden">
-              <WatchAll key={rows.map((r) => r.key).join()} names={tab === "pick" ? picked.map((p) => p.name) : (pasted?.flatMap((r) => (r.watch ? [r.watch] : [])) ?? [])} />
-              {looked > 0 && !(tab === "paste" && form.example) && <ShareResult text={found.share} />}
+              {looked && <WatchAll key={rows.map((r) => r.key).join()} names={watchable} />}
+              {found.share && !(tab === "paste" && form.example) && <ShareResult text={found.share} />}
             </div>
           )}
         </Report>

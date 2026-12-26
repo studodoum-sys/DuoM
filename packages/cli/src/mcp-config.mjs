@@ -368,24 +368,54 @@ export function signalsFor(f, r) {
   return [...vuln, ...fromDuom, ...localSignals(f.server, f.id, f.scope)].sort((a, b) => RANK[b.severity] - RANK[a.severity]);
 }
 
+/**
+ * How much of one server DuoM's answer covers, for `duom audit` and duom.cloud/check alike. "full": DuoM lists it, and the
+ * version written here is the one DuoM checked or was asked about. "part": not listed, but `version` was asked about, or
+ * listed while `missed` (the version written here) was not. "none": `why`.
+ * @returns {{ level: "full" | "part" | "none", why?: "private" | "local" | "failed" | "unlisted", version?: string, missed?: string }}
+ */
+export function coverage(f, r) {
+  const { id } = f;
+  const why = id.privateUrl ? "private" : !id.key ? "local" : !r ? "failed" : !r.item ? "unlisted" : undefined;
+  if (why) {
+    // A check of the relay does not establish anything about the remote address.
+    if (id.via?.version && f.viaAnswer?.vulns) return { level: "part", why };
+    if (r?.vulns && id.version) return { level: "part", why, version: id.version };
+    if (r?.release?.vulns) return { level: "part", why, version: r.release.version };
+    return { level: "none", why };
+  }
+  // Only npm and PyPI versions can be asked about, and not a range.
+  if (/^(npm|pypi):/.test(id.key) && id.version && !r.vulns && id.version !== r.item.version) return { level: "part", missed: `${id.key.replace(/^\w+:/, "")}@${id.version}` };
+  if (id.via && (!f.viaAnswer || (id.via.version && !f.viaAnswer.vulns))) return { level: "part", missed: id.via.version ? `mcp-remote@${id.via.version}` : "mcp-remote" };
+  return { level: "full" };
+}
+
 // Asks DuoM about every server found: {results (same order, null when it did not answer), offline (why)}.
 // One question per server, plus one for the mcp-remote version a remote server is reached through. The /check page shows
 // these exact questions before sending, so this is the only place that decides what leaves the machine.
 export const auditQueries = (found) => found.flatMap((f) => [...(f.id.key ? [{ f, q: { key: f.id.key, version: f.id.version } }] : []), ...(f.id.via ? [{ f, via: true, q: f.id.via }] : [])]);
 
-export async function lookup(api, found) {
-  const queries = auditQueries(found);
-  let answers = [];
+export async function lookup(api, found, answers = new Map()) {
+  // Keep answers by identity for one check and its retries. An address and its
+  // mcp-remote package can fall in different batches and fail independently.
+  const target = (x) => x.via ? x.f.id.via : x.f.id;
+  const queries = auditQueries(found).filter((x) => !answers.has(target(x)));
   let offline = null;
-  try {
-    for (let i = 0; i < queries.length; i += 50) answers.push(...(await api("/api/v1/audit", { servers: queries.slice(i, i + 50).map((x) => x.q) })).results);
-  } catch (e) {
-    answers = [];
-    offline = e.message;
+  for (let i = 0; i < queries.length; i += 50) {
+    const servers = queries.slice(i, i + 50).map((x) => x.q);
+    try {
+      const { results } = await api("/api/v1/audit", { servers });
+      if (!Array.isArray(results) || results.length !== servers.length) throw new Error("Incomplete response");
+      results.forEach((r, j) => {
+        if (r && typeof r === "object" && !Array.isArray(r) && (r.key === undefined || r.key === servers[j].key)) answers.set(target(queries[i + j]), r);
+        else offline ??= "Invalid server response";
+      });
+    } catch (e) {
+      offline ??= e?.message || "Request failed";
+    }
   }
-  const byFound = new Map();
-  queries.forEach((x, i) => (x.via ? (x.f.viaAnswer = answers[i] ?? null) : byFound.set(x.f, answers[i] ?? null)));
-  return { results: found.map((f) => byFound.get(f) ?? null), offline };
+  for (const f of found) if (f.id.via) f.viaAnswer = answers.get(f.id.via) ?? null;
+  return { results: found.map((f) => answers.get(f.id) ?? null), offline };
 }
 
 // The version of a listed package to use: the one DuoM lists, or the clean release it found after it when that one has a known vulnerability.

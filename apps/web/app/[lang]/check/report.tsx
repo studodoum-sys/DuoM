@@ -17,13 +17,12 @@ export type ReportRow = {
   sub?: string; // version or command, small and in code type
   note?: string; // what the answer is based on, or why there is none
   busy?: boolean;
+  checked?: "full" | "part" | "none"; // not given: an example
   signals: Shown[];
   onRemove?: () => void;
 };
-const RANK = { high: 3, medium: 2, low: 1, info: 0 };
 const SHAPE = { high: "⬣", medium: "▲", low: "●", info: "●" } as const;
 const LEVELS = ["high", "medium", "low"] as const;
-export const worst = (r: Pick<ReportRow, "signals">) => Math.max(-1, ...r.signals.map((s) => RANK[s.severity]));
 
 // The right side of /check: one line per server with everything DuoM found, under a count of the signals at each level.
 export function Report({ rows, title, foot, heading, howPage = "/malware", children }: { rows: ReportRow[]; title: string; foot?: React.ReactNode; howPage?: string; heading?: Ref<HTMLHeadingElement>; children?: React.ReactNode }) {
@@ -70,7 +69,7 @@ export function Report({ rows, title, foot, heading, howPage = "/malware", child
                 {r.busy ? (
                   <span className="shrink-0 animate-pulse text-[14px] text-muted">{t.check.looking}</span>
                 ) : (
-                  !r.signals.length && !r.note && <span className="shrink-0 text-[14px] text-muted">{t.card.noSignals}</span>
+                  <span className="shrink-0 text-[14px] text-muted empty:hidden">{r.checked === "none" ? t.check.notChecked : r.checked === "part" ? t.check.partly : !r.signals.length && t.card.noSignals}</span>
                 )}
                 {r.onRemove && (
                   <button type="button" onClick={r.onRemove} aria-label={fmt(t.check.pickRemove, { name: r.title })} title={fmt(t.check.pickRemove, { name: r.title })} className="press -mr-2 grid size-9 shrink-0 place-items-center rounded-btn text-muted hover:bg-line hover:text-fg">

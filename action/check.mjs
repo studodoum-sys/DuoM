@@ -3,7 +3,7 @@
 import { execFileSync } from "node:child_process";
 import { lstatSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { configFiles, identify, lookup, serversIn, signalsFor } from "../packages/cli/src/audit.mjs";
+import { configFiles, coverage, identify, lookup, serversIn, signalsFor } from "../packages/cli/src/audit.mjs";
 
 const LEVELS = ["info", "low", "medium", "high"];
 const atLeast = (severity, level) => LEVELS.indexOf(severity) >= LEVELS.indexOf(level);
@@ -47,7 +47,7 @@ export function render({ found, problems, files }, results, offline, failOn) {
   const rows = [];
   let failed = 0;
   for (const p of problems) out.push(`::warning file=${prop(p)}::Could not read this MCP config file, so it was not checked.`);
-  if (offline) out.push(`::warning::DuoM could not be reached (${data(offline)}), so only the local checks ran.`);
+  if (offline) out.push(`::warning::DuoM could not be reached for all checks (${data(offline)}). Local checks and available results are shown.`);
   found.forEach((f, i) => {
     const r = results[i];
     const signals = signalsFor(f, r);
@@ -58,8 +58,12 @@ export function render({ found, problems, files }, results, offline, failOn) {
       out.push(`::${failOn !== "never" && atLeast(s.severity, failOn) ? "error" : "warning"} file=${prop(f.file)},line=${f.line},title=${prop(`DuoM: ${f.name}`)}::${data(`${s.message}${s.evidence ? ` (${s.evidence})` : ""}`)}`);
     const known = r?.item ? `[${md(r.item.title)}](${encodeURI(r.item.url)})` : !f.id.key ? "Cannot be looked up" : r ? "Not in the catalog" : "Not looked up";
     const said = signals.slice(0, 4).map((s) => `**${s.severity}** ${md(s.message)}${s.evidence ? ` (${md(s.evidence)})` : ""}`);
-    rows.push(`| ${bad ? "Fails" : top && top !== "info" ? "Look" : r ? "OK" : "Not checked"} | ${md(f.name)}<br>${md(f.file)} | ${known} | ${said.join("<br>") || (r ? "No risk signals found" : "")}${signals.length > 4 ? `<br>and ${signals.length - 4} more` : ""} |`);
-    out.push(`- ${line(f.name)} (${line(f.file)}): ${top ?? (r ? "no risk signals" : "not checked")}`);
+    const { level } = coverage(f, r);
+    const incomplete = level === "part" ? "Partly checked" : level === "none" ? "Not checked" : "";
+    const result = bad ? "Fails" : top && top !== "info" ? "Look" : incomplete || "OK";
+    const detail = said.join("<br>") || (incomplete ? "" : "No risk signals found");
+    rows.push(`| ${result} | ${md(f.name)}<br>${md(f.file)} | ${known}${incomplete && result !== incomplete ? `<br>${incomplete}` : ""} | ${detail}${signals.length > 4 ? `<br>and ${signals.length - 4} more` : ""} |`);
+    out.push(`- ${line(f.name)} (${line(f.file)}): ${[top, incomplete.toLowerCase()].filter(Boolean).join(", ") || "no risk signals"}`);
   });
   const head = found.length ? `${found.length} MCP server${found.length === 1 ? "" : "s"} in ${files} file${files === 1 ? "" : "s"}${failed ? `, ${failed} at or above "${failOn}"` : ""}.` : "No MCP servers found in this repository.";
   out.push(head);
