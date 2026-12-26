@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/app/lang-link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { Official } from "@/app/official";

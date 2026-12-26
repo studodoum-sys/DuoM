@@ -1,5 +1,5 @@
 import { Reviews } from "@/app/reviews";
-import Link from "next/link";
+import Link from "@/app/lang-link";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { type ReactNode, Suspense } from "react";
@@ -29,6 +29,7 @@ import { topicLabel, topicsOf } from "@/lib/topics";
 import { SignalsPanel } from "@/app/signals-panel";
 import { safetyAnswer } from "@/lib/safety-answer";
 import { officialFor } from "@/lib/known-servers";
+import { koName } from "@/lib/ko-names";
 import { vendorOf } from "@/lib/vendors";
 import { getSession } from "@/lib/auth";
 import { isBot } from "@/lib/bot";
@@ -133,6 +134,7 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
 
   const safe = safetyAnswer(s, t.safe, lang);
   const official = officialFor(s.name);
+  const ko = lang === "ko" && koName(s.name, s.title);
 
   // What the risk check covered, so "no signals" never reads as "checked" when it wasn't.
   const remoteOnly = s.kinds.length > 0 && s.kinds.every((k) => k === "remote");
@@ -321,7 +323,7 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
               </Suspense>
             </div>
           )}
-          <h2 className="text-[20px] font-semibold">{t.item.install}</h2>
+          <h2 className="text-[20px] font-semibold">{ko ? `${ko} MCP ${t.item.install}` : t.item.install}</h2>
           {old && latest && (
             <Later>
               {latest.then((v) => v && (
@@ -425,7 +427,7 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
               ))}
             </dl>
             <p className="mt-4 text-[13px] text-muted">
-              <a href={`/report?item=${encodeURIComponent(s.name)}`} className="underline decoration-line underline-offset-2 hover:text-fg">
+              <a href={`/report?item=${encodeURIComponent(s.name)}`} rel="nofollow" className="underline decoration-line underline-offset-2 hover:text-fg">
                 {t.item.report}
               </a>
             </p>

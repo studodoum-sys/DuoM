@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/app/lang-link";
 
 // The DuoM mark in the site header. From md up a thin rule after the mark separates the brand from the tabs.
 export function LogoLink({ label, beta }: { label: string; beta: string }) {

@@ -2,7 +2,7 @@
 
 import { byline } from "@/lib/byline";
 
-import Link from "next/link";
+import Link from "@/app/lang-link";
 import { useState } from "react";
 import type { CardRow } from "@/lib/catalog";
 import { itemHref } from "@/lib/catalog-params";

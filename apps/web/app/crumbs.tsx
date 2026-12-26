@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/app/lang-link";
 import type { Dict } from "@/lib/i18n";
 
 // DuoM > the type's list > this item, so a detail page always has a way back to its list.

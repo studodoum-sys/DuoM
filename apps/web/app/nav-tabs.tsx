@@ -1,6 +1,7 @@
 "use client";
 
-import Link, { useLinkStatus } from "next/link";
+import { useLinkStatus } from "next/link";
+import Link from "@/app/lang-link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { isLanding, TYPES } from "@/lib/catalog-params";
 import { stripLocale } from "@/lib/i18n/config";

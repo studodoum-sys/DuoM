@@ -47,9 +47,12 @@ export const topicLabel = (t: Topic, lang: Locale) => (typeof t.label === "strin
 // Whole words only: "pg" must not match "pgp", "aws" must not match "laws".
 export const wordPattern = (words: string) => `(^|[^a-z0-9])(${words})([^a-z0-9]|$)`;
 
+// What a server's words are looked for in: its title and the last part of its name.
+export const nameText = (name: string, title: string) => `${title} / ${name.replace(/^.*\//, "").replace(/[._-]/g, " ")}`.toLowerCase();
+
 // The same test as topicServers() in lib/catalog.ts, for one server's own page.
 export function topicsOf(name: string, title: string): Topic[] {
-  const text = `${title} / ${name.replace(/^.*\//, "").replace(/[._-]/g, " ")}`.toLowerCase();
+  const text = nameText(name, title);
   return TOPICS.filter((t) => new RegExp(wordPattern(t.words)).test(text) && !(t.not && new RegExp(t.not).test(text)));
 }
 

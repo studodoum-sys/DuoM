@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { Reviews } from "@/app/reviews";
-import Link from "next/link";
+import Link from "@/app/lang-link";
 import { isBot } from "@/lib/bot";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
@@ -122,7 +122,7 @@ export async function ItemDetail({ name: pending }: { name: Promise<string> }) {
           {c?.kind === "stack" && <span>{fmt(t.item.items, { n: c.members.length })}</span>}
           <span>{fmt(t.item.updated, { ago: ago(s.registryUpdatedAt, lang) })}</span>
           <span className="font-mono">{s.name}</span>
-          <a href={`/report?item=${encodeURIComponent(s.name)}`} className="hover:text-fg">
+          <a href={`/report?item=${encodeURIComponent(s.name)}`} rel="nofollow" className="hover:text-fg">
             {t.item.report}
           </a>
         </div>
@@ -244,7 +244,7 @@ export async function ItemDetail({ name: pending }: { name: Promise<string> }) {
                     {t.item.skillFolder}
                   </a>
                 )}
-                <a href={`/report?item=${encodeURIComponent(s.name)}`} className="hover:text-fg">
+                <a href={`/report?item=${encodeURIComponent(s.name)}`} rel="nofollow" className="hover:text-fg">
                   {t.item.report}
                 </a>
               </p>

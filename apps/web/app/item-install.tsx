@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/app/lang-link";
 import { Fragment } from "react";
 import { itemHref } from "@/lib/catalog-params";
 import { CLIENTS } from "@/lib/install-config";

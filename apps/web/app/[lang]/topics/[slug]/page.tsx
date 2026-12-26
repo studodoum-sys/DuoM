@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/app/lang-link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -9,8 +9,9 @@ import { Split } from "@/app/split";
 import { isBot } from "@/lib/bot";
 import { itemPath, topicServers } from "@/lib/catalog";
 import { compact, num } from "@/lib/format";
-import { fmt, langAlternates } from "@/lib/i18n/config";
+import { fmt, langAlternates, type Locale } from "@/lib/i18n/config";
 import { getLang, getT } from "@/lib/i18n/server";
+import { koName } from "@/lib/ko-names";
 import { type Topic, TOPICS, topicLabel } from "@/lib/topics";
 import { inLang } from "@/lib/translate-page";
 
@@ -18,13 +19,20 @@ export function generateStaticParams() {
   return TOPICS.map((t) => ({ slug: t.slug }));
 }
 
+// "피그마(Figma)" in Korean: people search in either writing.
+const heading = (topic: Topic, lang: Locale) => {
+  const label = topicLabel(topic, lang);
+  const ko = lang === "ko" && koName(topic.slug, label);
+  return ko ? `${ko}(${label})` : label;
+};
+
 const find = (slug: string) => TOPICS.find((t) => t.slug === slug);
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/topics/[slug]">) {
   const topic = find((await params).slug);
   if (!topic) return {};
   const [{ topics: c }, lang] = await Promise.all([getT(), getLang()]);
-  const name = { topic: topicLabel(topic, lang) };
+  const name = { topic: heading(topic, lang) };
   return { title: fmt(c.title, name), description: fmt(c.description, name), alternates: langAlternates(`/topics/${topic.slug}`, lang) };
 }
 
@@ -42,7 +50,7 @@ export default async function TopicPage({ params }: PageProps<"/[lang]/topics/[s
           <Link href="/topics" className="text-[13px] text-muted hover:text-fg">
             {c.indexTitle}
           </Link>
-          <h1 className="page-title mt-3">{fmt(c.h1, { topic: topicLabel(topic, lang) })}</h1>
+          <h1 className="page-title mt-3">{fmt(c.h1, { topic: heading(topic, lang) })}</h1>
           <Suspense fallback={null}>
             <Summary topic={topic} />
           </Suspense>

@@ -17,6 +17,7 @@ import { items, translations, type ItemType } from "@/db/schema";
 import { itemHref, RUNS, type ListParams } from "./catalog-params";
 import { bundleFiles, installOptions, runsIn } from "./install-config";
 import { TESTY_SQL } from "./derive";
+import { koName, koTitle } from "./ko-names";
 import { searchPhrase, searchWords, TITLE_LEAD } from "./search-words";
 import { pickTopic, type Topic, TOPICS, topicsOf, wordPattern } from "./topics";
 import { ruleInstall, skillInstall } from "./item-install";
@@ -412,7 +413,8 @@ export async function itemMeta(name: string, lang: string) {
     const options = installOptions(s.serverJson);
     const [first, all] = options.length ? ["Claude Code, Cursor", `Claude Code, Cursor, ${options.some((o) => runsIn("antigravity", o.launch)) ? "Antigravity, " : ""}VS Code`] : bundleFiles(s.serverJson).length ? ["Claude Desktop", "Claude Desktop"] : [];
     // People search "<name> mcp"; about half of the servers leave the word out of their own name.
-    title = fmt(m.mcpTitle, { title: /mcp/i.test(s.title) ? s.title : `${s.title} MCP`, install: first ? fmt(m.mcpTitleInstall, { tools: first }) : "" });
+    const ko = l === "ko" && koName(s.name, s.title);
+    title = ko ? koTitle(ko, s.title, !!first) : fmt(m.mcpTitle, { title: /mcp/i.test(s.title) ? s.title : `${s.title} MCP`, install: first ? fmt(m.mcpTitleInstall, { tools: first }) : "" });
     description = `${safetyAnswer(s, getDict(l).safe, l).found} ${clip} ${official}${all ? fmt(m.mcpDesc, { tools: all }) : ""}`.trim();
   } else if (s.type === "skill") {
     title = fmt(m.skillTitle, { title: s.title });
@@ -439,7 +441,7 @@ export async function sitemapRows() {
   cacheLife("days"); // the sitemap is fetched often; read the ~49k rows once, not on every fetch
   const db = await getDb();
   return db
-    .select({ name: items.name, type: items.type, updated: items.registryUpdatedAt })
+    .select({ name: items.name, type: items.type, updated: items.registryUpdatedAt, known: sql<boolean>`${items.popularity} >= 20` })
     .from(items)
     // shortcut: Googlebot reads up to 5,000 of these pages a day, fine on Cloud Run; back to popularity 20 (~5,000 servers) on a
     // host with little free CPU (Vercel ran out of it on 2026-12-12).

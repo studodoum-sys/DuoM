@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { LogoLink } from "@/app/header-logo";
 import { CONTACT_EMAIL, OG_IMAGE, SITE } from "@/lib/site";
-import Link from "next/link";
+import Link from "@/app/lang-link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { JetBrains_Mono } from "next/font/google";

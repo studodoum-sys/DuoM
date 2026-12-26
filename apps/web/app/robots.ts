@@ -19,6 +19,6 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
       // Both cost CPU on every page.
       { userAgent: [...DATA_BOTS, ...SEO_BOTS], disallow: "/" },
     ],
-    sitemap: `${SITE}/sitemap.xml`,
+    sitemap: [`${SITE}/sitemap.xml`, `${SITE}/ko-servers/sitemap.xml`],
   };
 }

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/app/lang-link";
 import { byline } from "@/lib/byline";
 import type { CardRow } from "@/lib/catalog";
 import { itemHref } from "@/lib/catalog-params";

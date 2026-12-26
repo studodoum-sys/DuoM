@@ -13,6 +13,9 @@ export const hasLocale = (x: unknown): x is Locale => LOCALES.includes(x as Loca
 // English lives at the plain address (/docs); every other language has its own (/ko/docs), so search engines can index each.
 export const localePath = (path: string, l: Locale) =>
   l === DEFAULT_LOCALE ? path : `/${l}${path === "/" || path.startsWith("/?") ? path.slice(1) : path}`;
+// Where a link on a page in language `l` goes. On Korean pages, to the Korean address: the plain one is the English page to a
+// search engine. Not for Japanese and Chinese: their server pages are kept from search engines (robots.txt).
+export const linkPath = (href: string, l: Locale) => (l === "ko" && href.startsWith("/") && !/^\/(ko|ja|zh)(?=[/?#]|$)/.test(href) ? localePath(href, l) : href);
 // "/ko/docs" → "/docs": the page's address without its language.
 export const stripLocale = (path: string) => path.replace(/^\/(ko|ja|zh)(?=\/|$)/, "") || "/";
 
