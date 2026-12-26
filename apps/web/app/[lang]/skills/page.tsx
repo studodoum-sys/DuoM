@@ -40,7 +40,7 @@ export default async function SkillsPage() {
         <section className="space-y-3">
           <h2 className={`${h2} text-fg`}>{c.mcp}</h2>
           <p>
-            {c.mcpText} <Link href="/start" className={link}>{t.catalog.startServers}</Link>
+            {c.mcpText} <Link href="/connectors" className={link}>{t.catalog.startConnectors}</Link>
           </p>
         </section>
         <p>

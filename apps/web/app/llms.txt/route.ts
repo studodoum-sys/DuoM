@@ -13,6 +13,7 @@ const body = `# DuoM
 - Local MCP gateway: \`npx -y --prefer-online @duom/cli@1.4 mcp\`. Lets an agent search, install items, and start a catalog server and call its tools after the user approves it.
 - [What to install first](${SITE}/start): a few MCP servers per goal (code, websites, notes, design, 3D, games, music and video, automation) for people new to MCP, with what each one needs and its risk signals.
 - [Which skill to add first](${SITE}/skills): agent skills per goal (design, writing, social media and search, planning and learning, code, pictures), how to add one to the Claude app or a coding tool, and their risk signals.
+- [Which Claude connector to add first](${SITE}/connectors): connectors per goal (drawing, design, notes, to-dos, meetings, automation) for the Claude app, how to add one, and their risk signals. Every server page also has the steps for the Claude app.
 - [DuoM checked](${SITE}/checked) ([Markdown](${SITE}/checked.md)): per category, popular MCP servers with no risk signals, package code read, and an up-to-date registry version.
 - [Config checker](${SITE}/check): a person pastes an MCP config and sees each server's risk signals and known vulnerabilities. No sign-in.
 - [Hacked servers](${SITE}/malware): MCP packages with a version reported as malware on OSV, the exact versions, and how to check a computer.

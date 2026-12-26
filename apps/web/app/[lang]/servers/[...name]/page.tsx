@@ -43,6 +43,7 @@ import { compareHref } from "@/lib/versions";
 import { PINNED } from "@/lib/code-scan";
 import { IconEditor } from "./icon-editor";
 import { NoteEditor } from "./note-editor";
+import { claudeApp } from "@/lib/claude-app";
 import { FilePanel, InstallPanel } from "./install-tabs";
 import { CachedReadme as Readme } from "./readme";
 import { Icon } from "@/app/material-icon";
@@ -337,7 +338,7 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
             </Later>
           )}
           {options.length ? (
-            <InstallPanel options={options} highSignals={highSignals} />
+            <InstallPanel options={options} app={claudeApp(json, s.title)} highSignals={highSignals} />
           ) : files.length ? (
             <>
               <FilePanel files={files} highSignals={highSignals} />

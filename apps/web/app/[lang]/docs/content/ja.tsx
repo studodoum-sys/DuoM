@@ -248,6 +248,9 @@ export const ja: DocsContent = {
           how={{ deeplink: "ワンクリックリンク(コマンドと設定も)", command: "ターミナルコマンド", snippet: "設定スニペット", linux: "Linux" }}
         />
         <Muted>
+          Claude アプリ（ウェブ、パソコン、スマートフォン）では、アドレスのあるサーバーをコネクタとして使います。サーバーのページで <b>Claude アプリ</b>を選び、ボタンを押してください。自分のコンピュータで動くサーバーは、パソコンに入れたアプリでだけ使えます。 <Link href="/ja/connectors" className="underline">Claude コネクタのおすすめ</Link>
+        </Muted>
+        <Muted>
           Antigravity はアプリの <b>Plugins &gt; Installed &gt; MCP Servers</b> でつなぎます。リモートサーバーは <b>+</b> と <b>Custom</b> を押してアドレスを入れるだけです。自分のコンピュータで動くサーバーは <b>Copy Config File Path</b> でファイルの場所をコピーして書きます。SSE 方式のサーバーには対応していません。
         </Muted>
         <Block label="DuoM CLI で(上のすべてのツールで動作。--option で別の実行方法を選択)">{SAMPLES.mcp}</Block>

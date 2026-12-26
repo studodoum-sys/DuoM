@@ -26,6 +26,8 @@ import { isCurrent } from "./code-scan";
 import { releaseVersion } from "./latest";
 import { peek } from "./skill-peek";
 import { safetyAnswer } from "./safety-answer";
+import { claudeApp } from "./claude-app";
+import { CONNECTOR_GOALS } from "./connector-start";
 import { GOALS } from "./start";
 import { SKILL_GOALS } from "./skill-start";
 
@@ -324,12 +326,12 @@ export async function checkedServers() {
     .filter((c) => c.servers.length);
 }
 
-// The cards of /start (lib/start.ts) or /skills (lib/skill-start.ts), in no order.
+// The cards of /start and /connectors (lib/start.ts, lib/connector-start.ts) or /skills (lib/skill-start.ts), in no order.
 export async function startCards(type: "mcp" | "skill") {
   "use cache";
   cacheTag(CATALOG_TAG);
   cacheLife("days");
-  return (await cardsOf(await getDb(), (type === "mcp" ? GOALS : SKILL_GOALS).flatMap((g) => g.picks.map((p) => p.name)))).filter((c) => c.type === type);
+  return (await cardsOf(await getDb(), (type === "mcp" ? [...GOALS, ...CONNECTOR_GOALS] : SKILL_GOALS).flatMap((g) => g.picks.map((p) => p.name)))).filter((c) => c.type === type);
 }
 
 async function pickedChecked(db: Db): Promise<Lists["checked"]> {
@@ -412,7 +414,9 @@ export async function itemMeta(name: string, lang: string) {
   if (s.type === "mcp" && s.serverJson) {
     // Only the tools its install panel covers: a file opens in Claude Desktop alone, and some servers have no steps yet.
     const options = installOptions(s.serverJson);
-    const [first, all] = options.length ? ["Claude Code, Cursor", `Claude Code, Cursor, ${options.some((o) => runsIn("antigravity", o.launch)) ? "Antigravity, " : ""}VS Code`] : bundleFiles(s.serverJson).length ? ["Claude Desktop", "Claude Desktop"] : [];
+    const way = claudeApp(s.serverJson, s.title)?.way;
+    const app = way && way !== "desktop" ? `${getDict(l).install.app}, ` : ""; // on the web and phone too, not only a computer
+    const [first, all] = options.length ? ["Claude Code, Cursor", `${app}Claude Code, Cursor, ${options.some((o) => runsIn("antigravity", o.launch)) ? "Antigravity, " : ""}VS Code`] : bundleFiles(s.serverJson).length ? ["Claude Desktop", "Claude Desktop"] : [];
     // People search "<name> mcp"; about half of the servers leave the word out of their own name.
     const ko = l === "ko" && koName(s.name, s.title);
     title = ko ? koTitle(ko, s.title, !!first) : fmt(m.mcpTitle, { title: /mcp/i.test(s.title) ? s.title : `${s.title} MCP`, install: first ? fmt(m.mcpTitleInstall, { tools: first }) : "" });

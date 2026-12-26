@@ -17,7 +17,7 @@ const subscribe = (cb: () => void) => {
   };
 };
 
-// Skills also go into the Claude app, as a ZIP. It takes no servers or rules from here, so everywhere else this choice reads as Claude Code.
+// Skills and most servers also go into the Claude app, by steps on their own pages. Rules and stacks do not, so there (and in commands) this choice reads as Claude Code.
 export const CLAUDE_APP = "claude-app";
 export const useClaudeApp = () => useSyncExternalStore(subscribe, () => localStorage.getItem(KEY) === CLAUDE_APP, () => false);
 
@@ -25,6 +25,11 @@ export function useClient(): string {
   const saved = useSyncExternalStore(subscribe, () => localStorage.getItem(KEY), () => null);
   return saved && isClient(saved) ? saved : "claude-code";
 }
+
+// For a page meant for one tool: that tool, unless the person chose one before.
+export const suggestClient = (id: string) => {
+  if (!localStorage.getItem(KEY)) setClient(id);
+};
 
 export function setClient(id: string) {
   if (id !== CLAUDE_APP && !isClient(id)) return;

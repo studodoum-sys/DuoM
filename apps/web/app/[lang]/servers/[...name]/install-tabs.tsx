@@ -1,12 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { ANTIGRAVITY_MENU, forWindows, runsIn, type BundleFile, type InstallOption, type KeyVar } from "@/lib/install-config";
+import { ANTIGRAVITY_MENU, forWindows, runsIn, type BundleFile, type InstallOption, type KeyVar, type Launch } from "@/lib/install-config";
 import { Code } from "@/app/code";
-import { setClient, useClient } from "@/app/client-pref";
+import { CLAUDE_APP, setClient, useClaudeApp, useClient } from "@/app/client-pref";
 import { useI18n } from "@/app/i18n";
 import { fmt } from "@/lib/i18n/config";
 import { rich } from "@/lib/i18n/rich";
+import type { Dict } from "@/lib/i18n/en";
+import type { ClaudeApp } from "@/lib/claude-app";
+import { CLAUDE_CONNECTORS_HELP } from "@/lib/item-install";
 import { Icon } from "@/app/material-icon";
 
 // Every choice in the panel is one row: its name on the left, the choice on the right. Phones stack them.
@@ -15,6 +18,10 @@ const rowLabel = "text-[14px] text-muted sm:pt-2.5";
 
 const noop = () => () => {};
 const onWindows = () => /Windows/.test(navigator.userAgent);
+
+// A high signal turns one click into an explicit confirmation.
+const agreed = (t: Dict, highSignals: string[], runs: string) =>
+  !highSignals.length || window.confirm(fmt(t.install.confirmServer, { list: highSignals.map((m) => t.signals.messages[m] ?? m).join("\n- "), runs }));
 
 // A server that comes as one file has no config to write: Claude Desktop installs the file. One row per file (some makers build
 // one for each system).
@@ -41,11 +48,7 @@ export function FilePanel({ files, highSignals }: { files: BundleFile[]; highSig
             <a
               href={f.url}
               rel="noopener noreferrer nofollow"
-              onClick={(e) =>
-                highSignals.length > 0 &&
-                !window.confirm(fmt(t.install.confirmServer, { list: highSignals.map((m) => t.signals.messages[m] ?? m).join("\n- "), runs: f.file })) &&
-                e.preventDefault()
-              }
+              onClick={(e) => !agreed(t, highSignals, f.file) && e.preventDefault()}
               aria-label={`${t.install.downloadFile}: ${f.file}`}
               className={files.length > 1 ? "press btn btn-soft btn-sm" : "press btn btn-main"}
             >
@@ -69,8 +72,9 @@ export function FilePanel({ files, highSignals }: { files: BundleFile[]; highSig
 
 // Pick the tool first, then how the server runs (only the ways that tool supports; the easiest, remote, first),
 // then the one action for that pair. What the option needs (env vars or headers) is listed for that option only.
-export function InstallPanel({ options, highSignals }: { options: InstallOption[]; highSignals: string[] }) {
+export function InstallPanel({ options, app, highSignals }: { options: InstallOption[]; app: ClaudeApp; highSignals: string[] }) {
   const { t } = useI18n();
+  const inApp = useClaudeApp();
   const clientId = useClient();
   const [open, setOpen] = useState(false);
   const menu = useRef<HTMLDivElement>(null);
@@ -96,10 +100,16 @@ export function InstallPanel({ options, highSignals }: { options: InstallOption[
   }, [open]);
 
   const clients = (cur?.o ?? options[0])?.clients ?? [];
-  const label = clients.find((x) => x.id === clientId)?.label ?? "";
+  const label = inApp ? t.install.app : (clients.find((x) => x.id === clientId)?.label ?? "");
+  const choices = [
+    { id: CLAUDE_APP, label: t.install.app, how: !app ? "" : app.way === "desktop" ? t.install.config : t.install.oneClick },
+    ...clients.map((x) => ({ id: x.id, label: x.label, how: x.deeplink ? t.install.oneClick : x.command ? t.install.command : t.install.config })),
+  ];
+  const chosen = inApp ? CLAUDE_APP : clientId;
   const picker = (
     <div className={row}>
     <span className={rowLabel}>{t.install.installIn}</span>
+    <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
     <div className="relative w-fit" ref={menu}>
       <button
         aria-haspopup="listbox"
@@ -113,11 +123,11 @@ export function InstallPanel({ options, highSignals }: { options: InstallOption[
       </button>
       {open && (
         <ul role="listbox" className="pop absolute z-20 mt-2 w-64 rounded-card border border-line bg-surface p-1 shadow-lg">
-          {clients.map((x) => (
+          {choices.map((x) => (
             <li key={x.id}>
               <button
                 role="option"
-                aria-selected={x.id === clientId}
+                aria-selected={x.id === chosen}
                 onClick={() => {
                   setClient(x.id);
                   setPicked(null);
@@ -126,19 +136,32 @@ export function InstallPanel({ options, highSignals }: { options: InstallOption[
                 className="flex w-full items-center gap-2 rounded-sm px-3 py-2 text-left text-[14px] hover:bg-line"
               >
                 <span className="w-4 text-accent" aria-hidden>
-                  {x.id === clientId && <Icon name="check" size={16} />}
+                  {x.id === chosen && <Icon name="check" size={16} />}
                 </span>
                 <span className="flex-1">{x.label}</span>
-                <span className="text-[12px] text-muted">{x.deeplink ? t.install.oneClick : x.command ? t.install.command : t.install.config}</span>
+                <span className="text-[12px] text-muted">{x.how}</span>
               </button>
             </li>
           ))}
         </ul>
       )}
     </div>
+    {!inApp && app && (
+      <button type="button" onClick={() => setClient(CLAUDE_APP)} className="text-[14px] text-muted underline underline-offset-4 hover:text-fg">
+        {t.install.appOpen}
+      </button>
+    )}
+    </div>
     </div>
   );
   if (!options.length) return null;
+  if (inApp)
+    return (
+      <div className="space-y-6 rounded-card bg-surface p-5 sm:p-6">
+        {picker}
+        {app ? <AppSteps app={app} o={options[app.i]} highSignals={highSignals} /> : <p className="text-pretty text-[14px] text-muted">{t.install.appNo}</p>}
+      </div>
+    );
   if (!cur)
     return (
       <div className="space-y-6 rounded-card bg-surface p-5 sm:p-6">
@@ -148,17 +171,10 @@ export function InstallPanel({ options, highSignals }: { options: InstallOption[
     );
   const o = cur.o;
   const c = o.clients.find((x) => x.id === clientId)!;
-  const vars = o.launch.vars ?? [];
-  const inConfig = new Set(o.launch.type === "stdio" ? o.launch.env : o.launch.headers);
-  const needed = vars.filter((v) => inConfig.has(v.name));
-  const optional = vars.filter((v) => !inConfig.has(v.name));
-  // A high signal turns one click into an explicit confirmation.
-  const confirmHigh = () =>
-    !highSignals.length ||
-    window.confirm(fmt(t.install.confirmServer, { list: highSignals.map((m) => t.signals.messages[m] ?? m).join("\n- "), runs: o.runs }));
+  const confirmHigh = () => agreed(t, highSignals, o.runs);
 
   const local = o.launch.type === "stdio";
-  const tool = o.launch.type === "stdio" ? TOOLS[o.launch.command] : undefined;
+  const { tool, needed } = toPrepare(o.launch);
   const prepare = !!tool || needed.length > 0;
   // Several local (npx + Docker) or remote (HTTP + SSE) ways: the plain name alone would repeat, so the technical one follows it.
   const tabLabel = (x: InstallOption) => {
@@ -203,36 +219,7 @@ export function InstallPanel({ options, highSignals }: { options: InstallOption[
         </div>
       </div>
 
-      {/* What to have ready, before the button: a program the launch needs, then the keys. */}
-      {prepare && (
-        <div className={row}>
-          <h3 className={rowLabel}>{t.install.prepare}</h3>
-          <div className="min-w-0 space-y-3 sm:pt-2.5">
-          {tool && (
-            <div className="text-[13px]">
-              {fmt(t.install.toolNeeded, { tool: tool.name })} ·{" "}
-              <a href={tool.url} target="_blank" rel="noopener noreferrer" className="text-muted underline decoration-line underline-offset-2 hover:text-fg">
-                {t.install.howToInstall} ↗
-              </a>
-            </div>
-          )}
-          {needed.length > 0 && (
-            <>
-              <KeyList keys={needed} secret={t.item.secret} />
-              <p className="text-[12px] text-muted">{c.command && !c.deeplink ? fmt(t.install.fillInCommand, { mark: local ? "=" : ":" }) : fmt(t.install.fillAfter, { client: c.label })}</p>
-            </>
-          )}
-          {optional.length > 0 && (
-            <details>
-              <summary className="cursor-pointer text-[12px] text-muted">{fmt(t.install.optionalVars, { n: optional.length })}</summary>
-              <div className="mt-2">
-                <KeyList keys={optional} secret={t.item.secret} />
-              </div>
-            </details>
-          )}
-          </div>
-        </div>
-      )}
+      <Prepare launch={o.launch} fill={c.command && !c.deeplink ? fmt(t.install.fillInCommand, { mark: local ? "=" : ":" }) : fmt(t.install.fillAfter, { client: c.label })} />
 
       {/* The other ways sit right above the main action, so they are seen before it rather than after. */}
       <div className="space-y-5 border-t border-line pt-5">
@@ -291,6 +278,105 @@ export function InstallPanel({ options, highSignals }: { options: InstallOption[
       </span>
     ) : null;
   }
+}
+
+// The Claude app has no file or command to give on the web: its list, a filled-in form, or (for a server that runs on the
+// computer) the settings file of the desktop app.
+function AppSteps({ app, o, highSignals }: { app: NonNullable<ClaudeApp>; o: InstallOption; highSignals: string[] }) {
+  const { t, lang } = useI18n();
+  const local = app.way === "desktop";
+  const confirmHigh = () => agreed(t, highSignals, o.runs);
+  const steps = "list-decimal space-y-3 text-pretty pl-5 text-[14px] leading-relaxed";
+  return (
+    <>
+      <div className={row}>
+        <span className={rowLabel}>{t.install.method}</span>
+        <div className="space-y-2">
+          <p className="text-[14px] font-medium sm:pt-2.5">{local ? t.install.methodLocal : t.install.methodRemote}</p>
+          <p className="text-pretty text-[13px] text-muted">{local ? t.install.appComputer : t.install.aboutRemote}</p>
+        </div>
+      </div>
+      {/* A connector on Claude's own list asks for what it needs by itself. */}
+      {app.way !== "listed" && <Prepare launch={o.launch} fill={local ? t.install.appFill : t.install.appKey} />}
+      <div className="space-y-5 border-t border-line pt-5">
+        {highSignals.length > 0 && <p className="text-[13px] text-sev-high">{t.install.highConfirm}</p>}
+        {local ? (
+          <ol className={steps}>
+            <li>{t.install.appConfig}</li>
+            <li className="space-y-3">
+              <p>{t.install.appPaste}</p>
+              {/* The same entry as Cursor's: both read "mcpServers". */}
+              <Code text={o.clients.find((c) => c.id === "cursor")?.snippet ?? ""} beforeCopy={confirmHigh} label="claude_desktop_config.json" />
+            </li>
+            <li>{t.install.appRestart}</li>
+          </ol>
+        ) : (
+          <>
+            <ol className={steps}>
+              <li>
+                <a href={app.href} target="_blank" rel="noopener noreferrer" onClick={(e) => !confirmHigh() && e.preventDefault()} className="press btn btn-main">
+                  {app.way === "listed" ? t.install.appOpenList : fmt(t.install.addTo, { client: t.install.app })}
+                </a>
+              </li>
+              <li>{app.way === "listed" ? t.install.appConnect : t.install.appAddress}</li>
+              <li>{t.install.appAsk}</li>
+            </ol>
+            <p className="text-pretty text-[13px] text-muted">
+              {app.way === "listed" ? t.install.appListed : t.install.appUnlisted}{" "}
+              <a href={CLAUDE_CONNECTORS_HELP[lang]} target="_blank" rel="noopener noreferrer" className="text-fg underline underline-offset-2">
+                {t.install.appHelp}
+              </a>
+            </p>
+          </>
+        )}
+      </div>
+    </>
+  );
+}
+
+const toPrepare = (l: Launch) => {
+  const inConfig = new Set(l.type === "stdio" ? l.env : l.headers);
+  return {
+    tool: l.type === "stdio" ? TOOLS[l.command] : undefined,
+    needed: l.vars.filter((v) => inConfig.has(v.name)),
+    optional: l.vars.filter((v) => !inConfig.has(v.name)),
+  };
+};
+
+// What to have ready, before the button: a program the launch needs, then the keys, and where they go (`fill`).
+function Prepare({ launch, fill }: { launch: Launch; fill: string }) {
+  const { t } = useI18n();
+  const { tool, needed, optional } = toPrepare(launch);
+  if (!tool && !needed.length) return null;
+  return (
+    <div className={row}>
+      <h3 className={rowLabel}>{t.install.prepare}</h3>
+      <div className="min-w-0 space-y-3 sm:pt-2.5">
+        {tool && (
+          <div className="text-[13px]">
+            {fmt(t.install.toolNeeded, { tool: tool.name })} ·{" "}
+            <a href={tool.url} target="_blank" rel="noopener noreferrer" className="text-muted underline decoration-line underline-offset-2 hover:text-fg">
+              {t.install.howToInstall} ↗
+            </a>
+          </div>
+        )}
+        {needed.length > 0 && (
+          <>
+            <KeyList keys={needed} secret={t.item.secret} />
+            <p className="text-[12px] text-muted">{fill}</p>
+          </>
+        )}
+        {optional.length > 0 && (
+          <details>
+            <summary className="cursor-pointer text-[12px] text-muted">{fmt(t.install.optionalVars, { n: optional.length })}</summary>
+            <div className="mt-2">
+              <KeyList keys={optional} secret={t.item.secret} />
+            </div>
+          </details>
+        )}
+      </div>
+    </div>
+  );
 }
 
 // The program each local launch needs. DuoM builds these commands itself (lib/install-config.ts launches()), so this is known, not guessed.

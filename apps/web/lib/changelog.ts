@@ -13,6 +13,61 @@ export type Entry = { id: string; date: string; areas: Area[]; image?: string; d
 
 export const CHANGELOG: Entry[] = [
   {
+    id: "claude-connectors",
+    date: "2026-12-26",
+    areas: ["website"],
+    doc: {
+      en: {
+        title: "MCP servers in the Claude app, and which connector to add first",
+        summary: "Server pages now have steps for the Claude app, and a new page picks 12 connectors to start with.",
+        changes: [
+          "Choose Claude app on a server's page. If Claude already lists the server, the button opens that listing. If not, it opens Claude's form with the address filled in.",
+          "A server that runs on your computer works only in the desktop app, so its page says so and shows what to put in the settings file.",
+          "Connector picks for drawing, design, notes, to-dos, meetings and automation. A connector that gets a high risk signal leaves the picks by itself.",
+        ],
+        steps: [{ text: "Open the page, find what you want to do and add just one connector." }],
+        why: "Many people use Claude only in the app, but DuoM's server pages covered coding tools alone.",
+        links: [["/connectors", "Which Claude connector first?"]],
+      },
+      ko: {
+        title: "Claude 앱에서 MCP 서버 쓰기, 클로드 커넥터 추천 페이지",
+        summary: "서버 페이지에 Claude 앱 연결 방법이 생겼고, 처음 쓰기 좋은 커넥터 12개를 골랐어요.",
+        changes: [
+          "서버 페이지에서 Claude 앱을 고르세요. Claude 목록에 있는 서버는 그 화면이 바로 열리고, 없는 서버는 주소가 채워진 추가 화면이 열려요.",
+          "내 컴퓨터에서 실행하는 서버는 컴퓨터에 설치한 앱에서만 돼요. 그런 서버는 그렇다고 알려 주고, 설정 파일에 넣을 내용을 보여 줘요.",
+          "그림, 디자인, 메모, 할 일, 회의, 자동화에 쓰는 커넥터예요. 높은 위험 신호가 생기면 추천에서 저절로 빠져요.",
+        ],
+        steps: [{ text: "페이지를 열고 하고 싶은 일을 찾아 하나만 연결해 보세요." }],
+        why: "Claude를 앱으로만 쓰는 사람이 많은데, DuoM의 서버 페이지에는 코딩 도구 방법만 있었어요.",
+        links: [["/connectors", "클로드 커넥터, 뭐부터 쓸까요?"]],
+      },
+      ja: {
+        title: "Claude アプリで MCP サーバーを使う方法と、コネクタのおすすめページ",
+        summary: "サーバーのページに Claude アプリの手順ができ、最初に使いやすいコネクタを 12 個選びました。",
+        changes: [
+          "サーバーのページで Claude アプリを選んでください。Claude のリストにあるサーバーはその画面が開き、ないサーバーはアドレス入力済みの追加画面が開きます。",
+          "自分のコンピュータで動くサーバーは、パソコンに入れたアプリでだけ使えます。その場合はそう伝え、設定ファイルに入れる内容を表示します。",
+          "絵、デザイン、メモ、やること、会議、自動化のコネクタです。高いリスクシグナルが出たものは、自動でおすすめから外れます。",
+        ],
+        steps: [{ text: "ページを開き、やりたいことを見つけて 1 つだけつないでみてください。" }],
+        why: "Claude をアプリだけで使う人は多いのに、DuoM のサーバーのページにはコーディングツールの手順しかありませんでした。",
+        links: [["/connectors", "Claude コネクタ、どれから使う？"]],
+      },
+      zh: {
+        title: "在 Claude 应用中使用 MCP 服务器，以及连接器推荐页面",
+        summary: "服务器页面新增 Claude 应用的步骤，并选出 12 个适合入门的连接器。",
+        changes: [
+          "在服务器页面选择 Claude 应用。Claude 列表中已有的服务器会直接打开对应页面；没有的则打开已填好地址的添加页面。",
+          "在你电脑上运行的服务器，只能在电脑版应用中使用。页面会说明这一点，并给出要放进配置文件的内容。",
+          "涵盖绘图、设计、笔记、待办、会议和自动化。出现高风险信号的连接器会自动从推荐中移除。",
+        ],
+        steps: [{ text: "打开页面，找到想做的事，先只连接一个。" }],
+        why: "很多人只用 Claude 应用，而 DuoM 的服务器页面以前只有编程工具的步骤。",
+        links: [["/connectors", "先用哪个 Claude 连接器？"]],
+      },
+    },
+  },
+  {
     id: "claude-skills",
     date: "2026-12-26",
     areas: ["website"],

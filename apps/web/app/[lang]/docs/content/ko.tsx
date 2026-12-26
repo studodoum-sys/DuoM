@@ -253,6 +253,9 @@ export const ko: DocsContent = {
           how={{ deeplink: "원클릭 링크 (명령과 설정도 제공)", command: "터미널 명령", snippet: "설정 조각", linux: "Linux" }}
         />
         <Muted>
+          Claude 앱(웹, 컴퓨터, 휴대폰)에서는 주소가 있는 서버를 커넥터로 써요. 서버 페이지에서 <b>Claude 앱</b>을 고르고 버튼을 누르세요. 내 컴퓨터에서 실행하는 서버는 컴퓨터에 설치한 앱에서만 돼요. <Link href="/ko/connectors" className="underline">클로드 커넥터 추천</Link>
+        </Muted>
+        <Muted>
           Antigravity는 앱의 <b>Plugins &gt; Installed &gt; MCP Servers</b>에서 연결해요. 원격 서버는 <b>+</b>와 <b>Custom</b>을 눌러 주소만 넣고, 내 컴퓨터에서 실행하는 서버는 <b>Copy Config File Path</b>로 파일 위치를 복사해서 적어요. SSE 방식의 서버는 지원하지 않아요. <Link href="/ko/guides/antigravity-mcp" className="text-fg underline">자세한 방법</Link>
         </Muted>
         <Block label="DuoM CLI로 (위의 모든 도구에서 동작, --option으로 다른 실행 방식 선택)">{SAMPLES.mcp}</Block>

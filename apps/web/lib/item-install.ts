@@ -63,4 +63,11 @@ export const CLAUDE_SKILLS_HELP: Record<Locale, string> = {
   zh: "https://support.claude.com/zh-CN/articles/12512180",
 };
 
+export const CLAUDE_CONNECTORS_HELP: Record<Locale, string> = {
+  en: "https://support.claude.com/en/articles/11176164",
+  ko: "https://support.claude.com/ko/articles/11176164",
+  ja: "https://support.claude.com/ja/articles/11176164",
+  zh: "https://support.claude.com/zh-CN/articles/11176164",
+};
+
 export const duomAdd = (name: string, client?: string) => `npx @duom/cli add ${name}${client ? ` --client ${client}` : ""}`;

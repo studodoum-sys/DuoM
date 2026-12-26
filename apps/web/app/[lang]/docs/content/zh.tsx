@@ -240,6 +240,9 @@ export const zh: DocsContent = {
           how={{ deeplink: "一键链接(也提供命令和配置)", command: "终端命令", snippet: "配置片段", linux: "Linux" }}
         />
         <Muted>
+          Claude 应用（网页、电脑和手机）把有地址的服务器作为连接器使用。在服务器页面选择 <b>Claude 应用</b>，然后点击按钮。在你电脑上运行的服务器，只能在电脑版应用中使用。 <Link href="/zh/connectors" className="underline">Claude 连接器推荐</Link>
+        </Muted>
+        <Muted>
           Antigravity 在应用的 <b>Plugins &gt; Installed &gt; MCP Servers</b> 中连接。远程服务器:点击 <b>+</b> 和 <b>Custom</b>,粘贴地址即可。本地运行的服务器:用 <b>Copy Config File Path</b> 复制文件位置后写入。不支持 SSE 服务器。
         </Muted>
         <Block label="使用 DuoM CLI(适用于上面所有工具;--option 选择其他运行方式)">{SAMPLES.mcp}</Block>

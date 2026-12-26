@@ -252,6 +252,9 @@ export const en: DocsContent = {
           how={{ deeplink: "One-click link (also a command and a config)", command: "Terminal command", snippet: "Config snippet", linux: "Linux" }}
         />
         <Muted>
+          The Claude app on the web, on a computer and on a phone takes servers that have an address, as connectors. Choose <b>Claude app</b> on the server&apos;s page and press the button. A server that runs on your computer works only in the desktop app. <Link href="/connectors" className="underline">Claude connector picks</Link>
+        </Muted>
+        <Muted>
           Antigravity: open <b>Plugins &gt; Installed &gt; MCP Servers</b> in the app. For a remote server press <b>+</b>, then <b>Custom</b>, and paste its address. For a local one, <b>Copy Config File Path</b> gives the file's place. It does not support SSE servers.
         </Muted>
         <Block label="with the DuoM CLI (works for every tool above; --option picks another way to run it)">{SAMPLES.mcp}</Block>
