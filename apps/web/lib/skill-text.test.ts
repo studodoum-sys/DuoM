@@ -16,6 +16,15 @@ test("card summary drops sentences written to the agent", () => {
   assert.equal(plainSummary("用 VitePress 构建文档站点。在编写文档时使用。"), "用 VitePress 构建文档站点。");
 });
 
+test("card summary drops what the skill is not for, other skills to load, and trigger lists", () => {
+  assert.equal(plainSummary("Audits a page for SEO. Not for paid ads. Do NOT load it for copy. For new copy, see copywriting. Also use when traffic drops."), "Audits a page for SEO.");
+  assert.equal(plainSummary("Designs tables.\n**Trigger when user asks to:**\n- Design a schema\n- Pick a data type.\nCovers constraints."), "Designs tables. Covers constraints.");
+  assert.equal(plainSummary("When the user wants to plan content, or asks which topic to pick: topic clusters, calendars. For ads, see ads."), "Plan content: topic clusters, calendars.");
+  assert.equal(plainSummary("대화형 마법사를 생성합니다. 단순 작업에는 호출하지 마세요. '설정해줘' 같은 요청 시 트리거됩니다. 카피의 경우 copywriting을 참조하세요."), "대화형 마법사를 생성합니다.");
+  assert.equal(plainSummary("사용자가 PDF 파일을 다룰 때 이 스킬을 사용하세요. 이미지에는 사용하지 마세요."), "PDF 파일을 다룰 때 사용합니다.");
+  assert.equal(plainSummary("웹훅 트리거를 만들고 Postgres를 사용합니다."), "웹훅 트리거를 만들고 Postgres를 사용합니다."); // describes the skill, not when to load it
+});
+
 test("skills about writing code go to developer tools, not to whatever word comes first", () => {
   assert.equal(classifySkill("code-review", "Review the changes since a fixed point (commit, branch, tag, or merge-base) with agents."), "dev");
   assert.equal(classifySkill("tdd", "Test-driven development. Use when the user wants to build features or fix bugs test-first."), "dev");
@@ -30,4 +39,7 @@ test("a skill's name and first sentence decide its category, not a word further 
   assert.equal(classifySkill("deprecation-and-migration", "Manages deprecation and migration. Use when a database schema or SQL changes."), "dev");
   assert.equal(classifySkill("cold-email", "Write B2B cold emails."), "marketing");
   assert.equal(classifySkill("bigquery-basics", "Manages datasets, tables, and jobs in BigQuery."), "database");
+  assert.equal(classifySkill("offers", "When the user wants to improve the offer itself: bonuses, payment plans.", "coreyhaines31/marketingskills"), "marketing");
+  assert.equal(classifySkill("gke-networking", "Configures networking on GKE.", "google/skills"), "cloud");
+  assert.equal(classifySkill("idea-box", "Turns a hunch into a one-page brief. Reads your Postgres tables."), "database"); // the later sentences before "Other"
 });

@@ -33,9 +33,10 @@ export const tooManySearches = (ip: string) => !hit(`search:${ip}`, 120);
 
 // Programs that walk the server pages one by one kept both free databases awake (2026-12-16: ~30 pages a minute under a
 // two-year-old Chrome's name, and as many from a crawler nobody here asked for). 100 an hour is far above what a person
-// opens. Search engines and Claude are never limited: being found there is what the pages are for.
+// opens. Search engines and the assistants that link to pages (Claude, ChatGPT, Perplexity) are never limited: being found
+// there is what the pages are for. GPTBot only collects for training, so it keeps the limit.
 const PAGES_PER_HOUR = 100;
-const WELCOME = /googlebot|googleother|google-|bingbot|yandexbot|yeti|daum|duckduckbot|applebot|claude/i;
+const WELCOME = /googlebot|googleother|google-|bingbot|yandexbot|yeti|daum|duckduckbot|applebot|claude|oai-searchbot|chatgpt-user|perplexity/i;
 export function tooManyPages(ua: string, dest: string | null, ip: string) {
   if (WELCOME.test(ua)) return false;
   // A crawler or script that says its name: one count per name, whatever addresses it uses (link previews keep their own).

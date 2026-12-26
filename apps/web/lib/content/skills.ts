@@ -121,7 +121,7 @@ export async function importSkillRepo(db: Db, src: SkillSource, oidc?: string) {
       iconCheckedAt: new Date(),
       readmeMd: md.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, ""), // shown as the description on the detail page
       readmeFetchedAt: new Date(),
-      category: classifySkill(slug, fm.description),
+      category: classifySkill(slug, fm.description, `${owner}/${repo}`),
       listed: true,
       featured: !src.person && !src.community,
       signals,

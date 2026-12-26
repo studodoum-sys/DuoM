@@ -2,12 +2,10 @@ import type { MetadataRoute } from "next";
 import { headers } from "next/headers";
 import { SITE } from "@/lib/site";
 
-// Google (Google-Extended) and Anthropic (ClaudeBot, Claude-User, Claude-SearchBot) are let in on purpose: the owner wants
-// their assistants to know DuoM and point people to it.
-const AI_BOTS = [
-  "GPTBot", "ChatGPT-User", "OAI-SearchBot", "anthropic-ai", "CCBot", "Applebot-Extended", "PerplexityBot", "Perplexity-User", "Bytespider", "Amazonbot", "meta-externalagent",
-  "FacebookBot", "cohere-ai", "Diffbot", "Omgilibot", "ImagesiftBot", "Timpibot", "YouBot", "DuckAssistBot", "MistralAI-User",
-];
+// The assistants people ask are let in on purpose, for answers and for training (Google, Claude, ChatGPT, Perplexity, Apple,
+// DuckDuckGo, Mistral, You.com): the owner wants them to know DuoM and point people to it. Kept out: crawlers that collect
+// pages for data sets and send nobody.
+const DATA_BOTS = ["CCBot", "Bytespider", "Amazonbot", "meta-externalagent", "FacebookBot", "cohere-ai", "Diffbot", "Omgilibot", "ImagesiftBot", "Timpibot"];
 // SEO tools: crawl every page for their own reports and send no visitors.
 const SEO_BOTS = ["AhrefsBot", "SemrushBot", "MJ12bot", "DotBot", "PetalBot", "BLEXBot", "DataForSeoBot", "serpstatbot", "SeekportBot", "barkrowler"];
 
@@ -18,8 +16,8 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
   return {
     rules: [
       { userAgent: "*", allow: "/", disallow: ["/api/", "/advisory/", "/mcp", "/account", "/admin", "/sign-in", "/sign-up", "/forgot-password", "/ja/servers/", "/zh/servers/"] },
-      // Kept out: other AI crawlers (no visitors yet) and SEO tools; both cost CPU on every page.
-      { userAgent: [...AI_BOTS, ...SEO_BOTS], disallow: "/" },
+      // Both cost CPU on every page.
+      { userAgent: [...DATA_BOTS, ...SEO_BOTS], disallow: "/" },
     ],
     sitemap: `${SITE}/sitemap.xml`,
   };
