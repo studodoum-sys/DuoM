@@ -486,7 +486,7 @@ export const zh: DocsContent = {
         <H3>远程 MCP 服务器(只读)</H3>
         <Muted>
           工具:<C>search_catalog</C>(所有类型或某一类型)、<C>get_item</C>(详情和风险信号)、<C>get_install_plan</C>(安装到你的工具时具体会改变什么)、<C>check_servers</C>(正在使用的服务器的风险信号和已知漏洞)。
-          它从不接触你的机器。密钥请求头是可选的。
+          它从不接触你的机器。它还会告诉智能体何时使用这些工具,因此在你添加或更新 MCP 服务器时可以先检查。密钥请求头是可选的。
         </Muted>
         <Block label="Claude Code">{SAMPLES.remoteClaude}</Block>
         <Block label="Cursor (~/.cursor/mcp.json) 及其他 JSON 客户端">{SAMPLES.remoteJson}</Block>

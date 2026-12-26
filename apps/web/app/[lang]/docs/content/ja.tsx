@@ -504,7 +504,7 @@ export const ja: DocsContent = {
         <H3>リモート MCP サーバー(読み取り専用)</H3>
         <Muted>
           ツール: <C>search_catalog</C>(すべての種類または 1 つ)、<C>get_item</C>(詳細とリスクシグナル)、<C>get_install_plan</C>(あなたのツールに
-          インストールすると正確に何が変わるか)、<C>check_servers</C>(使用中のサーバーのリスクシグナルと既知の脆弱性)。あなたのマシンには触れません。キーのヘッダーは任意です。
+          インストールすると正確に何が変わるか)、<C>check_servers</C>(使用中のサーバーのリスクシグナルと既知の脆弱性)。あなたのマシンには触れません。いつ使うかもエージェントに伝えるので、MCP サーバーを追加・更新するときに先にチェックできます。キーのヘッダーは任意です。
         </Muted>
         <Block label="Claude Code">{SAMPLES.remoteClaude}</Block>
         <Block label="Cursor (~/.cursor/mcp.json) とその他の JSON クライアント">{SAMPLES.remoteJson}</Block>

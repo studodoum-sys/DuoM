@@ -511,7 +511,7 @@ export const en: DocsContent = {
         <H3>Remote MCP server (read-only)</H3>
         <Muted>
           Tools: <C>search_catalog</C> (every type, or one), <C>get_item</C> (details and risk signals), <C>get_install_plan</C> (exactly what an install
-          would change for your tool), <C>check_servers</C> (risk signals and known vulnerabilities of servers you already use). It never touches your machine. The key header is optional.
+          would change for your tool), <C>check_servers</C> (risk signals and known vulnerabilities of servers you already use). It never touches your machine. It also tells your agent when these help: when you add or update an MCP server, it can check that one first. The key header is optional.
         </Muted>
         <Block label="Claude Code">{SAMPLES.remoteClaude}</Block>
         <Block label="Cursor (~/.cursor/mcp.json) and other JSON clients">{SAMPLES.remoteJson}</Block>

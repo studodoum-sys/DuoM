@@ -17,8 +17,19 @@ import { urlKey } from "../../../../packages/cli/src/mcp-config.mjs";
 const text = (v: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(v) }] });
 const fail = (error: string) => ({ ...text({ error }), isError: true });
 
+// Read by the assistant when it connects, before it knows any tool: without it Claude Code never thought of a check when
+// someone added a server (0 of 7 tries, 7 of 7 with it). Only what each tool is for, and under 2,048 characters (older
+// Claude Code cuts there).
+const INSTRUCTIONS = `DuoM checks MCP servers for risks and helps to find new ones. Read-only: it installs and changes nothing.
+
+- check_servers: when the user adds, installs or updates an MCP server, or asks whether their MCP servers are safe. Gives risk signals, known vulnerabilities and packages reported as malware, by package or address. It needs only names, versions and addresses, never keys.
+- search_catalog, then get_item: when the user looks for an MCP server for a job (a database, a browser, GitHub, files) or wants to compare some.
+- get_install_plan: the setup for one tool, once the user has chosen a server.
+
+No signals does not mean that a server is safe.`;
+
 function build(keyed: boolean) {
-  const server = new McpServer({ name: "duom", version: "0.4.0" });
+  const server = new McpServer({ name: "duom", version: "0.5.0" }, { instructions: INSTRUCTIONS });
 
   server.registerTool(
     "search_catalog",

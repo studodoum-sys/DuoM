@@ -13,6 +13,61 @@ export type Entry = { id: string; date: string; areas: Area[]; image?: string; d
 
 export const CHANGELOG: Entry[] = [
   {
+    id: "agent-checks-first",
+    date: "2026-12-26",
+    areas: ["safety"],
+    doc: {
+      en: {
+        title: "Your agent can check a server before it adds it",
+        summary: "If DuoM is connected to your AI tool, it now tells the agent when a check helps.",
+        changes: [
+          "When you add or update an MCP server, the agent can look it up in DuoM first.",
+          "When you look for a server for a job, it can compare them with their risk signals.",
+          "Only package names, versions and addresses are sent, never keys.",
+        ],
+        steps: [{ text: "With DuoM connected, ask your agent to add an MCP server." }],
+        why: "In our tests with Claude Code, it never checked a new server on its own before. With this it did in all 7 tries.",
+        links: [["/docs#agents", "Connect DuoM"], ["/privacy", "Privacy policy"]],
+      },
+      ko: {
+        title: "서버를 추가하기 전에 에이전트가 먼저 검사할 수 있어요",
+        summary: "AI 도구에 DuoM을 연결해 뒀다면, 이제 언제 검사하면 좋은지 DuoM이 에이전트에게 알려 줘요.",
+        changes: [
+          "MCP 서버를 추가하거나 업데이트할 때 에이전트가 먼저 DuoM에서 찾아볼 수 있어요.",
+          "어떤 일에 쓸 서버를 찾을 때 위험 신호와 함께 비교해 줄 수 있어요.",
+          "패키지 이름, 버전, 주소만 보내고 키는 보내지 않아요.",
+        ],
+        steps: [{ text: "DuoM을 연결한 뒤 에이전트에게 MCP 서버를 추가해 달라고 해 보세요." }],
+        why: "Claude Code로 시험해 보니 전에는 새 서버를 스스로 검사한 적이 없었어요. 이제는 7번 모두 검사했어요.",
+        links: [["/docs#agents", "DuoM 연결하기"], ["/privacy", "개인정보 처리방침"]],
+      },
+      ja: {
+        title: "サーバーを追加する前にエージェントがチェックできます",
+        summary: "AI ツールに DuoM を接続していると、いつチェックすると役立つかを DuoM がエージェントに伝えます。",
+        changes: [
+          "MCP サーバーを追加・更新するとき、エージェントが先に DuoM で調べられます。",
+          "用途に合うサーバーを探すとき、リスクシグナルと一緒に比べられます。",
+          "送るのはパッケージ名、バージョン、アドレスだけで、キーは送りません。",
+        ],
+        steps: [{ text: "DuoM を接続してから、エージェントに MCP サーバーの追加を頼んでみてください。" }],
+        why: "Claude Code で試したところ、以前は新しいサーバーを自分からチェックしませんでした。今は 7 回とも行いました。",
+        links: [["/docs#agents", "DuoM を接続する"], ["/privacy", "プライバシーポリシー"]],
+      },
+      zh: {
+        title: "添加服务器之前，智能体可以先检查",
+        summary: "如果你的 AI 工具连接了 DuoM，它现在会告诉智能体什么时候适合检查。",
+        changes: [
+          "添加或更新 MCP 服务器时，智能体可以先在 DuoM 中查询。",
+          "为某项工作寻找服务器时，可以连同风险信号一起比较。",
+          "只发送包名、版本和地址，从不发送密钥。",
+        ],
+        steps: [{ text: "连接 DuoM 后，让智能体添加一个 MCP 服务器试试。" }],
+        why: "我们用 Claude Code 测试时，以前它从不会主动检查新服务器；现在 7 次都检查了。",
+        links: [["/docs#agents", "连接 DuoM"], ["/privacy", "隐私政策"]],
+      },
+    },
+  },
+  {
     id: "wide-folders",
     date: "2026-12-26",
     areas: ["safety"],

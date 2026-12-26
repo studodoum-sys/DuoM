@@ -512,7 +512,7 @@ export const ko: DocsContent = {
         <H3>원격 MCP 서버 (읽기 전용)</H3>
         <Muted>
           도구: <C>search_catalog</C>(모든 종류 또는 하나), <C>get_item</C>(상세 정보와 위험 신호), <C>get_install_plan</C>(내 도구에 설치하면 정확히
-          무엇이 바뀌는지), <C>check_servers</C>(이미 쓰는 서버의 위험 신호와 알려진 취약점). 내 컴퓨터는 건드리지 않아요. 키 헤더는 선택 사항이에요.
+          무엇이 바뀌는지), <C>check_servers</C>(이미 쓰는 서버의 위험 신호와 알려진 취약점). 내 컴퓨터는 건드리지 않아요. 언제 쓰면 되는지도 에이전트에게 알려 줘서, MCP 서버를 추가하거나 업데이트할 때 먼저 검사할 수 있어요. 키 헤더는 선택 사항이에요.
         </Muted>
         <Block label="Claude Code">{SAMPLES.remoteClaude}</Block>
         <Block label="Cursor (~/.cursor/mcp.json) 및 기타 JSON 클라이언트">{SAMPLES.remoteJson}</Block>
