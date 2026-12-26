@@ -65,6 +65,7 @@ export const OFFICIAL: Record<string, string> = {
   "com.clickup": "ClickUp",
   "com.plaid": "Plaid",
   "com.roblox": "Roblox",
+  "org.blender": "Blender",
 };
 
 export const vendorOf = (name: string) => OFFICIAL[name.split("/")[0].toLowerCase()];
@@ -97,6 +98,18 @@ export const VENDOR_SERVERS: ServerJson[] = [
     websiteUrl: "https://shopify.dev/docs/apps/build/devmcp",
     repository: { url: "https://github.com/Shopify/dev-mcp"},
     packages: [{ registryType: "npm", identifier: "@shopify/dev-mcp", version: "1.19.3", transport: { type: "stdio" } }],
+  },
+  {
+    // From Blender's own releases page (projects.blender.org/lab/blender_mcp); people often take "MCP for Blender" for it.
+    // shortcut: no lookup of new releases, the last was in September 2026; ask their releases API here when they get frequent.
+    name: "org.blender/mcp",
+    title: "Blender MCP",
+    description: "Blender's official MCP server: lets AI look at your scene, read Blender's documentation and run Python in it. Needs Blender 5.1 or newer with its MCP add-on.",
+    version: "1.0.3",
+    websiteUrl: "https://www.blender.org/lab/mcp-server/",
+    repository: { url: "https://projects.blender.org/lab/blender_mcp" },
+    icons: [{ src: "https://github.com/blender.png?size=128" }], // Blender's verified GitHub account; its own sites refuse programs
+    packages: [{ registryType: "mcpb", identifier: "https://projects.blender.org/lab/blender_mcp/releases/download/v1.0.3/blender-1.0.3.mcpb", version: "1.0.3", fileSha256: "d6fe04dd17767f7c7fb452142f1f0e6787db575db49f3976a166142683b5b97e", transport: { type: "stdio" } }],
   },
   {
     // Built into Roblox Studio: turned on inside Studio, so there is no package or URL to install.

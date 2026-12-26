@@ -11,7 +11,7 @@ import { unzip } from "./zip.ts";
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import { signalSummary } from "./derive.ts";
-import type { ServerJson } from "./install-config.ts";
+import { RELEASE_HOST, type ServerJson } from "./install-config.ts";
 import { scanMetadata, type Signal } from "./signals.ts";
 import { fetchTools, openRemote } from "./tools.ts";
 import { FIX_GRACE } from "./maker.ts";
@@ -140,7 +140,7 @@ async function packageSignals(type: PackageType, id: string, version?: string): 
 const MAX_BUNDLE = 50 * 1024 * 1024;
 const BUNDLED_DEPS = /(^|\/)(node_modules|site-packages|lib\/python[\d.]+|vendor|\.venv|venv)\//;
 export async function mcpbCode(url: string, sha256?: string): Promise<Signal[] | null> {
-  if (!/^https:\/\/(github\.com|gitlab\.com)\//.test(url)) return null;
+  if (!RELEASE_HOST.test(url)) return null;
   const res = await fetch(url, { signal: AbortSignal.timeout(120_000) }).catch(() => null);
   if (!res?.ok || Number(res.headers.get("content-length") ?? 0) > MAX_BUNDLE) return null;
   const buf = new Uint8Array((await res.arrayBuffer().catch(() => null)) ?? new ArrayBuffer(0));

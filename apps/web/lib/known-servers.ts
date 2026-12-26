@@ -11,6 +11,7 @@ type Known = {
   category: (typeof CATEGORIES)[number]["id"];
   description: string;
   was?: string; // the repository's old name, still named by the package
+  own?: string; // the product's company has its own server: its name in the catalog
   unlinked?: true; // the package names no repository at all; the repository's own manifest and docs name the package
   keys?: KeyVar[];
 } & ({ npm: string; run?: string[] } | { pypi: string; from?: string; run?: string[] } | { url: string });
@@ -21,7 +22,7 @@ const maybe = (name: string, description: string): KeyVar => ({ name, descriptio
 
 export const KNOWN: Known[] = [
   // 3D, games, music, video
-  { repo: "ahujasid/mcp-for-blender", category: "design", was: "ahujasid/blender-mcp", title: "MCP for Blender", description: "Lets AI tools build and edit 3D scenes in Blender. Formerly called Blender MCP. Needs its add-on installed in Blender.", pypi: "mcp-for-blender" },
+  { repo: "ahujasid/mcp-for-blender", category: "design", was: "ahujasid/blender-mcp", own: "org.blender/mcp", title: "MCP for Blender", description: "Lets AI tools build and edit 3D scenes in Blender. Formerly called Blender MCP. Needs its add-on installed in Blender. Not made by the Blender Foundation.", pypi: "mcp-for-blender" },
   { repo: "CoplayDev/unity-mcp", category: "dev", title: "MCP for Unity", description: "Connects AI tools to the Unity Editor: manage assets, control scenes, edit scripts and run tests. Needs its package added to the Unity project.", pypi: "mcpforunityserver", from: "mcp-for-unity", run: ["--transport", "stdio"] },
   { repo: "Coding-Solo/godot-mcp", category: "dev", title: "Godot MCP", description: "Opens the Godot editor, runs a project, reads its debug output and edits scenes for AI tools.", npm: "@coding-solo/godot-mcp", keys: [maybe("GODOT_PATH", "Path to the Godot program, if it is not found by itself")] },
   { repo: "ahujasid/ableton-mcp", category: "media", title: "Ableton MCP", description: "Lets AI tools make music in Ableton Live: tracks, clips, instruments and arrangement. Needs its Remote Script installed in Ableton.", pypi: "ableton-mcp" },
@@ -29,22 +30,22 @@ export const KNOWN: Known[] = [
 
   // Diagrams and design
   { repo: "excalidraw/excalidraw-mcp", category: "design", title: "Excalidraw", description: "Excalidraw's own server: draws hand-drawn style diagrams inside the chat and opens them in a full-screen editor.", url: "https://mcp.excalidraw.com" },
-  { repo: "yctimlin/mcp_excalidraw", category: "design", title: "Excalidraw Canvas MCP", description: "A live Excalidraw canvas on your computer that AI tools can draw on, look at and correct, then save as files next to your code.", npm: "mcp-excalidraw-server" },
+  { repo: "yctimlin/mcp_excalidraw", category: "design", own: "io.github.excalidraw/excalidraw-mcp", title: "Excalidraw Canvas MCP", description: "A live Excalidraw canvas on your computer that AI tools can draw on, look at and correct, then save as files next to your code.", npm: "mcp-excalidraw-server" },
   { repo: "lgazo/drawio-mcp-server", category: "design", title: "Draw.io MCP Server", description: "Lets AI tools read and draw diagrams in Draw.io (diagrams.net), in the editor it opens in your browser.", npm: "drawio-mcp-server", run: ["--editor"] },
-  { repo: "southleft/figma-console-mcp", category: "design", title: "Figma Console MCP", description: "Reads and writes Figma design systems for AI tools: variables, components, styles, and checks between design and code.", npm: "figma-console-mcp", keys: [secret("FIGMA_ACCESS_TOKEN", "A Figma personal access token"), maybe("ENABLE_MCP_APPS", "true turns on the views shown inside the chat")] },
+  { repo: "southleft/figma-console-mcp", category: "design", own: "com.figma.mcp/mcp", title: "Figma Console MCP", description: "Reads and writes Figma design systems for AI tools: variables, components, styles, and checks between design and code.", npm: "figma-console-mcp", keys: [secret("FIGMA_ACCESS_TOKEN", "A Figma personal access token"), maybe("ENABLE_MCP_APPS", "true turns on the views shown inside the chat")] },
   { repo: "Jpisnice/shadcn-ui-mcp-server", category: "dev", title: "shadcn/ui MCP Server", description: "Gives AI tools the source, demos and blocks of shadcn/ui components for React, Svelte, Vue and React Native.", npm: "@jpisnice/shadcn-ui-mcp-server", keys: [maybe("GITHUB_PERSONAL_ACCESS_TOKEN", "Raises GitHub's limit from 60 to 5,000 requests an hour")] },
 
   // Browser, screen, phone
   { repo: "BrowserMCP/mcp", category: "browser", title: "Browser MCP", description: "Lets AI tools use your own Chrome, with the sites you are signed in to. Needs the Browser MCP extension in Chrome.", npm: "@browsermcp/mcp" },
-  { repo: "executeautomation/mcp-playwright", category: "browser", title: "Playwright MCP Server by ExecuteAutomation", description: "Drives a real browser with Playwright for AI tools: open pages, click, take screenshots and write test code. Not Microsoft's server of a similar name.", npm: "@executeautomation/playwright-mcp-server" },
+  { repo: "executeautomation/mcp-playwright", category: "browser", own: "io.github.microsoft/playwright-mcp", title: "Playwright MCP Server by ExecuteAutomation", description: "Drives a real browser with Playwright for AI tools: open pages, click, take screenshots and write test code. Not Microsoft's server of a similar name.", npm: "@executeautomation/playwright-mcp-server" },
   { repo: "openclaw/Peekaboo", category: "system", title: "Peekaboo", description: "Takes screenshots and controls apps on a Mac for AI tools: click, type, and read what is in a window. macOS only.", npm: "@steipete/peekaboo", run: ["mcp"] },
   { repo: "getsentry/MobileBuildMCP", category: "dev", title: "MobileBuildMCP", description: "Builds, runs and tests iOS and macOS apps for AI coding tools. Needs a Mac with Xcode.", npm: "mobilebuildmcp", run: ["mcp"] },
   { repo: "joshuayoes/ios-simulator-mcp", category: "dev", title: "iOS Simulator MCP", description: "Lets AI tools look at and control the iOS simulator: tap, swipe, type and take screenshots. Needs a Mac with Xcode.", npm: "ios-simulator-mcp" },
 
   // Work apps
   { repo: "czlonkowski/n8n-mcp", category: "productivity", title: "n8n-MCP", description: "Lets AI tools build, edit, check and debug n8n workflows, with the documentation of n8n's nodes at hand.", npm: "n8n-mcp", keys: [maybe("N8N_API_URL", "Address of your n8n, needed to change workflows there"), maybe("N8N_API_KEY", "API key of your n8n, needed to change workflows there")] },
-  { repo: "sooperset/mcp-atlassian", category: "productivity", title: "MCP Atlassian", description: "Searches, reads and edits Jira issues and Confluence pages for AI tools, on Atlassian Cloud and on your own server. Not made by Atlassian.", unlinked: true, pypi: "mcp-atlassian", keys: [need("JIRA_URL", "https://your-company.atlassian.net"), need("JIRA_USERNAME", "Your Atlassian email"), secret("JIRA_API_TOKEN"), maybe("CONFLUENCE_URL", "https://your-company.atlassian.net/wiki"), maybe("CONFLUENCE_USERNAME", "Your Atlassian email"), maybe("CONFLUENCE_API_TOKEN", "Can be the same token as Jira's")] },
-  { repo: "korotovsky/slack-mcp-server", category: "productivity", title: "Slack MCP Server by korotovsky", description: "Reads and searches Slack channels, threads and direct messages for AI tools. Read only unless you change its settings. Not made by Slack.", npm: "slack-mcp-server", run: ["--transport", "stdio"], keys: [secret("SLACK_MCP_XOXP_TOKEN", "A Slack user token (xoxp-…)")] },
+  { repo: "sooperset/mcp-atlassian", category: "productivity", own: "com.atlassian/atlassian-mcp-server", title: "MCP Atlassian", description: "Searches, reads and edits Jira issues and Confluence pages for AI tools, on Atlassian Cloud and on your own server. Not made by Atlassian.", unlinked: true, pypi: "mcp-atlassian", keys: [need("JIRA_URL", "https://your-company.atlassian.net"), need("JIRA_USERNAME", "Your Atlassian email"), secret("JIRA_API_TOKEN"), maybe("CONFLUENCE_URL", "https://your-company.atlassian.net/wiki"), maybe("CONFLUENCE_USERNAME", "Your Atlassian email"), maybe("CONFLUENCE_API_TOKEN", "Can be the same token as Jira's")] },
+  { repo: "korotovsky/slack-mcp-server", category: "productivity", own: "com.slack/mcp", title: "Slack MCP Server by korotovsky", description: "Reads and searches Slack channels, threads and direct messages for AI tools. Read only unless you change its settings. Not made by Slack.", npm: "slack-mcp-server", run: ["--transport", "stdio"], keys: [secret("SLACK_MCP_XOXP_TOKEN", "A Slack user token (xoxp-…)")] },
   { repo: "nspady/google-calendar-mcp", category: "productivity", title: "Google Calendar MCP", description: "Lists, creates, moves and deletes Google Calendar events for AI tools, across several calendars. Not made by Google.", npm: "@cocal/google-calendar-mcp", keys: [need("GOOGLE_OAUTH_CREDENTIALS", "Path to the OAuth file you download from Google Cloud")] },
   { repo: "xing5/mcp-google-sheets", category: "productivity", title: "Google Sheets MCP", description: "Reads, writes and creates Google Sheets for AI tools. Not made by Google.", pypi: "mcp-google-sheets", keys: [need("SERVICE_ACCOUNT_PATH", "Path to the service account file from Google Cloud")] },
   { repo: "line/line-bot-mcp-server", category: "marketing", title: "LINE Bot MCP Server", description: "LINE's own preview server: sends messages from your LINE Official Account through the LINE Messaging API.", npm: "@line/line-bot-mcp-server", keys: [secret("CHANNEL_ACCESS_TOKEN", "Channel access token of your LINE Official Account"), need("DESTINATION_USER_ID", "The user who gets the messages by default")] },
@@ -78,6 +79,8 @@ export const KNOWN: Known[] = [
 ];
 
 export const knownName = (k: Known) => `io.github.${k.repo}`;
+// The official server of the same product, for the page of a popular one that somebody else made.
+export const officialFor = (name: string): string | undefined => KNOWN.find((k) => knownName(k) === name)?.own;
 export const knownPackage = (k: Known) => ("npm" in k ? { type: "npm" as const, id: k.npm } : "pypi" in k ? { type: "pypi" as const, id: k.pypi } : null);
 
 // The package still belongs to the repository it was added for: it names it (or its old name). One that never named a

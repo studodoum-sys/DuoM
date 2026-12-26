@@ -13,6 +13,69 @@ export type Entry = { id: string; date: string; areas: Area[]; image?: string; d
 
 export const CHANGELOG: Entry[] = [
   {
+    id: "is-it-safe",
+    date: "2026-12-26",
+    areas: ["website", "safety"],
+    doc: {
+      en: {
+        title: "Server pages answer \"Is it safe?\" first",
+        summary: "What we found and what we read, in two lines at the top of every server page.",
+        changes: [
+          "The first line says what we found: no risk signals, some to read, or malware.",
+          "The second says what that rests on: which version we read and when, or that we could not see the code.",
+          "It never says that a server is safe. Finding nothing is not a guarantee.",
+          "Popular servers made by somebody else now link to the company's own server, for Blender, Figma, Slack, Jira and Playwright.",
+          "Blender's own server is listed too. Until now DuoM only had MCP for Blender, which Blender did not make.",
+        ],
+        steps: [{ text: "Open the page of a server you use." }],
+        why: "Many people search for \"is this server safe\". The answer was there, but in pieces around the page.",
+        links: [["/servers/org.blender/mcp", "Blender MCP"], ["/servers/io.github.ahujasid/mcp-for-blender", "MCP for Blender"]],
+      },
+      ko: {
+        title: "서버 페이지가 “안전한가요?”에 먼저 답해요",
+        summary: "무엇을 찾았고 무엇을 읽었는지, 서버 페이지 맨 위에 두 줄로 보여 줘요.",
+        changes: [
+          "첫 줄은 찾은 것이에요. 위험 신호가 없는지, 읽어 볼 것이 있는지, 악성 코드인지 알려 줘요.",
+          "둘째 줄은 근거예요. 어느 버전을 언제 읽었는지, 코드를 볼 수 없었는지 적어요.",
+          "“안전하다”고는 말하지 않아요. 찾지 못했다는 것이 보증은 아니니까요.",
+          "다른 사람이 만든 인기 서버에는 회사의 공식 서버로 가는 링크를 넣었어요. Blender, Figma, Slack, Jira, Playwright가 그래요.",
+          "Blender 공식 서버도 추가했어요. 지금까지는 Blender가 만들지 않은 MCP for Blender만 있었어요.",
+        ],
+        steps: [{ text: "쓰고 있는 서버의 페이지를 열어 보세요." }],
+        why: "“이 서버 안전한가”를 검색하는 사람이 많아요. 답은 있었지만 페이지 곳곳에 흩어져 있었어요.",
+        links: [["/servers/org.blender/mcp", "Blender MCP"], ["/servers/io.github.ahujasid/mcp-for-blender", "MCP for Blender"]],
+      },
+      ja: {
+        title: "サーバーのページが「安全ですか？」に最初に答えます",
+        summary: "何が見つかり、何を読んだのかを、ページの一番上に 2 行で示します。",
+        changes: [
+          "1 行目は見つかったこと。リスクシグナルがないか、読むべきものがあるか、マルウェアかを示します。",
+          "2 行目はその根拠。どのバージョンをいつ読んだか、コードを見られなかったかを示します。",
+          "「安全です」とは言いません。何も見つからないことは保証ではないからです。",
+          "ほかの人が作った人気サーバーから、会社の公式サーバーへ移動できます。Blender、Figma、Slack、Jira、Playwright が対象です。",
+          "Blender の公式サーバーも追加しました。これまでは Blender が作ったものではない MCP for Blender だけでした。",
+        ],
+        steps: [{ text: "使っているサーバーのページを開いてください。" }],
+        why: "「このサーバーは安全か」と検索する人がたくさんいます。答えはありましたが、ページのあちこちに分かれていました。",
+        links: [["/servers/org.blender/mcp", "Blender MCP"], ["/servers/io.github.ahujasid/mcp-for-blender", "MCP for Blender"]],
+      },
+      zh: {
+        title: "服务器页面先回答“安全吗？”",
+        summary: "发现了什么、读过什么，用两行写在每个服务器页面的最上方。",
+        changes: [
+          "第一行是发现的内容：没有风险信号、有需要阅读的信号，还是恶意软件。",
+          "第二行是依据：什么时候读了哪个版本，或者无法看到代码。",
+          "我们不会说“安全”，因为没有发现问题并不是保证。",
+          "由他人制作的热门服务器会链接到公司自己的官方服务器：Blender、Figma、Slack、Jira 和 Playwright。",
+          "也加入了 Blender 的官方服务器。之前只有并非由 Blender 制作的 MCP for Blender。",
+        ],
+        steps: [{ text: "打开你正在使用的服务器页面。" }],
+        why: "很多人会搜索“这个服务器安全吗”。答案本来就有，只是分散在页面各处。",
+        links: [["/servers/org.blender/mcp", "Blender MCP"], ["/servers/io.github.ahujasid/mcp-for-blender", "MCP for Blender"]],
+      },
+    },
+  },
+  {
     id: "search-and-categories",
     date: "2026-12-26",
     areas: ["website"],
@@ -21,7 +84,7 @@ export const CHANGELOG: Entry[] = [
         title: "Search and categories that find the right server",
         summary: "The server most people mean comes first, and categories say what a server is for.",
         changes: [
-          "Search: popular servers are no longer pushed down because their name starts with \"MCP\". \"blender\" now shows MCP for Blender first.",
+          "Search: popular servers are no longer pushed down because their name starts with \"MCP\". \"blender\" now shows the Blender servers first.",
           "Search in Korean, Japanese and Chinese answers in about a second. It could take more than ten.",
           "Categories: two thirds of all servers were listed under Developer tools. They are now sorted by what they do.",
         ],
@@ -33,7 +96,7 @@ export const CHANGELOG: Entry[] = [
         title: "찾는 서버가 바로 나오는 검색과 분류",
         summary: "많이 쓰는 서버가 먼저 나오고, 분류는 서버가 하는 일을 따라가요.",
         changes: [
-          "검색: 이름이 “MCP”로 시작한다고 인기 서버가 뒤로 밀리지 않아요. “블렌더”를 찾으면 MCP for Blender가 맨 앞이에요.",
+          "검색: 이름이 “MCP”로 시작한다고 인기 서버가 뒤로 밀리지 않아요. “블렌더”를 찾으면 블렌더 서버가 맨 앞이에요.",
           "한국어·일본어·중국어 검색이 1초쯤에 끝나요. 전에는 10초가 넘기도 했어요.",
           "분류: 서버 셋 중 둘이 “개발 도구”에 들어가 있었어요. 이제 하는 일에 따라 나눠요.",
         ],
@@ -45,7 +108,7 @@ export const CHANGELOG: Entry[] = [
         title: "探しているサーバーがすぐ見つかる検索と分類",
         summary: "よく使われるサーバーが先に出て、分類はサーバーの役割に合います。",
         changes: [
-          "検索: 名前が「MCP」で始まる人気サーバーが後ろに回らなくなりました。「blender」では MCP for Blender が先頭です。",
+          "検索: 名前が「MCP」で始まる人気サーバーが後ろに回らなくなりました。「blender」では Blender のサーバーが先頭です。",
           "日本語・韓国語・中国語の検索が 1 秒ほどで終わります。以前は 10 秒を超えることもありました。",
           "分類: 全体の 3 分の 2 が「開発ツール」に入っていました。今は役割ごとに分けています。",
         ],
@@ -57,7 +120,7 @@ export const CHANGELOG: Entry[] = [
         title: "更容易找到目标服务器的搜索和分类",
         summary: "常用的服务器排在前面，分类按服务器的用途划分。",
         changes: [
-          "搜索：名称以“MCP”开头的热门服务器不再被排到后面。搜索“blender”，第一个就是 MCP for Blender。",
+          "搜索：名称以“MCP”开头的热门服务器不再被排到后面。搜索“blender”，Blender 的服务器排在最前。",
           "中文、韩文和日文搜索大约 1 秒完成，以前有时超过 10 秒。",
           "分类：以前三分之二的服务器都在“开发工具”里，现在按用途划分。",
         ],

@@ -169,7 +169,7 @@ const ownerRepo = (repo: string): [string, string] => {
 
 // Official servers the registry lacks (lib/vendors.ts). Never overwrites a registry row of the same name.
 const ADDED = new Date("2026-12-06T00:00:00Z");
-async function syncVendors(db: Db) {
+export async function syncVendors(db: Db) {
   const rows = VENDOR_SERVERS.map((s) => ({
     ...toRow(s, "active", ADDED, ADDED),
     source: "vendor",

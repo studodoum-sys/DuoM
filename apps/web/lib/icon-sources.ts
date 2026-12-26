@@ -21,7 +21,7 @@ export function faviconCandidates(html: string, base: string) {
 }
 
 // Where to look, best first. Domain namespaces (ai.ankimcp → ankimcp.ai) were DNS-verified by the registry.
-export function iconSources(s: ServerJson & { icons?: { src?: string }[] }, websiteUrl: string | null) {
+export function iconSources(s: ServerJson, websiteUrl: string | null) {
   const ns = s.name.split("/")[0];
   const login = ns.match(/^io\.github\.(.+)$/i)?.[1];
   const sites = [websiteUrl, login ? null : `https://${ns.split(".").reverse().join(".")}`].filter((u): u is string => !!u?.startsWith("https://"));

@@ -23,11 +23,13 @@ import { ToolList } from "@/app/tool-list";
 import { TranslatedDoc } from "@/app/translated-doc";
 import { Description } from "@/app/description";
 import { Official } from "@/app/official";
-import { RiskLine } from "@/app/risk-line";
 import { ServerIcon } from "@/app/server-card";
 import { Crumbs } from "@/app/crumbs";
 import { topicLabel, topicsOf } from "@/lib/topics";
 import { SignalsPanel } from "@/app/signals-panel";
+import { safetyAnswer } from "@/lib/safety-answer";
+import { officialFor } from "@/lib/known-servers";
+import { vendorOf } from "@/lib/vendors";
 import { getSession } from "@/lib/auth";
 import { isBot } from "@/lib/bot";
 import { canEditServer } from "@/lib/permissions";
@@ -129,6 +131,9 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
   const watching = watchable && session ? (await watchedNames([s.name])).length > 0 : false;
   const canEdit = canEditServer(session?.user as { role?: string; githubLogin?: string } | undefined, s.name);
 
+  const safe = safetyAnswer(s, t.safe, lang);
+  const official = officialFor(s.name);
+
   // What the risk check covered, so "no signals" never reads as "checked" when it wasn't.
   const remoteOnly = s.kinds.length > 0 && s.kinds.every((k) => k === "remote");
   const hasPkg = !!json.packages?.some((p) => p.registryType === "npm" || p.registryType === "pypi");
@@ -138,7 +143,7 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
   // Asked of OSV every day, the code read or not (refreshVulns); only a fixed version can be asked about.
   const daily = json.packages?.some((p) => (p.registryType === "npm" || p.registryType === "pypi") && p.version && PINNED.test(p.version));
   const checks: [string, string][] = [
-    [s.source === "user" || s.source === "known" ? t.item.checkAdded : t.item.checkRegistry, t.item.checkOk],
+    [s.source === "official" ? t.item.checkRegistry : t.item.checkAdded, t.item.checkOk],
     [t.item.checkVulns, remoteOnly ? t.item.checkRemote : !hasPkg ? t.item.checkNoPkg : (checked ?? (daily ? t.item.checkDaily : t.item.checkPending))],
     [t.item.checkCode, remoteOnly ? t.item.checkRemote : !checked ? t.item.checkPending : s.codeRead ? checked : t.item.checkUnread],
   ];
@@ -290,8 +295,24 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
 
       <div className="grid gap-x-14 gap-y-10 md:grid-cols-[minmax(0,1fr)_280px] md:grid-rows-[auto_1fr] lg:grid-cols-[minmax(0,1fr)_344px]">
         <section className="min-w-0 space-y-3">
-          {/* Phones: one line of risk before install, the details right after it. */}
-          <RiskLine count={s.signalCount || s.signals.length} level={s.signalLevel ?? (s.signals.length ? "info" : null)} kinds={s.kinds} codeRead={s.codeRead} label={t.signals.title} />
+          {/* What people come to ask, answered first; the signals and what was checked are in the sidebar (on phones, under the install panel). */}
+          <div className="space-y-1.5 pb-6">
+            <h2 className="text-[20px] font-semibold">{t.safe.title}</h2>
+            <p className={`text-pretty text-[15px] ${s.signalLevel === "high" ? "text-sev-high" : ""}`}>{safe.found}</p>
+            <p className="text-pretty text-[14px] text-muted">{safe.basis}</p>
+            {official && (
+              <p className="text-[14px]">
+                <Link href={itemPath(official, "mcp")} className="underline decoration-line underline-offset-2 hover:decoration-fg">
+                  {fmt(t.safe.own, { maker: vendorOf(official) ?? "" })}
+                </Link>
+              </p>
+            )}
+            {s.signals.length > 0 && (
+              <p className="text-[14px] md:hidden">
+                <a href="#risk" className="underline decoration-line underline-offset-2">{t.safe.see}</a>
+              </p>
+            )}
+          </div>
           {/* The placeholder keeps the install panel from jumping down when the file has been read. */}
           {s.codeRead && (
             <div className="pb-6">
@@ -316,7 +337,16 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
           {options.length ? (
             <InstallPanel options={options} highSignals={highSignals} />
           ) : files.length ? (
-            <FilePanel files={files} highSignals={highSignals} />
+            <>
+              <FilePanel files={files} highSignals={highSignals} />
+              {owner && (
+                <p className="text-[13px] text-muted">
+                  <a href={owner} {...ext} className="underline decoration-line underline-offset-2 hover:text-fg">
+                    {t.install.fileOther} ↗
+                  </a>
+                </p>
+              )}
+            </>
           ) : (
             <p className="text-muted">
               {t.item.noInstall}{" "}
@@ -351,12 +381,8 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
             />
           )}
           <div id="risk" className="scroll-mt-32 space-y-4 pt-10 md:hidden [&>div:first-child]:border-t-0 [&>div:first-child]:pt-0">
-            {/* Without signals the line above the install panel has said it: only the note is left. */}
-            {s.signals.length ? (
-              <SignalsPanel signals={s.signals} count={s.signalCount} level={s.signalLevel} type="mcp" kinds={s.kinds} codeRead={s.codeRead} note={t.signals.noteMcp} />
-            ) : (
-              <p className="text-[13px] text-muted">{t.signals.noteMcp}</p>
-            )}
+            {/* Without signals the answer at the top has said it. */}
+            {s.signals.length > 0 && <SignalsPanel signals={s.signals} count={s.signalCount} level={s.signalLevel} type="mcp" kinds={s.kinds} codeRead={s.codeRead} />}
             {checksBlock}
             {makerNote}
           </div>
@@ -383,7 +409,6 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
               type="mcp"
               kinds={s.kinds}
               codeRead={s.codeRead}
-              note={t.signals.noteMcp}
             />
             {makerNote}
           </div>

@@ -25,6 +25,7 @@ export type ServerJson = {
   repository?: { url?: string };
   packages?: Pkg[];
   remotes?: Remote[];
+  icons?: { src?: string }[];
 };
 
 // `vars`: every value this launch reads (env vars for a package, headers for a remote), with the publisher's
@@ -75,11 +76,12 @@ export function launches(s: ServerJson): Launch[] {
 }
 
 // A server published as one .mcpb file, which Claude Desktop opens and installs itself (github.com/modelcontextprotocol/mcpb).
-// Only release files on the two hosts the registry accepts; a few entries name an .exe or a .zip, which it cannot open.
+// Only release files on the two hosts the registry accepts, and Blender's own; a few entries name an .exe or a .zip, which it cannot open.
+export const RELEASE_HOST = /^https:\/\/(github\.com|gitlab\.com|projects\.blender\.org)\//;
 export type BundleFile = { url: string; file: string; sha256?: string };
 export const bundleFiles = (s: ServerJson): BundleFile[] =>
   (s.packages ?? []).flatMap((p) =>
-    p.registryType === "mcpb" && /^https:\/\/(github|gitlab)\.com\/[^?#\s]+\.mcpb$/.test(p.identifier)
+    p.registryType === "mcpb" && RELEASE_HOST.test(p.identifier) && /^[^?#\s]+\.mcpb$/.test(p.identifier)
       ? [{ url: p.identifier, file: p.identifier.slice(p.identifier.lastIndexOf("/") + 1), sha256: /^[0-9a-f]{64}$/i.test(p.fileSha256 ?? "") ? p.fileSha256 : undefined }]
       : [],
   );

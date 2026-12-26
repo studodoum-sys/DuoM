@@ -15,7 +15,7 @@ import { getDict } from "./i18n";
 import { inLang } from "./translate-page";
 import { items, translations, type ItemType } from "@/db/schema";
 import { itemHref, RUNS, type ListParams } from "./catalog-params";
-import { installOptions } from "./install-config";
+import { bundleFiles, installOptions } from "./install-config";
 import { TESTY_SQL } from "./derive";
 import { searchPhrase, searchWords, TITLE_LEAD } from "./search-words";
 import { pickTopic, type Topic, TOPICS, topicsOf, wordPattern } from "./topics";
@@ -24,6 +24,7 @@ import { CATEGORIES } from "./categories";
 import { isCurrent } from "./code-scan";
 import { releaseVersion } from "./latest";
 import { peek } from "./skill-peek";
+import { safetyAnswer } from "./safety-answer";
 
 export const PAGE_SIZE = 30;
 
@@ -390,16 +391,23 @@ export async function itemMeta(name: string, lang: string) {
   const path = itemPath(s.name, s.type);
   const l = hasLocale(lang) ? lang : DEFAULT_LOCALE;
   const m = getDict(l).meta;
-  // Worded for what people search ("playwright mcp 설치", "… cursor"): what it is, where it installs, what DuoM checks.
+  // Worded for what people search ("blender mcp safe", "playwright mcp 설치"): a server's result starts with what the check found.
   const [{ description: about }] = await inLang([s], l, false); // stored translation only, no new work for a crawler
   const cut = about.length > 110 ? `${about.slice(0, 109).trimEnd()}…` : about.trim();
   const clip = /[.!?。！？…]$/.test(cut) ? cut : `${cut}${l === "ja" || l === "zh" ? "。" : "."}`; // registry text often has no full stop
-  const kind = s.type === "mcp" ? { title: m.mcpTitle, desc: m.mcpDesc } : s.type === "skill" ? { title: m.skillTitle, desc: m.skillDesc } : null;
-  // People search "<name> mcp"; about half of the servers leave the word out of their own name.
-  const title = kind ? fmt(kind.title, { title: s.type === "mcp" && !/mcp/i.test(s.title) ? `${s.title} MCP` : s.title }) : s.title;
-  const description = kind
-    ? `${clip} ${fmt(kind.desc, { official: s.featured ? m.officialServer : "", signals: s.signalCount ? fmt(m.itemSignals, { n: s.signalCount }) : m.itemNoSignals })}`
-    : about;
+  const official = s.featured ? m.officialServer : "";
+  let title = s.title;
+  let description = about;
+  if (s.type === "mcp" && s.serverJson) {
+    // Only the tools its install panel covers: a file opens in Claude Desktop alone, and some servers have no steps yet.
+    const [first, all] = installOptions(s.serverJson).length ? ["Claude Code, Cursor", "Claude Code, Cursor, VS Code"] : bundleFiles(s.serverJson).length ? ["Claude Desktop", "Claude Desktop"] : [];
+    // People search "<name> mcp"; about half of the servers leave the word out of their own name.
+    title = fmt(m.mcpTitle, { title: /mcp/i.test(s.title) ? s.title : `${s.title} MCP`, install: first ? fmt(m.mcpTitleInstall, { tools: first }) : "" });
+    description = `${safetyAnswer(s, getDict(l).safe, l).found} ${clip} ${official}${all ? fmt(m.mcpDesc, { tools: all }) : ""}`.trim();
+  } else if (s.type === "skill") {
+    title = fmt(m.skillTitle, { title: s.title });
+    description = `${clip} ${fmt(m.skillDesc, { official, signals: s.signalCount ? fmt(m.itemSignals, { n: s.signalCount }) : m.itemNoSignals })}`;
+  }
   // openGraph is replaced, not merged, by a page: the share picture is repeated here.
   return {
     title,

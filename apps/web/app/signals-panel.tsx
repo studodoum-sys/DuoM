@@ -3,8 +3,8 @@ import type { Signal } from "@/lib/signals";
 import { evidenceText, SEV, withLinks } from "./advisory-links";
 import { SignalBadge } from "./server-card";
 
-// Risk signals with their evidence, as on every detail page. `note` says what was checked.
-export async function SignalsPanel({ signals, count, level, note, type, kinds, codeRead }: { signals: Signal[]; count: number; level: string | null; note: string; type: string; kinds?: string[]; codeRead?: boolean | null }) {
+// Risk signals with their evidence, as on every detail page. `note` says what was checked; a server page says it at its top.
+export async function SignalsPanel({ signals, count, level, note, type, kinds, codeRead }: { signals: Signal[]; count: number; level: string | null; note?: string; type: string; kinds?: string[]; codeRead?: boolean | null }) {
   const [t, lang] = await Promise.all([getT(), getLang()]);
   return (
     <div className="border-t border-line pt-5">
@@ -26,7 +26,7 @@ export async function SignalsPanel({ signals, count, level, note, type, kinds, c
           ))}
         </ul>
       )}
-      <p className="text-[13px] text-muted">{note}</p>
+      {note && <p className="text-[13px] text-muted">{note}</p>}
     </div>
   );
 }
