@@ -26,7 +26,7 @@ const LEVELS = ["high", "medium", "low"] as const;
 export const worst = (r: Pick<ReportRow, "signals">) => Math.max(-1, ...r.signals.map((s) => RANK[s.severity]));
 
 // The right side of /check: one line per server with everything DuoM found, under a count of the signals at each level.
-export function Report({ rows, title, foot, heading, howPage = "/malware", children }: { rows: ReportRow[]; title: string; foot?: string; howPage?: string; heading?: Ref<HTMLHeadingElement>; children?: React.ReactNode }) {
+export function Report({ rows, title, foot, heading, howPage = "/malware", children }: { rows: ReportRow[]; title: string; foot?: React.ReactNode; howPage?: string; heading?: Ref<HTMLHeadingElement>; children?: React.ReactNode }) {
   const { t, lang } = useI18n();
   return (
     <section className="flex min-w-0 flex-col rounded-[24px] bg-surface p-5 sm:p-8">

@@ -27,7 +27,7 @@ export const CHANGELOG: Entry[] = [
         ],
         steps: [{ text: "With DuoM connected, ask your agent to add an MCP server." }],
         why: "In our tests with Claude Code, it never checked a new server on its own before. With this it did in all 7 tries.",
-        links: [["/docs#agents", "Connect DuoM"], ["/privacy", "Privacy policy"]],
+        links: [["/connect", "Connect DuoM"], ["/privacy", "Privacy policy"]],
       },
       ko: {
         title: "서버를 추가하기 전에 에이전트가 먼저 검사할 수 있어요",
@@ -39,7 +39,7 @@ export const CHANGELOG: Entry[] = [
         ],
         steps: [{ text: "DuoM을 연결한 뒤 에이전트에게 MCP 서버를 추가해 달라고 해 보세요." }],
         why: "Claude Code로 시험해 보니 전에는 새 서버를 스스로 검사한 적이 없었어요. 이제는 7번 모두 검사했어요.",
-        links: [["/docs#agents", "DuoM 연결하기"], ["/privacy", "개인정보 처리방침"]],
+        links: [["/connect", "DuoM 연결하기"], ["/privacy", "개인정보 처리방침"]],
       },
       ja: {
         title: "サーバーを追加する前にエージェントがチェックできます",
@@ -51,7 +51,7 @@ export const CHANGELOG: Entry[] = [
         ],
         steps: [{ text: "DuoM を接続してから、エージェントに MCP サーバーの追加を頼んでみてください。" }],
         why: "Claude Code で試したところ、以前は新しいサーバーを自分からチェックしませんでした。今は 7 回とも行いました。",
-        links: [["/docs#agents", "DuoM を接続する"], ["/privacy", "プライバシーポリシー"]],
+        links: [["/connect", "DuoM を接続する"], ["/privacy", "プライバシーポリシー"]],
       },
       zh: {
         title: "添加服务器之前，智能体可以先检查",
@@ -63,7 +63,7 @@ export const CHANGELOG: Entry[] = [
         ],
         steps: [{ text: "连接 DuoM 后，让智能体添加一个 MCP 服务器试试。" }],
         why: "我们用 Claude Code 测试时，以前它从不会主动检查新服务器；现在 7 次都检查了。",
-        links: [["/docs#agents", "连接 DuoM"], ["/privacy", "隐私政策"]],
+        links: [["/connect", "连接 DuoM"], ["/privacy", "隐私政策"]],
       },
     },
   },

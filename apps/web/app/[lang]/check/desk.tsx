@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Suspense, use, useEffect, useEffectEvent, useRef, useState } from "react";
 import { z } from "zod";
 import { inputCls } from "@/app/field";
@@ -165,7 +166,16 @@ export function CheckDesk({ popular, malware = false, children }: { popular: Pro
         )}
       </div>
       {rows ? (
-        <Report rows={rows} heading={heading} howPage={malware ? "" : undefined} title={done ? found.title : c.report} foot={`${t.signals.noteMcp}${tab === "pick" ? ` ${c.pickBasis}` : ""}`}>
+        <Report rows={rows} heading={heading} howPage={malware ? "" : undefined} title={done ? found.title : c.report} foot={
+            <>
+              {`${t.signals.noteMcp}${tab === "pick" ? ` ${c.pickBasis}` : ""}`}
+              {done && looked > 0 && (
+                <Link href="/connect" prefetch={false} className="mt-3 block w-fit text-[14px] text-fg underline decoration-line underline-offset-2 hover:decoration-fg">
+                  {t.connect.link}
+                </Link>
+              )}
+            </>
+          }>
           {notLooked > 0 && <p className="mt-1 text-[14px] text-muted">{fmt(c.notLooked, { n: notLooked })}</p>}
           {tab === "paste" && pasted && <PinVersions checked={pasted} source={form.source} />}
           {done && (

@@ -7,6 +7,7 @@ const body = `# DuoM
 
 ## Use it from an agent
 
+- [Connect DuoM](${SITE}/connect): one step per tool, no key. In Claude Code: \`claude mcp add --scope user --transport http duom ${SITE}/mcp\`.
 - [Remote MCP server](${SITE}/mcp): Streamable HTTP, read-only. Tools: search_catalog, get_item, get_install_plan, check_servers.
 - Plugin for Claude ([plugin directory](${CLAUDE_PLUGIN_URL}), or \`claude plugin marketplace add studodoum-sys/DuoM\`, then \`claude plugin install duom@duom\`) and Codex (\`codex plugin marketplace add studodoum-sys/DuoM\`, then \`codex plugin add duom@duom\`): the remote server plus skills that check a project's MCP servers and compare new ones.
 - Local MCP gateway: \`npx -y --prefer-online @duom/cli@1.4 mcp\`. Lets an agent search, install items, and start a catalog server and call its tools after the user approves it.

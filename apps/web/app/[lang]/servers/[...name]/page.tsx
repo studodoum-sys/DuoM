@@ -168,6 +168,9 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
       <Link href={`/check#server=${encodeURIComponent(s.name)}`} prefetch={false} className="press btn btn-soft mt-5 w-full">
         {t.item.checkMine}
       </Link>
+      <Link href="/connect" prefetch={false} className="mt-3 block text-center text-[13px] text-muted underline decoration-line underline-offset-2 hover:text-fg">
+        {t.connect.link}
+      </Link>
     </div>
   );
 
