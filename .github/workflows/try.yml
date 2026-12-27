@@ -1,0 +1,44 @@
+name: try three systems
+on:
+  push:
+    branches: [try-three-systems]
+permissions:
+  contents: read
+jobs:
+  tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-latest, node: 22 }
+          - { os: windows-latest, node: 22 }
+          - { os: ubuntu-latest, node: 20 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with: { node-version: "${{ matrix.node }}", cache: pnpm }
+      - run: pnpm install --frozen-lockfile --filter @duom/cli
+      - run: pnpm --filter @duom/cli test
+  tools:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with: { node-version: 22 }
+      - run: npm i -g @anthropic-ai/claude-code @openai/codex @google/gemini-cli
+      - if: runner.os == 'macOS'
+        run: brew install --cask visual-studio-code
+      - if: runner.os == 'Linux'
+        run: sudo snap install code --classic; sudo apt-get install -y expect xvfb > /dev/null
+      - if: runner.os == 'Windows'
+        run: choco install vscode -y --no-progress > /dev/null; echo "C:\\Program Files\\Microsoft VS Code\\bin" >> "$GITHUB_PATH"
+      - run: cd packages/cli && npm i --no-save --ignore-scripts > /dev/null 2>&1; bash "$GITHUB_WORKSPACE/.github/try/try.sh"
