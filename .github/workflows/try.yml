@@ -10,4 +10,4 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - run: cd packages/cli && npm i --no-save --ignore-scripts > /dev/null 2>&1; export NODE_OPTIONS="--import=file://$GITHUB_WORKSPACE/.github/try/mac.mjs"; node -p process.platform; node --test --test-reporter=tap src/*.test.mjs
+      - run: cd packages/cli && npm i --no-save --ignore-scripts > /dev/null 2>&1; export NODE_OPTIONS="--import=file://$GITHUB_WORKSPACE/.github/try/mac.mjs"; node -p process.platform; npm test
