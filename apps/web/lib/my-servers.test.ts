@@ -8,7 +8,8 @@ const server = (name: string, over: object = {}) => ({
 });
 const vuln = (evidence: string, severity = "medium", message = "This version has known security vulnerabilities") => ({ ruleId: "code.known-vuln", severity, message, evidence });
 const fix = (evidence: string) => ({ ruleId: "code.newer-release", severity: "info", message: "", evidence });
-const mine = (names: string[], ...found: ReturnType<typeof server>[]) => myServers(names, new Map(found.map((s) => [s.name, s])));
+const mine = (names: string[], ...found: ReturnType<typeof server>[]) => myServers(names.map((name) => ({ name, version: null, sentKey: "" })), new Map(found.map((s) => [s.name, s])));
+const pinned = (version: string, adv: string, it: ReturnType<typeof server>) => myServers([{ name: it.name, version, sentKey: `adv:${adv}|major:|seen:1.4.0|told:` }], new Map([[it.name, it]]))[0].problem;
 
 test("a server whose version has a known vulnerability says which version to change to", () => {
   const [a] = mine(["a"], server("a", { codeSignals: [vuln("a@1.4.0: GHSA-1"), fix("since 2026-12-01: a@1.9.0")] }));
@@ -56,6 +57,18 @@ test("a server that left the list or has no package is not said to be checked", 
 
 test("a server nobody checks any more comes last", () => {
   assert.deepEqual(mine(["gone", "a", "b"], server("a"), server("b")).map((s) => s.name), ["a", "b", "gone"]);
+});
+
+test("a version pinned in the person's config is judged by itself, not by the one in the registry", () => {
+  const bad = server("a", { codeSignals: [vuln("a@1.4.0: GHSA-1"), fix("a@1.9.0")] });
+  assert.equal(pinned("1.9.0", "", bad), null);
+  assert.deepEqual(pinned("1.2.0", "GHSA-2", server("a")), { malware: false, severity: "high", pkg: { type: "npm", id: "a" }, from: "1.2.0", known: 1, to: "1.4.0", change: "a@1.4.0" });
+  assert.equal(pinned("1.2.0", "GHSA-1", bad)?.to, "1.9.0");
+  assert.equal(pinned("2.0.0", "MAL-1", server("a"))?.malware, true);
+  assert.equal(pinned("2.0.0", "GHSA-3", server("a"))?.to, null); // the registry's version is older
+  // the worse problem of another package says nothing about this one
+  const two = server("a", { serverJson: { packages: [{ registryType: "npm", identifier: "a", version: "1.4.0" }, { registryType: "pypi", identifier: "b", version: "2.0.0" }] }, codeSignals: [vuln("b@2.0.0: GHSA-9", "high"), fix("b@3.0.0")] });
+  assert.equal(pinned("1.2.0", "GHSA-2", two)?.change, "a@1.4.0");
 });
 
 test("names are short, as on the check page", () => {

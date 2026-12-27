@@ -4,7 +4,7 @@ import { SEV } from "@/app/advisory-links";
 import Link from "@/app/lang-link";
 import { ServerIcon } from "@/app/server-card";
 import { Split } from "@/app/split";
-import { watchedNames, watchEnabled } from "@/app/watch-actions";
+import { watchedServers, watchEnabled } from "@/app/watch-actions";
 import { WatchToggle } from "@/app/watch-button";
 import { getSession } from "@/lib/auth";
 import { isBot } from "@/lib/bot";
@@ -59,7 +59,7 @@ async function Lists() {
   const mail = enabled && !bot;
   // A server with two packages has two rows and one button: it is watched as a whole.
   const first = new Set([...Map.groupBy([...week, ...before], (r) => r.name).values()].map(([r]) => r.key));
-  const watching = new Set(mail && session ? await watchedNames([...week, ...before].map((r) => r.name)) : []);
+  const watching = new Set(mail && session ? (await watchedServers([...week, ...before].map((r) => r.name))).map((w) => w.name) : []);
   const day = new Intl.DateTimeFormat(lang, { month: "long", day: "numeric" });
   const list = (rows: FixedRow[]) => (
     <ul className="divide-y divide-line">

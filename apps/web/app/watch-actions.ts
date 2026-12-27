@@ -65,12 +65,12 @@ export async function unwatch(name: string) {
   await db.delete(watches).where(and(eq(watches.userId, session.user.id), eq(watches.itemName, name)));
 }
 
-export async function watchedServers(only?: string[]): Promise<{ name: string; version: string | null }[]> {
+export async function watchedServers(only?: string[]): Promise<{ name: string; version: string | null; sentKey: string }[]> {
   const session = await getSession();
   if (!session) return [];
   const db = await getAccountsDb();
   return db
-    .select({ name: watches.itemName, version: watches.version })
+    .select({ name: watches.itemName, version: watches.version, sentKey: watches.sentKey })
     .from(watches)
     .where(only ? and(eq(watches.userId, session.user.id), inArray(watches.itemName, only.length ? only : [""])) : eq(watches.userId, session.user.id))
     .orderBy(asc(watches.createdAt), asc(watches.itemName));

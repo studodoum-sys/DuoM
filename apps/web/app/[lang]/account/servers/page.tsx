@@ -23,8 +23,8 @@ export default function MyServersPage() {
 async function Mine() {
   if (!(await getSession())) redirect("/sign-in?next=/account/servers");
   if (!(await watchEnabled())) redirect("/account");
-  const names = (await watchedServers()).map((w) => w.name);
-  const [found, popular] = await Promise.all([getItems(names), watchPicks()]);
-  const servers = await Promise.all(myServers(names, found).map(async (s) => ({ ...s, gains: s.problem?.to && !s.problem.malware ? await gainsBetween(s.problem.pkg, s.problem.from, s.problem.to) : null })));
+  const list = await watchedServers();
+  const [found, popular] = await Promise.all([getItems(list.map((w) => w.name)), watchPicks()]);
+  const servers = await Promise.all(myServers(list, found).map(async (s) => ({ ...s, gains: s.problem?.to && !s.problem.malware ? await gainsBetween(s.problem.pkg, s.problem.from, s.problem.to) : null })));
   return <MyServers servers={servers} popular={popular} />;
 }
