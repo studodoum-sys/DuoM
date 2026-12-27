@@ -12,6 +12,7 @@ export function proxy(req: NextRequest) {
   const [, first, second] = pathname.split("/");
   const ua = req.headers.get("user-agent") ?? "";
   const dest = req.headers.get("sec-fetch-dest");
+  const inApp = dest !== null && dest !== "document"; // a click or prefetch inside the site, not a page load
   // Whole pages only: clicks and link prefetches inside the site are the browser's own fetches ("empty").
   const section = hasLocale(first) ? second : first;
   if ((section === "servers" || section === "skill") && (dest === null || dest === "document") && tooManyPages(ua, dest, clientIp(req.headers)))
@@ -35,8 +36,9 @@ export function proxy(req: NextRequest) {
       headers.set(LANG_HEADER, first);
       res = NextResponse.next({ request: { headers } });
     }
-    // Not for crawlers: a Set-Cookie keeps Cloudflare from caching the page they asked for.
-    if (!BOT.test(ua)) res.cookies.set(LANG_COOKIE, first, { path: "/", maxAge: 31536000, sameSite: "lax" });
+    // Not for crawlers: a Set-Cookie keeps Cloudflare from caching the page they asked for. Not for link prefetches either: one still on its way
+    // when the reader picked English set the language back to Korean (6 of 8 times right after a page opened).
+    if (!BOT.test(ua) && !inApp) res.cookies.set(LANG_COOKIE, first, { path: "/", maxAge: 31536000, sameSite: "lax" });
     return res;
   }
   const lang = pickLocale(req.cookies.get(LANG_COOKIE)?.value, req.headers.get("accept-language"));
@@ -45,7 +47,6 @@ export function proxy(req: NextRequest) {
   // A click inside the site (links, tabs, filters, prefetches: the browser's fetch, not a page load) is served in place
   // instead: a redirect there cost every Korean, Japanese and Chinese reader an extra round trip per click and broke
   // link prefetching. Next hides its own RSC header from the proxy, so the browser's Sec-Fetch-Dest tells them apart.
-  const inApp = dest !== null && dest !== "document";
   if (lang !== DEFAULT_LOCALE && (req.method === "GET" || req.method === "HEAD") && !inApp) {
     const url = new URL(localePath(pathname, lang), req.url);
     url.search = search;

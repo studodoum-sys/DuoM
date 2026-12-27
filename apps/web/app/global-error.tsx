@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { ErrorScreen } from "@/app/error-screen";
 import { DEFAULT_LOCALE, hasLocale, LANG_COOKIE } from "@/lib/i18n/config";
 import "./globals.css";
@@ -14,6 +14,7 @@ const read = () => {
 
 export default function GlobalError({ error, retry }: { error: unknown; retry: () => void }) {
   const lang = useSyncExternalStore(() => () => {}, read, () => DEFAULT_LOCALE);
+  useEffect(() => window.pageReady?.(), []); // see early.ts: without it the button here would stay held back
   return (
     <html lang={lang} data-theme="dark">
       <body className="min-h-screen px-6">

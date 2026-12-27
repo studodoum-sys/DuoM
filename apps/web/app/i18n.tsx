@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext } from "react";
+import { createContext, useContext, useEffect } from "react";
 import { LANG_COOKIE, LOCALE_NAMES, LOCALES, stripLocale, type Locale } from "@/lib/i18n/config";
 import type { Dict } from "@/lib/i18n";
 
@@ -8,6 +8,7 @@ import type { Dict } from "@/lib/i18n";
 const Ctx = createContext<{ lang: Locale; t: Dict } | null>(null);
 
 export function I18nProvider({ lang, t, children }: { lang: Locale; t: Dict; children: React.ReactNode }) {
+  useEffect(() => window.pageReady?.(), []); // see early.ts
   return <Ctx.Provider value={{ lang, t }}>{children}</Ctx.Provider>;
 }
 

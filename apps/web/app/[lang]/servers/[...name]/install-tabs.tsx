@@ -49,6 +49,7 @@ export function FilePanel({ files, highSignals }: { files: BundleFile[]; highSig
             <a
               href={f.url}
               rel="noopener noreferrer nofollow"
+              data-ask={highSignals.length > 0 || undefined}
               onClick={(e) => !agreed(t, highSignals, f.file) && e.preventDefault()}
               aria-label={`${t.install.downloadFile}: ${f.file}`}
               className={files.length > 1 ? "press btn btn-soft btn-sm" : "press btn btn-main"}

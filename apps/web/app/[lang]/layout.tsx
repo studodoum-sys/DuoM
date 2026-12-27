@@ -14,6 +14,7 @@ import { noticeEvents } from "@/lib/notices";
 import { isAdmin, isMaker } from "@/lib/permissions";
 import { SignInLink } from "@/app/auth-buttons";
 import { I18nProvider, LanguageSelect } from "@/app/i18n";
+import { EARLY } from "@/app/early";
 import { NavTabs } from "@/app/nav-tabs";
 import { NoticeBell } from "@/app/notice-bell";
 import { ProfileMenu } from "@/app/profile-menu";
@@ -58,6 +59,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
             __html: `try{var t=localStorage.getItem("theme");if(t==="light"||(t==="system"&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.dataset.theme="light"}catch(e){}`,
           }}
         />
+        <script dangerouslySetInnerHTML={{ __html: EARLY }} />
         {/* What the site is, for search engines and AI crawlers (schema.org). */}
         <script
           type="application/ld+json"
