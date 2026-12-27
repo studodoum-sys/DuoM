@@ -10,8 +10,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: macos-14, node: 22 }
-          - { os: macos-15-intel, node: 20 }
+          - { os: macos-15, node: 20 }
+          - { os: macos-26, node: 22 }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:
@@ -21,11 +21,18 @@ jobs:
         with: { node-version: "${{ matrix.node }}", cache: pnpm }
       - run: pnpm install --frozen-lockfile --filter @duom/cli
       - run: pnpm --filter @duom/cli test
+  as-mac:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env: { NODE_OPTIONS: "--import=file://${{ github.workspace }}/.github/try/mac.mjs" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - run: cd packages/cli && NODE_OPTIONS= npm i --no-save --ignore-scripts > /dev/null 2>&1; node -p process.platform; node --test src/*.test.mjs
   tools:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-14, macos-15-intel, windows-latest]
+        os: [macos-15, macos-26]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 12
     defaults: { run: { shell: bash } }
