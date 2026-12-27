@@ -15,7 +15,7 @@ export function GainLines({ pkg, from, to, known, gains, className = "" }: { pkg
   // "*": decided while it runs.
   const line = (all: string[], unknown: string, some: string, none: string) =>
     all.length ? (
-      <li className="wrap-anywhere">{fmt(some, { n: all.length, list: all.slice(0, SHOWN).map((v) => (v === UNKNOWN ? unknown : v)).join(", ") + (all.length > SHOWN ? " …" : "") })}</li>
+      <li className="wrap-anywhere">{fmt(some, { n: all.length, list: all.slice(0, SHOWN).map((v) => (v === UNKNOWN ? unknown : v.split(UNKNOWN).join("…"))).join(", ") + (all.length > SHOWN ? " …" : "") })}</li>
     ) : (
       <li className="text-muted">{none}</li>
     );
