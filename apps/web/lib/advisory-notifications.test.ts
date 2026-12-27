@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { vulnSignals } from "./code-scan.ts";
 import { lateFixes, toldEntry, untold } from "./maker.ts";
-import { changes, watchKey } from "./watch.ts";
+import { advisoryIds, changes, watchKey } from "./watch.ts";
 
 test("both kinds of alert see changes past the five displayed IDs, including a rescan of legacy data", async () => {
   const first = ["A", "B", "C", "D", "E"];
@@ -16,7 +16,7 @@ test("both kinds of alert see changes past the five displayed IDs, including a r
   assert.equal(before[0].evidence, after[0].evidence);
   const legacy = before.map(({ ruleId, evidence }) => ({ ruleId, evidence }));
   assert.deepEqual(lateFixes(legacy)[0].ids, first);
-  const key = (signals: typeof legacy) => watchKey(signals, null, null);
+  const key = (signals: typeof legacy) => watchKey(advisoryIds(signals), "1.0.0", null);
   assert.deepEqual(changes(key(legacy), key(before)).advisories, ["F"]);
   assert.deepEqual(changes(key(before), key(after)).advisories, ["G"]);
   const fix = { name: "test/demo", ...lateFixes(after)[0] };
