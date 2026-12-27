@@ -50,30 +50,24 @@ export async function Landing() {
   });
   return (
     <div className="moves space-y-20 pb-16 sm:space-y-28 sm:pb-24">
-      {/* The words are the first screen; scrolling fades them out and brings in the demo. */}
+      {/* The words and the light under them are the first screen; scrolling fades them out and brings in the demo. */}
       <div className="on-dark full-bleed relative -mt-10 bg-bg text-fg">
-        <section className="hero-words mx-auto flex max-w-page flex-col justify-center gap-7 px-6 py-8 sm:gap-10">
-          <h1 className="text-balance text-[clamp(38px,6.6vw,84px)] font-semibold leading-[1.1] tracking-[-0.045em]">{h.title}</h1>
-          <div className="grid items-end gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,460px)] lg:gap-16">
-            <div className="space-y-4">
-              <p className="max-w-lg text-pretty text-[15px] leading-relaxed text-muted sm:text-[17px]">{h.sub}</p>
-              <p className="flex flex-wrap gap-2 pt-1">
-                <Link href="/check" className="press btn btn-lg btn-main">{h.checkMine}</Link>
-                <Link href="/docs#risk" className="press btn btn-lg btn-soft">{h.how}</Link>
-              </p>
-            </div>
-            <div className="space-y-3">
-            <form action={localePath("/", lang)} role="search" className="flex h-14 items-center gap-3 rounded-card border border-line bg-bg pl-5 pr-1.5 transition-colors focus-within:border-fg/50">
-              <Icon name="search" size={20} className="shrink-0 text-muted" />
-              <input type="search" name="q" required placeholder={h.placeholder} aria-label={t.catalog.searchAria} className="w-full min-w-0 bg-transparent text-[16px] outline-none placeholder:text-muted" />
-              <button className="press btn btn-lg btn-soft">{h.search}</button>
-            </form>
-            <p className="flex flex-wrap gap-x-4 gap-y-1.5 text-[14px]">
-              <span className="hidden text-muted sm:inline">{h.often}</span>
-              {OFTEN.map((x) => <Link key={x.slug} href={`/topics/${x.slug}`} className="py-1.5 hover:underline sm:py-0">{topicLabel(x, lang)}</Link>)}
-            </p>
-            </div>
-          </div>
+        <section className="hero-words mx-auto flex max-w-page flex-col items-center justify-center px-6 pb-[14svh] pt-8 text-center">
+          <h1 className="text-balance text-[clamp(36px,5vw,64px)] font-semibold leading-[1.12] tracking-[-0.045em]">{h.title}</h1>
+          <p className="mt-4 max-w-xl text-balance text-[15px] leading-relaxed text-muted sm:mt-5 sm:text-[18px]">{h.sub}</p>
+          <form action={localePath("/", lang)} role="search" className="mt-8 flex h-14 w-full max-w-[680px] items-center gap-2 rounded-card border border-fg/30 bg-bg pl-4 pr-1.5 transition-colors focus-within:border-fg/60 sm:mt-10 sm:h-16 sm:gap-3 sm:pl-5 sm:pr-2.5">
+            <Icon name="search" size={20} className="shrink-0 text-muted" />
+            <input type="search" name="q" required placeholder={h.placeholder} aria-label={t.catalog.searchAria} className="w-full min-w-0 text-ellipsis bg-transparent text-[16px] outline-none placeholder:text-[15px] placeholder:text-muted sm:placeholder:text-[16px]" />
+            <button className="press btn btn-lg btn-main">{h.search}</button>
+          </form>
+          <p className="mt-3 flex flex-wrap justify-center gap-x-4 text-[14px] text-muted sm:mt-4 sm:gap-x-6 sm:text-[15px]">
+            <span className="sr-only">{h.often}</span>
+            {OFTEN.map((x) => <Link key={x.slug} href={`/topics/${x.slug}`} className="py-1.5 hover:text-fg hover:underline">{topicLabel(x, lang)}</Link>)}
+          </p>
+          <p className="mt-7 flex flex-wrap justify-center gap-2 sm:mt-9">
+            <Link href="/check" className="press btn btn-lg btn-soft">{h.checkMine}</Link>
+            <Link href="/docs#risk" className="press btn btn-lg btn-quiet">{h.how}</Link>
+          </p>
         </section>
         <section className="demo-stage pointer-events-none relative mx-auto max-w-page">
           <Suspense fallback={null}>

@@ -109,7 +109,7 @@ const ja: HomeText = {
   title: "入れる前に、中身を確認。",
   sub: "Claude Code や Cursor に追加する拡張機能を探し、検査し、インストールできます。",
   search: "検索",
-  placeholder: "Notion、Slack、データベース…",
+  placeholder: "Notion、Slack、DB…",
   often: "よく探されるもの",
   findings: ["このバージョンには既知の脆弱性があります", "このファイルにキーがそのまま書かれています", "バージョンが固定されておらず、起動のたびに変わる可能性があります"],
   checkMine: "使っているサーバーを検査",
@@ -157,7 +157,7 @@ const ja: HomeText = {
 };
 
 const zh: HomeText = {
-  title: "安装之前，先看清里面。",
+  title: "安装之前，\u200b先\u2060看\u2060清\u2060里\u2060面\u2060。",
   sub: "在这里为 Claude Code、Cursor 等 AI 编程工具查找、检查并安装扩展。",
   search: "搜索",
   placeholder: "Notion、Slack、数据库…",

@@ -158,12 +158,15 @@ html, body { overflow-x: clip; }
 :root { --header: 101px; } @media (min-width: 48rem) { :root { --header: 65px; } }
 /* The demo on the first screen (app/home-demo.tsx): steps set by script, movement by these transitions.
    --drop puts the card and its results together in the middle: half of (2.55 rows - 6px - the results' height). */
-.hero-words { min-height: calc(100svh - var(--header)); }
+.hero-words { --light: 150%; position: relative; isolation: isolate; min-height: calc(100svh - var(--header)); }
+/* A white light from below, as wide as the window: white because colors mean risk here. Wider than a phone, or it looks like a ball. */
+.hero-words::before { content: ""; position: absolute; z-index: -1; inset: 0 calc(50% - 50vw); background: radial-gradient(var(--light) 70% at 50% 108%, rgb(255 255 255 / 0.27), rgb(255 255 255 / 0.15) 28%, rgb(255 255 255 / 0.06) 54%, rgb(255 255 255 / 0.015) 74%, transparent); }
 /* On the way down the words stay in place and are gone before the demo reaches them. Without support they just scroll away. */
 @supports (animation-timeline: scroll()) {
   @media (min-height: 600px) {
     .hero-words { position: sticky; top: var(--header); }
-    .hero-words > * { animation: hero-leave linear both; animation-timeline: scroll(root); animation-range: 0 30svh; }
+    .hero-words > *, .hero-words::before { animation: hero-leave linear both; animation-timeline: scroll(root); animation-range: 0 30svh; }
+    .hero-words::before { animation-range-end: 70svh; } /* the light stays until the demo is there */
     .demo-stage { animation: hero-enter linear both; animation-timeline: scroll(root); animation-range: 8svh 45svh; }
   }
 }
@@ -176,7 +179,7 @@ html, body { overflow-x: clip; }
 @keyframes demo-fill-x { from { transform: scaleX(0); } }
 @keyframes demo-fill-y { from { transform: scaleY(0); } }
 @media (min-width: 64rem) { .demo-steps [aria-pressed="true"]::after { inset: 0 auto 0 -1px; width: 2px; height: auto; animation-name: demo-fill-y; } }
-@media (min-width: 40rem) { .demo-stage { --row: 116px; --drop: 30px; } }
+@media (min-width: 40rem) { .hero-words { --light: 90%; } .demo-stage { --row: 116px; --drop: 30px; } }
 @media (min-width: 64rem) { .demo-stage { height: calc(100svh - var(--header)); min-height: 660px; --row: 138px; --drop: 58px; } }
 .demo-scene { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; transition: opacity 450ms; }
 .demo-scene[data-show="true"] { opacity: 1; transition-delay: 200ms; }
