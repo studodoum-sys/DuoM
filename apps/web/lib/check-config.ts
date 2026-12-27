@@ -55,6 +55,7 @@ const Answer = z.object({
       vulns: z.array(z.string()).nullable(),
       vulnLevel: Level,
       recent: z.string().nullish(),
+      makerOnly: z.array(z.string()).nullish(),
       release: z.object({ version: z.string(), withdrawn: z.boolean(), vulns: z.array(z.string()).nullable(), vulnLevel: Level }).nullish(),
       item: z.object({ title: z.string(), version: z.string().nullable(), url: z.url(), signals: z.array(z.object({ ruleId: z.string(), severity: z.enum(["info", "low", "medium", "high"]), message: z.string(), evidence: z.string() })) }).nullable(),
     }).nullable().catch(null), // Retain valid neighbours when one answer cannot be read.
@@ -143,7 +144,7 @@ function describe(f: Found, r: Answered): Checked {
 }
 
 const PinWhy = z.enum(["newest", "wait", "fix", "older"]);
-const Pins = z.object({ results: z.array(z.union([z.object({ state: z.literal("ok"), pin: z.object({ version: z.string(), at: z.number(), newest: z.string(), newestAt: z.number(), why: PinWhy, ids: z.array(z.string()).optional() }), gains: z.object({ hosts: z.array(z.string()), runs: z.array(z.string()) }).nullish() }), z.object({ state: z.enum(["none", "failed"]) })])) });
+const Pins = z.object({ results: z.array(z.union([z.object({ state: z.literal("ok"), pin: z.object({ version: z.string(), at: z.number(), newest: z.string(), newestAt: z.number(), why: PinWhy, ids: z.array(z.string()).optional(), makerOnly: z.array(z.string()).optional() }), gains: z.object({ hosts: z.array(z.string()), runs: z.array(z.string()) }).nullish() }), z.object({ state: z.enum(["none", "failed"]) })])) });
 
 // row: the server's name in the config. pin: the version to write, or why there is none.
 // gains: what the change brings, when DuoM has read the code of both versions.

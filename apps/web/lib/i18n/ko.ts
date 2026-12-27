@@ -230,6 +230,7 @@ export const ko: Dict = {
     pinNoVersion: "버전 없음",
     pinNewest: "가장 새 버전이에요",
     pinWait: "최신 {v} 버전도 알려진 문제는 없지만, 아직 일러요 ({ago})",
+    makerOnly: "만든 곳이 직접 알린 문제예요. 공개 취약점 목록(OSV)에는 아직 없어요.",
     pinFix: "알려진 문제를 고친 버전이에요",
     pinOlder: "그 뒤에 나온 버전에 알려진 문제가 있어요",
     pinVuln: "지금 버전에 알려진 취약점이 있어요",

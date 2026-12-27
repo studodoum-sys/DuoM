@@ -40,6 +40,7 @@ export async function fix(api, ctx = {}) {
   const unchecked = [];
   const files = new Map();
   const gains = new Map();
+  const makerOnly = new Set();
   let other = false;
   let status = problems.length ? 1 : 0;
   for (const p of problems) say(`Skipped ${p.split(": could not read")[0]} (could not read it).`);
@@ -74,6 +75,7 @@ export async function fix(api, ctx = {}) {
       files.set(file, { tool, scope, entry: { kind: "fix", format, key, changes: [] } });
     }
     change.advisory = answer.vulns[0];
+    if (Array.isArray(answer.makerOnly) && answer.makerOnly.includes(change.advisory)) makerOnly.add(change);
     files.get(f.file).entry.changes.push(change);
     gains.set(change, pin.gains);
   }
@@ -91,6 +93,7 @@ export async function fix(api, ctx = {}) {
     say(`${tool} ${file}${scope === "project" ? " (others who use this project get this change too)" : ""}`);
     for (const c of entry.changes) {
       say(`  ${c.name}${c.where ? " in " + c.where : ""}: ${c.from} -> ${c.to} (${c.advisory}) ${advisory(c.advisory)}`);
+      if (makerOnly.has(c)) say("    from its maker's own advisory, not on OSV (the public list) yet");
       showGains(say, gains.get(c));
       count++;
     }

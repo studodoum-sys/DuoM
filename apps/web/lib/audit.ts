@@ -5,7 +5,7 @@ import { osvLevels, osvSoon } from "./code-scan";
 import { looksTest } from "./derive";
 import { fetchRelease } from "./latest";
 import type { ServerJson } from "./install-config";
-import { packageKey } from "./maker-advisories";
+import { makerOnly, packageKey } from "./maker-advisories";
 import { recentAt } from "./pin-choice";
 import { releases as releasesOf } from "./pins";
 import type { Signal } from "./signals";
@@ -79,7 +79,10 @@ export async function auditServers(servers: { key?: unknown; version?: unknown }
     return version && release.has(x.key) ? [{ i, q: packageOf(x.key, version) }] : [];
   });
   const vulns = await osvSoon(queries.map((p) => p.q));
-  const [levels, dates] = await Promise.all([osvLevels(vulns, 3000), dating]);
+  // Every advisory an answer names: the ones above and those in the catalog's own signals.
+  const named = asked.map((x) => (listed(x.key)?.signals ?? []).flatMap((s): string[] => s.evidence.match(/\bGHSA-[\w-]+/g) ?? []));
+  queries.forEach((p, j) => named[p.i].push(...(vulns[j] ?? [])));
+  const [levels, dates, only] = await Promise.all([osvLevels(vulns, 3000), dating, makerOnly(named.flat())]);
   const vulnOf = new Map(queries.map((p, j) => [p.i, { vulns: vulns[j], vulnLevel: vulns[j]?.length ? (levels[j] ?? "high") : null }]));
   const unasked = { vulns: null, vulnLevel: null };
 
@@ -93,6 +96,8 @@ export async function auditServers(servers: { key?: unknown; version?: unknown }
       version: x.version ?? null,
       // vulns null: not asked (no pinned version), or OSV did not answer and DuoM knows nothing itself. vulnLevel: the worst published severity among them.
       ...(x.version ? found : unasked),
+      // The advisories named here that only the package's maker has published so far: OSV has none of them yet.
+      makerOnly: [...new Set(named[i])].filter((id) => only.has(id)),
       // When the pinned version came out, only while DuoM would still wait before it recommends one that new.
       recent: recent ? new Date(recent).toISOString() : null,
       // The package's newest release. withdrawn: its maker marked it as no longer to be used (deprecated, yanked).

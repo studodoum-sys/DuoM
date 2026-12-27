@@ -24,4 +24,7 @@ export function evidenceText(s: { ruleId?: string; evidence: string }, t: Dict, 
   return s.evidence.replace("(guessed from the description)", `(${t.signals.guessed})`);
 }
 
+// Whose word it is when the public list has no such advisory yet: a team that makes an exception writes that down too.
+export const sourceNote = (only: "all" | number | undefined, t: Dict) => (only === "all" ? t.check.makerOnly : only ? fmt(t.fixed.notInOsv, { n: only }) : null);
+
 export const SEV = { high: "text-sev-high", medium: "text-sev-medium", low: "text-sev-low", info: "text-sev-info" };

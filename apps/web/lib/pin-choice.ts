@@ -19,7 +19,8 @@ export async function recentAt(version: string, newest: Pick<Release, "version">
 // known problem and a younger release is free of it. older: a later one has a known problem.
 export type PinWhy = "newest" | "wait" | "fix" | "older";
 // ids: the problem `why` speaks of. fix: what the week-old release has. older: what the newest one has.
-export type Pin = { version: string; at: number; newest: string; newestAt: number; why: PinWhy; ids?: string[] };
+// makerOnly: the ones of them that only the maker has published so far (lib/pins.ts adds it).
+export type Pin = { version: string; at: number; newest: string; newestAt: number; why: PinWhy; ids?: string[]; makerOnly?: string[] };
 
 // Malware first. Python's database (PYSEC) repeats what GitHub's (GHSA) has, so its ids count only on their own.
 // shortcut: a problem only PYSEC has is left out next to a GHSA one; read each advisory's aliases if that ever hides something.

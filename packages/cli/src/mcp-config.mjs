@@ -374,6 +374,13 @@ const VERSION_RULES = new Set(["code.known-vuln", "code.newer-release"]);
 
 const malware = (ids) => ids.some((id) => id.startsWith("MAL-"));
 
+// How many of the advisories a signal names only their maker has published so far, by the site's answer. "all": every one.
+function fromMaker({ evidence = "" }, only) {
+  const ids = evidence.match(/\b(?:GHSA|CVE|PYSEC|MAL)-[\w-]+/g) ?? [];
+  const n = ids.filter((id) => only.includes(id)).length;
+  return n && n === ids.length && !/ \+\d+$/.test(evidence) ? "all" : n;
+}
+
 // The signals for one server: DuoM's for the catalog entry, OSV's for the exact version run here, and the local checks.
 export function signalsFor(f, r) {
   // The version run here was checked itself, and a version pinned here makes the registry's "not pinned" moot.
@@ -387,7 +394,11 @@ export function signalsFor(f, r) {
   if (v?.vulns?.length) vuln.push({ ruleId: "local.remote-vuln", severity: v.vulnLevel ?? "high", message: "mcp-remote, which connects to this server, has known security vulnerabilities in the version you run", evidence: `mcp-remote@${v.version}: ${v.vulns.slice(0, 5).join(", ")}` });
   // Only a note: DuoM itself names a version this new when it is the one that fixes a known problem.
   for (const [a, name] of [[r, ""], [v, "mcp-remote@"]]) if (a?.recent) vuln.push({ ruleId: "local.recent", severity: "info", message: "This version came out less than 7 days ago", evidence: `${name}${a.version}, ${a.recent.slice(0, 10)}` });
-  return [...vuln, ...fromDuom, ...localSignals(f.server, f.id, f.scope)].sort((a, b) => RANK[b.severity] - RANK[a.severity]);
+  const only = [r?.makerOnly, v?.makerOnly].flat();
+  return [...vuln, ...fromDuom, ...localSignals(f.server, f.id, f.scope)].sort((a, b) => RANK[b.severity] - RANK[a.severity]).map((s) => {
+    const n = fromMaker(s, only);
+    return n ? { ...s, makerOnly: n } : s;
+  });
 }
 
 /**

@@ -257,3 +257,17 @@ test("fix bounds untrusted gains and ignores malformed or absent comparisons", a
   assert.match(output(), /new address: a.test, x/);
   assert.doesNotMatch(output(), /\u001b|\u202e|x{100}|ignored|nothing new|new program/);
 });
+
+test("fix says when only the package's maker has published the problem", async () => {
+  const from = (makerOnly) => async (path, body) => {
+    const answer = await api(path, body);
+    return path.endsWith("pins") ? answer : { results: answer.results.map((r) => ({ ...r, makerOnly })) };
+  };
+  const text = async (makerOnly) => {
+    const { run, output } = setup(json({ a: server("pkg@1.0.0") }));
+    assert.equal(await run({}, from(makerOnly)), 0);
+    return output();
+  };
+  assert.match(await text(["GHSA-test"]), /GHSA-test\n {4}from its maker's own advisory, not on OSV \(the public list\) yet\n/);
+  for (const none of [[], undefined, "GHSA-test"]) assert.doesNotMatch(await text(none), /OSV/);
+});

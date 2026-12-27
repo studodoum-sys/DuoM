@@ -124,7 +124,8 @@ export function findings(f, r, sig) {
   const out = [];
   for (const s of sig) {
     const level = s.severity === "high" ? "high" : "medium";
-    const add = ([title, why], ...notes) => out.push({ level, title, why, notes: notes.filter(([, text]) => text) });
+    const source = ["Source", s.makerOnly === "all" ? "The maker's own advisory, not on OSV (the public list) yet" : s.makerOnly && `${s.makerOnly} of its advisories ${s.makerOnly === 1 ? "is" : "are"} not on OSV (the public list) yet, only on its maker's page`];
+    const add = ([title, why], ...notes) => out.push({ level, title, why, notes: [...notes, source].filter(([, text]) => text) });
     if (s.ruleId === "local.vuln") {
       const bad = r.vulns.find((v) => v.startsWith("MAL-"));
       const more = ["Read more", advisory(bad ?? r.vulns[0])];
@@ -333,7 +334,7 @@ Or paste it at https://duom.cloud/check`);
     if (!open) return;
     const fixed = pinned(text, f.id, f.pin?.version);
     const ids = f.pin?.ids ?? [];
-    const named = `${ids.length ? `: ${ids.slice(0, 2).join(", ")}` : ""}${ids.length > 2 ? ` +${ids.length - 2}` : ids.length ? "" : "."}`;
+    const named = `${ids.length ? `: ${ids.slice(0, 2).join(", ")}` : ""}${ids.length > 2 ? ` +${ids.length - 2}` : ids.length ? "" : "."}${ids.length && ids.every((id) => f.pin.makerOnly?.includes(id)) ? " (its maker's own advisory, not on OSV yet)" : ""}`;
     const why = { wait: `The newest, ${f.pin?.newest}, has no known problem either, but is too recent (${outFor(f.pin?.newestAt)}).`, fix: `It is newer than 7 days because it fixes a known problem${named}`, older: `A later version has a known problem${named}` }[f.pin?.why];
     lines.push("", `This command installs whatever is newest each time it starts. ${fixed ? `DuoM recommends ${f.pin.version} (${outFor(f.pin.at)}):` : f.pin === null ? "No version to recommend was found." : "The version to use instead could not be looked up. Try again in a minute."}`);
     if (fixed) lines.push(`  ${paint("bold", clean(fixed))}`, ...(why ? [paint("dim", clean(why))] : []));

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { affecting, inRange, outcome, readAdvisories } from "./maker-advisories.ts";
+import { affecting, inRange, makerOnly, outcome, readAdvisories } from "./maker-advisories.ts";
 
 test("a version is in the range its maker wrote", () => {
   assert.equal(inRange("0.7.8", "< 0.32.4", "0.32.4"), true);
@@ -59,4 +59,24 @@ test("finds what affects one exact version, each advisory once", () => {
   assert.deepEqual(affecting(list, "pypi:unifi-network-mcp", "0.7.8"), ["GHSA-6pw3-8hwr-wjh5"]);
   assert.deepEqual(affecting(list, "pypi:unifi-network-mcp", "0.40.0"), []);
   assert.deepEqual(affecting(list, "npm:unifi-network-mcp", "0.7.8"), []);
+});
+
+// DuoM's list can be hours old, so "not on OSV yet" is said only when OSV itself says now that it has none.
+test("an advisory is only its maker's when OSV answers that it does not know it", async () => {
+  const id = (c: string) => `GHSA-${c.repeat(4)}-${c.repeat(4)}-${c.repeat(4)}`;
+  const list = ["a", "b", "c", "d"].map((c) => ({ id: id(c), cve: null, repo: "a/b", key: "npm:srv", severity: null, published: "2026-12-25", range: "< 2.0.0", fixed: "2.0.0" }));
+  const real = globalThis.fetch;
+  const asked: string[] = [];
+  globalThis.fetch = async (url) => {
+    const last = String(url).split("/").pop() ?? "";
+    asked.push(last);
+    if (last === id("d")) throw new TypeError("fetch failed");
+    return new Response("{}", { status: { [id("a")]: 404, [id("b")]: 200 }[last] ?? 503 });
+  };
+  try {
+    assert.deepEqual(await makerOnly([id("a"), id("b"), id("c"), id("d"), id("e"), id("a")], list), new Set([id("a")]));
+    assert.deepEqual(asked.sort(), ["a", "b", "c", "d"].map(id), "each once, and none that is not on the list");
+  } finally {
+    globalThis.fetch = real;
+  }
 });

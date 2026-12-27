@@ -230,6 +230,7 @@ export const zh: Dict = {
     pinNoVersion: "未写版本",
     pinNewest: "最新版本",
     pinWait: "最新的 {v} 也没有已知问题，但发布还不久（{ago}）",
+    makerOnly: "这是作者自己公开的问题，公开漏洞列表（OSV）里还没有。",
     pinFix: "修复了已知问题的版本",
     pinOlder: "之后的版本有已知问题",
     pinVuln: "现在的版本有已知漏洞",

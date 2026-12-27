@@ -230,6 +230,7 @@ export const ja: Dict = {
     pinNoVersion: "指定なし",
     pinNewest: "最新のバージョンです",
     pinWait: "最新の {v} にも既知の問題はありませんが、まだ早すぎます（{ago}）",
+    makerOnly: "作者が自ら公開した問題です。公開の脆弱性リスト（OSV）にはまだありません。",
     pinFix: "既知の問題を修正したバージョンです",
     pinOlder: "これより後のバージョンに既知の問題があります",
     pinVuln: "今のバージョンに既知の脆弱性があります",

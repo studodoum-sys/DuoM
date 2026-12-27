@@ -307,3 +307,20 @@ test("no unverified upgrade advice for packages or their remote connector", asyn
     }
   }
 });
+
+test("a problem only the package's maker has published says so: in the signal, in the report and in check", async () => {
+  const { signalsFor } = await import("./audit.mjs");
+  const server = { command: "uvx", args: ["git==1.0.0"] };
+  const f = { tool: "T", file: "/h/c.json", where: "", scope: "user", name: "git", server, id: identify(server), pin: { version: "1.1.0", at: 0 } };
+  const answer = (vulns, makerOnly) => ({ version: "1.0.0", vulns, vulnLevel: "high", item: null, ...(makerOnly && { makerOnly }) });
+  const of = (...a) => signalsFor(f, answer(...a)).find((s) => s.ruleId === "local.vuln").makerOnly;
+  assert.deepEqual([of(["GHSA-a"], ["GHSA-a"]), of(["GHSA-a", "GHSA-b"], ["GHSA-b"]), of(["GHSA-a"], []), of(["GHSA-a"]), of(["GHSA-a"], "oops")], ["all", 1, undefined, undefined, undefined]);
+  const six = ["a", "b", "c", "d", "e", "f"].map((x) => "GHSA-" + x);
+  assert.equal(of(six, six.slice(0, 5)), 5, "one that is not shown may be on OSV");
+  const text = (...a) => report([f], [answer(...a)], { home: "/h" }).text;
+  assert.match(text(["GHSA-a"], ["GHSA-a"]), /Read more: \S+GHSA-a\n +Source: The maker's own advisory, not on OSV \(the public list\) yet\n/);
+  assert.match(text(["GHSA-a", "GHSA-b"], ["GHSA-b"]), /Source: 1 of its advisories is not on OSV \(the public list\) yet, only on its maker's page\n/);
+  assert.doesNotMatch(text(["GHSA-a"], []), /OSV/);
+  const api = async (path, { servers }) => ({ results: servers.map(({ key }) => (path.endsWith("pins") ? { state: "ok", pin: { version: "1.1.0", at: Date.now(), newest: "1.1.0", newestAt: Date.now(), why: "fix", ids: ["GHSA-a"], makerOnly: ["GHSA-a"] } } : { key, version: null, vulns: null, item: { title: "Git", version: "1.0.0", url: "https://duom.cloud/servers/a/git", signals: [] } })) });
+  assert.match((await check(api, ["uvx", "git"])).text, /it fixes a known problem: GHSA-a \(its maker's own advisory, not on OSV yet\)/);
+});

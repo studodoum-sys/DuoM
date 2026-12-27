@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useId, useState } from "react";
-import { withLinks } from "@/app/advisory-links";
+import { sourceNote, withLinks } from "@/app/advisory-links";
 import { CopyButton } from "@/app/code";
 import { GainLines } from "@/app/gains";
 import { useI18n } from "@/app/i18n";
@@ -53,6 +53,11 @@ export function PinVersions({ checked, source }: { checked: Checked[]; source: s
       </span>
     );
   };
+  // For a version in the config the list below says it, next to that problem.
+  const saidBy = ({ pin, from }: PinRow) => {
+    const only = typeof pin === "object" && !from.ids && pin.makerOnly?.length;
+    return only ? sourceNote(only === pin.ids?.length ? "all" : only, t) : null;
+  };
   async function copy(text: string) {
     try {
       await navigator.clipboard.writeText(text);
@@ -101,6 +106,7 @@ export function PinVersions({ checked, source }: { checked: Checked[]; source: s
                       {r.from.key === "npm:mcp-remote" && "mcp-remote: "}
                       {why(r)} {named(r)}
                     </p>
+                    <p className="text-pretty text-[13px] leading-5 text-muted empty:hidden">{saidBy(r)}</p>
                     <Brings row={r} />
                     {r.to && !fixed && (
                       <p className="mt-1 flex items-center gap-2">

@@ -8,6 +8,7 @@ import { items } from "../db/schema.ts";
 import { claimedRepo } from "./derive.ts";
 import type { Fixed, record } from "./fixed.ts";
 import type { ServerJson } from "./install-config.ts";
+import { within } from "./within.ts";
 
 const LIST = "maker-advisories.json"; // what the site reads
 const DAYS = "maker-advisories-days.json"; // when each repository was read, for the job only
@@ -100,6 +101,15 @@ export async function makerAdvisories(): Promise<MakerAdvisory[]> {
     if (kept) return kept.list;
     throw e;
   }
+}
+
+// Which of these only their maker has published so far. The list above can be hours old, so OSV is asked: it counts only when
+// OSV answers that it has no such advisory. No answer in time: nothing is said about it.
+export async function makerOnly(ids: string[], list: MakerAdvisory[] | Promise<MakerAdvisory[]> = makerAdvisories(), ms = 3000): Promise<Set<string>> {
+  const own = (await within(ms, Promise.resolve(list).catch(() => null))) ?? [];
+  const mine = [...new Set(ids)].filter((id) => own.some((a) => a.id === id)).slice(0, 20);
+  const none = await Promise.all(mine.map((id) => within(ms, fetch(`https://api.osv.dev/v1/vulns/${id}`, { signal: AbortSignal.timeout(ms) }).then((r) => r.status === 404, () => false))));
+  return new Set(mine.filter((_, i) => none[i]));
 }
 
 // closed: gone, or blocked by GitHub (also a 403). limit: out of questions for this hour, the next run goes on from here.

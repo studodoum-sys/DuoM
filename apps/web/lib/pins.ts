@@ -2,6 +2,7 @@
 import { cacheLife } from "next/cache";
 import { gains, type Gains } from "./changes";
 import { osvSoon } from "./code-scan";
+import { makerOnly } from "./maker-advisories";
 import type { PackageType } from "./package-fetch";
 import { choosePin, releaseLists, type Pin } from "./pin-choice";
 import { queue } from "./queue";
@@ -71,5 +72,10 @@ export async function pinsFor(servers: { key?: unknown }[]): Promise<PinAnswer[]
       got.set(key, await pinOf(key).catch((): PinAnswer => ({ state: "failed" })));
     }
   }));
-  return asked.map((key) => got.get(key) ?? { state: "failed" });
+  const only = await makerOnly([...got.values()].flatMap((a) => (a.state === "ok" ? (a.pin.ids ?? []) : [])));
+  return asked.map((key) => {
+    const a = got.get(key) ?? { state: "failed" };
+    const mine = a.state === "ok" ? (a.pin.ids ?? []).filter((id) => only.has(id)) : [];
+    return a.state === "ok" && mine.length ? { ...a, pin: { ...a.pin, makerOnly: mine } } : a;
+  });
 }

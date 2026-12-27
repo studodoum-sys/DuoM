@@ -230,6 +230,7 @@ export const en = {
     pinNoVersion: "no version",
     pinNewest: "The newest release",
     pinWait: "The newest, {v}, has no known problem either, but is too recent ({ago})",
+    makerOnly: "From the maker's own advisory. OSV, the public list of vulnerabilities, does not have it yet.",
     pinFix: "Fixes a known problem",
     pinOlder: "A later release has a known problem",
     pinVuln: "The version you run has known vulnerabilities",
