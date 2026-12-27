@@ -136,6 +136,7 @@ h1 { font-family: var(--font-display); }
   .btn:disabled { opacity: 0.4; }
   .btn-sm { height: 32px; padding-inline: 14px; font-size: 13px; }
   .btn-lg { height: 44px; padding-inline: 22px; font-size: 15px; }
+  .btn-pill { border-radius: 9999px; } /* the sign-in button, everywhere */
   .btn-main { background: var(--color-accent); color: var(--color-on-accent); }
   .btn-main:hover:enabled, a.btn-main:hover { opacity: 0.88; }
   .btn-soft { background: color-mix(in srgb, var(--color-fg) 9%, transparent); color: var(--color-fg); }

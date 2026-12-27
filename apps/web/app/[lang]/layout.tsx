@@ -191,7 +191,7 @@ async function Account() {
           <Icon name="language" size={18} className="pointer-events-none absolute left-2.5" />
           <LanguageSelect plain className="pl-8" />
         </span>
-        <SignInLink label={t.nav.signIn} className="press btn btn-soft h-9 px-4" />
+        <SignInLink label={t.nav.signIn} className="press btn btn-pill btn-soft h-9 px-4" />
       </div>
     );
   const u = session.user;

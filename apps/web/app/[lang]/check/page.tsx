@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { connection } from "next/server";
+import { Suspense } from "react";
 import { Code } from "@/app/code";
+import { SignInBand } from "@/app/sign-in-band";
 import { checkPicks } from "@/lib/catalog";
 import { langAlternates } from "@/lib/i18n/config";
 import { getLang, getT } from "@/lib/i18n/server";
@@ -87,6 +89,9 @@ export default async function CheckPage() {
         </dl>
         <p className="max-w-2xl text-pretty text-[13px] leading-6 text-muted">{c.whereNote}</p>
       </section>
+      <Suspense fallback={null}>
+        <SignInBand next="/check" />
+      </Suspense>
     </div>
   );
 }

@@ -37,6 +37,7 @@ import { isBot } from "@/lib/bot";
 import { canEditServer } from "@/lib/permissions";
 import { makerLogin } from "@/lib/maker";
 import { SignInLink } from "@/app/auth-buttons";
+import { SignInBand } from "@/app/sign-in-band";
 import { domainVerified, popularityParts } from "@/lib/popularity-score";
 import { getReadme, readmeBase } from "@/lib/readme";
 import { newerRelease, repoServerVersion } from "@/lib/latest";
@@ -295,7 +296,7 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
           <details className="text-[13px]">
             <summary className="w-fit cursor-pointer text-muted hover:text-fg">{t.maker.yours}</summary>
             <p className="mt-3 text-pretty text-muted">{fmt(t.maker.yoursText, { login: askMaker })}</p>
-            <SignInLink next={itemPath(s.name, "mcp")} label={t.nav.signIn} className="press btn btn-soft btn-sm mt-3" />
+            <SignInLink next={itemPath(s.name, "mcp")} label={t.nav.signIn} className="press btn btn-sm btn-pill btn-soft mt-3" />
           </details>
         )}
       </header>
@@ -468,6 +469,9 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
             <Reviews item={s.name} />
           </Suspense>
         </div>
+      </div>
+      <div className="mt-16 empty:hidden sm:mt-24">
+        <SignInBand next={itemPath(s.name, "mcp")} />
       </div>
     </article>
   );

@@ -2,7 +2,7 @@ import { SignInLink } from "@/app/auth-buttons";
 import { getSession } from "@/lib/auth";
 import { getT } from "@/lib/i18n/server";
 
-// Under the lists, for people who are not signed in: what an account adds. Only things that work today.
+// Under the lists, the server pages and /check, for people who are not signed in: what an account adds. Only things that work today.
 // next: where to go back to after signing in.
 export async function SignInBand({ next }: { next: string }) {
   const [session, t] = await Promise.all([getSession(), getT()]);
@@ -20,7 +20,7 @@ export async function SignInBand({ next }: { next: string }) {
           </li>
         ))}
       </ul>
-      <SignInLink next={next} label={t.nav.signIn} className="press btn btn-lg btn-main mt-10 sm:mt-12" />
+      <SignInLink next={next} label={t.nav.signIn} className="press btn btn-lg btn-pill btn-main mt-10 sm:mt-12" />
     </section>
   );
 }

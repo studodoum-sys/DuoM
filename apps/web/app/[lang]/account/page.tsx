@@ -93,7 +93,7 @@ async function Body({ t }: { t: T }) {
         side={
           <div className="space-y-5">
             <p className="text-pretty text-[15px] leading-relaxed text-muted">{t.settings.signInPrompt}</p>
-            <SignInLink next="/account" label={t.nav.signIn} className="press btn btn-main" />
+            <SignInLink next="/account" label={t.nav.signIn} className="press btn btn-pill btn-main" />
           </div>
         }
       >
