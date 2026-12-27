@@ -321,9 +321,10 @@ export const en: DocsContent = {
           rows={[
             [<C key="a">add</C>, "Check, show what changes, ask, then install."],
             [<C key="r">remove</C>, "Take out one item you added, however long ago (a stack name removes its members)."],
-            [<C key="u">undo</C>, "Show what the last add put in and where, ask, then take it out."],
+            [<C key="u">undo</C>, "Show what the last add or fix changed and where, ask, then take it back."],
             [<C key="ch">check</C>, "Look at a server before you install it: paste a command that starts with claude mcp add or npx, or the server's address. Nothing is installed or run."],
             [<C key="au">audit</C>, "Check the MCP servers already in your AI tools for risk signals and known vulnerabilities. Changes nothing."],
+            [<C key="f">fix</C>, "Change pinned versions with a known problem to the recommended ones. Shows every change first and asks once. undo puts the old versions back."],
             [<C key="di">diff</C>, "Show what changed in the code between two versions of an npm or PyPI package before you update. Nothing is run."],
             [<C key="w">watch</C>, "Check once a day per folder when Claude Code starts, and tell you only about new problems. Adds one hook to Claude Code's settings; watch off takes it out."],
             [<C key="m">mcp</C>, "Start the local MCP server for agents (see Use DuoM from an AI agent)."],
@@ -335,7 +336,7 @@ export const en: DocsContent = {
             [<C key="1">--client</C>, `Your tool: ${CLIENT_IDS}. Needed for MCP servers and for stacks that include them.`],
             [<C key="2">--global</C>, "Skills: install into your home folder for every project."],
             [<C key="3">--option N</C>, "MCP servers: use install option N (0 is the first) when a server runs several ways."],
-            [<C key="4">--yes</C>, "Skip the Install? question. Needed when there is no terminal to ask in."],
+            [<C key="4">--yes</C>, "Skip the question before installing or fixing. Needed when there is no terminal to ask in."],
             [<C key="5">--allow-high</C>, "Install despite high risk signals without asking. Use only after reading them."],
           ]}
         />
@@ -349,7 +350,7 @@ export const en: DocsContent = {
         <Muted>
           The install history lives in <C>~/.duom/history.json</C>, with a safety copy of every file before DuoM changed it in <C>~/.duom/backups/</C>.{" "}
           <C>remove</C> and <C>undo</C> don&apos;t restore those copies over your file: they take out only DuoM&apos;s entry (one MCP server entry, one
-          rule block, one skill folder), so your own later edits stay.
+          rule block, one skill folder), so your own later edits stay. After <C>fix</C>, <C>undo</C> puts back only the old versions.
         </Muted>
       </Section>
 

@@ -160,6 +160,7 @@ ${NPX} remove <name>
 ${NPX} undo
 ${NPX} check <install command>
 ${NPX} audit [--all]
+${NPX} fix [--yes]
 ${NPX} diff <package>@<version> [<newer version>]
 ${NPX} watch [off]
 ${NPX} mcp`,

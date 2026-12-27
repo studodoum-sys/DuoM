@@ -13,6 +13,65 @@ export type Entry = { id: string; date: string; areas: Area[]; image?: string; d
 
 export const CHANGELOG: Entry[] = [
   {
+    id: "fix-command",
+    date: "2026-12-27",
+    areas: ["cli", "safety"],
+    doc: {
+      en: {
+        title: "One command changes versions with known problems",
+        summary: "npx @duom/cli fix finds pinned versions with a known problem and, after one question, changes them to the recommended ones.",
+        changes: [
+          "You see every change first: the old version, the new one, and the problem it fixes with a link.",
+          "New addresses and programs of the new version are shown too, when DuoM has read the code of both versions.",
+          "Only the version changes. Your keys, other settings and comments stay as they are.",
+          "Servers without a pinned version are left alone, and so are packages reported as malware: remove those instead.",
+        ],
+        steps: [{ text: "Run it in your project folder. It asks before it changes anything:", code: "npx @duom/cli fix" }, { text: "Then restart the AI tools it names. To put the old versions back:", code: "npx @duom/cli undo" }],
+        why: "audit already told you which version to change to, but you had to find the config file and edit it yourself.",
+        links: [["/docs#cli", "The DuoM CLI"], ["/fixed", "Servers to update this week"]],
+      },
+      ko: {
+        title: "문제 있는 버전을 바꿔 주는 명령",
+        summary: "npx @duom/cli fix가 알려진 문제가 있는 고정된 버전을 찾아, 한 번 물어본 뒤 권하는 버전으로 바꿔 줘요.",
+        changes: [
+          "바꾸기 전에 모두 보여 줘요. 지금 버전, 바꿀 버전, 고쳐지는 문제와 그 링크예요.",
+          "새로 연결하는 주소와 새로 실행하는 프로그램도 보여 줘요. 두 버전의 코드를 DuoM이 읽었을 때 나와요.",
+          "버전만 바꿔요. 키, 다른 설정, 주석은 그대로예요.",
+          "버전을 고정하지 않은 서버와 악성으로 신고된 패키지는 건드리지 않아요. 악성 패키지는 바꾸지 말고 지우세요.",
+        ],
+        steps: [{ text: "프로젝트 폴더에서 실행하세요. 바꾸기 전에 먼저 물어봐요.", code: "npx @duom/cli fix" }, { text: "끝나면 이름이 나온 AI 도구를 다시 시작하세요. 예전 버전으로 되돌리려면:", code: "npx @duom/cli undo" }],
+        why: "지금까지는 audit가 바꿀 버전을 알려 줘도, 설정 파일을 직접 찾아서 고쳐야 했어요.",
+        links: [["/docs#cli", "DuoM CLI 설명"], ["/fixed", "이번 주에 업데이트할 서버"]],
+      },
+      ja: {
+        title: "問題のあるバージョンを変更するコマンド",
+        summary: "npx @duom/cli fix が既知の問題がある固定バージョンを見つけ、1 回確認してからおすすめのバージョンに変更します。",
+        changes: [
+          "変更の前に、今のバージョン、新しいバージョン、直る問題とそのリンクをすべて表示します。",
+          "新しく接続するアドレスと新しく実行するプログラムも表示します。DuoM が両方のバージョンのコードを読んでいる場合に表示されます。",
+          "変わるのはバージョンだけです。キー、ほかの設定、コメントはそのままです。",
+          "バージョンを固定していないサーバーと、マルウェアとして報告されたパッケージには触れません。マルウェアは変更せずに削除してください。",
+        ],
+        steps: [{ text: "プロジェクトのフォルダーで実行します。変更の前に確認します。", code: "npx @duom/cli fix" }, { text: "終わったら、表示された AI ツールを再起動してください。元のバージョンに戻すには:", code: "npx @duom/cli undo" }],
+        why: "これまでは audit が変更先のバージョンを知らせても、設定ファイルを自分で探して直す必要がありました。",
+        links: [["/docs#cli", "DuoM CLI の説明"], ["/fixed", "今週アップデートするサーバー"]],
+      },
+      zh: {
+        title: "一条命令更换有问题的版本",
+        summary: "npx @duom/cli fix 会找出有已知问题的固定版本，询问一次后换成推荐的版本。",
+        changes: [
+          "更换之前先全部显示：现在的版本、新版本，以及修复的问题和链接。",
+          "还会显示新连接的地址和新运行的程序。DuoM 读过两个版本的代码时会显示。",
+          "只改版本。密钥、其他设置和注释都保持不变。",
+          "没有固定版本的服务器，以及被报告为恶意软件的包都不会改动。恶意软件请直接删除，不要更换版本。",
+        ],
+        steps: [{ text: "在项目文件夹中运行。更改之前会先询问你：", code: "npx @duom/cli fix" }, { text: "完成后，重新启动它列出的 AI 工具。要恢复旧版本：", code: "npx @duom/cli undo" }],
+        why: "以前 audit 会告诉你该换成哪个版本，但你得自己找到配置文件再修改。",
+        links: [["/docs#cli", "DuoM CLI 说明"], ["/fixed", "本周该更新的服务器"]],
+      },
+    },
+  },
+  {
     id: "update-this-week",
     date: "2026-12-27",
     areas: ["website", "safety"],

@@ -49,7 +49,7 @@ Claude Code、Cursor、Codex 这样的 AI 编程智能体,装上扩展工具后�
 
 ## 10 秒试用
 
-- **已经在用 MCP 服务器?** 在 https://duom.cloud/zh/check 粘贴配置。它会显示风险信号和已知漏洞,点击**固定版本**会把 `@latest` 换成 DuoM 推荐的版本:通常是发布已满 7 天的最新版本。在终端里,`npx @duom/cli audit` 会检查 AI 工具中的所有服务器,不做任何修改。
+- **已经在用 MCP 服务器?** 在 https://duom.cloud/zh/check 粘贴配置。它会显示风险信号和已知漏洞,点击**固定版本**会把 `@latest` 换成 DuoM 推荐的版本:通常是发布已满 7 天的最新版本。在终端里,`npx @duom/cli audit` 会检查 AI 工具中的所有服务器,不做任何修改。固定的版本有已知问题时,`npx @duom/cli fix` 会帮你更换:先显示所有改动,只询问一次。
 - **不用安装:** 打开 [duom.cloud/zh](https://duom.cloud/zh) 搜索。
 - **在终端里**,给 Claude Code 装上 Playwright 浏览器工具:
   ```bash
@@ -58,7 +58,7 @@ Claude Code、Cursor、Codex 这样的 AI 编程智能体,装上扩展工具后�
 - **准备更新?** 用 `npx @duom/cli diff tavily-mcp@0.2.9` 查看该版本之后代码的变化:新的连接地址、运行的程序、文件、功能及其说明。也可在 https://duom.cloud/zh/compare 查看。
 - **正准备安装?** 在页面给出的命令前加上 `npx @duom/cli check`,例如 `npx @duom/cli check claude mcp add playwright npx @playwright/mcp@latest`。它不会安装任何东西,只告诉你已知漏洞,以及作者是否已停止支持该软件包。
 - **只想知道新问题?** 运行一次 `npx @duom/cli watch`。Claude Code 启动时每天检查一次,只在有新问题时提醒。用 `watch off` 关闭。
-- **改主意了?** 用 `npx @duom/cli undo` 撤销刚才的安装。
+- **改主意了?** 用 `npx @duom/cli undo` 撤销刚才的安装或版本更换。
 
 **网站:** https://duom.cloud/zh · **CLI:** [`@duom/cli`](https://www.npmjs.com/package/@duom/cli) · **文档:** https://duom.cloud/zh/docs
 

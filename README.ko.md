@@ -49,7 +49,7 @@ Claude Code, Cursor, Codex 같은 AI 코딩 에이전트는 추가 도구를 넣
 
 ## 10초 만에 써 보기
 
-- **이미 쓰는 MCP 서버가 있다면** https://duom.cloud/ko/check 에 설정을 붙여 넣으세요. 위험 신호와 알려진 취약점을 보여 주고, **버전 고정하기**를 누르면 `@latest`를 DuoM이 권하는 버전으로 바꿔 줘요. 보통은 나온 지 7일이 지난 것 중 가장 새 버전이에요. 터미널에서는 `npx @duom/cli audit`가 AI 도구에 있는 서버를 모두 확인하고, 아무것도 바꾸지 않아요.
+- **이미 쓰는 MCP 서버가 있다면** https://duom.cloud/ko/check 에 설정을 붙여 넣으세요. 위험 신호와 알려진 취약점을 보여 주고, **버전 고정하기**를 누르면 `@latest`를 DuoM이 권하는 버전으로 바꿔 줘요. 보통은 나온 지 7일이 지난 것 중 가장 새 버전이에요. 터미널에서는 `npx @duom/cli audit`가 AI 도구에 있는 서버를 모두 확인하고, 아무것도 바꾸지 않아요. 고정해 둔 버전에 알려진 문제가 있으면 `npx @duom/cli fix`가 바꿔 줘요. 무엇이 바뀌는지 먼저 보여 주고 한 번만 물어봐요.
 - **설치 없이:** [duom.cloud/ko](https://duom.cloud/ko)에서 검색해 보세요.
 - **터미널에서** Claude Code에 Playwright 브라우저 도구를 넣어 보세요.
   ```bash
@@ -58,7 +58,7 @@ Claude Code, Cursor, Codex 같은 AI 코딩 에이전트는 추가 도구를 넣
 - **업데이트하기 전이라면** `npx @duom/cli diff tavily-mcp@0.2.9`로 그 버전 이후 코드에서 달라진 점을 확인해요. 새로 접속하는 주소, 실행하는 프로그램, 파일, 기능과 기능 설명을 보여 줘요. https://duom.cloud/ko/compare 에서도 볼 수 있어요.
 - **이제 설치하려는 서버라면** 그 페이지에 있는 명령 앞에 `npx @duom/cli check`를 붙이세요. 예: `npx @duom/cli check claude mcp add playwright npx @playwright/mcp@latest`. 아무것도 설치하지 않고, 알려진 취약점과 제작자가 지원을 끝낸 패키지인지 알려줘요.
 - **새 문제만 알림받고 싶다면** `npx @duom/cli watch`를 한 번 실행하세요. Claude Code가 켜질 때 하루 한 번 확인하고, 새 문제가 있을 때만 알려줘요. `watch off`로 꺼요.
-- **마음이 바뀌면** `npx @duom/cli undo`로 방금 한 설치를 되돌려요.
+- **마음이 바뀌면** `npx @duom/cli undo`로 방금 한 설치나 버전 변경을 되돌려요.
 
 **웹사이트:** https://duom.cloud/ko · **CLI:** [`@duom/cli`](https://www.npmjs.com/package/@duom/cli) · **문서:** https://duom.cloud/ko/docs
 

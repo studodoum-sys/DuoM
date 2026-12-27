@@ -304,9 +304,10 @@ export const zh: DocsContent = {
           rows={[
             [<C key="a">add</C>, "检查、显示变更、询问,然后安装。"],
             [<C key="r">remove</C>, "移除你添加过的某一项,无论多久以前(组合名称会移除其所有成员)。"],
-            [<C key="u">undo</C>, "显示上一次 add 在哪里添加了什么,询问后再移除。"],
+            [<C key="u">undo</C>, "显示上一次 add 或 fix 在哪里改了什么,询问后再撤销。"],
             [<C key="ch">check</C>, "在安装前检查：直接粘贴以 claude mcp add 或 npx 开头的命令，或服务器地址。不会安装或运行任何东西。"],
             [<C key="au">audit</C>, "检查 AI 工具中已有的 MCP 服务器的风险信号和已知漏洞。不做任何修改。"],
+            [<C key="f">fix</C>, "把有已知问题的固定版本换成推荐的版本。先显示所有改动，只询问一次。可以用 undo 恢复。"],
             [<C key="di">diff</C>, "更新之前，显示 npm 或 PyPI 软件包两个版本之间代码的变化。不会运行任何东西。"],
             [<C key="w">watch</C>, "Claude Code 启动时每个文件夹每天检查一次，只提醒新问题。会在 Claude Code 设置中加入一个钩子，watch off 会将其移除。"],
             [<C key="m">mcp</C>, "启动供智能体使用的本地 MCP 服务器(见“在 AI 智能体中使用 DuoM”)。"],
@@ -318,7 +319,7 @@ export const zh: DocsContent = {
             [<C key="1">--client</C>, `你的工具:${CLIENT_IDS}。安装 MCP 服务器及包含它们的组合时必需。`],
             [<C key="2">--global</C>, "技能:安装到主目录,供所有项目使用。"],
             [<C key="3">--option N</C>, "MCP 服务器:有多种运行方式时使用第 N 个安装选项(0 为第一个)。"],
-            [<C key="4">--yes</C>, "跳过“是否安装?”的询问。没有可询问的终端时需要。"],
+            [<C key="4">--yes</C>, "跳过安装或修复前的询问。没有可询问的终端时需要。"],
             [<C key="5">--allow-high</C>, "即使有高风险信号也不询问直接安装。请在阅读信号后再使用。"],
           ]}
         />
@@ -331,7 +332,7 @@ export const zh: DocsContent = {
         />
         <Muted>
           安装记录保存在 <C>~/.duom/history.json</C>,DuoM 修改前每个文件的安全副本保存在 <C>~/.duom/backups/</C>。<C>remove</C> 和 <C>undo</C> 不会用副本覆盖
-          你的文件:它们只移除 DuoM 的条目(一个 MCP 服务器条目、一个规则区块、一个技能文件夹),所以你之后的修改都会保留。
+          你的文件:它们只移除 DuoM 的条目(一个 MCP 服务器条目、一个规则区块、一个技能文件夹),所以你之后的修改都会保留。<C>fix</C> 之后的 <C>undo</C> 只恢复旧版本。
         </Muted>
       </Section>
 
