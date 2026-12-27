@@ -86,8 +86,8 @@ export function SignInForm({ github, google, mail, next, kind, turnstile, why }:
   const level = strength(password);
   const addr = email.trim();
 
-  // Back to the page they came for. A new account that came from the home page lands on the list, where the tour is (app/tour.tsx).
-  const first = /^\/(ko|ja|zh)?$/.test(to) ? "/?type=mcp" : to;
+  // Back to the page they came for. A new account that came from the home page starts by picking its servers.
+  const first = /^\/(ko|ja|zh)?$/.test(to) ? "/account/servers" : to;
   const finish = (page: string) => (router.push(page), router.refresh());
   // Next keeps a visited page's state for back and forward: start over whenever this form is shown again.
   useEffect(

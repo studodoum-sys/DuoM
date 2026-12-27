@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useI18n } from "@/app/i18n";
@@ -8,6 +9,18 @@ import { fmt } from "@/lib/i18n/config";
 
 const line = "basis-full sm:order-last text-pretty text-[13px] leading-5";
 const signIn = (back: string) => `/sign-in?next=${encodeURIComponent(back)}`;
+
+const Started = ({ n, className }: { n: number; className: string }) => {
+  const { t } = useI18n();
+  return (
+    <p className={className}>
+      {fmt(t.watch.started, { n })}{" "}
+      <Link href="/account/servers" className="underline underline-offset-2">
+        {t.mine.h1}
+      </Link>
+    </p>
+  );
+};
 
 // Under the /check results: watch every watchable server of the pasted config at once. Not signed in: sign in, and
 // come back to /check?watch=<names>, which watches them (WatchFromUrl). Its line sits under the row of buttons (desk.tsx); on phones, where each button has its own row, right under this one.
@@ -21,7 +34,7 @@ export function WatchAll({ names }: { names: string[] }) {
   useEffect(() => void watchEnabled().then(setOn), []);
   if (!on) return null;
   if (!names.length) return <p className={`${line} text-muted`}>{w.none}</p>;
-  if (done !== null) return <p className={line}>{fmt(w.started, { n: done })}</p>;
+  if (done !== null) return <Started n={done} className={line} />;
   return (
     <>
       <button
@@ -44,7 +57,7 @@ export function WatchAll({ names }: { names: string[] }) {
 
 // Back from sign-in on /check?watch=a,b: watch them, say so, and drop the names from the address.
 export function WatchFromUrl() {
-  const { t, lang } = useI18n();
+  const { lang } = useI18n();
   const [n, setN] = useState<number | null>(null);
   const ran = useRef(false);
   useEffect(() => {
@@ -57,7 +70,7 @@ export function WatchFromUrl() {
       if (!("error" in r)) setN(names.length);
     });
   }, [lang]);
-  return n === null ? null : <p className="mb-6 text-[14px] leading-6">{fmt(t.watch.started, { n })}</p>;
+  return n === null ? null : <Started n={n} className="mb-6 text-[14px] leading-6" />;
 }
 
 // On a server page. Not signed in: sign in, and come back to ?watch=1, which watches it (pressing twice would be missed).

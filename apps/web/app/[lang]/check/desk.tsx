@@ -4,15 +4,12 @@ import Link from "next/link";
 import { Suspense, use, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { z } from "zod";
-import { inputCls } from "@/app/field";
 import { useI18n } from "@/app/i18n";
-import { Icon } from "@/app/material-icon";
-import { ServerIcon } from "@/app/server-card";
+import { Search, Tile, tiles, type Pick } from "@/app/server-picker";
 import { WatchAll, WatchFromUrl } from "@/app/watch-button";
-import { readable, type Checked } from "@/lib/check-config";
+import { type Checked } from "@/lib/check-config";
 import { countStep } from "@/app/step";
 import { observeResult, startCheck } from "@/lib/check-progress";
-import { catalogQuery, matchesName } from "@/lib/check-search";
 import { summary } from "@/lib/check-summary";
 import { fmt } from "@/lib/i18n/config";
 import { isMalware, reported } from "@/lib/malware";
@@ -22,8 +19,6 @@ import { PinVersions } from "./pin";
 import { Report, type ReportRow } from "./report";
 import { ShareResult } from "./share";
 
-const Pick = z.object({ name: z.string(), title: z.string(), icon: z.string().nullable() });
-const Hits = z.object({ servers: z.array(Pick.extend({ ownerName: z.string().nullable() })) });
 const Detail = z.object({
   title: z.string(),
   icon: z.string().nullable(),
@@ -31,8 +26,6 @@ const Detail = z.object({
   url: z.string(),
   signals: z.array(z.object({ severity: z.enum(["info", "low", "medium", "high"]), message: z.string(), evidence: z.string() })),
 });
-type Pick = z.infer<typeof Pick>;
-type Hit = z.infer<typeof Hits>["servers"][number];
 type Detail = z.infer<typeof Detail>;
 type Answer = Detail | "unlisted" | "failed"; // "unlisted": DuoM answered that it doesn't know the name. "failed": no answer
 
@@ -175,6 +168,8 @@ export function CheckDesk({ popular, malware = false, children }: { popular: Pro
         {tab === "pick" ? (
           <>
             <Search
+              label={c.pickLabel}
+              placeholder={c.pickPlaceholder}
               onPick={(p) => {
                 add(p);
                 if (narrow()) jump(); // beside the report, the cursor stays in the field for the next name
@@ -237,95 +232,12 @@ export function CheckDesk({ popular, malware = false, children }: { popular: Pro
   );
 }
 
-const tiles = "grid grid-cols-2 gap-2 sm:grid-cols-3";
-
 function Tiles({ popular, on, toggle }: { popular: Promise<Pick[]>; on: (name: string) => boolean; toggle: (p: Pick) => void }) {
   return (
     <ul className={tiles}>
       {use(popular).map((p) => (
-        <li key={p.name} className="max-sm:last:hidden">
-          <button type="button" aria-pressed={on(p.name)} onClick={() => toggle(p)} className="press flex h-14 w-full items-center gap-2.5 rounded-card bg-surface px-2.5 text-left hover:bg-line aria-pressed:bg-line">
-            <ServerIcon icon={p.icon} name={p.name} title={p.title} size={32} />
-            <span className="min-w-0 flex-1 truncate text-[14px] font-medium">{p.title.replace(/ MCP( Server)?$/, "")}</span>
-            {on(p.name) && <Icon name="check" size={18} className="pop shrink-0" />}
-          </button>
-        </li>
+        <Tile key={p.name} p={p} on={on(p.name)} toggle={toggle} />
       ))}
     </ul>
-  );
-}
-
-// A name to look for; an install command or a config pasted here goes to the other tab, already being checked.
-function Search({ onPick, onCommand }: { onPick: (p: Pick) => void; onCommand: (text: string) => void }) {
-  const { t } = useI18n();
-  const [q, setQ] = useState("");
-  const [results, setResults] = useState<{ word: string; servers: Hit[] } | null>(null);
-  const word = catalogQuery(q);
-  const hits = results?.word === word ? results.servers.filter((h) => matchesName(q, h)).slice(0, 6) : [];
-  useEffect(() => {
-    if (!word) return;
-    const ctl = new AbortController();
-    const id = setTimeout(async () => {
-      const r = await fetch(`/api/v1/servers?q=${encodeURIComponent(word)}`, { signal: ctl.signal }).catch(() => null);
-      const p = Hits.safeParse(r?.ok ? await r.json().catch(() => null) : null);
-      if (p.success && !ctl.signal.aborted) setResults({ word, servers: p.data.servers });
-    }, 200);
-    return () => {
-      clearTimeout(id);
-      ctl.abort();
-    };
-  }, [word]);
-  const pick = (h: Hit) => {
-    onPick(h);
-    setQ("");
-    setResults(null);
-  };
-  return (
-    <div className="relative">
-      <Icon name="search" size={20} className="pointer-events-none absolute left-4 top-3.5 text-muted" />
-      <input
-        value={q}
-        onChange={(e) => {
-          setQ(e.target.value);
-          if (catalogQuery(e.target.value) !== word) setResults(null);
-        }}
-        onPaste={(e) => {
-          const text = e.clipboardData.getData("text");
-          if (!readable(text)) return;
-          e.preventDefault();
-          onCommand(text);
-        }}
-        onKeyDown={(e) => {
-          if (e.key === "Escape") setResults(null);
-          if (e.key === "Enter" && readable(q)) onCommand(q);
-          else if (e.key === "Enter" && hits[0]) {
-            e.preventDefault();
-            pick(hits[0]);
-          }
-        }}
-        autoComplete="off"
-        role="combobox"
-        aria-label={t.check.pickLabel}
-        aria-expanded={hits.length > 0}
-        aria-controls="pick-list"
-        placeholder={t.check.pickPlaceholder}
-        className={`${inputCls} h-12 pl-12`}
-      />
-      {hits.length > 0 && (
-        <ul id="pick-list" role="listbox" className="pop absolute inset-x-0 top-full z-20 mt-1 overflow-hidden rounded-card border border-line bg-surface p-1 shadow-lg">
-          {hits.map((h) => (
-            <li key={h.name} role="option" aria-selected={false}>
-              <button type="button" onClick={() => pick(h)} className="flex w-full items-center gap-3 rounded-sm px-3 py-2.5 text-left hover:bg-line">
-                <ServerIcon icon={h.icon} name={h.name} title={h.title} size={32} />
-                <span className="min-w-0">
-                  <span className="block truncate text-[14px] font-medium">{h.title}</span>
-                  <span className="block truncate text-[12px] text-muted">{h.ownerName ?? h.name}</span>
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
   );
 }

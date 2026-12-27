@@ -1,0 +1,49 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { myServers } from "./my-servers.ts";
+
+const server = (name: string, over: object = {}) => ({
+  name, title: name, icon: null, type: "mcp", status: "active", listed: true, signalLevel: null,
+  codeSignals: [], serverJson: { packages: [{ registryType: "npm", identifier: name, version: "1.4.0" }] }, ...over,
+});
+const vuln = (evidence: string, severity = "medium", message = "This version has known security vulnerabilities") => ({ ruleId: "code.known-vuln", severity, message, evidence });
+const fix = (evidence: string) => ({ ruleId: "code.newer-release", severity: "info", message: "", evidence });
+const mine = (names: string[], ...found: ReturnType<typeof server>[]) => myServers(names, new Map(found.map((s) => [s.name, s])));
+
+test("a server whose version has a known vulnerability says which version to change to", () => {
+  const [a] = mine(["a"], server("a", { codeSignals: [vuln("a@1.4.0: GHSA-1"), fix("since 2026-12-01: a@1.9.0")] }));
+  assert.deepEqual(a.problem, { malware: false, severity: "medium", from: "1.4.0", to: "1.9.0", change: "a@1.9.0" });
+});
+
+test("PyPI writes a version with ==, and a server without a fixed version says so", () => {
+  const py = { serverJson: { packages: [{ registryType: "pypi", identifier: "p", version: "0.5.1" }] } };
+  const [a, b] = mine(["a", "b"], server("a", { ...py, codeSignals: [vuln("p@0.5.1: GHSA-1"), fix("p@0.6.0")] }), server("b", { codeSignals: [vuln("b@1.4.0: GHSA-1")] }));
+  assert.equal(a.problem?.change, "p==0.6.0");
+  assert.deepEqual([b.problem?.to, b.problem?.change], [null, null]);
+});
+
+test("a vulnerability of a version the registry no longer lists is no problem any more", () => {
+  assert.equal(mine(["a"], server("a", { codeSignals: [vuln("a@1.3.0: GHSA-1")] }))[0].problem, null);
+});
+
+test("problems come first, malware before all, the rest as they were added", () => {
+  const list = mine(["quiet", "low", "bad", "high", "last"],
+    server("quiet"), server("low", { codeSignals: [vuln("low@1.4.0: GHSA-1", "low")] }),
+    server("bad", { codeSignals: [vuln("bad@1.4.0: MAL-1", "high", "This version was reported as malware")] }),
+    server("high", { codeSignals: [vuln("high@1.4.0: GHSA-1", "high")] }), server("last"));
+  assert.deepEqual(list.map((s) => s.name), ["bad", "high", "low", "quiet", "last"]);
+  assert.equal(list[0].problem?.malware, true);
+});
+
+test("a server that left the list or has no package is not said to be checked", () => {
+  const list = mine(["io.github.x/gone-mcp", "off", "remote", "ok"], server("off", { listed: false }), server("remote", { serverJson: { remotes: [] } }), server("ok"));
+  assert.deepEqual(list.map((s) => [s.title, s.checked]), [["ok", true], ["gone-mcp", false], ["off", false], ["remote", false]]);
+});
+
+test("a server nobody checks any more comes last", () => {
+  assert.deepEqual(mine(["gone", "a", "b"], server("a"), server("b")).map((s) => s.name), ["a", "b", "gone"]);
+});
+
+test("names are short, as on the check page", () => {
+  assert.deepEqual(mine(["a", "b"], server("a", { title: "Playwright MCP" }), server("b", { title: "GitHub MCP Server" })).map((s) => s.title), ["Playwright", "GitHub"]);
+});

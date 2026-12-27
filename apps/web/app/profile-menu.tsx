@@ -22,7 +22,7 @@ export function Avatar({ name, image, size = 32 }: { name: string; image?: strin
 }
 
 // Menu row icons (Material Symbols).
-const ICONS = { add: "add", settings: "settings", key: "key", admin: "adminPanelSettings", signout: "logout" } as const;
+const ICONS = { add: "add", mine: "visibility", settings: "settings", key: "key", admin: "adminPanelSettings", signout: "logout" } as const;
 const Icon = ({ name }: { name: keyof typeof ICONS }) => <MIcon name={ICONS[name]} size={18} />;
 
 // The account button in the header: the user's picture, opening a menu with settings, keys, theme and sign out.
@@ -60,6 +60,10 @@ export function ProfileMenu({ name, email, image, admin, maker = false }: { name
             </div>
           </div>
           <hr className="border-line" />
+          <Link role="menuitem" href="/account/servers" onClick={close} className={item}>
+            <Icon name="mine" />
+            {t.mine.h1}
+          </Link>
           <Link role="menuitem" href="/account" onClick={close} className={item}>
             <Icon name="settings" />
             {t.menu.settings}

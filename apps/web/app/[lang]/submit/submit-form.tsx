@@ -92,7 +92,7 @@ function MyCard({ draft, repo }: { draft: Draft; repo: NonNullable<SubmitState["
     icon: draft.icon || avatar(repo.owner),
     kinds: [draft.kind],
     auth: null,
-    signalCount: 0,
+    listed: true, signalCount: 0,
     signalLevel: null,
     codeRead: null,
     updatedAt: date,

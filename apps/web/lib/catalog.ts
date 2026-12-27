@@ -129,6 +129,7 @@ const CARD = {
     ownerName: items.ownerName,
     icon: items.icon,
     kinds: items.kinds,
+    listed: items.listed,
     auth: items.auth,
     signalCount: items.signalCount,
     signalLevel: items.signalLevel,
@@ -313,11 +314,16 @@ export async function skillPeeks(names: string[], lang: string) {
 
 // The servers offered on /check. Some carry a signal, so a first try is not only empty results.
 const CHECK_PICKS = ["io.github.microsoft/playwright-mcp", "io.github.github/github-mcp-server", "com.slack/mcp", "com.notion/mcp", "com.figma.mcp/mcp", "app.linear/linear", "io.github.getsentry/sentry-mcp", "com.supabase/mcp", "com.stripe/mcp"];
-export async function checkPicks() {
+export const checkPicks = () => picksOf(CHECK_PICKS);
+// Offered in My servers: well-known ones that can be watched, so with an npm or PyPI package.
+const WATCH_PICKS = ["io.github.microsoft/playwright-mcp", "io.github.ChromeDevTools/chrome-devtools-mcp", "io.github.upstash/context7", "com.supabase/mcp", "io.github.GLips/Figma-Context-MCP", "io.github.wonderwhy-er/desktop-commander", "io.github.firecrawl/firecrawl-mcp-server", "io.github.czlonkowski/n8n-mcp", "io.github.yamadashy/repomix"];
+export const watchPicks = () => picksOf(WATCH_PICKS);
+
+async function picksOf(names: string[]) {
   "use cache";
   cacheTag(CATALOG_TAG);
   cacheLife("days");
-  return (await cardsOf(await getDb(), CHECK_PICKS)).map((r) => ({ name: r.name, title: r.title, icon: r.icon }));
+  return (await cardsOf(await getDb(), names)).map((r) => ({ name: r.name, title: r.title, icon: r.icon }));
 }
 
 // A topic page (/topics/<slug>): the listed MCP servers whose title or short name has the topic's words, official ones

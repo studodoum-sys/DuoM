@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray } from "drizzle-orm";
 import { getAccountsDb } from "@/db/client";
 import { watches } from "@/db/schema";
 import { getSession } from "@/lib/auth";
@@ -58,6 +58,7 @@ export async function watchedNames(only?: string[]): Promise<string[]> {
   const rows = await db
     .select({ n: watches.itemName })
     .from(watches)
-    .where(only ? and(eq(watches.userId, session.user.id), inArray(watches.itemName, only.length ? only : [""])) : eq(watches.userId, session.user.id));
+    .where(only ? and(eq(watches.userId, session.user.id), inArray(watches.itemName, only.length ? only : [""])) : eq(watches.userId, session.user.id))
+    .orderBy(asc(watches.createdAt), asc(watches.itemName));
   return rows.map((r) => r.n);
 }

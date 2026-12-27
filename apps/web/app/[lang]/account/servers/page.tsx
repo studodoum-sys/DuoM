@@ -1,0 +1,28 @@
+import { redirect } from "next/navigation";
+import { Suspense } from "react";
+import { watchEnabled, watchedNames } from "@/app/watch-actions";
+import { getSession } from "@/lib/auth";
+import { getItems, watchPicks } from "@/lib/catalog";
+import { getT } from "@/lib/i18n/server";
+import { myServers } from "@/lib/my-servers";
+import { MyServers } from "./my-servers";
+
+export async function generateMetadata() {
+  return { title: (await getT()).mine.h1, robots: { index: false } };
+}
+
+export default function MyServersPage() {
+  return (
+    <Suspense fallback={<div className="min-h-[70vh]" />}>
+      <Mine />
+    </Suspense>
+  );
+}
+
+async function Mine() {
+  if (!(await getSession())) redirect("/sign-in?next=/account/servers");
+  if (!(await watchEnabled())) redirect("/account");
+  const names = await watchedNames();
+  const [found, popular] = await Promise.all([getItems(names), watchPicks()]);
+  return <MyServers servers={myServers(names, found)} popular={popular} />;
+}
