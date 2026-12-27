@@ -27,6 +27,8 @@ export function configFiles({ home = homedir(), cwd = process.cwd(), platform = 
     { tool: "Codex", file: join(home, ".codex", "config.toml"), format: "toml", scope: "user" },
     { tool: "Codex", file: join(cwd, ".codex", "config.toml"), format: "toml", scope: "project" },
     { tool: "Grok Build", file: join(home, ".grok", "config.toml"), format: "toml", scope: "user" },
+    // Windows gives an app from the Microsoft Store its own copy of the Roaming folder. Last: /check pairs the systems by place.
+    ...(platform === "win32" ? [{ tool: "Claude Desktop", file: join(env.LOCALAPPDATA ?? join(home, "AppData", "Local"), "Packages", "Claude_pzs8sxrjxfjjc", "LocalCache", "Roaming", "Claude", "claude_desktop_config.json"), format: "json", key: "mcpServers", scope: "user" }] : []),
   ];
 }
 

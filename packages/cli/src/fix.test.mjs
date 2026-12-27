@@ -150,6 +150,14 @@ test("fix leaves the relay alone when its advisory reports malware", async () =>
   assert.doesNotMatch(output(), /Nothing to fix/);
 });
 
+test("nothing to fix: says how many servers it looked at, where, and how many it could not check", async () => {
+  const say = async (servers, request) => { const { run, output } = setup(json(servers)); assert.equal(await run({}, request), 0); return output(); };
+  assert.equal(await say({}), "No MCP servers found in the settings of your AI tools or in this folder, so there is nothing to fix.");
+  const listed = async (path, data) => { const r = await api(path, data); for (const x of r.results) x.item = { version: "2.0.0", signals: [] }; return r; };
+  assert.equal(await say({ a: server("pkg@2.0.0") }, listed), "Nothing to fix. Looked at 1 MCP server in Claude Code.\n1 without a known problem that a version change fixes.\nSee every detail: npx @duom/cli audit");
+  assert.match(await say({ a: server("pkg@2.0.0"), own: { command: "C:/own/server.exe" } }, listed), /^Nothing to fix\. Looked at 2 MCP servers in Claude Code\.\n1 without a known problem that a version change fixes, 1 not fully checked\.\n/);
+});
+
 test("fix warns about malware in an unpinned release without changing the tag", async () => {
   const old = json({ a: server("bad@latest") });
   const { run, file, output } = setup(old);

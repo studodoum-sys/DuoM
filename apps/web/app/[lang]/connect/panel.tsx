@@ -3,16 +3,19 @@
 import { setClient, useClient } from "@/app/client-pref";
 import { Code } from "@/app/code";
 import { useI18n } from "@/app/i18n";
+import { useSystem } from "@/app/use-system";
 import { fmt } from "@/lib/i18n/config";
 import { ANTIGRAVITY_MENU, type InstallOption } from "@/lib/install-config";
+import { pathOn } from "@/lib/system";
 
 // Pick the tool, then its one action. The choice is the one the install panels remember.
 export function ConnectPanel({ clients }: { clients: InstallOption["clients"] }) {
   const { t } = useI18n();
   const id = useClient();
+  const system = useSystem();
   const c = clients.find((x) => x.id === id);
   if (!c) return null;
-  const file = { file: c.file.path.default };
+  const file = { file: pathOn(c.file.path, system) };
   return (
     <div className="space-y-6 rounded-card bg-surface p-5 sm:p-6">
       <div role="group" aria-label={t.install.installIn} className="flex flex-wrap gap-2">

@@ -107,6 +107,13 @@ test("config readers: JSONC, TOML with multi-line arrays, Claude Code projects",
   assert.deepEqual(serversIn({ format: "claude", key: "mcpServers" }, claude).map((x) => [x.name, x.where]), [["a", ""], ["b", "D:/p"]]);
 });
 
+test("Claude Desktop from the Microsoft Store keeps its settings in a folder of its own", () => {
+  const files = (platform, env) => configFiles({ home: "/h", cwd: "/w", platform, env }).filter((f) => f.tool === "Claude Desktop").map((f) => f.file.replaceAll("\\", "/"));
+  assert.deepEqual(files("win32", { APPDATA: "/r", LOCALAPPDATA: "/l" }), ["/r/Claude/claude_desktop_config.json", "/l/Packages/Claude_pzs8sxrjxfjjc/LocalCache/Roaming/Claude/claude_desktop_config.json"]);
+  assert.deepEqual(files("darwin", {}), ["/h/Library/Application Support/Claude/claude_desktop_config.json"]);
+  assert.deepEqual(files("linux", {}), ["/h/.config/Claude/claude_desktop_config.json"]);
+});
+
 test("collect: reads the files that exist, reports unreadable ones, reads a file once", () => {
   const home = mkdtempSync(join(tmpdir(), "duom-audit-"));
   mkdirSync(join(home, ".cursor"));

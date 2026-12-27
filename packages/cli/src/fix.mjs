@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { advisory, behind, collect, findings, lookup, malwareAdvice, plural, recommend, signalsFor, specOf, versionFix } from "./audit.mjs";
+import { advisory, behind, collect, coverage, findings, lookup, malwareAdvice, plural, recommend, signalsFor, specOf, versionFix } from "./audit.mjs";
 import { changeVersions, writeWithBackup } from "./files.mjs";
 
 function showGains(say, gains) {
@@ -15,6 +15,10 @@ function showGains(say, gains) {
 export async function fix(api, ctx = {}) {
   const say = (line) => (ctx.log ?? console.log)(line.replace(/\p{Cc}/gu, " "));
   const { found, problems } = collect(ctx);
+  if (!found.length && !problems.length) {
+    say("No MCP servers found in the settings of your AI tools or in this folder, so there is nothing to fix.");
+    return 0;
+  }
   const { results, offline } = await lookup(api, found);
   const invalidIds = (ids) => ids != null && (!Array.isArray(ids) || ids.some((v) => typeof v !== "string"));
   const invalid = (a, id) => a && (a.error || a.state === "failed" || invalidIds(a.vulns) ||
@@ -76,7 +80,10 @@ export async function fix(api, ctx = {}) {
   if (unchecked.length) say(`Could not check: ${unchecked.join(", ")}. Try again later.`);
   if (!files.size) {
     if (status) return status;
-    say("Nothing to fix." + (other ? " See other findings with npx @duom/cli audit." : ""));
+    const part = found.filter((f, i) => coverage(f, results[i]).level !== "full").length;
+    say(`Nothing to fix. Looked at ${plural(found.length, "MCP server")} in ${[...new Set(found.map((f) => f.tool))].join(", ")}.`);
+    say([[found.length - part, "without a known problem that a version change fixes"], [part, "not fully checked"]].filter(([n]) => n).map((x) => x.join(" ")).join(", ") + ".");
+    say(`${other ? "See the other findings" : "See every detail"}: npx @duom/cli audit`);
     return status;
   }
   let count = 0;

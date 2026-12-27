@@ -33,12 +33,13 @@ export function plan(info, optionIndex = 0) {
   return { o, name, high, blanks };
 }
 
-export function describe(info, p) {
+// file: where the config is on this computer. This file is copied for the daily check, so it imports nothing.
+export function describe(info, p, file) {
   const lines = [
     `${info.title} (${info.name}) v${info.version}`,
     `Install option: ${p.o.option}`,
     `Will run on your machine: ${p.o.runs}`,
-    `Config file: ${p.o.file.path.default}`,
+    `Config file: ${file}`,
     info.signals.length ? "Risk signals:" : "Risk signals: none found (registry metadata, known vulnerabilities, and the package code when DuoM could read it; not a safety guarantee)",
     ...info.signals.map((s) => `  [${s.severity}] ${s.message} (${s.evidence})`),
   ];

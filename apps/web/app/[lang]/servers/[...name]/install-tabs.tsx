@@ -1,11 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ANTIGRAVITY_MENU, forWindows, runsIn, type BundleFile, type InstallOption, type KeyVar, type Launch } from "@/lib/install-config";
 import { countStep } from "@/app/step";
 import { Code } from "@/app/code";
 import { CLAUDE_APP, setClient, useClaudeApp, useClient } from "@/app/client-pref";
 import { useI18n } from "@/app/i18n";
+import { useSystem } from "@/app/use-system";
+import { pathOn } from "@/lib/system";
 import { fmt } from "@/lib/i18n/config";
 import { rich } from "@/lib/i18n/rich";
 import type { Dict } from "@/lib/i18n/en";
@@ -16,9 +18,6 @@ import { Icon } from "@/app/material-icon";
 // Every choice in the panel is one row: its name on the left, the choice on the right. Phones stack them.
 const row = "grid gap-x-4 gap-y-2 sm:grid-cols-[104px_minmax(0,1fr)]";
 const rowLabel = "text-[14px] text-muted sm:pt-2.5";
-
-const noop = () => () => {};
-const onWindows = () => /Windows/.test(navigator.userAgent);
 
 // A high signal turns one click into an explicit confirmation.
 const agreed = (t: Dict, highSignals: string[], runs: string) =>
@@ -83,9 +82,9 @@ export function InstallPanel({ options, app, highSignals }: { options: InstallOp
   const usable = options.map((o, i) => ({ o, i })).filter(({ o }) => runsIn(clientId, o.launch));
   const easiest = usable.find(({ o }) => o.launch.type !== "stdio") ?? usable[0];
   const [picked, setPicked] = useState<number | null>(null);
-  const here = useSyncExternalStore(noop, onWindows, () => false);
+  const own = useSystem();
   const [other, setOther] = useState(false); // the command for the other system, for a server set up on another computer or in WSL
-  const win = here !== other;
+  const win = (own === "win32") !== other;
   const cur = usable.find((x) => x.i === picked) ?? easiest;
 
   useEffect(() => {
@@ -173,6 +172,7 @@ export function InstallPanel({ options, app, highSignals }: { options: InstallOp
     );
   const o = cur.o;
   const c = o.clients.find((x) => x.id === clientId)!;
+  const file = { file: pathOn(c.file.path, win ? "win32" : own === "win32" ? "linux" : own) };
   const confirmHigh = () => agreed(t, highSignals, o.runs);
 
   const local = o.launch.type === "stdio";
@@ -229,7 +229,7 @@ export function InstallPanel({ options, app, highSignals }: { options: InstallOp
         <summary className="cursor-pointer hover:text-fg">{t.install.otherWays}</summary>
         <div className="mt-3 space-y-3">
           <Code text={c.duom} afterCopy={() => countStep("copy")} label={t.install.cliBackup} />
-          {(c.deeplink || c.command || address) && <Code text={c.snippet} label={fmt(t.install.manualConfig, { file: c.file.path.default })} />}
+          {(c.deeplink || c.command || address) && <Code text={c.snippet} label={fmt(t.install.manualConfig, file)} />}
           <Code text={o.runs} label={t.install.runsOnLabel} wrap />
         </div>
       </details>
@@ -256,7 +256,7 @@ export function InstallPanel({ options, app, highSignals }: { options: InstallOp
               </button>
             )}
             {address && <Code text={address} beforeCopy={confirmHigh} afterCopy={() => countStep("copy")} label={fmt(t.install.pasteAddress, { place: `${ANTIGRAVITY_MENU} > + > Custom` })} />}
-            {!c.command && !address && <Code text={c.snippet} beforeCopy={confirmHigh} afterCopy={() => countStep("copy")} label={fmt(t.install.addToFile, { file: c.file.path.default })} />}
+            {!c.command && !address && <Code text={c.snippet} beforeCopy={confirmHigh} afterCopy={() => countStep("copy")} label={fmt(t.install.addToFile, file)} />}
             {c.id === "antigravity" && !address && <p className="text-pretty text-[13px] text-muted">{fmt(t.install.findFile, { place: `${ANTIGRAVITY_MENU} > Copy Config File Path` })}</p>}
             <Summary />
           </>

@@ -10,14 +10,15 @@ import { OG_IMAGE } from "@/lib/site";
 import { configFiles } from "../../../../../packages/cli/src/audit.mjs";
 import { CheckDesk } from "./desk";
 import { PathCopy } from "./path-copy";
+import type { System } from "@/lib/system";
 
 // The same places `duom audit` looks in.
-const places = (platform: "darwin" | "win32") =>
+const places = (platform: System) =>
   configFiles({ home: "~", cwd: ".", platform, env: { NODE_ENV: "production", APPDATA: "%APPDATA%" } })
     .filter((x) => x.scope === "user")
     .map((x) => ({ tool: x.tool, file: x.file.replaceAll("\\", "/") }));
-const WIN = places("win32");
-const PLACES = places("darwin").map((x, i) => ({ tool: x.tool, mac: x.file, win: WIN[i].file }));
+const [WIN, LINUX] = [places("win32"), places("linux")];
+const PLACES = places("darwin").map((x, i) => ({ tool: x.tool, darwin: x.file, win32: WIN[i].file, default: LINUX[i].file }));
 
 export async function generateMetadata() {
   const { check: c } = await getT();
@@ -78,11 +79,12 @@ export default async function CheckPage() {
             <div key={x.tool} className="min-w-0 border-t border-line pt-4">
               <dt className="flex items-center justify-between gap-3 text-[15px] font-semibold">
                 {x.tool}
-                <PathCopy mac={x.mac} win={x.win} />
+                <PathCopy path={x} />
               </dt>
               <dd className="mt-1 space-y-1 break-words font-mono text-[12px] leading-5 text-muted">
-                <p>{x.mac}</p>
-                {x.win !== x.mac && <p>Windows: {x.win}</p>}
+                <p>{x.default === x.darwin ? x.darwin : `Mac: ${x.darwin}`}</p>
+                {x.win32 !== x.darwin && <p>Windows: {x.win32}</p>}
+                {x.default !== x.darwin && <p>Linux: {x.default}</p>}
               </dd>
             </div>
           ))}

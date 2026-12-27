@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve, sep } from "node:path";
 import { describe, installInfo, plan } from "./api.mjs";
 import { apply as applyMcp } from "./install.mjs";
-import { recordDir, writeWithBackup } from "./files.mjs";
+import { recordDir, resolvePath, writeWithBackup } from "./files.mjs";
 
 const RAW = "https://raw.githubusercontent.com/";
 const MAX_SKILL = 10 * 1024 * 1024;
@@ -95,7 +95,7 @@ function ruleStep(info, opts) {
 
 function mcpStep(info, client, opts) {
   const p = plan(info, opts.option ?? 0);
-  return { info, high: p.high, blanks: p.blanks, text: describe(info, p), apply: async (meta) => applyMcp(info, p, client, meta) };
+  return { info, high: p.high, blanks: p.blanks, text: describe(info, p, join(resolvePath(p.o.file.path))), apply: async (meta) => applyMcp(info, p, client, meta) };
 }
 
 async function step(name, client, opts) {
