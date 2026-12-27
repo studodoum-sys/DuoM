@@ -137,7 +137,7 @@ export function CheckDesk({ popular, malware = false, children }: { popular: Pro
   const watchable = tab === "pick" ? picked.map((p) => p.name).filter((name) => typeof answers[name] === "object") : (pasted?.flatMap((r) => (r.watch ? [r.watch] : [])) ?? []);
 
   return (
-    <div className="grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] xl:gap-x-16">
+    <div className="grid gap-x-12 gap-y-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] xl:gap-x-16">
       <div className="min-w-0">
         {children}
         <div role="tablist" className="mb-6 mt-8 flex gap-6 border-b border-line">

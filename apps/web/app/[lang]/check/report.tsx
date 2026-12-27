@@ -28,7 +28,7 @@ const SHAPE = { high: "⬣", medium: "▲", low: "●", info: "●" } as const;
 export function Report({ rows, title, foot, heading, howPage = "/malware", children }: { rows: ReportRow[]; title: string; foot?: React.ReactNode; howPage?: string; heading?: Ref<HTMLHeadingElement>; children?: React.ReactNode }) {
   const { t, lang } = useI18n();
   return (
-    <section className="flex min-w-0 flex-col rounded-[24px] bg-surface p-5 sm:p-8">
+    <section className="min-w-0">
       <div aria-live="polite" className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
         <h2 ref={heading} tabIndex={-1} className="scroll-mt-8 text-balance text-[20px] [&:lang(ja),&:lang(zh)]:break-keep font-semibold tracking-[-0.02em] outline-none!">
           {title}
@@ -100,7 +100,7 @@ export function Report({ rows, title, foot, heading, howPage = "/malware", child
           </li>
         ))}
       </ul>
-      {foot && <p className="mt-auto border-t border-line pt-4 text-pretty text-[13px] leading-5 text-muted">{foot}</p>}
+      {foot && <p className="border-t border-line pt-4 text-pretty text-[13px] leading-5 text-muted">{foot}</p>}
     </section>
   );
 }
