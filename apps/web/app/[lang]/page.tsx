@@ -12,6 +12,7 @@ import { langAlternates } from "@/lib/i18n/config";
 import { inLang } from "@/lib/translate-page";
 import { CatalogControls } from "@/app/catalog-controls";
 import { ServerList } from "@/app/server-list";
+import { SignInBand } from "@/app/sign-in-band";
 import { CatalogSkeleton } from "@/app/catalog-skeleton";
 import { spreadOwners } from "@/lib/spread-owners";
 import { Tour } from "@/app/tour";
@@ -68,10 +69,14 @@ function About({ t }: { t: Dict }) {
 }
 
 async function LandingOrList({ searchParams }: Pick<PageProps<"/[lang]">, "searchParams">) {
-  if (isLanding(Object.keys(await searchParams))) return <Landing />;
+  const sp = await searchParams;
+  if (isLanding(Object.keys(sp))) return <Landing />;
   return (
     <>
       <Results searchParams={searchParams} />
+      <Suspense fallback={null}>
+        <SignInBand next={listHref(parseParams(sp))} />
+      </Suspense>
       <Suspense fallback={null}>
         <FirstVisit />
       </Suspense>

@@ -379,6 +379,7 @@ export const en = {
     scrollNext: "Next",
     shelfAll: "All skills",
     loadError: "Could not load more. Try again",
+    showMore: "Show more",
     end: "That's everything",
     showAllTip: "Also list servers without a source repository, a real description, or with test-like names.",
   },
@@ -942,6 +943,15 @@ export const en = {
     now: ["Change your server's icon: sign in with GitHub, open a server named io.github.<your login>/…, and upload one (PNG, JPEG or WebP, up to 1 MB).", "Tell us a risk signal is wrong, or ask to take your item down, from the report page."],
     soonTitle: "Coming with maker accounts",
     soon: ["Verify items published under your own domain", "Add screenshots", "Reply to risk signals on your page", "See install counts"],
+  },
+  signInBand: {
+    title: "Sign in to do more",
+    sub: "It’s free. You don’t need an account to browse or check.",
+    items: [
+      ["Emails about problems", "We write when a server you use gets a new security problem."],
+      ["Ratings and reviews", "Say how a server worked for you."],
+      ["Your own MCP server", "Pick a repository and DuoM fills in the rest."],
+    ],
   },
   signIn: {
     h1: "Sign in to DuoM",

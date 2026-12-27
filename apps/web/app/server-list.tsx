@@ -1,14 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import type { CardRow } from "@/lib/catalog";
 import type { ListParams } from "@/lib/catalog-params";
 import { loadServers } from "./actions";
 import { useI18n } from "./i18n";
 import { ServerCard, ServerRow } from "./server-card";
 
-
-// MCP servers are cards, everything else is one row per item; the next page loads when the sentinel nears the viewport.
+// MCP servers are cards, everything else is one row per item. More come when asked for: a list that goes on by itself never
+// lets anybody reach what is under it.
 // skip: names already shown above the list (the skills tab's shelves), left out of every page.
 export function ServerList({ params, initial, hasMore: initialMore, skip }: { params: ListParams; initial: CardRow[]; hasMore: boolean; skip?: string[] }) {
   const { t } = useI18n();
@@ -16,32 +16,23 @@ export function ServerList({ params, initial, hasMore: initialMore, skip }: { pa
   const [hasMore, setHasMore] = useState(initialMore);
   const [error, setError] = useState(false);
   const page = useRef(1);
-  const busy = useRef(false);
-  const sentinel = useRef<HTMLDivElement>(null);
+  const [busy, setBusy] = useState(false);
 
-  useEffect(() => {
-    const el = sentinel.current;
-    if (!el || !hasMore || error) return;
-    const io = new IntersectionObserver(
-      async ([e]) => {
-        if (!e.isIntersecting || busy.current) return;
-        busy.current = true;
-        try {
-          const next = await loadServers({ ...params, all: params.all ? "1" : "" }, page.current);
-          page.current++;
-          setRows((r) => [...r, ...next.rows]);
-          setHasMore(next.hasMore);
-        } catch {
-          setError(true);
-        } finally {
-          busy.current = false;
-        }
-      },
-      { rootMargin: "800px" },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, [params, hasMore, error, rows.length]);
+  async function more() {
+    if (busy) return;
+    setBusy(true);
+    setError(false);
+    try {
+      const next = await loadServers({ ...params, all: params.all ? "1" : "" }, page.current);
+      page.current++;
+      setRows((r) => [...r, ...next.rows]);
+      setHasMore(next.hasMore);
+    } catch {
+      setError(true);
+    } finally {
+      setBusy(false);
+    }
+  }
 
   const shown = rows.filter((r) => !skip?.includes(r.name));
   return (
@@ -61,13 +52,11 @@ export function ServerList({ params, initial, hasMore: initialMore, skip }: { pa
           ))}
         </ul>
       )}
-      <div ref={sentinel} className="py-8 text-center text-[13px] text-muted" aria-live="polite">
-        {error ? (
-          <button className="text-fg underline" onClick={() => setError(false)}>
-            {t.catalog.loadError}
+      <div className="py-8 text-center text-[14px] text-muted" aria-live="polite">
+        {hasMore ? (
+          <button type="button" onClick={() => void more()} aria-busy={busy} className="press btn btn-lg btn-soft">
+            {busy ? t.common.loading : error ? t.catalog.loadError : t.catalog.showMore}
           </button>
-        ) : hasMore ? (
-          t.common.loading
         ) : (
           rows.length > 0 && t.catalog.end
         )}
