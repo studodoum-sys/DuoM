@@ -20,7 +20,7 @@ import { itemHref, RUNS, type ListParams } from "./catalog-params";
 import { bundleFiles, installOptions, runsIn } from "./install-config";
 import { TESTY_SQL } from "./derive";
 import { koName, koTitle } from "./ko-names";
-import { searchPhrase, searchWords, TITLE_LEAD } from "./search-words";
+import { firstPicks, likePatterns, saysNothing, searchPhrase, searchWords, TITLE_LEAD } from "./search-words";
 import { pickTopic, type Topic, TOPICS, topicsOf, wordPattern } from "./topics";
 import { ruleInstall, skillInstall } from "./item-install";
 import { CATEGORIES } from "./categories";
@@ -48,7 +48,8 @@ const matches = (q: string) =>
   and(
     ...searchWords(q).map(({ text, english }) =>
       or(
-        sql`${searchText} ILIKE ${likeOf(english ?? text)}`,
+        // The word itself too: some servers are described in Korean, Japanese or Chinese only.
+        ...[english, text].flatMap((w) => (w ? likePatterns(w) : [])).map((like) => sql`${searchText} ILIKE ${like}`),
         /[^\x00-\x7f]/.test(text)
           ? sql`${items.name} = any(array(select ${translations.name} from ${translations} where ${translations.name} not like 'doc:%' and ${translations.text} ILIKE ${likeOf(text)}))`
           : undefined,
@@ -65,7 +66,7 @@ function where(p: ListParams) {
     // The quality bar keeps browsing clean; a search looks through everything (a remote server with no public repo is still findable).
     // A search still hides test-looking entries ("Enrich Probe (test entry)") unless "show all" is on.
     p.all ? undefined : p.q ? sql`not (lower(${items.name} || ' ' || coalesce(${items.title}, '')) ~ ${TESTY_SQL})` : eq(items.listed, true),
-    p.q ? matches(p.q) : undefined,
+    p.q ? or(matches(p.q), inArray(items.name, firstPicks(p.q))) : undefined,
     run ? arrayContains(items.kinds, [run.raw]) : undefined,
     p.cat ? eq(items.category, p.cat) : undefined,
     p.by ? eq(items.ownerName, p.by) : undefined,
@@ -109,7 +110,10 @@ const order = (p: ListParams) => {
       when lower(${subject}) = lower(${q}) then 40
       when ${items.title} ILIKE ${starts} or ${subject} ILIKE ${starts} then 30
       when ${items.title} ILIKE ${likeOf(q)} or ${searchName} ILIKE ${likeOf(q)} then 20 else 0 end`;
-  return [p.sort === "popular" ? sql`${fit} + coalesce(${items.listScore}, ${items.popularity}) desc` : sql`${fit} desc`, ...ORDER[p.sort]];
+  if (p.sort !== "popular") return [sql`${fit} desc`, ...ORDER[p.sort]];
+  // A pick with a high risk signal is not put first.
+  const picks = firstPicks(p.q).map((name, i) => sql`when ${items.name} = ${name} and ${items.signalLevel} is distinct from 'high' then ${i}`);
+  return [...(picks.length ? [sql`case ${sql.join(picks, sql` `)} else ${picks.length} end`] : []), sql`${fit} + coalesce(${items.listScore}, ${items.popularity}) desc`, ...ORDER.popular];
 };
 
 // List and count change only when a job runs (sync, icons, popularity, content import), and counting tens of
@@ -245,12 +249,16 @@ const countsOf = (db: Db) =>
     .where(where({ q: "", type: "all", run: "", cat: "", sort: "popular", all: false }))
     .groupBy(items.type, items.category, items.signalLevel);
 
+// "mcp" fits every server: reading them all took over 20 seconds, and the popular list is the answer. Among skills it does narrow ("mcp-builder").
+const asked = (p: ListParams): ListParams => (p.q && (p.type === "mcp" || p.type === "all") && saysNothing(p.q) ? { ...p, q: "" } : p);
+
 // spread: the skills tab shows every maker's most popular skill, then every maker's second, and so on. One repo holds the
 // top 15 places by popularity, so the plain order was one face repeated. The API keeps the plain order.
-export async function listServers(p: ListParams, page: number, spread = false) {
+export async function listServers(params: ListParams, page: number, spread = false) {
   "use cache";
   cacheTag(CATALOG_TAG);
   cacheLife("days"); // jobs call revalidateCatalog() when the data changes, so a long life only saves database wake-ups
+  const p = asked(params);
   const db = await getDb();
   const names = await db
     .select({ name: items.name })
@@ -403,10 +411,11 @@ export async function makerSkills(owner: string, exclude: string) {
     .limit(5);
 }
 
-export async function countServers(p: ListParams) {
+export async function countServers(params: ListParams) {
   "use cache";
   cacheTag(CATALOG_TAG);
   cacheLife("days"); // jobs call revalidateCatalog() when the data changes, so a long life only saves database wake-ups
+  const p = asked(params);
   // Plain tabs and categories come from the day's file; a search or another filter is counted here.
   const lists = p.q || p.run || p.by || p.all ? null : await savedLists();
   if (lists) return lists.counts.filter((c) => (p.type === "all" || c.type === p.type) && (!p.cat || c.category === p.cat)).reduce((a, c) => a + c.n, 0);
