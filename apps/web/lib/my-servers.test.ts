@@ -12,7 +12,13 @@ const mine = (names: string[], ...found: ReturnType<typeof server>[]) => myServe
 
 test("a server whose version has a known vulnerability says which version to change to", () => {
   const [a] = mine(["a"], server("a", { codeSignals: [vuln("a@1.4.0: GHSA-1"), fix("since 2026-12-01: a@1.9.0")] }));
-  assert.deepEqual(a.problem, { malware: false, severity: "medium", from: "1.4.0", to: "1.9.0", change: "a@1.9.0" });
+  assert.deepEqual(a.problem, { malware: false, severity: "medium", pkg: { type: "npm", id: "a" }, from: "1.4.0", known: 1, to: "1.9.0", change: "a@1.9.0" });
+});
+
+test("counts the known problems the change takes away, one with two names once", () => {
+  const known = (evidence: string, advisoryIds?: string[]) => mine(["a"], server("a", { codeSignals: [{ ...vuln(evidence), advisoryIds }] }))[0].problem?.known;
+  assert.equal(known("a@1.4.0: GHSA-1, GHSA-2, PYSEC-2026-1"), 2);
+  assert.equal(known("a@1.4.0: GHSA-1, GHSA-2, GHSA-3, GHSA-4, GHSA-5 +2", ["1", "2", "3", "4", "5", "6", "7"].map((n) => `GHSA-${n}`)), 7);
 });
 
 test("PyPI writes a version with ==, and a server without a fixed version says so", () => {

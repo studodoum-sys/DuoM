@@ -84,7 +84,10 @@ export function WatchToggle({ name, watching, signedIn, row }: { name: string; w
   useEffect(() => {
     if (new URLSearchParams(location.search).get("watch") !== (row ? name : "1")) return;
     history.replaceState(null, "", location.pathname);
-    if (row) button.current?.scrollIntoView({ block: "center" });
+    if (row) {
+      button.current?.closest("details")?.setAttribute("open", "");
+      button.current?.scrollIntoView({ block: "center" });
+    }
     if (signedIn) void watchServers([name], lang).then((r) => "error" in r || setOn(true));
   }, [signedIn, name, lang, row]);
   return (

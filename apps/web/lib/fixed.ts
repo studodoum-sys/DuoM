@@ -9,30 +9,36 @@ const KEEP = 90 * DAY;
 export const WEEK = 7 * DAY;
 export const MONTH = 30 * DAY;
 
-// osv: null while OSV does not have it. The same day as `seen` says nothing about who was first.
+// osv: the day it was added there; null while OSV does not have it. DuoM was first when that day comes after `seen`.
+// fixed: every version its maker names, "1.9.9, 2.0.3" for an advisory with a fix for each line of versions.
 const Fixed = z.object({ id: z.string(), key: z.string(), repo: z.string(), severity: z.string().nullable(), published: z.string(), fixed: z.string().nullable(), seen: z.string(), osv: z.string().nullable() });
 export type Fixed = z.infer<typeof Fixed>;
 // to: the version DuoM recommends of each package (lib/pin-choice.ts); names: the package's most popular server.
 export const FixedFile = z.object({ at: z.string(), list: z.array(Fixed), to: z.record(z.string(), z.string()), names: z.record(z.string(), z.string()) });
 export type FixedFile = z.infer<typeof FixedFile>;
 
-// missing: every advisory OSV lacks now. inOsv: the ones it has, of the repositories read in this run (`read`).
-export function record(before: Fixed[], { missing, inOsv, read, now }: { missing: MakerAdvisory[]; inOsv: MakerAdvisory[]; read: Set<string>; now: number }): Fixed[] {
-  const at = new Date(now).toISOString();
+// found: the advisories known now; `read`: the repositories read in this run, where one that is gone was taken back.
+// osv: what OSV answered about each id, its day or null. A new one without an answer waits for the next run.
+export function record(before: Fixed[], { found, osv, read, now }: { found: MakerAdvisory[]; osv: Map<string, string | null>; read: Set<string>; now: number }): Fixed[] {
   const of = (a: { id: string; key: string }) => `${a.id} ${a.key}`;
   const known = new Map(before.map((a) => [of(a), a]));
   const next = new Map(before.filter((a) => !read.has(a.repo)).map((a) => [of(a), a]));
-  const add = (a: MakerAdvisory, osv: string | null) =>
-    next.set(of(a), { id: a.id, key: a.key, repo: a.repo, severity: a.severity, published: a.published, fixed: a.fixed, seen: known.get(of(a))?.seen ?? at, osv: known.get(of(a))?.osv ?? osv });
-  for (const a of missing) add(a, null);
-  for (const a of inOsv) add(a, at);
+  for (const [k, all] of Map.groupBy(found, of)) {
+    const [a] = all, old = known.get(k);
+    if (!old && !osv.has(a.id)) continue;
+    const fixed = all.some((x) => !x.fixed) ? null : [...new Set(all.map((x) => x.fixed))].join(", ");
+    next.set(k, { id: a.id, key: a.key, repo: a.repo, severity: a.severity, published: a.published, fixed, seen: old?.seen ?? new Date(now).toISOString(), osv: old?.osv ?? osv.get(a.id) ?? null });
+  }
   return [...next.values()].filter((a) => now - Date.parse(a.published) < KEEP);
 }
 
-// Makers type the fixed version by hand: "1.2.3", ">= 1.2.3", "1.2.3, 2.0.1".
+// Makers type the fixed version by hand: "1.2.3", ">= 1.2.3", "> 1.2.2", "1.2.3, 2.0.1". A test version is not the fix yet.
 export function hasFix(version: string, fixed: string | null): boolean {
-  const all = (fixed ?? "").split(",").map((f) => f.replace(/^[\s<>=~^]+/, "").trim());
-  return all.every((f) => (order(version, f) ?? -1) >= 0);
+  return (fixed ?? "").split(",").every((f) => {
+    const [, sign, named] = /^\s*(>=|>|=|\^|~)?\s*(\S+)\s*$/.exec(f) ?? [];
+    const o = named ? order(version, named) : null;
+    return o !== null && (o > 0 || (o === 0 && sign !== ">" && !version.includes("-")));
+  });
 }
 
 export type FixedRow = { key: string; name: string; pkg: string; to: string; severity: "high" | "medium" | "low" | null; n: number; at: string; url: string; inOsv: boolean };

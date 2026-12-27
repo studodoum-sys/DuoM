@@ -1,6 +1,7 @@
 // "My servers" (/account/servers): the servers someone watches, those they have to do something about first.
 import { fixedIn } from "./maker.ts";
 import { isMalware } from "./malware.ts";
+import { mainIds } from "./pin-choice.ts";
 import { installedPackage, shortTitle } from "./watch.ts";
 
 type Severity = "info" | "low" | "medium" | "high";
@@ -11,12 +12,12 @@ type Found = {
   status: string;
   listed: boolean;
   signalLevel: string | null;
-  codeSignals: { ruleId: string; severity: Severity; message: string; evidence: string }[] | null;
+  codeSignals: { ruleId: string; severity: Severity; message: string; evidence: string; advisoryIds?: string[] }[] | null;
   serverJson: { packages?: { registryType?: string; identifier?: string; version?: string }[] } | null;
 };
-// from: the version with the problem; to: the newest one without a known vulnerability, null while DuoM has found none;
+// from: the version with the problem; known: how many it has; to: the newest one without a known vulnerability, null while DuoM has found none;
 // change: what to write in the config instead.
-export type Problem = { malware: boolean; severity: Severity; from: string; to: string | null; change: string | null };
+export type Problem = { malware: boolean; severity: Severity; pkg: { type: "npm" | "pypi"; id: string }; from: string; known: number; to: string | null; change: string | null };
 // checked: false for a server that left the list or has no npm or PyPI package any more; nobody looks at it at night.
 export type MyServer = { name: string; title: string; icon: string | null; high: boolean; checked: boolean; problem: Problem | null };
 
@@ -28,7 +29,8 @@ function problemOf(it: Found): Problem | null {
     const known = it.codeSignals?.find((s) => s.ruleId === "code.known-vuln" && s.evidence.startsWith(at));
     if (!known) return [];
     const to = it.codeSignals?.map((s) => (s.ruleId === "code.newer-release" ? fixedIn(s.evidence) : null)).find((f) => f?.pkg === p.identifier)?.version ?? null;
-    return [{ malware: isMalware([known]), severity: known.severity, from: p.version, to, change: to && `${p.identifier}${p.registryType === "pypi" ? "==" : "@"}${to}` }];
+    const ids = known.advisoryIds ?? known.evidence.slice(at.length).split(", ");
+    return [{ malware: isMalware([known]), severity: known.severity, pkg: { type: p.registryType, id: p.identifier }, from: p.version, known: mainIds(ids).length, to, change: to && `${p.identifier}${p.registryType === "pypi" ? "==" : "@"}${to}` }];
   });
   return all.sort((a, b) => worst(a) - worst(b))[0] ?? null;
 }

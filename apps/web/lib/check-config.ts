@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { auditQueries, base, coverage, fromCommand, identify, lookup, rewritten, serversIn, signalsFor, specOf, stripJsonc, withVersion } from "../../../packages/cli/src/mcp-config.mjs";
 import { isMalware, reported, type Shown } from "./malware.ts";
+import type { Gains } from "./changes.ts";
 import { mainIds, type Pin } from "./pin-choice.ts";
 
 const text = z.string().optional();
@@ -142,27 +143,29 @@ function describe(f: Found, r: Answered): Checked {
 }
 
 const PinWhy = z.enum(["newest", "wait", "fix", "older"]);
-const Pins = z.object({ results: z.array(z.union([z.object({ state: z.literal("ok"), pin: z.object({ version: z.string(), at: z.number(), newest: z.string(), newestAt: z.number(), why: PinWhy, ids: z.array(z.string()).optional() }) }), z.object({ state: z.enum(["none", "failed"]) })])) });
+const Pins = z.object({ results: z.array(z.union([z.object({ state: z.literal("ok"), pin: z.object({ version: z.string(), at: z.number(), newest: z.string(), newestAt: z.number(), why: PinWhy, ids: z.array(z.string()).optional() }), gains: z.object({ hosts: z.array(z.string()), runs: z.array(z.string()) }).nullish() }), z.object({ state: z.enum(["none", "failed"]) })])) });
 
 // row: the server's name in the config. pin: the version to write, or why there is none.
-export type PinRow = { name: string; from: Unpinned; to?: string; pin: Pin | "risk" | "none" | "failed" };
+// gains: what the change brings, when DuoM has read the code of both versions.
+export type PinRow = { name: string; from: Unpinned; to?: string; pin: Pin | "risk" | "none" | "failed"; gains?: Gains | null };
 
-// The versions to pin the checked servers to, those without one last. Asks with keys that checkServers has already sent.
+// The versions to pin the checked servers to, those without one last. Asks with keys and versions that checkServers has already sent.
 export async function pinRows(checked: Checked[], ask: typeof fetch = fetch): Promise<PinRow[]> {
   const rows = checked.flatMap((c) => (c.pin ? [{ name: c.name, from: c.pin }] : []));
-  const keys = [...new Set(rows.flatMap((r) => (r.from.why === "risk" ? [] : [r.from.key])))];
+  const of = ({ key, now }: Unpinned) => `${key} ${now ?? ""}`;
+  const keys = [...new Map(rows.flatMap((r) => (r.from.why === "risk" ? [] : [[of(r.from), r.from] as const]))).values()];
   const got = new Map<string, z.infer<typeof Pins>["results"][number]>();
   for (let i = 0; i < keys.length; i += 50) {
     const part = keys.slice(i, i + 50);
-    const r = await ask("/api/v1/pins", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ servers: part.map((key) => ({ key })) }) }).catch(() => null);
+    const r = await ask("/api/v1/pins", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ servers: part.map(({ key, now }) => ({ key, version: now })) }) }).catch(() => null);
     const p = Pins.safeParse(r?.ok ? await r.json().catch(() => null) : null);
-    if (p.success) part.forEach((key, j) => got.set(key, p.data.results[j]));
+    if (p.success) part.forEach((x, j) => got.set(of(x), p.data.results[j]));
   }
   const out = rows.map((r): PinRow => {
     if (r.from.why === "risk") return { ...r, pin: "risk" };
-    const a = got.get(r.from.key);
+    const a = got.get(of(r.from));
     if (a?.state !== "ok") return { ...r, pin: a?.state ?? "failed" };
-    return a.pin.version === r.from.now ? { ...r, pin: "none" } : { ...r, pin: a.pin, to: withVersion(r.from.spec, r.from.key, a.pin.version) };
+    return a.pin.version === r.from.now ? { ...r, pin: "none" } : { ...r, pin: a.pin, gains: a.gains, to: withVersion(r.from.spec, r.from.key, a.pin.version) };
   });
   return [...out.filter((r) => r.to), ...out.filter((r) => !r.to)];
 }

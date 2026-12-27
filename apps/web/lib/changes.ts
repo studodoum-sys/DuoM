@@ -73,6 +73,15 @@ export function changesOf(a: Reading, b: Reading): Changes {
   };
 }
 
+// What to know before changing a version: the addresses the new code contacts and the programs it starts that the old one did
+// not. null: one of them was not read, or not all of it, and then nothing is said about what is new.
+export type Gains = { hosts: string[]; runs: string[] };
+export function gains(a: Reading | null, b: Reading | null): Gains | null {
+  if (!a?.files || !b?.files || b.unread) return null;
+  const { added, install, onLoad } = changesOf(a, b);
+  return { hosts: added.hosts.map((f) => f.value), runs: [...new Set([...install, ...[...onLoad, ...added.runs].map((f) => f.value)])] };
+}
+
 export const canText = (can: Kind[], t: Dict) => can.flatMap((k) => t.code.can[k] ?? []).join(", ");
 
 // at: the line in the newer version it is about. severity and evidence: a new risk signal.

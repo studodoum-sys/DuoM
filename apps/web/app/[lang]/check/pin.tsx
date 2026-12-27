@@ -4,11 +4,13 @@ import Link from "next/link";
 import { useId, useState } from "react";
 import { withLinks } from "@/app/advisory-links";
 import { CopyButton } from "@/app/code";
+import { GainLines } from "@/app/gains";
 import { useI18n } from "@/app/i18n";
 import { Icon } from "@/app/material-icon";
 import { pinRows, withPins, type Checked, type PinRow } from "@/lib/check-config";
 import { ago } from "@/lib/format";
 import { fmt } from "@/lib/i18n/config";
+import { parsePackage } from "@/lib/versions";
 
 const DAY = 86_400_000;
 // In whole days that have passed: "7 days ago" next to "not out for a week yet" would be a contradiction.
@@ -99,6 +101,7 @@ export function PinVersions({ checked, source }: { checked: Checked[]; source: s
                       {r.from.key === "npm:mcp-remote" && "mcp-remote: "}
                       {why(r)} {named(r)}
                     </p>
+                    <Brings row={r} />
                     {r.to && !fixed && (
                       <p className="mt-1 flex items-center gap-2">
                         <code className="min-w-0 break-words font-mono text-[13px]">{r.to}</code>
@@ -133,6 +136,13 @@ export function PinVersions({ checked, source }: { checked: Checked[]; source: s
       </div>
     </div>
   );
+}
+
+// Malware is left, not updated: what the other version does is not the question there.
+function Brings({ row: { from, pin, gains } }: { row: PinRow }) {
+  const pkg = parsePackage(from.key);
+  if (typeof pin !== "object" || !from.now || from.why === "malware" || !pkg) return null;
+  return <GainLines pkg={pkg} from={from.now} to={pin.version} known={from.ids?.length ?? 0} gains={gains} className="mt-2" />;
 }
 
 // The changed text in grey with what changed in white.

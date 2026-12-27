@@ -6,6 +6,7 @@ import { z } from "zod";
 import type { Db } from "../db/client";
 import { items } from "../db/schema.ts";
 import { claimedRepo } from "./derive.ts";
+import type { Fixed, record } from "./fixed.ts";
 import type { ServerJson } from "./install-config.ts";
 
 const LIST = "maker-advisories.json"; // what the site reads
@@ -121,7 +122,11 @@ export async function refreshMakerAdvisories(db: Db, limit = 900, daily = 1000) 
   const today = Math.floor(Date.now() / DAY);
   const list = z.array(Advisory).parse((await readJson(LIST)) ?? []);
   const days = z.record(z.string(), z.number()).parse((await readJson(DAYS)) ?? {});
-  const has = new Set(list.map((a) => a.repo));
+  const { FIXED_FILE, FixedFile, MONTH } = await import("./fixed.ts");
+  const recent = (a: { published: string }) => Date.now() - Date.parse(a.published) < MONTH;
+  const shown = FixedFile.parse((await readJson(FIXED_FILE)) ?? { at: "", list: [], to: {}, names: {} }).list; // what /fixed holds
+  const shownRepos = shown.filter(recent).map((a) => a.repo);
+  const has = new Set([...list.map((a) => a.repo), ...shownRepos]);
   const repos = (await db.select({ repo: repoOf }).from(items).where(listed).groupBy(repoOf).orderBy(sql`max(${items.popularity}) desc`)).map((r) => r.repo).filter((r) => /^[\w.-]+\/[\w.-]+$/.test(r));
   const due = repos.filter((r, place) => today - (days[r] ?? 0) >= (has.has(r) || place < daily ? 1 : 14));
   const queue = [...due.filter((r) => has.has(r)), ...due.filter((r) => !has.has(r))].slice(0, limit);
@@ -144,7 +149,7 @@ export async function refreshMakerAdvisories(db: Db, limit = 900, daily = 1000) 
   const some = [...answers].filter(([, a]) => a.length).map(([r]) => r);
   // The repositories of /fixed too: it needs the server's name of every package fixed in the last 30 days.
   const unread = list.filter((a) => !answers.has(a.repo));
-  const asked = [...new Set([...some, ...unread.filter((a) => Date.now() - Date.parse(a.published) < 30 * DAY).map((a) => a.repo)])];
+  const asked = [...new Set([...some, ...shownRepos, ...unread.filter(recent).map((a) => a.repo)])];
   const packages = sql<ServerJson["packages"]>`(select jsonb_agg(jsonb_build_object('registryType', p->'registryType', 'identifier', p->'identifier')) from jsonb_array_elements(${items.serverJson}->'packages') p)`;
   const servers = asked.length ? await db.select({ name: items.name, repoUrl: items.repoUrl, packages }).from(items).where(and(listed, sql`${repoOf} = any(array[${sql.join(asked.map((r) => sql`${r}`), sql`, `)}]::text[])`)).orderBy(sql`${items.popularity} desc`) : [];
   // The registry checks that a package names its server; the namespace must also be the repository's own account.
@@ -158,42 +163,49 @@ export async function refreshMakerAdvisories(db: Db, limit = 900, daily = 1000) 
     for (const k of keys) names[k] ??= s.name;
   }
   const found = some.flatMap((r) => readAdvisories(answers.get(r), r, own.get(r) ?? new Set()));
-  // One that OSV has is asked there, with its reviewed ranges.
-  const inOsv = new Set<string>();
-  const ids = [...new Set(found.map((a) => a.id))];
+  // The day OSV got each one, or null; without an answer it is not in here. One that OSV has is asked there, with its reviewed ranges.
+  const osv = new Map<string, string | null>();
+  const ids = [...new Set([...found, ...unread.filter(recent)].map((a) => a.id))];
   await Promise.all(Array.from({ length: 10 }, async () => {
-    for (let id = ids.pop(); id; id = ids.pop()) if ((await fetch(`https://api.osv.dev/v1/vulns/${id}`, { signal: AbortSignal.timeout(20_000) }).catch(() => null))?.ok) inOsv.add(id);
+    for (let id = ids.pop(); id; id = ids.pop()) {
+      const res = await fetch(`https://api.osv.dev/v1/vulns/${id}`, { signal: AbortSignal.timeout(20_000) }).catch(() => null);
+      if (res?.status === 404) osv.set(id, null);
+      else if (res?.ok) osv.set(id, Reviewed.safeParse(await res.json().catch(() => null)).data?.database_specific.github_reviewed_at ?? new Date().toISOString());
+    }
   }));
-  const next = [...unread, ...found.filter((a) => !inOsv.has(a.id))];
+  const all = [...unread, ...found];
+  const next = all.filter((a) => !osv.get(a.id));
   await writeJson(LIST, next);
+  const fixed = await saveFixed(shown, { found: all, osv, read: new Set(answers.keys()), now: Date.now() }, names).catch((e: unknown) => {
+    for (const r of some) delete days[r]; // read again in the next run: what was new would be lost
+    return { error: String(e) };
+  });
   await writeJson(DAYS, days);
-  const fixed = await saveFixed(next, found.filter((a) => inOsv.has(a.id)), new Set(answers.keys()), names);
   return { repositories: repos.length, read: answers.size, failed, waiting: due.length - answers.size, withAdvisories: some.length, notInOsv: next.length, fixed };
 }
 
-// What /fixed shows. After the list above is written: the version to change to is chosen with it.
-async function saveFixed(missing: MakerAdvisory[], inOsv: MakerAdvisory[], read: Set<string>, found: Record<string, string>) {
-  const { FIXED_FILE, FixedFile, MONTH, record } = await import("./fixed.ts");
+const Reviewed = z.object({ database_specific: z.object({ github_reviewed_at: z.string() }) });
+
+// What /fixed shows. After the list above is written: the version to change to is chosen with it. When npm, PyPI or OSV does
+// not answer, a package has none: the one from the last run may have a problem that is known by now.
+async function saveFixed(before: Fixed[], news: Parameters<typeof record>[1], servers: Record<string, string>) {
+  const { FIXED_FILE, MONTH, record } = await import("./fixed.ts");
   const { recommended } = await import("./pins");
-  const saved = await readJson(FIXED_FILE);
-  const before = FixedFile.parse(saved ?? { at: "", list: [], to: {}, names: {} });
-  const now = Date.now();
-  const list = record(before.list, { missing, inOsv, read, now });
-  const names = Object.fromEntries([...new Set(list.map((a) => a.key))].flatMap((k) => { const n = found[k] ?? before.names[k]; return n ? [[k, n]] : []; }));
-  const keys = [...new Set(list.filter((a) => now - Date.parse(a.published) < MONTH && names[a.key]).map((a) => a.key))];
+  const list = record(before, news);
+  const keys = [...new Set(list.filter((a) => news.now - Date.parse(a.published) < MONTH && servers[a.key]).map((a) => a.key))];
+  const names = Object.fromEntries(keys.map((k) => [k, servers[k]]));
   const to: Record<string, string> = {};
   let i = 0, failed = 0;
   await Promise.all(Array.from({ length: 6 }, async () => {
     while (i < keys.length) {
       const key = keys[i++];
-      const answer = await recommended(key).catch(() => ({ state: "failed" }) as const);
+      const ask = () => recommended(key).catch(() => ({ state: "failed" }) as const);
+      let answer = await ask();
+      if (answer.state === "failed") answer = await ask();
       if (answer.state === "ok") to[key] = answer.pin.version;
-      else if (answer.state === "failed") {
-        failed++;
-        if (before.to[key]) to[key] = before.to[key]; // npm, PyPI or OSV did not answer: what they said last time
-      }
+      else if (answer.state === "failed") failed++;
     }
   }));
-  await writeJson(FIXED_FILE, { at: new Date(now).toISOString(), list, to, names });
+  await writeJson(FIXED_FILE, { at: new Date(news.now).toISOString(), list, to, names });
   return { advisories: list.length, packages: keys.length, versions: Object.keys(to).length, failed };
 }

@@ -392,7 +392,7 @@ async function listedCards(names: string[]) {
 }
 export async function fixedServers() {
   const file = await fixedFile();
-  if (!file) return null;
+  if (!file || (Object.keys(file.names).length && !Object.keys(file.to).length)) return null; // no versions at all: npm, PyPI or OSV did not answer
   const cards = new Map((await listedCards([...new Set(Object.keys(file.to).flatMap((k) => file.names[k] ?? []))].sort())).map((c) => [c.name, c]));
   return { ...fixedRows(file, new Map([...cards].map(([n, c]) => [n, c.popularity])), Date.now()), cards };
 }

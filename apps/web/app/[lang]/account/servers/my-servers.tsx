@@ -5,20 +5,23 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition, type RefObject } from "react";
 import { SEV } from "@/app/advisory-links";
 import { Code } from "@/app/code";
+import { GainLines } from "@/app/gains";
 import { useI18n } from "@/app/i18n";
 import { Icon } from "@/app/material-icon";
 import { ServerIcon } from "@/app/server-card";
 import { Search, Tile, tiles, type Pick } from "@/app/server-picker";
 import { Split } from "@/app/split";
 import { unwatch, watchServers } from "@/app/watch-actions";
+import type { Gains } from "@/lib/changes";
 import { fmt } from "@/lib/i18n/config";
 import type { MyServer, Problem } from "@/lib/my-servers";
 
-type Bad = MyServer & { problem: Problem };
+type Mine = MyServer & { gains: Gains | null };
+type Bad = Mine & { problem: Problem };
 const link = "underline decoration-line underline-offset-4 hover:decoration-fg";
 
 // One sentence says what to do today, a shelf of icons shows what is watched. Nothing watched yet: picking comes first.
-export function MyServers({ servers, popular }: { servers: MyServer[]; popular: Pick[] }) {
+export function MyServers({ servers, popular }: { servers: Mine[]; popular: Pick[] }) {
   const [adding, setAdding] = useState(false);
   const picking = adding || !servers.length;
   // The view changes under the reader: back to the top, where its new title gets the focus.
@@ -33,7 +36,7 @@ export function MyServers({ servers, popular }: { servers: MyServer[]; popular: 
   return picking ? <Picker heading={heading} popular={popular} mine={servers.map((s) => s.name)} close={() => setAdding(false)} /> : <Today heading={heading} servers={servers} add={() => setAdding(true)} />;
 }
 
-function Today({ heading, servers, add }: { heading: RefObject<HTMLHeadingElement | null>; servers: MyServer[]; add: () => void }) {
+function Today({ heading, servers, add }: { heading: RefObject<HTMLHeadingElement | null>; servers: Mine[]; add: () => void }) {
   const { t } = useI18n();
   const m = t.mine;
   const bad = servers.filter((s): s is Bad => !!s.problem);
@@ -94,12 +97,12 @@ function Known({ problem: p, using = false, className }: { problem: Problem; usi
 }
 
 // What to do about it: the steps open under the button. No version to change to, or malware: its page says more.
-function Fix({ server: { name, problem: p }, main = false }: { server: Bad; main?: boolean }) {
+function Fix({ server: { name, problem: p, gains }, main = false }: { server: Bad; main?: boolean }) {
   const { t } = useI18n();
   const m = t.mine;
   const [open, setOpen] = useState(false);
   const gap = main ? "mt-[26px] sm:mt-8" : "mt-4";
-  if (p.malware || !p.change)
+  if (p.malware || !p.change || !p.to)
     return (
       <Link href={`/servers/${name}`} className={`press btn ${main ? "btn-lg btn-main" : "btn-sm btn-soft"} ${gap}`}>
         {m.details}
@@ -113,6 +116,8 @@ function Fix({ server: { name, problem: p }, main = false }: { server: Bad; main
       {open && (
         <div className="moves open-down max-w-xl">
           <div>
+            <h2 className="pt-7 text-[15px] font-semibold leading-6">{t.gains.title}</h2>
+            <GainLines pkg={p.pkg} from={p.from} to={p.to} known={p.known} gains={gains} className="mt-1.5" />
             <ol className="list-decimal space-y-4 pl-5 pt-7 text-[15px] leading-6 marker:text-muted">
               <li>
                 {m.steps[0]}{" "}

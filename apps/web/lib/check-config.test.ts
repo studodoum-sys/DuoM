@@ -116,6 +116,18 @@ test("a version already written is changed only for a known problem, mcp-remote 
   assert.deepEqual(typeof row.pin === "object" && row.pin.ids, ["GHSA-1"], "the page gets what the site answered");
 });
 
+test("asks what a change brings with the version already checked, and shows it for that version only", async () => {
+  const text = JSON.stringify({ mcpServers: { a: { command: "npx", args: ["x@1.0.0"] }, b: { command: "npx", args: ["x@1.1.0"] }, c: { command: "npx", args: ["y"] } } });
+  const checked = await checkServers(readPasted(text), "web", async () => Response.json({ results: [listed("1.0.0", ["GHSA-1"]), listed("1.1.0", ["GHSA-1"]), listed(null, null)] }));
+  let sent: unknown;
+  const rows = await pinRows(checked, async (_, init) => {
+    sent = JSON.parse(String(init?.body)).servers;
+    return Response.json({ results: [{ hosts: ["a.dev"], runs: [] }, null, null].map((gains) => ({ state: "ok", pin: { version: "2.0.0", at: 1, newest: "2.0.0", newestAt: 1, why: "fix" }, gains })) });
+  });
+  assert.deepEqual(sent, [{ key: "npm:x", version: "1.0.0" }, { key: "npm:x", version: "1.1.0" }, { key: "npm:y" }]);
+  assert.deepEqual(rows.map((r) => r.gains ?? null), [{ hosts: ["a.dev"], runs: [] }, null, null]);
+});
+
 test("no version for a server with a high signal, no whole file for Claude Code's own, and no answer is not an all-clear", async () => {
   const cfg = '{"mcpServers":{"a":{"command":"npx","args":["x"]}}}';
   const risky = await pinned(cfg, [listed(null, null, [{ ruleId: "code.exfil", severity: "high", message: "m", evidence: "e" }])], { "npm:x": "2.0.0" });

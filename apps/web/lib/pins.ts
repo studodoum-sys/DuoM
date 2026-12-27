@@ -1,9 +1,13 @@
 // The version to pin each package to, for /api/v1/pins (the "Pin versions" button on /check).
 import { cacheLife } from "next/cache";
+import { gains, type Gains } from "./changes";
 import { osvSoon } from "./code-scan";
 import type { PackageType } from "./package-fetch";
 import { choosePin, releaseLists, type Pin } from "./pin-choice";
+import { queue } from "./queue";
+import { savedReading } from "./reading";
 import { releasesOf } from "./releases";
+import { VERSION } from "./versions";
 import { within } from "./within";
 
 export type PinAnswer = { state: "ok"; pin: Pin } | { state: "none" | "failed" };
@@ -37,6 +41,22 @@ export async function recommended(key: string, read = fresh): Promise<PinAnswer>
   if (known.some((k) => !k)) return { state: "failed" };
   const pin = choosePin(all, known.map((k) => k ?? []));
   return pin ? { state: "ok", pin } : { state: "none" };
+}
+
+const inTurn = queue(AT_ONCE);
+// What changing from the version someone runs to another brings, from code DuoM read before. A version that was not read is
+// not downloaded for this: npm and PyPI would learn it, and only names go there.
+export async function gainsBetween({ type, id }: { type: PackageType; id: string }, from: string, to: string): Promise<Gains | null> {
+  const read = (version: string) => savedReading(type, id, version);
+  return within(4000, inTurn(async () => gains(await read(from), await read(to)))).catch(() => null);
+}
+export async function gainsFor(servers: { key?: unknown; version?: unknown }[], answers: PinAnswer[]): Promise<(Gains | null)[]> {
+  return Promise.all(answers.map(async (a, i) => {
+    const [, kind, id] = String(servers[i].key ?? "").match(KEY) ?? [];
+    const from = servers[i].version;
+    if (a.state !== "ok" || typeof from !== "string" || !VERSION.test(from) || from === a.pin.version) return null;
+    return gainsBetween({ type: kind === "npm" ? "npm" : "pypi", id }, from, a.pin.version);
+  }));
 }
 
 // One answer per question, in the same order.

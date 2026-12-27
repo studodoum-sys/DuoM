@@ -57,6 +57,8 @@ async function Lists() {
   if (!found) return <p className="text-muted">{f.failed}</p>;
   const { week, before, cards } = found;
   const mail = enabled && !bot;
+  // A server with two packages has two rows and one button: it is watched as a whole.
+  const first = new Set([...Map.groupBy([...week, ...before], (r) => r.name).values()].map(([r]) => r.key));
   const watching = new Set(mail && session ? await watchedNames([...week, ...before].map((r) => r.name)) : []);
   const day = new Intl.DateTimeFormat(lang, { month: "long", day: "numeric" });
   const list = (rows: FixedRow[]) => (
@@ -89,7 +91,7 @@ async function Lists() {
               </div>
               <div className="mt-2 flex items-center justify-between gap-4 sm:mt-0">
                 <p className="wrap-anywhere text-[14px] font-medium tabular-nums sm:text-[15px]">{fmt(f.to, { v: r.to })}</p>
-                {mail && <WatchToggle name={r.name} watching={watching.has(r.name)} signedIn={!!session} row={title} />}
+                {mail && first.has(r.key) && <WatchToggle name={r.name} watching={watching.has(r.name)} signedIn={!!session} row={title} />}
               </div>
             </div>
           </li>

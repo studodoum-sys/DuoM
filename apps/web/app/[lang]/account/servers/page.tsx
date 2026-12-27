@@ -5,6 +5,7 @@ import { getSession } from "@/lib/auth";
 import { getItems, watchPicks } from "@/lib/catalog";
 import { getT } from "@/lib/i18n/server";
 import { myServers } from "@/lib/my-servers";
+import { gainsBetween } from "@/lib/pins";
 import { MyServers } from "./my-servers";
 
 export async function generateMetadata() {
@@ -24,5 +25,6 @@ async function Mine() {
   if (!(await watchEnabled())) redirect("/account");
   const names = await watchedNames();
   const [found, popular] = await Promise.all([getItems(names), watchPicks()]);
-  return <MyServers servers={myServers(names, found)} popular={popular} />;
+  const servers = await Promise.all(myServers(names, found).map(async (s) => ({ ...s, gains: s.problem?.to && !s.problem.malware ? await gainsBetween(s.problem.pkg, s.problem.from, s.problem.to) : null })));
+  return <MyServers servers={servers} popular={popular} />;
 }

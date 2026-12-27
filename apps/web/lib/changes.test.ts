@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { changesOf, wordDiff } from "./changes.ts";
+import { changesOf, gains, wordDiff } from "./changes.ts";
 import type { Reading } from "./reading.ts";
 import { codeLink, parsePackage, pickVersions } from "./versions.ts";
 
@@ -26,6 +26,16 @@ test("what is new, what is gone, and what a tool can now do", () => {
   assert.deepEqual([names.added, names.removed, names.renamed], [[], ["old"], [{ before: "search", after: "Search", at: "index.js:9" }]]);
   assert.equal(changesOf(base, { ...base, publisher: "acme-dev" }).publisher, null, "a maintainer already");
   assert.equal(changesOf(base, { ...base, publisher: "GitHub Actions" }).publisher, null, "signed, from its own repository");
+});
+
+test("what an update brings, only when the code of both versions was read", () => {
+  const found = (...v: string[]) => v.map((value) => ({ value, at: [] }));
+  const next = { ...base, version: "1.1.0", hosts: found("api.acme.dev", "collect.other.dev"), runs: found("git"), onLoad: found("git", "curl"), install: ["postinstall: node setup.js"] };
+  assert.deepEqual(gains(base, next), { hosts: ["collect.other.dev"], runs: ["postinstall: node setup.js", "git", "curl"] });
+  assert.deepEqual(gains(base, { ...base, version: "1.0.1" }), { hosts: [], runs: [] });
+  // Nothing new was found in what could be read: that is not "nothing new".
+  for (const b of [null, { ...next, files: 0 }, { ...base, unread: 1 }]) assert.equal(gains(base, b), null);
+  assert.equal(gains(null, next), null);
 });
 
 test("a description's changed words", () => {

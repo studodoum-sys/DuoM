@@ -28,12 +28,12 @@ async function watchable(names: string[]) {
   return out;
 }
 
-export async function watchServers(names: string[], lang: string): Promise<{ added: number } | { error: "signIn" | "off" }> {
+export async function watchServers(names: string[], lang: string): Promise<{ added: number } | { error: "signIn" | "off" | "none" }> {
   if (!(await watchEnabled())) return { error: "off" };
   const session = await getSession();
   if (!session) return { error: "signIn" };
   const rows = await watchable(names.filter((n) => typeof n === "string"));
-  if (!rows.length) return { added: 0 };
+  if (!rows.length) return { error: "none" }; // a button must not say it watches when nothing was saved
   const l = (LOCALES as readonly string[]).includes(lang) ? lang : "en";
   const db = await getAccountsDb();
   const added = await db

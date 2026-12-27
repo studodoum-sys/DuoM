@@ -4,8 +4,11 @@ import type { Db } from "../db/client";
 import { items } from "../db/schema.ts";
 import { abilitiesOf, LIMITS } from "./abilities.ts";
 import { mergeCodeSignals, scanPackage, scanPython } from "./code-scan.ts";
+import { FIXED_FILE, FixedFile } from "./fixed.ts";
 import type { ServerJson } from "./install-config.ts";
+import { getFile } from "./file-store.ts";
 import { fetchRelease } from "./latest.ts";
+import { packageKey } from "./maker-advisories.ts";
 import { fetchPackage, type PackageCode, type PackageType } from "./package-fetch.ts";
 import { queue } from "./queue.ts";
 import { isRead, packagesOf, type Reading, saveReading } from "./reading.ts";
@@ -47,6 +50,7 @@ export async function refreshReadings(db: Db, minutes: number, [mine, runs]: [nu
     .where(and(eq(items.type, "mcp"), isNull(items.hiddenAt), sql`${items.kinds} && array['npm', 'pypi']::text[]`)).as("ranked");
   const packages = sql<ServerJson["packages"]>`(select jsonb_agg(jsonb_build_object('registryType', p->'registryType', 'identifier', p->'identifier', 'version', p->'version')) from jsonb_array_elements(${all.serverJson}->'packages') p)`;
   const rows = await db.select({ name: all.name, packages, place: all.place }).from(all).where(sql`${all.place} % ${runs}::int = ${mine}::int`).orderBy(all.place);
+  const to = await recommendedNow().catch((): Record<string, string> => ({})); // without them the comparison before an update says less
   const out = { read: 0, had: 0, failed: 0, flagged: 0, servers: rows.length, reached: 0 };
   let i = 0;
   await Promise.all(Array.from({ length: 6 }, async () => {
@@ -55,7 +59,7 @@ export async function refreshReadings(db: Db, minutes: number, [mine, runs]: [nu
       out.reached = i;
       for (const p of packagesOf({ packages: r.packages })) {
         const release = r.place < newest || !p.version ? await fetchRelease(p.type, p.id, 5000) : null;
-        for (const version of new Set([p.version, release?.version])) {
+        for (const version of new Set([p.version, release?.version, to[packageKey(p.type, p.id)]])) {
           if (!version) continue;
           if (await isRead(p.type, p.id, version).catch(() => true)) {
             out.had++;
@@ -78,6 +82,12 @@ export async function refreshReadings(db: Db, minutes: number, [mine, runs]: [nu
     }
   }));
   return out;
+}
+
+// The versions /fixed tells people to change to.
+async function recommendedNow() {
+  const file = await getFile(FIXED_FILE);
+  return file ? FixedFile.parse(JSON.parse(new TextDecoder().decode(file))).to : {};
 }
 
 // What the code check (refreshCodeSignals) of the same version did not find. It looks here itself when it runs later.
