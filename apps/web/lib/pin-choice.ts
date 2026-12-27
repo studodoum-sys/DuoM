@@ -18,7 +18,15 @@ export async function recentAt(version: string, newest: Pick<Release, "version">
 // newest: the newest release is old enough. wait: it is not yet. fix: every old enough one after the last clean one has a
 // known problem and a younger release is free of it. older: a later one has a known problem.
 export type PinWhy = "newest" | "wait" | "fix" | "older";
-export type Pin = { version: string; at: number; newest: string; newestAt: number; why: PinWhy };
+// ids: the problem `why` speaks of. fix: what the week-old release has. older: what the newest one has.
+export type Pin = { version: string; at: number; newest: string; newestAt: number; why: PinWhy; ids?: string[] };
+
+// Malware first. Python's database (PYSEC) repeats what GitHub's (GHSA) has, so its ids count only on their own.
+// shortcut: a problem only PYSEC has is left out next to a GHSA one; read each advisory's aliases if that ever hides something.
+export function mainIds(ids: string[]): string[] {
+  const main = [...ids.filter((id) => id.startsWith("MAL-")), ...ids.filter((id) => id.startsWith("GHSA-"))];
+  return main.length ? main : ids;
+}
 
 // Highest version first: stable releases its maker still stands behind, up to the one that runs when no version is written.
 export function pinnable(all: Release[]): Release[] {
@@ -38,9 +46,9 @@ export function choosePin(releases: Release[], known: string[][], now = Date.now
   const head = releases.findIndex((r) => !tooNew(r.at, now));
   if (head < 0) return null;
   const clean = (i: number) => !known[i]?.length;
-  const pin = (i: number, why: PinWhy): Pin => ({ version: releases[i].version, at: releases[i].at, newest: releases[0].version, newestAt: releases[0].at, why });
-  if (clean(head)) return pin(head, !head ? "newest" : clean(0) ? "wait" : "older");
-  for (let i = head - 1; i >= 0; i--) if (clean(i)) return pin(i, "fix"); // the one closest to what was out before
+  const pin = (i: number, why: PinWhy, about?: string[]): Pin => ({ version: releases[i].version, at: releases[i].at, newest: releases[0].version, newestAt: releases[0].at, why, ...(about && { ids: mainIds(about) }) });
+  if (clean(head)) return !head ? pin(head, "newest") : clean(0) ? pin(head, "wait") : pin(head, "older", known[0]);
+  for (let i = head - 1; i >= 0; i--) if (clean(i)) return pin(i, "fix", known[head]); // the one closest to what was out before
   const older = releases.findIndex((_, i) => i > head && clean(i));
-  return older < 0 ? null : pin(older, "older");
+  return older < 0 ? null : pin(older, "older", known[0]);
 }

@@ -3,7 +3,7 @@
 import { z } from "zod";
 import { auditQueries, base, coverage, fromCommand, identify, lookup, rewritten, serversIn, signalsFor, specOf, stripJsonc, withVersion } from "../../../packages/cli/src/mcp-config.mjs";
 import { isMalware, reported, type Shown } from "./malware.ts";
-import type { Pin } from "./pin-choice.ts";
+import { mainIds, type Pin } from "./pin-choice.ts";
 
 const text = z.string().optional();
 const Server = z.looseObject({ command: text, args: z.array(z.union([z.string(), z.number(), z.boolean()])).optional(), url: text, serverUrl: text, httpUrl: text, env: z.record(z.string(), z.unknown()).nullish(), headers: z.record(z.string(), z.unknown()).nullish() });
@@ -61,8 +61,8 @@ const Answer = z.object({
 });
 
 // What a version could be written into: the package as the config names it. now: the exact version there, which has a known
-// problem (one without is left alone). why: that problem; "risk": the server itself has a high signal, so no version is recommended.
-export type Unpinned = { key: string; spec: string; now?: string; why?: "malware" | "vuln" | "risk" };
+// problem (one without is left alone). why, ids: that problem; "risk": the server itself has a high signal, so no version is recommended.
+export type Unpinned = { key: string; spec: string; now?: string; why?: "malware" | "vuln" | "risk"; ids?: string[] };
 
 // "unlisted": DuoM answered that it doesn't know it. "failed": DuoM did not answer. "local": nothing to look up.
 // checked: how much of it was, by the rule `duom audit` uses (coverage). missed: a version that could not be checked.
@@ -92,7 +92,7 @@ function unpinned(f: Found, r: { vulns: string[] | null } | null, known: (Shown 
   const spec = id.key && specOf(f.server, id.key);
   if (!id.key || !spec || !answer || (id.version && !answer.vulns?.length)) return;
   const risk = known.some((s) => s.severity === "high" && !VERSION_RULES.has(s.ruleId));
-  return { key: id.key, spec, now: id.version, why: risk ? "risk" : !id.version ? undefined : isMalware(known) ? "malware" : "vuln" };
+  return { key: id.key, spec, now: id.version, why: risk ? "risk" : !id.version ? undefined : isMalware(known) ? "malware" : "vuln", ...(id.version && !risk && { ids: mainIds(answer.vulns ?? []) }) };
 }
 
 export async function checkServers(servers: Pasted, from: "web" | "example", ask: typeof fetch = fetch): Promise<Checked[]> {
@@ -142,7 +142,7 @@ function describe(f: Found, r: Answered): Checked {
 }
 
 const PinWhy = z.enum(["newest", "wait", "fix", "older"]);
-const Pins = z.object({ results: z.array(z.union([z.object({ state: z.literal("ok"), pin: z.object({ version: z.string(), at: z.number(), newest: z.string(), newestAt: z.number(), why: PinWhy }) }), z.object({ state: z.enum(["none", "failed"]) })])) });
+const Pins = z.object({ results: z.array(z.union([z.object({ state: z.literal("ok"), pin: z.object({ version: z.string(), at: z.number(), newest: z.string(), newestAt: z.number(), why: PinWhy, ids: z.array(z.string()).optional() }) }), z.object({ state: z.enum(["none", "failed"]) })])) });
 
 // row: the server's name in the config. pin: the version to write, or why there is none.
 export type PinRow = { name: string; from: Unpinned; to?: string; pin: Pin | "risk" | "none" | "failed" };

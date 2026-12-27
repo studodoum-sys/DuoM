@@ -76,8 +76,10 @@ test("check: says what is wrong before installing, and gives the command with a 
   assert.deepEqual(asked, [["/api/v1/audit", [{ key: "npm:@playwright/mcp", version: undefined }]], ["/api/v1/pins", [{ key: "npm:@playwright/mcp" }]]]);
   const bad = await check(api(item([known]), { ...PIN, version: "0.0.87", at: ago(0), why: "fix" }), ["npx -y @playwright/mcp"]);
   assert.match(bad.text, /Known security problem/);
-  assert.match(bad.text, /recommends 0\.0\.87 \(out for less than a day\)[^]*npx -y @playwright\/mcp@0\.0\.87\n[^]*fixes a known problem/);
+  assert.match(bad.text, /recommends 0\.0\.87 \(out for less than a day\)[^]*npx -y @playwright\/mcp@0\.0\.87\n[^]*fixes a known problem\./);
   assert.equal(bad.high, 1);
+  const named = await check(api(item([known]), { ...PIN, version: "0.0.87", at: ago(0), why: "fix", ids: ["GHSA-aaaa-bbbb-cccc", "GHSA-dddd-eeee-ffff", "GHSA-gggg-hhhh-iiii"] }), ["npx -y @playwright/mcp"]);
+  assert.match(named.text, /because it fixes a known problem: GHSA-aaaa-bbbb-cccc, GHSA-dddd-eeee-ffff \+1\n/);
   asked.length = 0;
   await check(api(item([{ ...known, ruleId: "code.obfuscated" }])), ["npx -y @playwright/mcp"]);
   assert.equal(asked.length, 1, "no version is looked up for a server with a high risk");
@@ -90,7 +92,7 @@ test("check: the version it names has been out for 7 days, not the newest one Du
   const wait = await say(site({ item: item() }));
   assert.match(wait, /recommends 0\.0\.80 \(out for 8 days\)[^]*npx -y @playwright\/mcp@0\.0\.80\n[^]*0\.0\.86, has no known problem either, but is too recent \(out for 1 day\)/);
   assert.doesNotMatch(wait, /mcp@0\.0\.86/);
-  assert.match(await say(site({ item: item() }, { ...PIN, why: "older" })), /A later version has a known problem/);
+  assert.match(await say(site({ item: item() }, { ...PIN, why: "older", ids: ["MAL-2026-1"] })), /A later version has a known problem: MAL-2026-1\n/);
   const none = await say(site({ item: item() }, null));
   assert.match(none, /installs whatever is newest each time it starts\. No version to recommend was found/);
   const down = await say(async (path, body) => (path === "/api/v1/pins" ? Promise.reject(new Error("down")) : site({ item: item() })(path, body)));

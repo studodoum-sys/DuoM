@@ -107,8 +107,13 @@ test("a version already written is changed only for a known problem, mcp-remote 
   assert.deepEqual((await pinned(cfg(["x@^1.0.0"]), [listed(null, null)], pins)).rows, []);
   const bad = await pinned(cfg(["x@1.0.0"]), [listed("1.0.0", ["MAL-1"])], pins);
   assert.deepEqual([bad.text, bad.rows[0].from.why, bad.rows[0].from.now], [cfg(["x@2.0.0"]), "malware", "1.0.0"]);
+  assert.deepEqual(bad.rows[0].from.ids, ["MAL-1"]);
   const via = await pinned(cfg(["mcp-remote@0.1.15", "https://x.dev/mcp"]), [listed(null, null), listed("0.1.15", ["GHSA-1"])], pins);
   assert.deepEqual([via.text, via.rows[0].from.why], [cfg(["mcp-remote@0.19.0", "https://x.dev/mcp"]), "vuln"]);
+  assert.deepEqual(via.rows[0].from.ids, ["GHSA-1"]);
+  const checked = await checkServers(readPasted(cfg(["x"])), "web", async () => Response.json({ results: [listed(null, null)] }));
+  const [row] = await pinRows(checked, async () => Response.json({ results: [{ state: "ok", pin: { version: "2.0.0", at: 1, newest: "2.0.0", newestAt: 1, why: "fix", ids: ["GHSA-1"] } }] }));
+  assert.deepEqual(typeof row.pin === "object" && row.pin.ids, ["GHSA-1"], "the page gets what the site answered");
 });
 
 test("no version for a server with a high signal, no whole file for Claude Code's own, and no answer is not an all-clear", async () => {

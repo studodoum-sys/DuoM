@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useId, useState } from "react";
+import { withLinks } from "@/app/advisory-links";
 import { CopyButton } from "@/app/code";
 import { useI18n } from "@/app/i18n";
 import { Icon } from "@/app/material-icon";
@@ -39,6 +40,16 @@ export function PinVersions({ checked, source }: { checked: Checked[]; source: s
     if (from.why === "malware") return c.pinMalware;
     if (from.why === "vuln") return c.pinVuln;
     return { newest: c.pinNewest, wait: fmt(c.pinWait, { v: pin.newest, ago: days(pin.newestAt, lang) }), fix: c.pinFix, older: c.pinOlder }[pin.why];
+  };
+  // The problem that reason is about, by number: a team that makes an exception has to write down which one.
+  const named = ({ pin, from }: PinRow) => {
+    const ids = (typeof pin === "object" && (from.ids ?? pin.ids)) || [];
+    return ids.length > 0 && (
+      <span className="font-mono text-[12px] [&_a]:whitespace-nowrap">
+        {withLinks(ids.slice(0, 2).join(", "))}
+        {ids.length > 2 && ` +${ids.length - 2}`}
+      </span>
+    );
   };
   async function copy(text: string) {
     try {
@@ -86,7 +97,7 @@ export function PinVersions({ checked, source }: { checked: Checked[]; source: s
                     </div>
                     <p className="text-pretty text-[13px] leading-5 text-muted">
                       {r.from.key === "npm:mcp-remote" && "mcp-remote: "}
-                      {why(r)}
+                      {why(r)} {named(r)}
                     </p>
                     {r.to && !fixed && (
                       <p className="mt-1 flex items-center gap-2">

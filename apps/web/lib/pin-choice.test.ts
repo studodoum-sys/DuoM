@@ -59,3 +59,12 @@ test("a version with a known problem is never recommended; a young release only 
   assert.equal(pick(all, { "1.2.0": ["MAL-1"] }), "1.1.0 older", "a reported newest release is not only too young");
   assert.equal(pick(all, { "1.1.1": ["GHSA-1"] }), "1.1.0 wait");
 });
+
+test("the reason names the problem it is about, once when two databases list it", () => {
+  const all = pinnable([r("1.0.0", 60), r("1.1.0", 30), r("1.1.1", 3), r("1.2.0", 1, { latest: true })]);
+  const ids = (bad: Record<string, string[]>) => choosePin(all, all.map((x) => bad[x.version] ?? []), now)?.ids;
+  assert.deepEqual(ids({ "1.1.0": ["GHSA-1", "PYSEC-1"], "1.0.0": ["GHSA-0"] }), ["GHSA-1"], "what the young release fixes");
+  assert.deepEqual(ids({ "1.2.0": ["GHSA-2", "MAL-2"] }), ["MAL-2", "GHSA-2"], "what is wrong with the newest, malware first");
+  assert.deepEqual(ids({ "1.1.0": ["PYSEC-1"] }), ["PYSEC-1"]);
+  assert.equal(ids({}), undefined);
+});
