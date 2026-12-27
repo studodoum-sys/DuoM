@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { check, report } from "./audit.mjs";
+import { audit, check, report } from "./audit.mjs";
 import { addHook, removeHook, undoLast } from "./files.mjs";
 import { fromCommand, identify, lookup, pinned, signalsFor } from "./mcp-config.mjs";
 import { isOn, turnOff, turnOn } from "./watch.mjs";
@@ -62,31 +62,51 @@ test("pinned: the same command with a fixed version, or null when there is nothi
 
 const item = (signals = [], version = "0.0.86") => ({ title: "Playwright MCP", version, url: "https://duom.cloud/servers/x", signals });
 const known = { ruleId: "code.known-vuln", severity: "high", message: "m", evidence: "pkg@1.0.0: GHSA-aaaa-bbbb-cccc" };
+const ago = (days) => Date.now() - (days + 0.5) * 86_400_000;
+const PIN = { version: "0.0.80", at: ago(8), newest: "0.0.86", newestAt: ago(1), why: "wait" };
+// What the site answers: about the servers, and the version it recommends for a package (pin: null when it has none).
+const site = (answer, pin = PIN) => async (path, body) => ({ results: body.servers.map(() => (path === "/api/v1/pins" ? (pin ? { state: "ok", pin } : { state: "none" }) : { version: null, vulns: null, ...answer })) });
 
 test("check: says what is wrong before installing, and gives the command with a fixed version only when nothing serious is", async () => {
   const asked = [];
-  const api = (it) => async (path, body) => (asked.push(body), { results: body.servers.map(() => ({ version: null, vulns: null, item: it })) });
+  const api = (it, pin) => (path, body) => (asked.push([path, body.servers]), site({ item: it }, pin)(path, body));
   const good = await check(api(item()), ["claude", "mcp", "add", "playwright", "npx", "@playwright/mcp@latest"]);
   assert.match(good.text, /no problems found/);
-  assert.match(good.text, /claude mcp add playwright npx @playwright\/mcp@0\.0\.86/);
   assert.equal(good.high, 0);
-  assert.deepEqual(asked[0].servers, [{ key: "npm:@playwright/mcp", version: undefined }]);
-  const bad = await check(api(item([known])), ["npx -y @playwright/mcp"]);
+  assert.deepEqual(asked, [["/api/v1/audit", [{ key: "npm:@playwright/mcp", version: undefined }]], ["/api/v1/pins", [{ key: "npm:@playwright/mcp" }]]]);
+  const bad = await check(api(item([known]), { ...PIN, version: "0.0.87", at: ago(0), why: "fix" }), ["npx -y @playwright/mcp"]);
   assert.match(bad.text, /Known security problem/);
-  assert.doesNotMatch(bad.text, /@0\.0\.86/);
+  assert.match(bad.text, /recommends 0\.0\.87 \(out for less than a day\)[^]*npx -y @playwright\/mcp@0\.0\.87\n[^]*fixes a known problem/);
   assert.equal(bad.high, 1);
+  asked.length = 0;
+  await check(api(item([{ ...known, ruleId: "code.obfuscated" }])), ["npx -y @playwright/mcp"]);
+  assert.equal(asked.length, 1, "no version is looked up for a server with a high risk");
   assert.match((await check(api(null), ["some-package"])).text, /not checked: not in DuoM's list/);
   await assert.rejects(() => check(api(null), ["what", "is", "this"]), /could not be read/);
 });
 
+test("check: the version it names has been out for 7 days, not the newest one DuoM checked", async () => {
+  const say = async (api) => (await check(api, ["npx -y @playwright/mcp"])).text;
+  const wait = await say(site({ item: item() }));
+  assert.match(wait, /recommends 0\.0\.80 \(out for 8 days\)[^]*npx -y @playwright\/mcp@0\.0\.80\n[^]*0\.0\.86, has no known problem either, but is too recent \(out for 1 day\)/);
+  assert.doesNotMatch(wait, /mcp@0\.0\.86/);
+  assert.match(await say(site({ item: item() }, { ...PIN, why: "older" })), /A later version has a known problem/);
+  const none = await say(site({ item: item() }, null));
+  assert.match(none, /installs whatever is newest each time it starts\. No version to recommend was found/);
+  const down = await say(async (path, body) => (path === "/api/v1/pins" ? Promise.reject(new Error("down")) : site({ item: item() })(path, body)));
+  assert.match(down, /installs whatever is newest each time it starts\. The version to use instead could not be looked up/);
+  const odd = await say(site({ item: item() }, { ...PIN, version: "1; rm -rf ~" }));
+  for (const text of [none, down, odd]) assert.doesNotMatch(text, /mcp@/, "no version is guessed");
+});
+
 test("check: a package DuoM does not list is answered from its newest release, and one its maker gave up on says so", async () => {
-  const api = (release) => async (p, body) => ({ results: body.servers.map(() => ({ version: null, vulns: null, item: null, release })) });
+  const api = (release) => site({ item: null, release }, { ...PIN, version: "3.0.9" });
   const good = await check(api({ version: "3.1.0", withdrawn: false, vulns: [], vulnLevel: null }), ["npx -y some-mcp"]);
   assert.match(good.text, /partly checked: no known security problems in its newest version, 3\.1\.0/);
-  assert.match(good.text, /npx -y some-mcp@3\.1\.0/);
+  assert.match(good.text, /npx -y some-mcp@3\.0\.9/);
   const gone = await check(api({ version: "0.6.2", withdrawn: true, vulns: [], vulnLevel: null }), ["npx -y some-mcp"]);
   assert.match(gone.text, /No longer supported/);
-  assert.doesNotMatch(gone.text, /@0\.6\.2/, "no command for a package to stay away from");
+  assert.doesNotMatch(gone.text, /some-mcp@\d/, "no command for a package to stay away from");
   const bad = await check(api({ version: "3.1.0", withdrawn: false, vulns: ["GHSA-aaaa-bbbb-cccc"], vulnLevel: "high" }), ["npx -y some-mcp"]);
   assert.match(bad.text, /Known security problem[^]*duom\.cloud\/advisory\/GHSA-aaaa-bbbb-cccc/);
   assert.equal(bad.high, 1);
@@ -94,16 +114,15 @@ test("check: a package DuoM does not list is answered from its newest release, a
 });
 
 test("check: PowerShell swallows the -- of claude mcp add, so it is put back in the command to copy", async () => {
-  const api = async (p, body) => ({ results: body.servers.map(() => ({ version: null, vulns: null, item: item() })) });
+  const api = site({ item: item() });
   const add = ["claude", "mcp", "add", "pw"];
-  assert.match((await check(api, [...add, "npx", "-y", "@playwright/mcp"])).text, /claude mcp add pw -- npx -y @playwright\/mcp@0\.0\.86/);
+  assert.match((await check(api, [...add, "npx", "-y", "@playwright/mcp"])).text, /claude mcp add pw -- npx -y @playwright\/mcp@0\.0\.80/);
   assert.match((await check(api, [...add, "--", "npx", "-y", "@playwright/mcp"])).text, /add pw -- npx -y @playwright/);
   assert.match((await check(api, [...add, "npx", "@playwright/mcp"])).text, /add pw npx @playwright/, "not needed without options");
 });
 
 test("check: a word with a space in it keeps its quotes in the command it prints", async () => {
-  const api = async (p, body) => ({ results: body.servers.map(() => ({ version: null, vulns: null, item: item() })) });
-  assert.match((await check(api, ["npx", "@playwright/mcp", "--dir", "/my files"])).text, /npx @playwright\/mcp@0\.0\.86 --dir "\/my files"/);
+  assert.match((await check(site({ item: item() }), ["npx", "@playwright/mcp", "--dir", "/my files"])).text, /npx @playwright\/mcp@0\.0\.80 --dir "\/my files"/);
 });
 
 const setup = (config) => {
@@ -145,6 +164,28 @@ test("a missed batch never erases earlier warnings or shifts later answers", asy
     assert.ok(results.slice(50, 100).every((r) => r === null));
     assert.equal(results[100].key, "npm:pkg-100");
   }
+});
+
+test("audit asks once for the versions it names: an old server, and an mcp-remote with a known problem", async () => {
+  const ctx = setup({ old: { command: "npx", args: ["ordewell@0.17.1"] }, now: { command: "npx", args: ["fresh@2.0.0"] }, far: { command: "npx", args: ["mcp-remote@0.1.15", "https://mcp.example.com/mcp"] } });
+  const asked = [];
+  const api = async (path, { servers }) => {
+    if (path !== "/api/v1/pins") return { results: servers.map(({ key, version = null }) => ({ key, version, vulns: key === "npm:mcp-remote" ? ["GHSA-6xpm-ggf7-wc3p"] : [], vulnLevel: "high", item: key === "npm:mcp-remote" ? null : item([], key === "npm:fresh" ? "2.0.0" : "0.17.12") })) };
+    asked.push(servers.map((s) => s.key));
+    return { results: servers.map(({ key }) => ({ state: "ok", pin: { ...PIN, version: key === "npm:ordewell" ? "0.17.11" : "0.1.37" } })) };
+  };
+  const { text } = await audit(api, ctx);
+  assert.deepEqual(asked, [["npm:ordewell", "npm:mcp-remote"]]);
+  assert.match(text, /Change ordewell@0\.17\.1 to ordewell@0\.17\.11\n/);
+  assert.match(text, /Change mcp-remote@0\.1\.15 to mcp-remote@0\.1\.37\n/);
+  assert.doesNotMatch(text, /0\.17\.12/);
+});
+
+test("watch names the version to change to, by the same rule", async () => {
+  const ctx = setup({ pw: PW });
+  await turnOn(answers([]), { ...ctx, now: 86_400_000 });
+  const told = await run((path, body) => (path === "/api/v1/pins" ? site({}, { ...PIN, version: "1.0.3" }) : answers(["GHSA-new1-new1-new1"]))(path, body), { ...ctx, now: 9 * 86_400_000 });
+  assert.match(told, /Known security problem\. Change @playwright\/mcp@1\.0\.0 to @playwright\/mcp@1\.0\.3/);
 });
 
 test("watch keeps new warnings after a partial outage and retries only after the cooldown", async () => {

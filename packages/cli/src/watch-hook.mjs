@@ -6,7 +6,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { api } from "./api.mjs";
-import { auditQueries, collect, findings, lookup, plural, signalsFor } from "./audit.mjs";
+import { auditQueries, collect, findings, lookup, plural, recommend, signalsFor } from "./audit.mjs";
 
 export const watchDir = (home) => join(home, ".duom", "watch");
 const stateFile = (home) => join(watchDir(home), "state.json");
@@ -60,6 +60,7 @@ export async function run(ask, { baseline = false, now = Date.now(), ...ctx }) {
       return null;
     }
   }
+  await recommend(ask, found, results);
   const told = { ...state.told };
   const news = problemsIn(found, results).filter(({ ids }) => {
     const due = ids.some((id) => (told[id]?.[0] ?? 0) < TIMES && told[id]?.[1] !== today);

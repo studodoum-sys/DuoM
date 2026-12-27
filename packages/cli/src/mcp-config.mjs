@@ -418,16 +418,13 @@ export async function lookup(api, found, answers = new Map()) {
   return { results: found.map((f) => answers.get(f.id) ?? null), offline };
 }
 
-// The version of a listed package to use: the one DuoM lists, or the clean release it found after it when that one has a known vulnerability.
+// The version of a listed package that DuoM knows as good: the one it lists, or the clean release it found after it when that one has a known vulnerability.
 export function goodVersion(f, item) {
   if (!item || !/^(npm|pypi):/.test(f.id.key ?? "")) return null;
   const has = (rule) => item.signals.find((s) => s.ruleId === rule);
   return (has("code.known-vuln") ? has("code.newer-release")?.evidence?.split("@").pop() : item.version) ?? null;
 }
 
-// An install command with a version written in, or null. Only a version nothing serious is known about is offered, and a
-// command with a key in it is not shown again.
-export function pinnedFor(text, f, r, sig) {
-  if (sig.some((s) => (s.severity === "high" && s.ruleId !== "code.known-vuln") || s.ruleId === "local.key" || s.ruleId === "local.withdrawn")) return null;
-  return pinned(text, f.id, r?.item ? goodVersion(f, r.item) : r?.release?.vulns?.length === 0 ? r.release.version : null);
-}
+// May the command be shown again with a version written in? Not when something serious is known about the server, or when there
+// is a key in it.
+export const canPin = (f, sig) => /^(npm|pypi):/.test(f.id.key ?? "") && !f.id.version && !sig.some((s) => (s.severity === "high" && s.ruleId !== "code.known-vuln") || s.ruleId === "local.key" || s.ruleId === "local.withdrawn");

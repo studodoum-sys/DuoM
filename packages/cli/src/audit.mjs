@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { RULES } from "./audit-rules.mjs";
-import { coverage, fromCommand, goodVersion, identify, lookup, pinnedFor, serversIn, signalsFor } from "./mcp-config.mjs";
+import { canPin, coverage, fromCommand, goodVersion, identify, lookup, pinned, serversIn, signalsFor } from "./mcp-config.mjs";
 export * from "./mcp-config.mjs";
 
 // Where each tool keeps its MCP servers. scope "project" files live in the folder you run audit in and often go into git.
@@ -56,12 +56,35 @@ export function compareVersions(a, b) {
   return i < 0 ? 0 : Math.sign(x[i] - y[i]);
 }
 
-// A newer version to move to, or null: the one DuoM lists, unless that has a known vulnerability too, then the clean release
-// DuoM found after it. The version DuoM lists can itself be behind npm or PyPI, so it is never called the newest.
-function betterVersion(f, item) {
-  const to = goodVersion(f, item);
-  return compareVersions(f.id.version, to) === -1 ? to : null;
+// Does DuoM know a newer good version than the one written there?
+const behind = (f, r) => compareVersions(f.id.version, goodVersion(f, r.item)) === -1;
+
+// The version to name when a problem or an update is told. The site picks it, as for "Pin versions" on /check: out for at
+// least 7 days with no known problem, or sooner when only a newer one fixes the problem. Sets f.pin, and f.viaPin for
+// mcp-remote: null when there is none to recommend, left out when DuoM did not answer. Sends only names that lookup has sent.
+// also: which servers to ask about besides those with a known problem.
+export async function recommend(api, found, results, also = () => false) {
+  const asks = found.flatMap((f, i) => [
+    ...(/^(npm|pypi):/.test(f.id.key ?? "") && results[i] && (results[i].vulns?.length || also(f, results[i])) ? [[f.id.key, f, "pin"]] : []),
+    ...(f.viaAnswer?.vulns?.length ? [[f.id.via.key, f, "viaPin"]] : []),
+  ]);
+  const keys = [...new Set(asks.map(([key]) => key))];
+  for (let i = 0; i < keys.length; i += 50) {
+    const part = keys.slice(i, i + 50);
+    const answer = await api("/api/v1/pins", { servers: part.map((key) => ({ key })) }).catch(() => null);
+    for (const [key, f, field] of asks) {
+      const a = answer?.results?.[part.indexOf(key)];
+      if (a?.state === "none") f[field] = null;
+      // It goes into a command to copy, so nothing but a version is taken.
+      else if (a?.state === "ok" && /^[\w.+!-]+$/.test(a.pin?.version)) f[field] = a.pin;
+    }
+  }
 }
+
+const outFor = (at) => {
+  const days = Math.floor((Date.now() - at) / 86_400_000);
+  return `out for ${days > 0 ? plural(days, "day") : "less than a day"}`;
+};
 
 const NPM = "https://www.npmjs.com/package/";
 // Some advisories are only on their maker's repository, where OSV has no page: duom.cloud knows which.
@@ -70,11 +93,11 @@ const KNOWN = ["Known security problem", "Attackers can read how to use it."];
 
 // What is wrong with one server, worst first, for `report`, `check` and the daily watch: [{level, title, why, notes: [[label, text]]}]. Low and info signals are not in it.
 export function findings(f, r, sig) {
-  const to = betterVersion(f, r?.item);
+  const to = f.pin?.version === f.id.version ? undefined : f.pin?.version;
   const pkg = f.id.key?.replace(/^\w+:/, "");
   // As written in the file ("Zotero_MCP==0.18.1"), so it can be found with a search.
   const from = f.id.version && ((f.server.args ?? []).map(String).find((a) => a.endsWith(`@${f.id.version}`) || a.endsWith(`==${f.id.version}`)) ?? f.id.version);
-  const change = to && ["Fix", `Change ${from} to ${from.slice(0, -f.id.version.length)}${to}`];
+  const change = to && from && ["Fix", `Change ${from} to ${from.slice(0, -f.id.version.length)}${to}`];
   const out = [];
   for (const s of sig) {
     const level = s.severity === "high" ? "high" : "medium";
@@ -84,15 +107,16 @@ export function findings(f, r, sig) {
       const more = ["Read more", advisory(bad ?? r.vulns[0])];
       if (bad) add(["Malware", `Version ${r.version} was made to do harm.`], ["Fix", `Remove "${f.name}" now. If it ever ran, replace the passwords and keys it could reach.`], more);
       else if (change) add(KNOWN, change, more);
+      else if (f.pin === null) add(KNOWN, ["Fix", "No version without a known problem was found. Stop using it until its maker fixes this."], more);
       else add(KNOWN, ["Fix", `Change ${from} to the newest version`], ["Newest", f.id.key.startsWith("npm:") ? NPM + pkg : `https://pypi.org/project/${pkg}/`], more);
     } else if (s.severity !== "high" && s.severity !== "medium") continue;
-    else if (s.ruleId === "local.remote-vuln") add([KNOWN[0], `mcp-remote, which connects to this server, can be attacked.`], ["Fix", `Change mcp-remote@${f.viaAnswer.version} to the newest version`], ["Newest", `${NPM}mcp-remote`], ["Read more", advisory(f.viaAnswer.vulns[0])]);
+    else if (s.ruleId === "local.remote-vuln") add([KNOWN[0], `mcp-remote, which connects to this server, can be attacked.`], ["Fix", `Change mcp-remote@${f.viaAnswer.version} to ${f.viaPin ? `mcp-remote@${f.viaPin.version}` : "the newest version"}`], ["Newest", !f.viaPin && `${NPM}mcp-remote`], ["Read more", advisory(f.viaAnswer.vulns[0])]);
     else if (s.ruleId === "local.key") add(["Secret key in a project file", "If this file gets to GitHub, others can use your key."], ["Fix", `Move ${s.evidence} to an environment variable. If you shared the file, replace the key.`]);
     else if (s.ruleId.startsWith("local.open-")) add(RULES[s.ruleId], ["Fix", `Change ${s.evidence} to only the folder it needs`]);
     else if (s.ruleId === "local.withdrawn") add(RULES[s.ruleId], ["Fix", "Look for the server its maker offers now, and change to that one."], ["Read more", s.evidence]);
     else add(RULES[s.ruleId] ?? [s.message, ""], ["Fix", "Read the page before you use it again. If you don't trust who made it, remove it."], ["Read more", r?.item?.url ?? (r?.release?.vulns?.[0] && advisory(r.release.vulns[0]))]);
   }
-  if (change && !r?.vulns?.length) out.push({ level: "update", title: "Update available", why: `You use ${f.id.version}, DuoM lists ${to}.`, notes: [change, ["What changed", `npx @duom/cli diff ${f.id.key}@${f.id.version} ${to}`]] });
+  if (change && !r?.vulns?.length && compareVersions(f.id.version, to) === -1) out.push({ level: "update", title: "Update available", why: `You use ${f.id.version}, DuoM recommends ${to} (${outFor(f.pin.at)}).`, notes: [change, ["What changed", `npx @duom/cli diff ${f.id.key}@${f.id.version} ${to}`]] });
   return out;
 }
 
@@ -238,6 +262,7 @@ export async function audit(api, ctx = {}) {
   if (!found.length) return { text: ["", "No MCP servers found on this computer, so there is nothing to check.", "Looked in Claude Code, Claude Desktop, Cursor, VS Code, Windsurf, Antigravity, Gemini CLI, LM Studio, Codex and Grok Build.", ...problems.map((p) => `Could not read ${p}`), ""].join("\n"), high: 0 };
   ctx.onStep?.(`Checking ${plural(found.length, "MCP server")}`);
   const { results, offline } = await lookup(api, found);
+  await recommend(api, found, results, behind);
   return report(found, results, { ...ctx, problems, offline });
 }
 
@@ -255,6 +280,8 @@ export async function check(api, words, { version = "", color = false } = {}) {
 Or paste it at https://duom.cloud/check`);
   const found = servers.map((s) => ({ ...s, tool: "", file: "", where: "", scope: "user", id: identify(s.server) }));
   const { results, offline } = await lookup(api, found);
+  const open = found.length === 1 && (results[0]?.item || results[0]?.release) && canPin(found[0], signalsFor(found[0], results[0]));
+  await recommend(api, found, results, (f, r) => open || behind(f, r));
   const paint = (style, s) => (color ? `\x1b[${COLOR[style]}m${s}\x1b[0m` : s);
   const clean = (s) => String(s).replace(/\p{Cc}/gu, " ");
   const lines = ["", `${paint("bold", `DuoM Check${version ? ` v${version}` : ""}`)}  ${paint("dim", "looks at an install command before you run it")}`];
@@ -272,8 +299,11 @@ Or paste it at https://duom.cloud/check`);
       for (const [label, note] of b.notes) lines.push(`    ${paint("dim", `${label}:`)} ${clean(note).replace("before you use it again. If you don't trust who made it, remove it.", "before you install it. If you don't trust who made it, don't.").replace(/^Remove ".*" now\./, "Do not install it.")}`);
     }
     if (r?.item) lines.push(`  ${paint("dim", `Page: ${clean(r.item.url)}`)}`);
-    const fixed = found.length === 1 && pinnedFor(text, f, r, sig);
-    if (fixed) lines.push("", `This command installs whatever is newest each time it starts. To stay on ${r?.item ? "the version DuoM checked" : "the version it has now"}, use:`, `  ${paint("bold", clean(fixed))}`);
+    if (!open) return;
+    const fixed = pinned(text, f.id, f.pin?.version);
+    const why = { wait: `The newest, ${f.pin?.newest}, has no known problem either, but is too recent (${outFor(f.pin?.newestAt)}).`, fix: "It is newer than 7 days because it fixes a known problem.", older: "A later version has a known problem." }[f.pin?.why];
+    lines.push("", `This command installs whatever is newest each time it starts. ${fixed ? `DuoM recommends ${f.pin.version} (${outFor(f.pin.at)}):` : f.pin === null ? "No version to recommend was found." : "The version to use instead could not be looked up. Try again in a minute."}`);
+    if (fixed) lines.push(`  ${paint("bold", clean(fixed))}`, ...(why ? [paint("dim", clean(why))] : []));
   });
   lines.push("");
   if (offline) lines.push(paint("medium", `DuoM could not be reached (${offline}), so this check is not complete. Try again in a moment.`));

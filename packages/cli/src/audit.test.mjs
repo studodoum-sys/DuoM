@@ -192,28 +192,29 @@ test("report: the exact edit for each problem, told once for the same server in 
   const vuln = { command: "uvx", args: ["Zotero_MCP==0.18.1"] };
   const old = { command: "npx", args: ["-y", "ordewell@0.17.1"] };
   const listed = (version, signals = []) => ({ title: "T", url: "https://duom.cloud/x", version, signals });
-  const known = { ruleId: "code.known-vuln", severity: "high", message: "m", evidence: "zotero-mcp@0.18.2: GHSA-2" };
-  const clean = { ruleId: "code.newer-release", severity: "info", message: "m", evidence: "zotero-mcp@0.19.0" };
-  const ask = (item, vulns = ["GHSA-1"], vulnLevel = "high") => report([entry("cursor", "zot", vuln)], [{ version: "0.18.1", vulns, vulnLevel, item }], { home: "/h" }).text;
+  const pin = (version) => ({ version, at: Date.now() - 9.5 * 86_400_000 });
+  const ask = (to, vulns = ["GHSA-1"], vulnLevel = "high") => report([{ ...entry("cursor", "zot", vuln), pin: to }], [{ version: "0.18.1", vulns, vulnLevel, item: listed("0.18.2") }], { home: "/h" }).text;
 
   const { text } = report(
-    [entry("cursor", "ord", old), entry("cursor", "zot", vuln), entry("codex", "zot", vuln)],
-    [{ version: "0.17.1", vulns: [], item: listed("0.17.11") }, ...[0, 1].map(() => ({ version: "0.18.1", vulns: ["GHSA-1"], vulnLevel: "high", item: listed("0.18.2") }))],
+    [{ ...entry("cursor", "ord", old), pin: pin("0.17.11") }, ...["cursor", "codex"].map((tool) => ({ ...entry(tool, "zot", vuln), pin: pin("0.18.2") }))],
+    [{ version: "0.17.1", vulns: [], item: listed("0.17.12") }, ...[0, 1].map(() => ({ version: "0.18.1", vulns: ["GHSA-1"], vulnLevel: "high", item: listed("0.18.2") }))],
     { home: "/h" },
   );
   assert.match(text, /\* Checking ~\/\.cursor\/mcp\.json found 2 MCP servers in cursor\n\|\n\|-- ord 1 update\n/);
-  assert.match(text, /Fix: Change ordewell@0\.17\.1 to ordewell@0\.17\.11\n/);
+  assert.match(text, /Update available: You use 0\.17\.1, DuoM recommends 0\.17\.11 \(out for 9 days\)\.\n[| ]+Fix: Change ordewell@0\.17\.1 to ordewell@0\.17\.11\n/);
   assert.match(text, /\n`-- zot 1 problem\n {4}\* Known security problem: .*\n {6}Fix: Change Zotero_MCP==0\.18\.1 to Zotero_MCP==0\.18\.2\n/);
   assert.match(text, /\n`-- zot 1 problem, the same as in ~\/\.cursor\/mcp\.json\n/);
   assert.equal(text.split("Zotero_MCP==0.18.2").length, 2);
   assert.match(text, /\n3 MCP servers: 2 to fix, 1 to update\. /);
   assert.ok(!text.includes("no problems found"));
 
-  assert.match(ask(listed("0.18.2", [known, clean])), /to Zotero_MCP==0\.19\.0/, "never to a version that is vulnerable too");
-  assert.match(ask(listed("0.18.2", [known])), /Fix: Change Zotero_MCP==0\.18\.1 to the newest version\n +Newest: https:\/\/pypi\.org\/project\/zotero-mcp\/\n/);
-  assert.doesNotMatch(ask(listed("0.9.0")), /to Zotero_MCP==0\.9/, "never to an older version");
-  assert.match(ask(null, ["GHSA-1"], "low"), /1 to look at/, "a known problem always counts");
-  assert.match(ask(null, ["GHSA-1", "MAL-1"]), /Remove "zot" now[^]*vulnerability\/MAL-1/);
+  assert.match(ask(pin("0.18.0")), /to Zotero_MCP==0\.18\.0/, "back to an older one when that is the clean one");
+  assert.match(ask(null), /Fix: No version without a known problem was found\. Stop using it until its maker fixes this\.\n/);
+  assert.match(ask(undefined), /Fix: Change Zotero_MCP==0\.18\.1 to the newest version\n +Newest: https:\/\/pypi\.org\/project\/zotero-mcp\/\n/);
+  const calm = (to) => report([{ ...entry("cursor", "ord", old), pin: to }], [{ version: "0.17.1", vulns: [], item: listed("0.17.12") }], { home: "/h" }).text;
+  for (const to of [pin("0.17.0"), pin("0.17.1"), null, undefined]) assert.doesNotMatch(calm(to), /update/i, "without a problem, never to an older version or one nobody recommends");
+  assert.match(ask(undefined, ["GHSA-1"], "low"), /1 to look at/, "a known problem always counts");
+  assert.match(ask(undefined, ["GHSA-1", "MAL-1"]), /Remove "zot" now[^]*vulnerability\/MAL-1/);
 });
 
 test("report: every problem DuoM sent is told in plain words, a rule it does not know in DuoM's own; low ones are not problems", () => {
