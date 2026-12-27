@@ -61,17 +61,18 @@ export const behind = (f, r) => compareVersions(f.id.version, goodVersion(f, r.i
 
 // The version to name when a problem or an update is told. The site picks it, as for "Pin versions" on /check: out for at
 // least 7 days with no known problem, or sooner when only a newer one fixes the problem. Sets f.pin, and f.viaPin for
-// mcp-remote: null when there is none to recommend, left out when DuoM did not answer. Sends only names that lookup has sent.
+// mcp-remote: null when there is none to recommend, left out when DuoM did not answer. Sends only names and versions that lookup has sent.
 // also: which servers to ask about besides those with a known problem.
 export async function recommend(api, found, results, also = () => false) {
+  const query = ({ key, version }) => JSON.stringify({ key, version });
   const asks = found.flatMap((f, i) => [
-    ...(/^(npm|pypi):/.test(f.id.key ?? "") && results[i] && (results[i].vulns?.length || also(f, results[i])) ? [[f.id.key, f, "pin"]] : []),
-    ...(f.viaAnswer?.vulns?.length ? [[f.id.via.key, f, "viaPin"]] : []),
+    ...(/^(npm|pypi):/.test(f.id.key ?? "") && results[i] && (results[i].vulns?.length || also(f, results[i])) ? [[query(f.id), f, "pin"]] : []),
+    ...(f.viaAnswer?.vulns?.length ? [[query(f.id.via), f, "viaPin"]] : []),
   ]);
   const keys = [...new Set(asks.map(([key]) => key))];
   for (let i = 0; i < keys.length; i += 50) {
     const part = keys.slice(i, i + 50);
-    const answer = await api("/api/v1/pins", { servers: part.map((key) => ({ key })) }).catch(() => null);
+    const answer = await api("/api/v1/pins", { servers: part.map((q) => JSON.parse(q)) }).catch(() => null);
     for (const [key, f, field] of asks) {
       const index = part.indexOf(key);
       if (index < 0 || !Array.isArray(answer?.results) || answer.results.length !== part.length) continue;
@@ -79,7 +80,7 @@ export async function recommend(api, found, results, also = () => false) {
       if (a?.error) continue;
       if (a?.state === "none") f[field] = null;
       // It goes into a command to copy, so nothing but a version is taken.
-      else if (a?.state === "ok" && typeof a.pin?.version === "string" && /^v?\d[\w.+!-]*$/.test(a.pin.version)) f[field] = a.pin;
+      else if (a?.state === "ok" && typeof a.pin?.version === "string" && /^v?\d[\w.+!-]*$/.test(a.pin.version)) f[field] = { ...a.pin, gains: a.gains };
     }
   }
   return new Set(asks.filter(([, f, field]) => f[field] === undefined).map(([, f]) => f));

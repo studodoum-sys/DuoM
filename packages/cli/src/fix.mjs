@@ -2,6 +2,16 @@ import { randomUUID } from "node:crypto";
 import { advisory, behind, collect, findings, lookup, malwareAdvice, plural, recommend, signalsFor, specOf, versionFix } from "./audit.mjs";
 import { changeVersions, writeWithBackup } from "./files.mjs";
 
+function showGains(say, gains) {
+  const strings = (list) => Array.isArray(list) && list.every((v) => typeof v === "string");
+  if (!strings(gains?.hosts) || !strings(gains.runs)) return;
+  const clean = (v) => v === "*" ? "one decided while it runs" : v.replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, "").slice(0, 64);
+  if (!gains.hosts.length && !gains.runs.length) say("    nothing new to connect to or run in its code");
+  for (const [label, list] of [["address", gains.hosts], ["program", gains.runs]]) {
+    if (list.length) say(`    new ${label}: ${list.slice(0, 3).map(clean).join(", ")}${list.length > 3 ? ` (+${list.length - 3} more)` : ""}`);
+  }
+}
+
 export async function fix(api, ctx = {}) {
   const say = (line) => (ctx.log ?? console.log)(line.replace(/\p{Cc}/gu, " "));
   const { found, problems } = collect(ctx);
@@ -25,6 +35,7 @@ export async function fix(api, ctx = {}) {
   const failed = await recommend(api, found, results, behind);
   const unchecked = [];
   const files = new Map();
+  const gains = new Map();
   let other = false;
   let status = problems.length ? 1 : 0;
   for (const p of problems) say(`Skipped ${p.split(": could not read")[0]} (could not read it).`);
@@ -58,7 +69,9 @@ export async function fix(api, ctx = {}) {
       const { file, tool, scope, format, key } = f;
       files.set(file, { tool, scope, entry: { kind: "fix", format, key, changes: [] } });
     }
-    files.get(f.file).entry.changes.push({ ...change, advisory: answer.vulns[0] });
+    change.advisory = answer.vulns[0];
+    files.get(f.file).entry.changes.push(change);
+    gains.set(change, pin.gains);
   }
   if (unchecked.length) say(`Could not check: ${unchecked.join(", ")}. Try again later.`);
   if (!files.size) {
@@ -71,6 +84,7 @@ export async function fix(api, ctx = {}) {
     say(`${tool} ${file}${scope === "project" ? " (others who use this project get this change too)" : ""}`);
     for (const c of entry.changes) {
       say(`  ${c.name}${c.where ? " in " + c.where : ""}: ${c.from} -> ${c.to} (${c.advisory}) ${advisory(c.advisory)}`);
+      showGains(say, gains.get(c));
       count++;
     }
   }

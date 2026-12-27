@@ -214,3 +214,38 @@ test("fix reports a failed public address check and keeps other fixes", async ()
   assert.match(output(), /Could not check: remote\./);
   assert.equal(read(file), old.replace("pkg@1", "pkg@2"));
 });
+
+test("fix previews each starting version and relay before asking, without saving gains", async () => {
+  const { run, output, home } = setup(json({ a: server("x@1.0.0"), b: server("x@1.1.0"), relay: server("mcp-remote@1.0.0", "https://example.org") }));
+  const gains = [{ hosts: ["a.example", "b.example", "*", "d", "e"], runs: ["npx.cmd"] },
+    { hosts: [], runs: [] }, { hosts: [], runs: ["*"] }];
+  let asked;
+  const result = await run({ yes: false, tty: true, ask: async () => {
+    assert.deepEqual(asked, [{ key: "npm:x", version: "1.0.0" }, { key: "npm:x", version: "1.1.0" }, { key: "npm:mcp-remote", version: "1.0.0" }]);
+    assert.match(output(), /a: x@1.0.0.*\n +new address: a.example, b.example, one decided while it runs \(\+2 more\)\n +new program: npx.cmd\n +b: x@1.1.0.*\n +nothing new to connect to or run in its code\n +relay: .*\n +new program: one decided while it runs$/);
+    return "y";
+  } }, async (path, data) => {
+    const response = await api(path, data);
+    if (path.endsWith("pins")) {
+      asked = data.servers;
+      response.results.forEach((r, i) => r.gains = gains[i]);
+    } else response.results[1].vulns = ["GHSA-other"];
+    return response;
+  });
+  assert.equal(result, 0);
+  assert.doesNotMatch(JSON.stringify(lastAdd(home)), /a.example/);
+});
+
+test("fix bounds untrusted gains and ignores malformed or absent comparisons", async () => {
+  const { run, output } = setup(json({ a: server("a@1.0.0"), b: server("b@1.0.0"), c: server("c@1.0.0") }));
+  await run({}, async (path, data) => {
+    const response = await api(path, data);
+    if (path.endsWith("pins")) {
+      response.results[0].gains = { hosts: ["a\u001b\u202e.test", "x".repeat(500)], runs: [] };
+      response.results[1].gains = { hosts: ["ignored"], runs: [42] };
+    }
+    return response;
+  });
+  assert.match(output(), /new address: a.test, x/);
+  assert.doesNotMatch(output(), /\u001b|\u202e|x{100}|ignored|nothing new|new program/);
+});
