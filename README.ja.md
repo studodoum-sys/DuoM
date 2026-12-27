@@ -129,7 +129,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: studodoum-sys/DuoM@73d5e61d2ed3af5bc0a6c62a1ae3bc2feb3d7a9d # v1
+      - uses: studodoum-sys/DuoM@c04761920ed2e18d7b3c91a00b695996f7c357f1 # v1
 ```
 毎週一度、同じファイルを再チェックします。バージョンを固定した後に公開された脆弱性も検出し、失敗すると GitHub がメールで知らせます。失敗の基準を変えるには `with: { fail-on: medium }` を追加します。`never` にすると報告だけになります。長い番号は正確なコミットです。`@v1` でも動きますが、タグは別のコードに付け替えられることがあります。コミットで書くと、新しいバージョンは自動では入りません。DuoM に送るのはパッケージ名、固定されたバージョン、サーバーのアドレスだけです。DuoM に接続できないときは警告を出し、調べられなかったサーバーを理由に失敗にはしません。
 

@@ -129,7 +129,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: studodoum-sys/DuoM@73d5e61d2ed3af5bc0a6c62a1ae3bc2feb3d7a9d # v1
+      - uses: studodoum-sys/DuoM@c04761920ed2e18d7b3c91a00b695996f7c357f1 # v1
 ```
 매주 한 번 같은 파일을 다시 검사해요. 그래서 버전을 고정한 뒤에 공개된 취약점도 잡아내고, 검사가 실패하면 GitHub가 메일로 알려 줘요. 실패 기준을 바꾸려면 `with: { fail-on: medium }`을 추가하세요. `never`로 하면 알리기만 해요. 긴 숫자는 정확한 커밋이에요. `@v1`로 써도 되지만 태그는 다른 코드로 옮겨질 수 있어요. 커밋으로 적으면 새 버전이 저절로 들어오지는 않아요. DuoM에는 패키지 이름, 고정된 버전, 서버 주소만 보내요. DuoM에 연결할 수 없으면 경고를 남기고, 조회하지 못한 서버 때문에 실패시키지는 않아요.
 
