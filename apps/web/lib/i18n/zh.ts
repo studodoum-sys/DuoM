@@ -556,7 +556,7 @@ export const zh: Dict = {
     skipNote: "{client} 没有放置技能或规则的官方位置，以下项目将被跳过：{list}",
   },
   item: {
-    checkMine: "检查你正在用的服务器",
+    checkMine: "检查我的配置",
     agentDesc: "完整说明（代理读取的文字）",
     repoStars: "仓库 ★ {n}",
     repoStarsTip: "github.com/{repo} 的星数，该仓库中的所有技能共用。",

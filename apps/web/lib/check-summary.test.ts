@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { summary, type Row } from "./check-summary.ts";
+import { summary, tally, type Row } from "./check-summary.ts";
 import { ko } from "./i18n/ko.ts";
 
 const row = (checked: Row["checked"], severity?: Row["signals"][number]["severity"], message = "x"): Row => ({ checked, signals: severity ? [{ severity, message }] : [] });
@@ -26,6 +26,15 @@ test("a high signal comes first, then a caution, however much was checked", () =
   assert.deepEqual(said([row("full", "medium"), row("part", "high"), row("none")]), ["서버 3개 중 1개에 높은 위험 신호가 있어요", "1개는 일부만 확인했고, 1개는 확인하지 못했어요."]);
   assert.deepEqual(said([row("none", "medium"), row("none")]), ["서버 2개 중 1개에 주의 신호가 있어요", "2개는 확인하지 못했어요."]);
   assert.deepEqual(said([row("none", "medium")]), ["서버 1개 중 1개에 주의 신호가 있어요", ""], "the only row says it itself");
+});
+
+test("the numbers over a report add up to every signal shown, and notes are there only when there are some", () => {
+  // A new severity has to be added here (type check), and then fails here until it is counted.
+  const one = { high: { severity: "high" }, medium: { severity: "medium" }, low: { severity: "low" }, info: { severity: "info" } } satisfies { [S in Row["signals"][number]["severity"]]: { severity: S } };
+  const signals = [...Object.values(one), one.low];
+  assert.equal(tally(signals).reduce((sum, [, n]) => sum + n, 0), signals.length);
+  assert.deepEqual(tally([one.info]), [["high", 0], ["medium", 0], ["low", 0], ["info", 1]]);
+  assert.deepEqual(tally([one.low]), [["high", 0], ["medium", 0], ["low", 1]]);
 });
 
 test("a shared result counts only what was checked, and there is none when nothing was", () => {

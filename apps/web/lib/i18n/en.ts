@@ -508,7 +508,7 @@ export const en = {
     skipNote: "{client} has no documented place for skills or rules, so these will be skipped: {list}",
   },
   item: {
-    checkMine: "Check the servers you already use",
+    checkMine: "Check my config",
     agentDesc: "Full description (what the agent reads)",
     repoStars: "Repo ★ {n}",
     repoStarsTip: "Stars of github.com/{repo}, shared by every skill in it",

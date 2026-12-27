@@ -1,14 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { Suspense, use, useEffect, useEffectEvent, useRef, useState } from "react";
+import { Suspense, use, useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { z } from "zod";
 import { inputCls } from "@/app/field";
 import { useI18n } from "@/app/i18n";
 import { Icon } from "@/app/material-icon";
 import { ServerIcon } from "@/app/server-card";
 import { WatchAll, WatchFromUrl } from "@/app/watch-button";
-import { pickedIn, readable, type Checked } from "@/lib/check-config";
+import { readable, type Checked } from "@/lib/check-config";
 import { summary } from "@/lib/check-summary";
 import { fmt } from "@/lib/i18n/config";
 import { isMalware, reported } from "@/lib/malware";
@@ -77,18 +78,17 @@ export function CheckDesk({ popular, malware = false, children }: { popular: Pro
     const d = Detail.safeParse(r?.ok ? await r.json().catch(() => null) : null);
     setAnswers((now) => ({ ...now, [p.name]: d.success ? d.data : r?.status === 404 ? "unlisted" : "failed" }));
   }
-  // From a server's page: the link knows only its name, the answer brings the title and the icon.
-  const fromLink = useEffectEvent((name: string) => {
-    scrollTo({ top: 0, behavior: "instant" }); // after a # that names no element, Next.js keeps the old scroll position
-    setTab("pick");
-    void add({ name, title: name.split("/")[1], icon: null });
-  });
+  // "Check my config" on a server's page links to /check#paste: straight to the field, ready to paste into.
+  const { field } = form;
   useEffect(() => {
-    const name = pickedIn(location.hash);
-    if (!name) return;
-    const id = requestAnimationFrame(() => fromLink(name));
+    if (location.hash !== "#paste") return;
+    const id = requestAnimationFrame(() => {
+      scrollTo({ top: 0, behavior: "instant" }); // after a # that names no element, Next.js keeps the old scroll position
+      flushSync(() => setTab("paste"));
+      if (!narrow()) field.current?.focus({ preventScroll: true });
+    });
     return () => cancelAnimationFrame(id);
-  }, []);
+  }, [field]);
   const remove = (name: string) => setPicked((now) => now.filter((x) => x.name !== name));
   const failedPicks = picked.filter((p) => answers[p.name] === "failed");
   async function retryPicks() {
@@ -179,7 +179,7 @@ export function CheckDesk({ popular, malware = false, children }: { popular: Pro
             <p className="mt-4 text-pretty text-[13px] leading-5 text-muted">{c.pickPrivacy}</p>
           </>
         ) : (
-          <Checker form={form} where={malware ? "/check#where" : "#where"} />
+          <Checker form={form} page={malware ? "/check" : undefined} />
         )}
       </div>
       {rows ? (

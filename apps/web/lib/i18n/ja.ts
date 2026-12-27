@@ -556,7 +556,7 @@ export const ja: Dict = {
     skipNote: "{client} にはスキルやルールの公式な置き場所がないため、次の項目はスキップされます: {list}",
   },
   item: {
-    checkMine: "使っているサーバーもチェックする",
+    checkMine: "自分の設定をチェックする",
     agentDesc: "説明の全文 (エージェントが読む文)",
     repoStars: "リポジトリ ★ {n}",
     repoStarsTip: "github.com/{repo} のスター数です。このリポジトリのすべてのスキルで共通です。",

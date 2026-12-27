@@ -556,7 +556,7 @@ export const ko: Dict = {
     skipNote: "{client}는 스킬이나 규칙을 넣을 공식 위치가 없어서 이 항목은 건너뛰어요: {list}",
   },
   item: {
-    checkMine: "이미 쓰는 서버도 검사하기",
+    checkMine: "내 설정 검사하기",
     agentDesc: "전체 설명 (에이전트가 읽는 글)",
     repoStars: "저장소 ★ {n}",
     repoStarsTip: "github.com/{repo}의 별 수예요. 이 저장소의 모든 스킬이 같이 써요.",

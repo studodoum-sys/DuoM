@@ -6,6 +6,7 @@ import { evidenceText, SEV, withLinks } from "@/app/advisory-links";
 import { useI18n } from "@/app/i18n";
 import { Icon } from "@/app/material-icon";
 import { ServerIcon } from "@/app/server-card";
+import { tally } from "@/lib/check-summary";
 import { fmt } from "@/lib/i18n/config";
 import type { Shown } from "@/lib/malware";
 
@@ -22,13 +23,10 @@ export type ReportRow = {
   onRemove?: () => void;
 };
 const SHAPE = { high: "⬣", medium: "▲", low: "●", info: "●" } as const;
-const LEVELS = ["high", "medium", "low"] as const;
 
-// The right side of /check: one line per server with everything DuoM found, under a count of the signals at each level. Notes
-// are counted only when there are some.
+// The right side of /check: one line per server with everything DuoM found, under a count of the signals at each level.
 export function Report({ rows, title, foot, heading, howPage = "/malware", children }: { rows: ReportRow[]; title: string; foot?: React.ReactNode; howPage?: string; heading?: Ref<HTMLHeadingElement>; children?: React.ReactNode }) {
   const { t, lang } = useI18n();
-  const all = rows.flatMap((r) => r.signals);
   return (
     <section className="flex min-w-0 flex-col rounded-[24px] bg-surface p-5 sm:p-8">
       <div aria-live="polite" className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
@@ -36,17 +34,14 @@ export function Report({ rows, title, foot, heading, howPage = "/malware", child
           {title}
         </h2>
         <ul className="flex flex-wrap gap-x-3 text-[14px] sm:gap-x-5">
-          {[...LEVELS, ...(all.some((s) => s.severity === "info") ? (["info"] as const) : [])].map((l) => {
-            const n = all.filter((s) => s.severity === l).length;
-            return (
-              <li key={l} className={`flex items-center gap-1.5 whitespace-nowrap ${n ? "" : "text-muted"}`}>
-                <span aria-hidden className={n ? SEV[l] : ""}>
-                  {SHAPE[l]}
-                </span>
-                {t.signals.severity[l]} <span className="font-semibold tabular-nums">{n}</span>
-              </li>
-            );
-          })}
+          {tally(rows.flatMap((r) => r.signals)).map(([l, n]) => (
+            <li key={l} className={`flex items-center gap-1.5 whitespace-nowrap ${n ? "" : "text-muted"}`}>
+              <span aria-hidden className={n ? SEV[l] : ""}>
+                {SHAPE[l]}
+              </span>
+              {t.signals.severity[l]} <span className="font-semibold tabular-nums">{n}</span>
+            </li>
+          ))}
         </ul>
       </div>
       {children}

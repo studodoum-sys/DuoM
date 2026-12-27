@@ -47,7 +47,16 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
       <>
         <p>
           DuoM은 개인정보 보호법에 따라 이용자의 개인정보를 보호하고 관련 고충을 처리하기 위해 이 처리방침을 둬요.
-          둘러보기, 검색, 설치에는 계정이 필요 없어요. 광고 추적기는 쓰지 않고, 방문 통계는 쿠키를 쓰지 않는 Cloudflare Web Analytics로만 봐요.
+          둘러보기, 검색, 설치에는 계정이 필요 없어요. 광고 추적기는 쓰지 않아요. 방문 통계는 쿠키를 쓰지 않는 Cloudflare Web Analytics로 봐요.
+        </p>
+
+        <h2>2027년 1월 4일부터 바뀌는 내용</h2>
+        <p>2026년 12월 27일에 알렸어요.</p>
+        <p>
+          설치 명령이나 설정, 서버 주소를 복사한 횟수, 검사를 시작한 횟수, 결과가 화면에 나온 횟수를 하루 단위로 합산해요. 이 합계에는 IP 주소, 브라우저 정보, 서버 이름이 남지 않아요. 전에는 세지 않던 숫자예요.
+        </p>
+        <p>
+          접속 기록으로도 방문자 수와 어느 사이트에서 몇 명이 왔는지 집계해요. 접속 기록은 최대 30일이 지나면 자동으로 삭제돼요. 2026년 12월에도 이렇게 셌지만 이 문서에는 Cloudflare만 쓴다고 적었어요.
         </p>
 
         <h2>2027년 1월 2일부터 추가되는 내용</h2>
@@ -100,6 +109,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
             ["신고와 삭제 요청", "신고 내용 확인, 처리 결과 회신, 위험 항목 숨김"],
             ["제작자 대기 명단", "제작자 계정이 열릴 때 안내"],
             ["아이콘 업로드", "본인 서버 확인(GitHub 아이디), 아이콘 표시"],
+            ["이용 통계", "접속 기록으로 방문자 수와 유입 사이트별 인원 집계, 설치 정보 복사·검사 시작·결과 표시 횟수를 하루 단위로 집계 (1월 4일부터)"],
             ["서비스 보호", "요청 한도 적용, 스팸과 남용 방지, 장애와 공격 확인"],
           ]}
         />
@@ -237,7 +247,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
 
         <h2>11. CLI와 설정 검사</h2>
         <p>
-          {code("npx @duom/cli")}은 설치할 내용을 DuoM API에 묻고, 스킬 파일은 GitHub에서 받아요. 설치 기록과 백업은 내 컴퓨터의 {code("~/.duom")}에만 남아요. 다만 무엇을 설치했는지는 "DuoM 설치 수" 숫자에만 더해지고, 누가 설치했는지는 남기지 않아요.
+          {code("npx @duom/cli")}은 설치할 내용을 DuoM API에 묻고, 스킬 파일은 GitHub에서 받아요. 설치 기록과 백업은 내 컴퓨터의 {code("~/.duom")}에만 남아요. 다만 무엇을 설치했는지는 &quot;DuoM 설치 수&quot; 숫자에만 더해지고, 누가 설치했는지는 남기지 않아요.
         </p>
 
         <p>
@@ -256,6 +266,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           <li>2027년 1월 2일: Resend로 보내지 못한 메일을 Gmail로 대신 발송 (2026년 12월 25일 공지)</li>
           <li>2027년 1월 2일: 지켜보는 서버의 설정에 고정된 버전 저장, 새 동작 알림 추가 (2026년 12월 23일 공지)</li>
           <li>2027년 1월 3일: 제작자 알림 메일과 그 기록 추가 (2026년 12월 24일 공지). 시작일을 1월 2일에서 옮기고, 알린 취약점도 함께 기록 (2026년 12월 27일 공지)</li>
+          <li>2027년 1월 4일: 설치와 검사 횟수 집계, 접속 기록을 이용한 방문 통계 추가 (2026년 12월 27일 공지)</li>
           <li>2026년 12월 26일: 서버 지켜보기(선택)와 지켜보기 메일 추가 (12월 19일 공지)</li>
           <li>바꿀 때는 시행 7일 전까지 이 페이지에 알려요. 중요한 변경은 30일 전까지 알려요.</li>
         </ul>
@@ -268,7 +279,16 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
       <>
         <p>
           DuoM keeps this policy to protect your personal data and handle complaints about it, following Korea&apos;s
-          Personal Information Protection Act. Browsing, searching and installing need no account. We use no ad trackers; visit statistics come only from Cloudflare Web Analytics, which sets no cookies.
+          Personal Information Protection Act. Browsing, searching and installing need no account. We use no ad trackers. We use Cloudflare Web Analytics for visit statistics. It sets no cookies.
+        </p>
+
+        <h2>What changes on January 4, 2027</h2>
+        <p>Announced December 27, 2026.</p>
+        <p>
+          We keep daily totals for copies of install commands, configs or server addresses, checks started and results shown. These totals include no IP address, browser information or server name. We did not count these before.
+        </p>
+        <p>
+          We also use access logs to count total visitors and visitors by referring site. The logs are automatically deleted after at most 30 days. We already did this in December 2026, though this page listed only Cloudflare.
         </p>
 
         <h2>What we add from January 2, 2027</h2>
@@ -322,6 +342,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
             ["Reports and takedowns", "Reviewing reports, replying, hiding dangerous items"],
             ["Maker waitlist", "Telling you when maker accounts open"],
             ["Icon uploads", "Checking the server is yours (GitHub username), showing the icon"],
+            ["Usage statistics", "Total visitors and visitors by referring site from access logs, and daily totals for install instructions copied, checks started and results shown (from January 4)"],
             ["Protecting the service", "Rate limits, spam and abuse prevention, looking into outages and attacks"],
           ]}
         />
@@ -389,7 +410,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           ]}
         />
         <p>
-          When and how: sent over the network when you sign in. To avoid it, sign up with email; Google and GitHub are then not involved. Whenever you use DuoM, data goes over the network to servers in Singapore; account data is stored in Japan and the catalog in Singapore, for the periods in section 3. If you don't create an account, no account data is transferred. Account emails are sent only to confirm your email and to reset your password.
+          When and how: sent over the network when you sign in. To avoid it, sign up with email; Google and GitHub are then not involved. Whenever you use DuoM, data goes over the network to servers in Singapore; account data is stored in Japan and the catalog in Singapore, for the periods in section 3. If you don&apos;t create an account, no account data is transferred. Account emails are sent only to confirm your email and to reset your password.
         </p>
         <p>
           DuoM fetches public repository data and download counts from GitHub, npm and PyPI, and config checks ask npm and PyPI about package names (newest version, whether it is still supported) and the OSV vulnerability database (api.osv.dev, run by Google) about package names and versions. We don&apos;t send your IP address or account data there.
@@ -460,7 +481,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
         <h2>11. The CLI and config checks</h2>
         <p>
           {code("npx @duom/cli")} asks the DuoM API what to install and downloads skill files from GitHub. Its install history and backups stay on your computer in{" "}
-          {code("~/.duom")}. Each install adds one to the item's public "DuoM installs" count; who installed it is not kept.
+          {code("~/.duom")}. Each install adds one to the item&apos;s public &quot;DuoM installs&quot; count; who installed it is not kept.
         </p>
 
         <p>
@@ -473,12 +494,13 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           <li>December 5, 2026: in effect</li>
           <li>December 12, 2026: added Cloudflare (site delivery, security, cookie-free visit statistics), already in use, to processors and data processed</li>
           <li>December 22, 2026: added Google Cloud (in use since December 13) and Supabase (in use since December 8) to processors, and missing items such as access logs and config checks (announced December 15)</li>
-          <li>December 22, 2026: added that config checks also ask npm and PyPI about package names, and the CLI's daily check (only if you turn it on). Nothing new is stored</li>
+          <li>December 22, 2026: added that config checks also ask npm and PyPI about package names, and the CLI&apos;s daily check (only if you turn it on). Nothing new is stored</li>
           <li>December 22, 2026: added that comparing versions sends the package name and versions. No new personal data is stored</li>
           <li>December 24, 2026: catalog database moved from Neon to Supabase (in use since December 17; announced December 17)</li>
           <li>January 2, 2027: Gmail sends emails that Resend could not send (announced December 25, 2026)</li>
           <li>January 2, 2027: added storing the version pinned in your config for a watched server, and emails about new behavior (announced December 23, 2026)</li>
           <li>January 3, 2027: added maker emails and the record of them (announced December 24, 2026). The start moved from January 2, and the record now includes the vulnerabilities we told you about (announced December 27, 2026)</li>
+          <li>January 4, 2027: added daily install and check totals and visit statistics from access logs (announced December 27, 2026)</li>
           <li>December 26, 2026: added watching servers (optional) and watch emails (announced December 19)</li>
           <li>We announce changes on this page at least 7 days before they take effect, 30 days for significant ones.</li>
         </ul>

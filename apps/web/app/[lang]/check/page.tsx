@@ -37,7 +37,7 @@ export default async function CheckPage() {
         <h1 className="page-title">{c.h1}</h1>
         <p className="mt-4 text-pretty text-[15px] leading-relaxed text-muted">{c.lead}</p>
       </CheckDesk>
-      <section className="grid gap-x-12 gap-y-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] xl:gap-x-16">
+      <section id="all" className="grid scroll-mt-24 gap-x-12 gap-y-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] xl:gap-x-16">
         <div className="space-y-3">
           <h2 className={h2}>{c.allTitle}</h2>
           <p className="max-w-md text-pretty text-[15px] leading-relaxed text-muted">{c.allText}</p>

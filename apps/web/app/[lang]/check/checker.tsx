@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import { inputCls } from "@/app/field";
 import { useI18n } from "@/app/i18n";
+import { countStep } from "@/app/step";
 import { createCheck, outgoing, readPasted, type Checked } from "@/lib/check-config";
 
 const EXAMPLE = `{
@@ -36,22 +37,24 @@ export function useChecker(onResults: (r: Checked[] | null) => void) {
   const [error, setError] = useState("");
   const current = useRef<ReturnType<typeof createCheck> | null>(null);
   const [retryText, setRetryText] = useState<string | null>(null);
+  const field = useRef<HTMLTextAreaElement>(null);
 
   async function attempt(check: ReturnType<typeof createCheck>, input: string) {
     setBusy(true);
     try {
       const { checked, retryable } = await check();
-      if (current.current !== check) return;
+      if (current.current !== check) return false;
       setRetryText(retryable ? input : null);
       if (!retryable) current.current = null;
       onResults(checked.sort((a, b) => worst(b) - worst(a)));
+      return true;
     } finally {
       if (!current.current || current.current === check) setBusy(false);
     }
   }
 
-  function retry() {
-    if (!busy && current.current && retryText === text) return attempt(current.current, text);
+  async function retry() {
+    if (!busy && current.current && retryText === text) await attempt(current.current, text);
   }
 
   async function run(pasted: string, whole = pasted) {
@@ -69,8 +72,11 @@ export function useChecker(onResults: (r: Checked[] | null) => void) {
       return setError(c.unreadable);
     }
     if (!servers.length) return setError(c.none);
-    current.current = createCheck(servers, pasted === EXAMPLE ? "example" : "web");
-    await attempt(current.current, pasted);
+    const own = pasted !== EXAMPLE;
+    current.current = createCheck(servers, own ? "web" : "example");
+    if (own) countStep("check");
+    // Seen, not only answered: the field is gone after a change of tab, and has no offsetParent on a page left behind.
+    if ((await attempt(current.current, pasted)) && own && field.current?.offsetParent) countStep("result");
   }
 
   // Read here, never uploaded. Only its servers go into the field: ~/.claude.json also holds the history of every project.
@@ -88,11 +94,11 @@ export function useChecker(onResults: (r: Checked[] | null) => void) {
     await run(JSON.stringify({ mcpServers }, null, 2), whole);
   }
 
-  return { text, setText, source, busy, error, run, open, retry: retryText === text ? retry : null, example: text === EXAMPLE };
+  return { field, text, setText, source, busy, error, run, open, retry: retryText === text ? retry : null, example: text === EXAMPLE };
 }
 
-// where: the list of config file places, which only /check has.
-export function Checker({ form: { text, setText, busy, error, run, open }, where }: { form: ReturnType<typeof useChecker>; where: string }) {
+// page: "/check" when this form is on another page. The list of config file places and the command that finds them are there.
+export function Checker({ form: { field, text, setText, busy, error, run, open }, page = "" }: { form: ReturnType<typeof useChecker>; page?: string }) {
   const { t } = useI18n();
   const c = t.check;
   const file = useRef<HTMLInputElement>(null);
@@ -117,6 +123,7 @@ export function Checker({ form: { text, setText, busy, error, run, open }, where
           {c.label}
         </label>
         <textarea
+          ref={field}
           id="config"
           value={text}
           onChange={(e) => setText(e.target.value)}
@@ -180,8 +187,11 @@ export function Checker({ form: { text, setText, busy, error, run, open }, where
         </div>
         <p className="mt-3 text-[13px] leading-5 text-muted">
           {c.openHint}{" "}
-          <Link href={where} className="underline underline-offset-2 hover:text-fg">
+          <Link href={`${page}#where`} className="mr-3 underline underline-offset-2 hover:text-fg">
             {c.openLink}
+          </Link>{" "}
+          <Link href={`${page}#all`} className="underline underline-offset-2 hover:text-fg">
+            {c.allTitle}
           </Link>
         </p>
       </form>

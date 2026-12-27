@@ -10,7 +10,7 @@ const CheckIcon = () => <Icon name="check" size={15} className="pop" />;
 // Copy button. The clipboard API is missing on plain-http pages (a LAN address, for example): then the text is
 // selected so Ctrl+C still works, and the button says so.
 // `text` may be a function: read at click time, for blocks whose text is only known once rendered.
-export function CopyButton({ text, target, beforeCopy, className = "" }: { text: string | (() => string); target?: React.RefObject<HTMLElement | null>; beforeCopy?: () => boolean; className?: string }) {
+export function CopyButton({ text, target, beforeCopy, afterCopy, className = "" }: { text: string | (() => string); target?: React.RefObject<HTMLElement | null>; beforeCopy?: () => boolean; afterCopy?: () => void; className?: string }) {
   const [state, setState] = useState<"idle" | "done" | "manual">("idle");
   const { t } = useI18n();
   return (
@@ -22,6 +22,7 @@ export function CopyButton({ text, target, beforeCopy, className = "" }: { text:
         try {
           await navigator.clipboard.writeText(typeof text === "function" ? text() : text);
           setState("done");
+          afterCopy?.();
         } catch {
           if (target?.current) getSelection()?.selectAllChildren(target.current);
           setState("manual");
@@ -36,7 +37,7 @@ export function CopyButton({ text, target, beforeCopy, className = "" }: { text:
 }
 
 // A code block with a label bar and a copy button. `wrap`: long lines wrap instead of scrolling sideways.
-export function Code({ text, label, beforeCopy, wrap = false }: { text: string; label?: string; beforeCopy?: () => boolean; wrap?: boolean }) {
+export function Code({ text, label, beforeCopy, afterCopy, wrap = false }: { text: string; label?: string; beforeCopy?: () => boolean; afterCopy?: () => void; wrap?: boolean }) {
   const ref = useRef<HTMLPreElement>(null);
   const pre = `p-3 font-mono text-[12px] leading-5 ${wrap ? "whitespace-pre-wrap break-words" : "overflow-x-auto"}`;
   // No label: no header bar, the copy button sits in the corner and long lines keep clear of it.
@@ -46,14 +47,14 @@ export function Code({ text, label, beforeCopy, wrap = false }: { text: string; 
         <pre ref={ref} className={`${pre} pr-24`}>
           {text}
         </pre>
-        <CopyButton text={text} target={ref} beforeCopy={beforeCopy} className="absolute right-1.5 top-1.5" />
+        <CopyButton text={text} target={ref} beforeCopy={beforeCopy} afterCopy={afterCopy} className="absolute right-1.5 top-1.5" />
       </div>
     );
   return (
     <div className="code-box overflow-hidden rounded-card border border-line bg-bg">
       <div className="flex items-center justify-between gap-3 border-b border-line py-1 pl-3 pr-1 text-[12px] text-muted">
         <span className="min-w-0 wrap-anywhere">{label}</span>
-        <CopyButton text={text} target={ref} beforeCopy={beforeCopy} />
+        <CopyButton text={text} target={ref} beforeCopy={beforeCopy} afterCopy={afterCopy} />
       </div>
       <pre ref={ref} className={pre}>
         {text}

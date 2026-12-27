@@ -176,10 +176,11 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
           </div>
         ))}
       </dl>
-      <Link href={`/check#server=${encodeURIComponent(s.name)}`} prefetch={false} className="press btn btn-soft mt-5 w-full">
+      {/* Not on phones: the config file is on the computer. */}
+      <Link href="/check#paste" prefetch={false} className="press btn btn-soft mt-5 w-full max-md:hidden">
         {t.item.checkMine}
       </Link>
-      <Link href="/connect" prefetch={false} className="mt-3 block text-center text-[13px] text-muted underline decoration-line underline-offset-2 hover:text-fg">
+      <Link href="/connect" prefetch={false} className="mt-3 block text-[13px] text-muted underline decoration-line underline-offset-2 hover:text-fg max-md:mt-5 md:text-center">
         {t.connect.link}
       </Link>
     </div>
@@ -318,6 +319,12 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
                 <a href="#risk" className="underline decoration-line underline-offset-2">{t.safe.see}</a>
               </p>
             )}
+            {watchable && (
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-3">
+                <WatchToggle name={s.name} watching={watching} signedIn={!!session} />
+                <p className="text-pretty text-[13px] leading-5 text-muted">{t.watch.hint}</p>
+              </div>
+            )}
           </div>
           {/* The placeholder keeps the install panel from jumping down when the file has been read. */}
           {s.codeRead && (
@@ -386,10 +393,7 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
             </Later>
           )}
           {options.length > 0 && (
-            <BundleButton
-              item={{ name: s.name, title: s.title, type: s.type, level: s.signalLevel }}
-              {...(watchable && { hint: t.watch.hint, beside: <WatchToggle name={s.name} watching={watching} signedIn={!!session} /> })}
-            />
+            <BundleButton item={{ name: s.name, title: s.title, type: s.type, level: s.signalLevel }} />
           )}
           <div id="risk" className="scroll-mt-32 space-y-4 pt-10 md:hidden [&>div:first-child]:border-t-0 [&>div:first-child]:pt-0">
             {/* Without signals the answer at the top has said it. */}

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ANTIGRAVITY_MENU, forWindows, runsIn, type BundleFile, type InstallOption, type KeyVar, type Launch } from "@/lib/install-config";
+import { countStep } from "@/app/step";
 import { Code } from "@/app/code";
 import { CLAUDE_APP, setClient, useClaudeApp, useClient } from "@/app/client-pref";
 import { useI18n } from "@/app/i18n";
@@ -226,7 +227,7 @@ export function InstallPanel({ options, app, highSignals }: { options: InstallOp
       <details className="text-[13px] text-muted">
         <summary className="cursor-pointer hover:text-fg">{t.install.otherWays}</summary>
         <div className="mt-3 space-y-3">
-          <Code text={c.duom} label={t.install.cliBackup} />
+          <Code text={c.duom} afterCopy={() => countStep("copy")} label={t.install.cliBackup} />
           {(c.deeplink || c.command || address) && <Code text={c.snippet} label={fmt(t.install.manualConfig, { file: c.file.path.default })} />}
           <Code text={o.runs} label={t.install.runsOnLabel} wrap />
         </div>
@@ -247,14 +248,14 @@ export function InstallPanel({ options, app, highSignals }: { options: InstallOp
           </div>
         ) : (
           <>
-            {c.command && <Code text={win ? forWindows(c.command, c.id) : c.command} beforeCopy={confirmHigh} label={t.install.runInTerminal} />}
+            {c.command && <Code text={win ? forWindows(c.command, c.id) : c.command} beforeCopy={confirmHigh} afterCopy={() => countStep("copy")} label={t.install.runInTerminal} />}
             {c.command && forWindows(c.command, c.id) !== c.command && (
               <button type="button" onClick={() => setOther(!other)} className="block text-[13px] text-muted underline decoration-line underline-offset-2 hover:text-fg">
                 {win ? t.install.showUnix : t.install.showWindows}
               </button>
             )}
-            {address && <Code text={address} beforeCopy={confirmHigh} label={fmt(t.install.pasteAddress, { place: `${ANTIGRAVITY_MENU} > + > Custom` })} />}
-            {!c.command && !address && <Code text={c.snippet} beforeCopy={confirmHigh} label={fmt(t.install.addToFile, { file: c.file.path.default })} />}
+            {address && <Code text={address} beforeCopy={confirmHigh} afterCopy={() => countStep("copy")} label={fmt(t.install.pasteAddress, { place: `${ANTIGRAVITY_MENU} > + > Custom` })} />}
+            {!c.command && !address && <Code text={c.snippet} beforeCopy={confirmHigh} afterCopy={() => countStep("copy")} label={fmt(t.install.addToFile, { file: c.file.path.default })} />}
             {c.id === "antigravity" && !address && <p className="text-pretty text-[13px] text-muted">{fmt(t.install.findFile, { place: `${ANTIGRAVITY_MENU} > Copy Config File Path` })}</p>}
             <Summary />
           </>
@@ -306,7 +307,7 @@ function AppSteps({ app, o, highSignals }: { app: NonNullable<ClaudeApp>; o: Ins
             <li className="space-y-3">
               <p>{t.install.appPaste}</p>
               {/* The same entry as Cursor's: both read "mcpServers". */}
-              <Code text={o.clients.find((c) => c.id === "cursor")?.snippet ?? ""} beforeCopy={confirmHigh} label="claude_desktop_config.json" />
+              <Code text={o.clients.find((c) => c.id === "cursor")?.snippet ?? ""} beforeCopy={confirmHigh} afterCopy={() => countStep("copy")} label="claude_desktop_config.json" />
             </li>
             <li>{t.install.appRestart}</li>
           </ol>

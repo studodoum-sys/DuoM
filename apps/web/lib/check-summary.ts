@@ -5,6 +5,13 @@ import { isMalware, type Shown } from "./malware.ts";
 
 export type Row = { checked: Checked["checked"]; basis?: { version: string }; signals: Pick<Shown, "severity" | "message">[] };
 
+// The numbers over a report: high, caution and low always, notes only when there are some. Together they are every signal shown.
+export function tally(signals: Pick<Shown, "severity">[]): [Shown["severity"], number][] {
+  const count = (level: Shown["severity"]): [Shown["severity"], number] => [level, signals.filter((s) => s.severity === level).length];
+  const notes = count("info");
+  return [count("high"), count("medium"), count("low"), ...(notes[1] ? [notes] : [])];
+}
+
 // The words over a report. A signal comes first, however much was checked. Without one, only what was fully checked counts as
 // good, and `rest` says what was not. share: what a shared result says, null when nothing was checked.
 // /malware asks about one version, so a server DuoM doesn't list counts there too once its version was asked about.
