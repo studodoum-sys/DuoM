@@ -15,11 +15,11 @@ export const parts = (key: string) => {
 
 // signals: the item's code signals; installed: the version the registry installs; newest: the newest npm/PyPI release,
 // null when the lookup failed (then the major from the previous key stands, so a failed lookup neither fires nor clears it).
-// shortcut: a signal names at most 5 advisories ("+4" for the rest), so a new one past the fifth is not noticed; ask OSV here once more than a few servers have that many.
-export function watchKey(signals: { ruleId: string; evidence: string }[] | null, installed: string | null, newest: string | null, previous?: string): string {
+// Older rows only have the short display string. A fresh scan stores the full list when truncated.
+export function watchKey(signals: { ruleId: string; evidence: string; advisoryIds?: string[] }[] | null, installed: string | null, newest: string | null, previous?: string): string {
   const adv = (signals ?? [])
     .filter((s) => s.ruleId === "code.known-vuln")
-    .flatMap((s) => (s.evidence.split(": ")[1] ?? "").replace(/ \+\d+$/, "").split(","))
+    .flatMap((s) => s.advisoryIds ?? (s.evidence.split(": ")[1] ?? "").replace(/ \+\d+$/, "").split(","))
     .map((id) => id.trim())
     .filter(Boolean);
   const [n, i] = [major(newest), major(installed)];

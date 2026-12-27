@@ -128,10 +128,10 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: studodoum-sys/DuoM@v1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: studodoum-sys/DuoM@73d5e61d2ed3af5bc0a6c62a1ae3bc2feb3d7a9d # v1
 ```
-The weekly run checks the same files again, so a vulnerability published after you pinned a version still fails the check, and GitHub emails you about the failed run. To change when it fails, add `with: { fail-on: medium }`, or `never` to only report. Only package names, pinned versions and server addresses are sent to DuoM. If DuoM can't be reached, the check warns and does not fail for servers it could not look up.
+The weekly run checks the same files again, so a vulnerability published after you pinned a version still fails the check, and GitHub emails you about the failed run. To change when it fails, add `with: { fail-on: medium }`, or `never` to only report. The long numbers are exact commits: `@v1` works too, but a tag can be moved to other code. Commits don't update by themselves. Only package names, pinned versions and server addresses are sent to DuoM. If DuoM can't be reached, the check warns and does not fail for servers it could not look up.
 
 ### For AI agents
 Connect DuoM over MCP and your agent can search the catalog, read an item's risk signals, install it with your approval, and start an approved MCP server to call its tools. Server API keys stay in your local key file and never pass through the agent.

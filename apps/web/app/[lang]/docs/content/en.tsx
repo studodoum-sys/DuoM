@@ -356,7 +356,7 @@ export const en: DocsContent = {
       <Section id="pull-requests" title="Check pull requests">
         <Muted>DuoM Check is a GitHub Action. When a pull request changes an MCP config file, it marks risk signals, known vulnerabilities in the pinned versions, keys written in plain text and folders opened too wide on the lines they come from. It needs no account or API key.</Muted>
         <Block label=".github/workflows/duom-check.yml">{SAMPLES.check}</Block>
-        <Muted>The weekly run checks the same files again, so a vulnerability published after you pinned a version still fails the check, and GitHub emails you about the failed run. It fails on a high signal. Add <C>with: {"{ fail-on: medium }"}</C> to be stricter, or <C>never</C> to only report. Only package names, pinned versions and server addresses are sent to DuoM. Skills in the repository are not checked. If DuoM can&apos;t be reached, it warns, and servers it could not look up don&apos;t fail the check.</Muted>
+        <Muted>The weekly run checks the same files again, so a vulnerability published after you pinned a version still fails the check, and GitHub emails you about the failed run. It fails on a high signal. Add <C>with: {"{ fail-on: medium }"}</C> to be stricter, or <C>never</C> to only report. The long numbers are exact commits: <C>@v1</C> works too, but a tag can be moved to other code. Commits don&apos;t update by themselves. Only package names, pinned versions and server addresses are sent to DuoM. Skills in the repository are not checked. If DuoM can&apos;t be reached, it warns, and servers it could not look up don&apos;t fail the check.</Muted>
         <p>
           <a href="https://github.com/marketplace/actions/duom-check" target="_blank" rel="noopener noreferrer" className="underline">
             DuoM Check on GitHub Marketplace
@@ -405,6 +405,7 @@ export const en: DocsContent = {
           <li>The newest release that has been out for at least 7 days. Of the 9 MCP packages reported as malware, 8 were reported within 3 days of the release and one took two weeks (December 2026).</li>
           <li>Never one with a malware report or a known vulnerability on OSV, one its maker withdrew, or a test version.</li>
           <li>When only a younger release fixes a known problem, that one is recommended, and the page says so.</li>
+          <li>When a version you already pinned has been out for less than 7 days, the check says so. It is a note, not a risk signal, and it does not fail the GitHub Action.</li>
           <li>A version already written is changed only when it has a known problem. A range such as <C>^1.2.0</C> is left alone.</li>
         </ul>
         <Muted>This does not prove a version is safe. Problems nobody has reported yet are not known, and the packages a package loads, remote servers and Docker images are not pinned. Security fixes no longer arrive by themselves either, so check again now and then.</Muted>

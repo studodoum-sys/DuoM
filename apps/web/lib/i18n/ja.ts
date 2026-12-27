@@ -479,6 +479,7 @@ export const ja: Dict = {
       "Your whole computer is open to it. List only the folders you use": "コンピューター全体が開かれています。使うフォルダーだけを書いてください",
       "Your whole home folder is open to it. List only the folders you use": "ホームフォルダー全体が開かれています。使うフォルダーだけを書いてください",
       "A folder with secret keys is open to it": "秘密のキーが入ったフォルダーが開かれています",
+      "This version came out less than 7 days ago": "このバージョンは公開から7日たっていません",
       "No version pinned: it runs whatever release is newest each time it starts": "バージョンが固定されていないため、起動のたびに最新版を実行します",
       "The address looks like it holds a personal token, so it was not sent to DuoM or shown in full": "アドレスに個人用トークンが含まれているようなので、DuoM には送らず、全体も表示していません",
       "Runs a program or script from this computer, which DuoM cannot look up": "このパソコンにあるプログラムやスクリプトを実行するため、DuoM では調べられません",

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { collect, columns, configFiles, fromCommand, identify, localSignals, looks, parseTomlServers, report, serversIn, stripJsonc } from "./audit.mjs";
+import { check, collect, columns, configFiles, fromCommand, identify, localSignals, looks, parseTomlServers, report, serversIn, stripJsonc } from "./audit.mjs";
 
 test("identify: npx, uvx, docker, remote, mcp-remote, Windows cmd /c, local scripts", () => {
   assert.deepEqual(identify({ command: "npx", args: ["-y", "@playwright/mcp@0.0.40"] }), { key: "npm:@playwright/mcp", version: "0.0.40", runs: "npx -y @playwright/mcp@0.0.40" });
@@ -44,6 +44,27 @@ test("localSignals: plain-text keys by name only, never the value; placeholders 
   assert.equal(localSignals(s, identify(s), "user")[0].severity, "info");
   const u = { command: "npx", args: ["y"] };
   assert.match(localSignals(u, identify(u), "user")[0].message, /No version pinned/);
+});
+
+test("a pinned version that has just come out is a note, never a problem, for mcp-remote too", async () => {
+  const { signalsFor, check } = await import("./audit.mjs");
+  const recent = new Date(Date.now() - 30 * 3_600_000).toISOString();
+  const day = recent.slice(0, 10);
+  const none = { vulns: [], item: null };
+  const server = { command: "npx", args: ["-y", "x-mcp@2.6.0"] };
+  const f = { name: "x", server, id: identify(server), scope: "user", tool: "T", file: "/h/c.json", where: "" };
+  const notes = (r, more) => signalsFor({ ...f, ...more }, r).filter((s) => s.ruleId === "local.recent").map((s) => [s.severity, s.evidence]);
+  assert.deepEqual(notes({ version: "2.6.0", ...none, recent }), [["info", `2.6.0, ${day}`]]);
+  assert.deepEqual(notes({ version: "2.6.0", ...none, recent: null }), []);
+  assert.deepEqual(notes({ version: "2.6.0", ...none }), [], "an older DuoM says nothing about it");
+  assert.deepEqual(notes(null, { viaAnswer: { version: "0.20.0", ...none, recent } }), [["info", `mcp-remote@0.20.0, ${day}`]]);
+  const { text, high } = report([f], [{ version: "2.6.0", vulns: [], recent, item: { title: "X", version: "2.6.0", signals: [], url: "https://duom.cloud/servers/a/x" } }], { home: "/h" });
+  assert.match(text, /-- x {2}no problems found, 2\.6\.0 has been out for 1 day\n/);
+  assert.match(text, /1 with no problems found/);
+  assert.match(text, /Out for less than 7 days: /);
+  assert.equal(high, 0);
+  const api = async (path, { servers }) => ({ results: servers.map((s) => ({ key: s.key, version: s.version, vulns: [], recent, item: null, release: null })) });
+  assert.match((await check(api, ["npx", "-y", "x-mcp@2.6.0"])).text, /Note: 2\.6\.0 has been out for 1 day\. DuoM waits 7 days/);
 });
 
 test("localSignals: a folder too wide to open, named after the package or mounted into a container", () => {
@@ -209,8 +230,9 @@ test("report: the exact edit for each problem, told once for the same server in 
   assert.ok(!text.includes("no problems found"));
 
   assert.match(ask(pin("0.18.0")), /to Zotero_MCP==0\.18\.0/, "back to an older one when that is the clean one");
-  assert.match(ask(null), /Fix: No version without a known problem was found\. Stop using it until its maker fixes this\.\n/);
-  assert.match(ask(undefined), /Fix: Change Zotero_MCP==0\.18\.1 to the newest version\n +Newest: https:\/\/pypi\.org\/project\/zotero-mcp\/\n/);
+  assert.match(ask(null), /Fix: No version to recommend was found\. Stop using it until a replacement is verified\.\n/);
+  assert.match(ask(undefined), /could not verify a replacement/i);
+  assert.doesNotMatch(ask(undefined), /to the newest version|Newest:/);
   const calm = (to) => report([{ ...entry("cursor", "ord", old), pin: to }], [{ version: "0.17.1", vulns: [], item: listed("0.17.12") }], { home: "/h" }).text;
   for (const to of [pin("0.17.0"), pin("0.17.1"), null, undefined]) assert.doesNotMatch(calm(to), /update/i, "without a problem, never to an older version or one nobody recommends");
   assert.match(ask(undefined, ["GHSA-1"], "low"), /1 to look at/, "a known problem always counts");
@@ -254,4 +276,27 @@ test("looks: colors and lines for a terminal, plain ASCII for piped output", () 
   assert.deepEqual(looks({ isTTY: true, columns: 100 }, {}), { tty: true, color: true, width: 100 });
   assert.equal(looks({ isTTY: true }, { NO_COLOR: "1" }).color, false);
   assert.equal(join("/other", ".claude.json"), configFiles({ home: "/h", cwd: "/p", env: { CLAUDE_CONFIG_DIR: "/other" } })[0].file);
+});
+
+test("no unverified upgrade advice for packages or their remote connector", async () => {
+  for (const command of ["npx demo@1.0.0", "uvx demo==1.0.0", "npx mcp-remote@1.0.0 https://example.org/mcp"]) {
+    for (const state of ["none", "failed", "offline", "same", "malformed", "tag", "short", "ok"]) {
+      const ask = async (path, { servers }) => {
+        if (path === "/api/v1/pins") {
+          if (state === "offline") throw new Error("offline");
+          if (state === "malformed") return { results: [{ state: "ok", pin: {} }] };
+          if (state === "tag") return { results: [{ state: "ok", pin: { version: "latest" } }] };
+          if (state === "short") return { results: [] };
+          return { results: [state === "same" ? { state: "ok", pin: { version: "1.0.0" } } : { state, pin: { version: "1.0.1" } }] };
+        }
+        return { results: servers.map(({ key, version }) => ({ key, item: null, version: version ?? null, vulns: version ? ["GHSA-example"] : null })) };
+      };
+      const { text, high } = await check(ask, [command]);
+      assert.equal(high, 1);
+      assert.match(text, /GHSA-example/);
+      assert.doesNotMatch(text, /to the newest version|Newest:|@undefined/);
+      if (state === "ok") assert.match(text, /Change .*1\.0\.0 to .*1\.0\.1/);
+      else assert.match(text, state === "none" ? /Stop using it/ : /could not verify a replacement/i);
+    }
+  }
 });

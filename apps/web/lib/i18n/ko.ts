@@ -479,6 +479,7 @@ export const ko: Dict = {
       "Your whole computer is open to it. List only the folders you use": "컴퓨터 전체가 열려 있어요. 쓰는 폴더만 적으세요",
       "Your whole home folder is open to it. List only the folders you use": "홈 폴더 전체가 열려 있어요. 쓰는 폴더만 적으세요",
       "A folder with secret keys is open to it": "비밀 키가 든 폴더가 열려 있어요",
+      "This version came out less than 7 days ago": "이 버전은 나온 지 7일이 안 됐어요",
       "No version pinned: it runs whatever release is newest each time it starts": "버전이 고정되지 않아서, 시작할 때마다 가장 새로운 버전을 실행해요",
       "The address looks like it holds a personal token, so it was not sent to DuoM or shown in full": "주소에 개인 토큰이 들어 있는 것 같아서 DuoM에 보내지 않았고, 전체를 표시하지도 않았어요",
       "Runs a program or script from this computer, which DuoM cannot look up": "이 컴퓨터에 있는 프로그램이나 스크립트를 실행해서 DuoM이 조회할 수 없어요",

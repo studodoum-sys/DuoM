@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { choosePin, pinnable } from "./pin-choice.ts";
+import { choosePin, pinnable, recentAt, releaseLists, tooNew } from "./pin-choice.ts";
 import type { Release } from "./release-signs.ts";
 
 const now = Date.parse("2026-12-24");
@@ -16,6 +16,32 @@ test("the newest release that has been out for a week", () => {
   assert.equal(pick([r("1.0.0", 30), r("1.1.0", 9), r("1.2.0", 6.9, { latest: true })]), "1.1.0 wait");
   assert.equal(pick([r("0.9.0", 40), r("0.10.0", 20, { latest: true })]), "0.10.0 newest", "compared as numbers");
   assert.equal(pick([r("1.0.0", 2, { latest: true })]), null, "nothing has been out that long");
+});
+
+test("a version is too new until it has been out as long as the rule asks", () => {
+  assert.deepEqual([0, 1, 6.9, 7, 30].map((days) => tooNew(r("1.0.0", days).at, now)), [true, true, true, false, false]);
+  assert.equal(tooNew(null, now), false, "an unknown date says nothing");
+});
+
+test("a pinned version that has just come out: use the exact date, including patches on older branches", async () => {
+  let read = 0;
+  const list = async () => (read++, [r("1.0.0", 30), r("1.1.0", 2), r("1.1.1", 1)]);
+  const at = (version: string, newest: Release | null, l: () => Promise<Release[] | null> = list) => recentAt(version, newest, l, now);
+  assert.equal(await at("1.0.0", r("1.0.0", 30)), null, "old enough");
+  assert.equal(await at("1.1.1", r("1.1.1", 1)), r("1.1.1", 1).at);
+  assert.equal(read, 0);
+  assert.equal(await at("1.1.0", r("1.1.1", 1)), r("1.1.0", 2).at, "two releases in one week");
+  assert.equal(await at("1.0.0", r("1.1.1", 1)), null);
+  assert.equal(read, 2);
+  assert.equal(await at("1.1.1", null), r("1.1.1", 1).at, "fallback when short metadata is missing");
+  const patch = r("1.0.1", 1);
+  const latest = r("3.0.0", 30, { latest: true });
+  const lists = releaseLists([patch, latest, ...Array.from({ length: 61 }, (_, i) => r("2.0." + i, 30))], now);
+  assert.equal(lists.candidates.length, 60);
+  assert.ok(!lists.candidates.includes(patch));
+  assert.equal(await at(patch.version, latest, async () => lists.recent), patch.at);
+  assert.equal(await at("0.9.0", r("1.1.1", 1)), null, "not in the list");
+  assert.equal(await at("1.1.0", r("1.1.1", 1), async () => null), null, "no list");
 });
 
 test("not a test version, one its maker withdrew, or one that does not run by default", () => {

@@ -22,14 +22,14 @@ export function fixedIn(evidence: string) {
 // A server the registry lists at a version with known vulnerabilities while a fixed one has been out since that day, read
 // from the two signals lib/code-scan.ts writes.
 export type LateFix = { pkg: string; listed: string; ids: string[]; fixed: string; since: string };
-export function lateFixes(signals: { ruleId: string; evidence: string }[] | null): LateFix[] {
+export function lateFixes(signals: { ruleId: string; evidence: string; advisoryIds?: string[] }[] | null): LateFix[] {
   return (signals ?? []).flatMap((s) => {
     const m = s.ruleId === "code.newer-release" ? fixedIn(s.evidence) : null;
     if (!m?.since) return [];
     const { since, pkg, version: fixed } = m;
-    const known = signals?.find((x) => x.ruleId === "code.known-vuln" && x.evidence.startsWith(`${pkg}@`))?.evidence.slice(pkg.length + 1);
-    const [listed, ids] = known?.split(": ") ?? [];
-    return listed && ids ? [{ pkg, listed, ids: ids.replace(/ \+\d+$/, "").split(", "), fixed, since }] : [];
+    const known = signals?.find((x) => x.ruleId === "code.known-vuln" && x.evidence.startsWith(`${pkg}@`));
+    const [listed, ids] = known?.evidence.slice(pkg.length + 1).split(": ") ?? [];
+    return listed && ids ? [{ pkg, listed, ids: known?.advisoryIds ?? ids.replace(/ \+\d+$/, "").split(", "), fixed, since }] : [];
   });
 }
 

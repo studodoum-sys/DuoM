@@ -73,10 +73,12 @@ export async function recommend(api, found, results, also = () => false) {
     const part = keys.slice(i, i + 50);
     const answer = await api("/api/v1/pins", { servers: part.map((key) => ({ key })) }).catch(() => null);
     for (const [key, f, field] of asks) {
-      const a = answer?.results?.[part.indexOf(key)];
+      const index = part.indexOf(key);
+      if (index < 0 || !Array.isArray(answer?.results) || answer.results.length !== part.length) continue;
+      const a = answer.results[index];
       if (a?.state === "none") f[field] = null;
       // It goes into a command to copy, so nothing but a version is taken.
-      else if (a?.state === "ok" && /^[\w.+!-]+$/.test(a.pin?.version)) f[field] = a.pin;
+      else if (a?.state === "ok" && typeof a.pin?.version === "string" && /^v?\d[\w.+!-]*$/.test(a.pin.version)) f[field] = a.pin;
     }
   }
 }
@@ -86,7 +88,12 @@ const outFor = (at) => {
   return `out for ${days > 0 ? plural(days, "day") : "less than a day"}`;
 };
 
-const NPM = "https://www.npmjs.com/package/";
+// The pinned version, or the mcp-remote one, that has only just come out. The site decides what is too new.
+const justOut = (f, r) => [[r, ""], [f.viaAnswer, "mcp-remote "]].filter(([a]) => a?.recent).map(([a, name]) => `${name}${a.version} has been ${outFor(Date.parse(a.recent))}`);
+
+const noReplacement = (pin) => ["Fix", pin === null
+  ? "No version to recommend was found. Stop using it until a replacement is verified."
+  : "DuoM could not verify a replacement. Stop using this version and check again later."];
 // Some advisories are only on their maker's repository, where OSV has no page: duom.cloud knows which.
 const advisory = (id) => (id.startsWith("GHSA-") ? "https://duom.cloud/advisory/" : "https://osv.dev/vulnerability/") + id;
 const KNOWN = ["Known security problem", "Attackers can read how to use it."];
@@ -94,7 +101,6 @@ const KNOWN = ["Known security problem", "Attackers can read how to use it."];
 // What is wrong with one server, worst first, for `report`, `check` and the daily watch: [{level, title, why, notes: [[label, text]]}]. Low and info signals are not in it.
 export function findings(f, r, sig) {
   const to = f.pin?.version === f.id.version ? undefined : f.pin?.version;
-  const pkg = f.id.key?.replace(/^\w+:/, "");
   // As written in the file ("Zotero_MCP==0.18.1"), so it can be found with a search.
   const from = f.id.version && ((f.server.args ?? []).map(String).find((a) => a.endsWith(`@${f.id.version}`) || a.endsWith(`==${f.id.version}`)) ?? f.id.version);
   const change = to && from && ["Fix", `Change ${from} to ${from.slice(0, -f.id.version.length)}${to}`];
@@ -106,12 +112,15 @@ export function findings(f, r, sig) {
       const bad = r.vulns.find((v) => v.startsWith("MAL-"));
       const more = ["Read more", advisory(bad ?? r.vulns[0])];
       if (bad) add(["Malware", `Version ${r.version} was made to do harm.`], ["Fix", `Remove "${f.name}" now. If it ever ran, replace the passwords and keys it could reach.`], more);
-      else if (change) add(KNOWN, change, more);
-      else if (f.pin === null) add(KNOWN, ["Fix", "No version without a known problem was found. Stop using it until its maker fixes this."], more);
-      else add(KNOWN, ["Fix", `Change ${from} to the newest version`], ["Newest", f.id.key.startsWith("npm:") ? NPM + pkg : `https://pypi.org/project/${pkg}/`], more);
+      else add(KNOWN, change || noReplacement(f.pin), more);
     } else if (s.severity !== "high" && s.severity !== "medium") continue;
-    else if (s.ruleId === "local.remote-vuln") add([KNOWN[0], `mcp-remote, which connects to this server, can be attacked.`], ["Fix", `Change mcp-remote@${f.viaAnswer.version} to ${f.viaPin ? `mcp-remote@${f.viaPin.version}` : "the newest version"}`], ["Newest", !f.viaPin && `${NPM}mcp-remote`], ["Read more", advisory(f.viaAnswer.vulns[0])]);
-    else if (s.ruleId === "local.key") add(["Secret key in a project file", "If this file gets to GitHub, others can use your key."], ["Fix", `Move ${s.evidence} to an environment variable. If you shared the file, replace the key.`]);
+    else if (s.ruleId === "local.remote-vuln") {
+      const version = f.viaAnswer.version;
+      const fix = f.viaPin?.version && f.viaPin.version !== version
+        ? ["Fix", `Change mcp-remote@${version} to mcp-remote@${f.viaPin.version}`]
+        : noReplacement(f.viaPin);
+      add([KNOWN[0], "mcp-remote, which connects to this server, can be attacked."], fix, ["Read more", advisory(f.viaAnswer.vulns[0])]);
+    } else if (s.ruleId === "local.key") add(["Secret key in a project file", "If this file gets to GitHub, others can use your key."], ["Fix", `Move ${s.evidence} to an environment variable. If you shared the file, replace the key.`]);
     else if (s.ruleId.startsWith("local.open-")) add(RULES[s.ruleId], ["Fix", `Change ${s.evidence} to only the folder it needs`]);
     else if (s.ruleId === "local.withdrawn") add(RULES[s.ruleId], ["Fix", "Look for the server its maker offers now, and change to that one."], ["Read more", s.evidence]);
     else add(RULES[s.ruleId] ?? [s.message, ""], ["Fix", "Read the page before you use it again. If you don't trust who made it, remove it."], ["Read more", r?.item?.url ?? (r?.release?.vulns?.[0] && advisory(r.release.vulns[0]))]);
@@ -192,7 +201,7 @@ export function report(found, results, { problems = [], home = homedir(), all = 
     const key = bad.length ? JSON.stringify([f.name, bad]) : "";
     const same = seen.get(key);
     if (key && !same) seen.set(key, placeOf(f));
-    return { f, r, sig, bad, same, full, level: bad[0]?.level ?? (full ? "ok" : "unknown"), words: [state, ...(has("local.unpinned") ? ["no version set"] : []), ...(has("local.key") ? [`key in plain text (${has("local.key").evidence})`] : [])].join(", "), loose: has("local.unpinned"), key: has("local.key") };
+    return { f, r, sig, bad, same, full, level: bad[0]?.level ?? (full ? "ok" : "unknown"), words: [state, ...justOut(f, r), ...(has("local.unpinned") ? ["no version set"] : []), ...(has("local.key") ? [`key in plain text (${has("local.key").evidence})`] : [])].join(", "), loose: has("local.unpinned"), recent: has("local.recent"), key: has("local.key") };
   });
 
   lines.push("");
@@ -243,6 +252,7 @@ export function report(found, results, { problems = [], home = homedir(), all = 
   const loose = rows.find((x) => x.loose)?.f.id.key;
   const hint = (text) => say([text, "dim"]);
   if (loose) hint(`No version set: a new release can start running without you noticing. Write the version you use after the name, like ${loose.replace(/^\w+:/, "")}${loose.startsWith("npm:") ? "@" : "=="}1.2.3`);
+  if (rows.some((x) => x.recent)) hint("Out for less than 7 days: a hacked version is usually found in its first days. Keep it if it fixes a security problem. If not, an older one can be safer until then.");
   if (rows.some((x) => x.key)) hint("Key in plain text: don't share that file, back it up in public or show it on screen.");
   if (count("unknown")) hint("Not checked: not a sign of danger. Don't remember adding it? Find out what it is, or remove it.");
   if (count("ok")) hint("No problems found: not a promise that it is safe.");
@@ -298,6 +308,7 @@ Or paste it at https://duom.cloud/check`);
       // The advice of audit is for a server already in use.
       for (const [label, note] of b.notes) lines.push(`    ${paint("dim", `${label}:`)} ${clean(note).replace("before you use it again. If you don't trust who made it, remove it.", "before you install it. If you don't trust who made it, don't.").replace(/^Remove ".*" now\./, "Do not install it.")}`);
     }
+    for (const text of justOut(f, r)) lines.push(`  ${paint("dim", "Note:")} ${clean(text)}. DuoM waits 7 days before it recommends a version, unless only that one fixes a known problem: a hacked version is usually found in its first days.`);
     if (r?.item) lines.push(`  ${paint("dim", `Page: ${clean(r.item.url)}`)}`);
     if (!open) return;
     const fixed = pinned(text, f.id, f.pin?.version);

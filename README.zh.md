@@ -128,10 +128,10 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: studodoum-sys/DuoM@v1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: studodoum-sys/DuoM@73d5e61d2ed3af5bc0a6c62a1ae3bc2feb3d7a9d # v1
 ```
-每周会重新检查同样的文件,所以固定版本之后才公开的漏洞也会让检查失败,GitHub 会发邮件通知你。要更改失败标准,请添加 `with: { fail-on: medium }`;设为 `never` 则只报告。只会向 DuoM 发送包名、固定的版本和服务器地址。无法连接 DuoM 时会给出警告,不会因为未能查询的服务器而失败。
+每周会重新检查同样的文件,所以固定版本之后才公开的漏洞也会让检查失败,GitHub 会发邮件通知你。要更改失败标准,请添加 `with: { fail-on: medium }`;设为 `never` 则只报告。长编号是确切的提交。写 `@v1` 也可以,但标签可能会被移到别的代码上。写提交号时,新版本不会自动更新。只会向 DuoM 发送包名、固定的版本和服务器地址。无法连接 DuoM 时会给出警告,不会因为未能查询的服务器而失败。
 
 ### 面向 AI 智能体
 通过 MCP 连接 DuoM 后,智能体可以搜索目录、读取条目的风险信号、经你批准后安装,并启动已批准的 MCP 服务器来调用其工具。服务器的 API 密钥只保存在本机的密钥文件中,不会经过智能体。

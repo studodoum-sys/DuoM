@@ -1,4 +1,4 @@
-import { CLAUDE_PLUGIN_URL, SITE } from "@/lib/site";
+import { ACTION, CLAUDE_PLUGIN_URL, SITE } from "@/lib/site";
 
 // llms.txt (llmstxt.org): a short map of the site for LLMs and agents.
 const body = `# DuoM
@@ -19,7 +19,7 @@ const body = `# DuoM
 - [Hacked servers](${SITE}/malware): MCP packages with a version reported as malware on OSV, the exact versions, and how to check a computer.
 - [Compare versions](${SITE}/compare): what changed in the code between two versions of an npm or PyPI package (new addresses, programs, files, settings, tools and tool descriptions, publisher), with file and line. Also \`npx @duom/cli diff <package>@<version>\`.
 - [Servers by topic](${SITE}/topics): MCP servers for GitHub, PostgreSQL, Slack, browsers and more, official ones first, with risk signals.
-- [DuoM Check](https://github.com/marketplace/actions/duom-check): GitHub Action that checks MCP config files in pull requests, \`uses: studodoum-sys/DuoM@v1\`.
+- [DuoM Check](https://github.com/marketplace/actions/duom-check): GitHub Action that checks MCP config files in pull requests, \`uses: ${ACTION}\`.
 - [CLI on npm](https://www.npmjs.com/package/@duom/cli): \`npx @duom/cli add <name> --client <claude-code|cursor|codex|antigravity|gemini|vscode|lmstudio|grok>\`, \`npx @duom/cli undo\`.
 
 ## REST API

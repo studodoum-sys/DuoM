@@ -13,6 +13,61 @@ export type Entry = { id: string; date: string; areas: Area[]; image?: string; d
 
 export const CHANGELOG: Entry[] = [
   {
+    id: "new-version-note",
+    date: "2026-12-27",
+    areas: ["website", "cli", "safety"],
+    doc: {
+      en: {
+        title: "A note when the version you pinned is only days old",
+        summary: "The check now says when a pinned version came out less than 7 days ago.",
+        changes: [
+          "It shows on the website, in the CLI (1.4.13) and in the GitHub Action, also for mcp-remote.",
+          "It is a note, not a risk signal. The GitHub Action does not fail because of it.",
+          "The documentation now shows how to add the GitHub Action by its exact commit.",
+        ],
+        steps: [{ text: "Paste an install command or config and press Check." }],
+        why: "Of the 9 MCP packages reported as malware, 8 were reported within 3 days of the release. DuoM waited 7 days before it recommended a version, but said nothing about a new one you had pinned yourself.",
+        links: [["/check", "Check your servers"], ["/docs", "Documentation"]],
+      },
+      ko: {
+        title: "고정한 버전이 나온 지 며칠 안 됐으면 알려 줘요",
+        summary: "검사할 때, 적어 둔 버전이 나온 지 7일이 안 됐으면 알려 줘요.",
+        changes: [
+          "사이트, CLI(1.4.13), GitHub Action에서 모두 나와요. mcp-remote의 버전도 봐요.",
+          "위험 신호가 아니라 참고할 내용이에요. GitHub Action도 이것 때문에 실패하지 않아요.",
+          "GitHub Action을 정확한 커밋으로 넣는 방법을 문서에 적었어요.",
+        ],
+        steps: [{ text: "설치 명령이나 설정을 붙여 넣고 검사를 눌러 보세요." }],
+        why: "악성 코드로 신고된 MCP 패키지 9개 중 8개는 나온 지 3일 안에 신고됐어요. DuoM은 버전을 권할 때 7일을 기다리지만, 직접 적은 새 버전에는 아무 말도 하지 않았어요.",
+        links: [["/check", "내 서버 검사하기"], ["/docs", "문서 보기"]],
+      },
+      ja: {
+        title: "固定したバージョンが出たばかりのときにお知らせします",
+        summary: "固定したバージョンが公開から7日たっていないとき、チェックでお知らせします。",
+        changes: [
+          "サイト、CLI（1.4.13）、GitHub Action のすべてで表示します。mcp-remote のバージョンも見ます。",
+          "リスクシグナルではなく参考情報です。GitHub Action はこれを理由に失敗しません。",
+          "GitHub Action を正確なコミットで追加する方法をドキュメントに載せました。",
+        ],
+        steps: [{ text: "インストールコマンドか設定を貼り付けて「チェック」を押してください。" }],
+        why: "マルウェアとして報告された MCP パッケージ9件のうち8件は、公開から3日以内に報告されました。DuoM はバージョンをすすめるときに7日待ちますが、自分で固定した新しいバージョンには何も伝えていませんでした。",
+        links: [["/check", "サーバーをチェックする"], ["/docs", "ドキュメント"]],
+      },
+      zh: {
+        title: "固定的版本刚发布几天时会提示",
+        summary: "检查时，如果固定的版本发布还不到 7 天，会告诉你。",
+        changes: [
+          "网站、CLI（1.4.13）和 GitHub Action 都会显示，也包括 mcp-remote 的版本。",
+          "这只是提示，不是风险信号。GitHub Action 不会因此失败。",
+          "文档中写明了如何用确切的提交添加 GitHub Action。",
+        ],
+        steps: [{ text: "粘贴安装命令或配置，然后点击“检查”。" }],
+        why: "在被报告为恶意软件的 9 个 MCP 软件包中，8 个在发布后 3 天内被报告。DuoM 推荐版本时会等 7 天，但对你自己固定的新版本却什么也没说。",
+        links: [["/check", "检查你的服务器"], ["/docs", "文档"]],
+      },
+    },
+  },
+  {
     id: "claude-guides",
     date: "2026-12-26",
     areas: ["website"],

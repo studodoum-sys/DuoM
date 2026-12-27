@@ -53,6 +53,7 @@ const Answer = z.object({
       version: z.string().nullable(),
       vulns: z.array(z.string()).nullable(),
       vulnLevel: Level,
+      recent: z.string().nullish(),
       release: z.object({ version: z.string(), withdrawn: z.boolean(), vulns: z.array(z.string()).nullable(), vulnLevel: Level }).nullish(),
       item: z.object({ title: z.string(), version: z.string().nullable(), url: z.url(), signals: z.array(z.object({ ruleId: z.string(), severity: z.enum(["info", "low", "medium", "high"]), message: z.string(), evidence: z.string() })) }).nullable(),
     }).nullable().catch(null), // Retain valid neighbours when one answer cannot be read.

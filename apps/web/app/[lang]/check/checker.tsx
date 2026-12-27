@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import { inputCls } from "@/app/field";
 import { useI18n } from "@/app/i18n";
+import { startCheck } from "@/lib/check-progress";
 import { countStep } from "@/app/step";
 import { createCheck, outgoing, readPasted, type Checked } from "@/lib/check-config";
 
@@ -33,6 +34,7 @@ export function useChecker(onResults: (r: Checked[] | null) => void) {
   const c = useI18n().t.check;
   const [text, setText] = useState("");
   const [source, setSource] = useState(""); // what the answers are about: the text field can change after a check, and a file is shown there in short
+  const [progress, setProgress] = useState<ReturnType<typeof startCheck> | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const current = useRef<ReturnType<typeof createCheck> | null>(null);
@@ -43,11 +45,10 @@ export function useChecker(onResults: (r: Checked[] | null) => void) {
     setBusy(true);
     try {
       const { checked, retryable } = await check();
-      if (current.current !== check) return false;
+      if (current.current !== check) return;
       setRetryText(retryable ? input : null);
       if (!retryable) current.current = null;
       onResults(checked.sort((a, b) => worst(b) - worst(a)));
-      return true;
     } finally {
       if (!current.current || current.current === check) setBusy(false);
     }
@@ -65,6 +66,7 @@ export function useChecker(onResults: (r: Checked[] | null) => void) {
     setSource(whole);
     setError("");
     onResults(null);
+    setProgress(null);
     let servers;
     try {
       servers = readPasted(pasted);
@@ -74,9 +76,8 @@ export function useChecker(onResults: (r: Checked[] | null) => void) {
     if (!servers.length) return setError(c.none);
     const own = pasted !== EXAMPLE;
     current.current = createCheck(servers, own ? "web" : "example");
-    if (own) countStep("check");
-    // Seen, not only answered: the field is gone after a change of tab, and has no offsetParent on a page left behind.
-    if ((await attempt(current.current, pasted)) && own && field.current?.offsetParent) countStep("result");
+    if (own) setProgress(startCheck(countStep));
+    await attempt(current.current, pasted);
   }
 
   // Read here, never uploaded. Only its servers go into the field: ~/.claude.json also holds the history of every project.
@@ -94,7 +95,7 @@ export function useChecker(onResults: (r: Checked[] | null) => void) {
     await run(JSON.stringify({ mcpServers }, null, 2), whole);
   }
 
-  return { field, text, setText, source, busy, error, run, open, retry: retryText === text ? retry : null, example: text === EXAMPLE };
+  return { field, progress, text, setText, source, busy, error, run, open, retry: retryText === text ? retry : null, example: text === EXAMPLE };
 }
 
 // page: "/check" when this form is on another page. The list of config file places and the command that finds them are there.

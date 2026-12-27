@@ -338,7 +338,7 @@ export const zh: DocsContent = {
       <Section id="pull-requests" title="检查拉取请求">
         <Muted>DuoM Check 是一个 GitHub Action。当拉取请求修改 MCP 配置文件时,它会在对应的行上标出风险信号、固定版本的已知漏洞、明文写入的密钥和开放范围过大的文件夹。不需要账号或 API 密钥。</Muted>
         <Block label=".github/workflows/duom-check.yml">{SAMPLES.check}</Block>
-        <Muted>每周会重新检查同样的文件,所以固定版本之后才公开的漏洞也会让检查失败,GitHub 会发邮件通知你。出现高风险信号时检查失败。想更严格,请添加 <C>with: {"{ fail-on: medium }"}</C>;只想报告,请设为 <C>never</C>。只会向 DuoM 发送包名、固定的版本和服务器地址。不检查仓库中的技能。无法连接 DuoM 时会给出警告,不会因为未能查询的服务器而失败。</Muted>
+        <Muted>每周会重新检查同样的文件,所以固定版本之后才公开的漏洞也会让检查失败,GitHub 会发邮件通知你。出现高风险信号时检查失败。想更严格,请添加 <C>with: {"{ fail-on: medium }"}</C>;只想报告,请设为 <C>never</C>。长编号是确切的提交。写 <C>@v1</C> 也可以,但标签可能会被移到别的代码上。写提交号时,新版本不会自动更新。只会向 DuoM 发送包名、固定的版本和服务器地址。不检查仓库中的技能。无法连接 DuoM 时会给出警告,不会因为未能查询的服务器而失败。</Muted>
         <p>
           <a href="https://github.com/marketplace/actions/duom-check" target="_blank" rel="noopener noreferrer" className="underline">
             在 GitHub Marketplace 查看 DuoM Check
@@ -383,6 +383,7 @@ export const zh: DocsContent = {
           <li>选择发布已满 7 天的版本中最新的一个。在被报告为恶意软件的 9 个 MCP 软件包中，8 个在发布后 3 天内被报告，1 个用了两周（2026 年 12 月）。</li>
           <li>不会选择在 OSV 上有恶意软件报告或已知漏洞的版本、作者撤回的版本和测试版。</li>
           <li>如果只有更新的版本修复了已知问题，即使未满 7 天也会推荐它，并注明原因。</li>
+          <li>如果你已固定的版本发布还不到 7 天，检查时会告诉你。这只是提示，不是风险信号，GitHub Action 也不会因此失败。</li>
           <li>已经写好的版本只有在存在已知问题时才会更改。<C>^1.2.0</C> 这样的范围保持不变。</li>
         </ul>
         <Muted>这并不保证安全。尚未被报告的问题无法得知，软件包加载的其他软件包、远程服务器和 Docker 也不会被固定。固定之后安全修复也不会自动到来，请不时重新检查。</Muted>

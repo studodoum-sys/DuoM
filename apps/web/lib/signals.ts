@@ -3,7 +3,7 @@
 import type { Arg, Pkg, ServerJson } from "./install-config.ts";
 
 export type Severity = "info" | "low" | "medium" | "high";
-export type Signal = { ruleId: string; severity: Severity; message: string; evidence: string };
+export type Signal = { ruleId: string; severity: Severity; message: string; evidence: string; advisoryIds?: string[] };
 
 const TOKEN = /\b(sk-[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_\w{20,}|AKIA[0-9A-Z]{16}|xox[abposr]-[\w-]{10,}|AIza[\w-]{30,})/;
 const HOST_ACCESS = /^(--privileged|--net(work)?=host|--pid=host|--cap-add(=.*)?)$|docker\.sock|^\/:\/|^-v\s*\/:/;

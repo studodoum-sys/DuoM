@@ -30,7 +30,7 @@ Clients: Claude Code, Cursor, VS Code (Copilot), Codex, Antigravity, Gemini CLI,
 
 ## Before you install one (check)
 
-Put `npx @duom/cli check` in front of the install command from any page: `claude mcp add`, `codex mcp add`, `agy mcp add`, `gemini mcp add`, `code --add-mcp`, `npx`, `uvx`, `docker run`, or the server's address. Nothing is installed or run. It shows the server's risk signals and known vulnerabilities, says when its maker no longer supports the package, and prints the same command with a fixed version: one that has been out for at least 7 days with no known problem, or a newer one when only that fixes a known problem. An npm or PyPI package that DuoM does not list is still checked for known vulnerabilities in its newest version. The exit code is 1 when a high risk is found.
+Put `npx @duom/cli check` in front of the install command from any page: `claude mcp add`, `codex mcp add`, `agy mcp add`, `gemini mcp add`, `code --add-mcp`, `npx`, `uvx`, `docker run`, or the server's address. Nothing is installed or run. It shows the server's risk signals and known vulnerabilities, says when its maker no longer supports the package or when the version you wrote has been out for less than 7 days, and prints the same command with a fixed version: one that has been out for at least 7 days with no known problem, or a newer one when only that fixes a known problem. An npm or PyPI package that DuoM does not list is still checked for known vulnerabilities in its newest version. The exit code is 1 when a high risk is found.
 
 ## Check what you already have (audit)
 

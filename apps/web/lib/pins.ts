@@ -2,7 +2,7 @@
 import { cacheLife } from "next/cache";
 import { osvSoon } from "./code-scan";
 import type { PackageType } from "./package-fetch";
-import { choosePin, pinnable, type Pin } from "./pin-choice";
+import { choosePin, releaseLists, type Pin } from "./pin-choice";
 import { releasesOf } from "./releases";
 import { within } from "./within";
 
@@ -11,19 +11,19 @@ const KEY = /^(npm|pypi):([\w@./~-]{1,214})$/;
 const MAX = 50;
 const AT_ONCE = 6; // a package's list of releases can be megabytes, and the server has 1 GB
 
-async function releases(type: PackageType, id: string) {
+export async function releases(type: PackageType, id: string) {
   "use cache";
   const all = await within(8000, releasesOf(type, id, 0));
   if (all) cacheLife("hours");
   else cacheLife("minutes");
-  return all && pinnable(all).slice(0, 60);
+  return all && releaseLists(all);
 }
 
 async function pinOf(key: string): Promise<PinAnswer> {
   const [, kind, id] = key.match(KEY) ?? [];
   if (!id) return { state: "none" };
   const type = kind === "npm" ? "npm" : "pypi";
-  const all = await releases(type, id);
+  const all = (await releases(type, id))?.candidates;
   if (!all) return { state: "failed" };
   // Asked every time and never cached: a report can come at any minute.
   const known = await osvSoon(all.map((r) => ({ package: { name: id, ecosystem: type === "npm" ? "npm" : "PyPI" }, version: r.version })));

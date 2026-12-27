@@ -479,6 +479,7 @@ export const zh: Dict = {
       "Your whole computer is open to it. List only the folders you use": "整台电脑都对它开放。请只写需要用的文件夹",
       "Your whole home folder is open to it. List only the folders you use": "整个主文件夹都对它开放。请只写需要用的文件夹",
       "A folder with secret keys is open to it": "存有密钥的文件夹对它开放",
+      "This version came out less than 7 days ago": "这个版本发布还不到 7 天",
       "No version pinned: it runs whatever release is newest each time it starts": "没有固定版本，每次启动都会运行最新版本",
       "The address looks like it holds a personal token, so it was not sent to DuoM or shown in full": "地址中似乎含有个人令牌，因此没有发送给 DuoM，也没有完整显示",
       "Runs a program or script from this computer, which DuoM cannot look up": "运行的是这台电脑上的程序或脚本，DuoM 无法查询",

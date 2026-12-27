@@ -1,15 +1,16 @@
 import { cacheLife } from "next/cache";
 import { newerOf, RELEASE, repoVersionOf } from "./code-scan";
+import { publishedAt } from "./releases";
 import { within } from "./within";
 
-// The newest release on npm or PyPI, and whether its maker withdrew it. null: it could not be looked up within ms.
+// The newest release on npm or PyPI, when it came out and whether its maker withdrew it. null: it could not be looked up within ms.
 export async function fetchRelease(type: string, id: string, ms: number) {
   const url = type === "npm" ? `https://registry.npmjs.org/${id.replace("/", "%2F")}/latest` : `https://pypi.org/pypi/${encodeURIComponent(id)}/json`;
   const j: unknown = await within(ms, fetch(url, { headers: { "user-agent": "duom" }, signal: AbortSignal.timeout(ms) })
     .then((r) => (r.ok ? r.json() : null))
     .catch(() => null));
   const r = RELEASE.safeParse(j && typeof j === "object" && "info" in j ? j.info : j);
-  return r.success ? { version: r.data.version, withdrawn: !!r.data.deprecated || !!r.data.yanked } : null;
+  return r.success ? { version: r.data.version, withdrawn: !!r.data.deprecated || !!r.data.yanked, at: publishedAt(j) } : null;
 }
 
 async function release(type: string, id: string) {

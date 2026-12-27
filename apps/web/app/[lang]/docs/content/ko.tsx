@@ -359,7 +359,7 @@ export const ko: DocsContent = {
       <Section id="pull-requests" title="풀 리퀘스트 검사">
         <Muted>DuoM Check는 GitHub Action이에요. 풀 리퀘스트가 MCP 설정 파일을 바꾸면 위험 신호, 고정된 버전의 알려진 취약점, 그대로 적힌 키, 너무 넓게 연 폴더를 해당 줄에 표시해요. 계정이나 API 키는 필요 없어요.</Muted>
         <Block label=".github/workflows/duom-check.yml">{SAMPLES.check}</Block>
-        <Muted>매주 한 번 같은 파일을 다시 검사해요. 그래서 버전을 고정한 뒤에 공개된 취약점도 잡아내고, 검사가 실패하면 GitHub가 메일로 알려 줘요. 높은 위험 신호가 있으면 실패로 처리해요. 더 엄격하게 하려면 <C>with: {"{ fail-on: medium }"}</C>을 추가하고, 알리기만 하려면 <C>never</C>로 하세요. DuoM에는 패키지 이름, 고정된 버전, 서버 주소만 보내요. 저장소에 든 스킬은 검사하지 않아요. DuoM에 연결할 수 없으면 경고를 남기고, 조회하지 못한 서버 때문에 실패시키지는 않아요.</Muted>
+        <Muted>매주 한 번 같은 파일을 다시 검사해요. 그래서 버전을 고정한 뒤에 공개된 취약점도 잡아내고, 검사가 실패하면 GitHub가 메일로 알려 줘요. 높은 위험 신호가 있으면 실패로 처리해요. 더 엄격하게 하려면 <C>with: {"{ fail-on: medium }"}</C>을 추가하고, 알리기만 하려면 <C>never</C>로 하세요. 긴 숫자는 정확한 커밋이에요. <C>@v1</C>로 써도 되지만 태그는 다른 코드로 옮겨질 수 있어요. 커밋으로 적으면 새 버전이 저절로 들어오지는 않아요. DuoM에는 패키지 이름, 고정된 버전, 서버 주소만 보내요. 저장소에 든 스킬은 검사하지 않아요. DuoM에 연결할 수 없으면 경고를 남기고, 조회하지 못한 서버 때문에 실패시키지는 않아요.</Muted>
         <p>
           <a href="https://github.com/marketplace/actions/duom-check" target="_blank" rel="noopener noreferrer" className="underline">
             GitHub Marketplace에서 DuoM Check 보기
@@ -407,6 +407,7 @@ export const ko: DocsContent = {
           <li>나온 지 7일이 지난 버전 중 가장 새 것을 골라요. 악성 코드로 신고된 MCP 패키지 9개 중 8개는 나온 지 3일 안에 신고됐고, 하나는 2주가 걸렸어요(2026년 12월).</li>
           <li>OSV에 악성 코드 신고나 알려진 취약점이 있는 버전, 제작자가 거둔 버전, 시험판은 고르지 않아요.</li>
           <li>더 새 버전만 알려진 문제를 고쳤다면 7일이 안 됐어도 그 버전을 권하고, 그렇게 적어요.</li>
+          <li>이미 고정한 버전이 나온 지 7일이 안 됐으면 검사할 때 알려 줘요. 위험 신호가 아니라 참고할 내용이고, GitHub Action도 실패로 처리하지 않아요.</li>
           <li>이미 적힌 버전은 알려진 문제가 있을 때만 바꿔요. <C>^1.2.0</C> 같은 범위는 건드리지 않아요.</li>
         </ul>
         <Muted>안전하다는 보장은 아니에요. 아직 신고되지 않은 문제는 알 수 없고, 패키지가 불러오는 다른 패키지와 원격 서버, Docker는 고정되지 않아요. 고정한 뒤에는 보안 수정도 저절로 들어오지 않으니 가끔 다시 검사하세요.</Muted>

@@ -5,7 +5,7 @@ import { CLIENTS } from "@/lib/install-config";
 import { CLIENT_TARGETS } from "@/lib/item-install";
 import { Code } from "@/app/code";
 
-import { SITE } from "@/lib/site";
+import { ACTION, SITE } from "@/lib/site";
 export { SITE };
 export const NPX = "npx @duom/cli"; // no version: npx keeps running a saved copy that fits "@1.4", but asks npm for the newest when none is named. The local MCP server below stays pinned.
 
@@ -182,8 +182,8 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: studodoum-sys/DuoM@v1`,
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ${ACTION}`,
   keys: `curl -H "Authorization: Bearer duom_live_..." "${SITE}/api/v1/items?q=postgres"
 export DUOM_API_KEY=duom_live_...   # macOS / Linux
 setx DUOM_API_KEY duom_live_...     # Windows`,

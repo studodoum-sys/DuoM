@@ -158,6 +158,11 @@ for (const [what, server, answer, checked, basis] of CASES)
     assert.match(text, { full: /-- a {2}no problems found/, part: /-- a {2}partly checked: /, none: /-- a {2}not checked: / }[checked]);
   });
 
+test("a pinned version that has just come out is said, in the page as in the CLI", async () => {
+  const [r] = await checkServers(readPasted("npx -y g@2.0.0"), "web", async () => Response.json({ results: [{ version: "2.0.0", vulns: [], recent: "2026-12-25T23:46:43.000Z", item }] }));
+  assert.deepEqual(r.signals, [{ ruleId: "local.recent", severity: "info", message: "This version came out less than 7 days ago", evidence: "2.0.0, 2026-12-25" }]);
+});
+
 test("the warnings of the config itself stay when nothing could be looked up", async () => {
   const [a, b] = await checkServers(readPasted('{"mcpServers":{"a":{"command":"npx","args":["notes"],"env":{"NOTES_KEY":"abcd1234efgh5678"}},"b":{"command":"uvx","args":["--from","zotero-mcp-server==0.18.1","zotero-mcp"]}}}'), "web", async () => new Response("{}", { status: 503 }));
   assert.deepEqual([a.checked, a.signals[0].severity, a.signals[0].evidence], ["none", "medium", "NOTES_KEY"]);

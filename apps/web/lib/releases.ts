@@ -39,6 +39,15 @@ const Npm = z.object({ versions: z.record(z.string(), z.object({ deprecated: z.u
 const Pypi = z.object({ info: z.object({ version: z.string() }), releases: z.record(z.string(), z.array(z.object({ upload_time_iso_8601: z.string(), yanked: z.boolean().nullish() }))) });
 const Modified = z.object({ modified: z.string() });
 
+// When the release in npm's or PyPI's short answer came out. null: the answer does not say.
+// shortcut: npm says it only in the name of the upload, which it does not document (right for 23 of 23 packages, 2026-12-27). If it goes, take the date from releasesOf.
+const Upload = z.object({ _npmOperationalInternal: z.object({ tmp: z.string() }) }).transform((x) => Number(/_(\d{13})_/.exec(x._npmOperationalInternal.tmp)?.[1]));
+const Files = z.object({ urls: z.array(z.object({ upload_time_iso_8601: z.string() })) }).transform((x) => Date.parse(x.urls[0]?.upload_time_iso_8601 ?? ""));
+export function publishedAt(answer: unknown): number | null {
+  const at = z.union([Upload, Files]).safeParse(answer).data;
+  return at && Number.isFinite(at) ? at : null;
+}
+
 // null: no answer. since: an npm package that has not changed after it answers []; its short document says when it last
 // changed, the long one, megabytes at times, is read only then. 0 asks for everything.
 export async function releasesOf(type: PackageType, id: string, since: number): Promise<Release[] | null> {

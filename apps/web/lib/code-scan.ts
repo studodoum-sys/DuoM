@@ -331,7 +331,7 @@ export function vulnSignals(queries: { i: number; q: Query }[], vulns: (string[]
     const { q } = queries[k];
     const ids = vulns[k];
     if (ids?.length)
-      out.push({ ruleId: "code.known-vuln", severity: levels[k] ?? "high", message: ids.some((id) => id.startsWith("MAL-")) ? "This version was reported as malware" : "This version has known security vulnerabilities", evidence: `${q.package.name}@${q.version}: ${ids.slice(0, 5).join(", ")}${ids.length > 5 ? ` +${ids.length - 5}` : ""}` });
+      out.push({ ruleId: "code.known-vuln", severity: levels[k] ?? "high", message: ids.some((id) => id.startsWith("MAL-")) ? "This version was reported as malware" : "This version has known security vulnerabilities", ...(ids.length > 5 ? { advisoryIds: [...new Set(ids)].sort() } : {}), evidence: `${q.package.name}@${q.version}: ${ids.slice(0, 5).join(", ")}${ids.length > 5 ? ` +${ids.length - 5}` : ""}` });
     const fix = fixed.get(k);
     if (!fix) continue;
     const same = old.some((s) => s.ruleId === "code.known-vuln" && s.evidence.startsWith(`${q.package.name}@${q.version}: `));
@@ -400,7 +400,7 @@ export async function refreshVulns(db: Db) {
       : depSignals(deps, new Map(deps.map((d) => [depKey(d), found.get(depKey(d)) ?? []])));
     const next = [...old.filter((s) => !VULN_RULES.has(s.ruleId)), ...vulnSignals(queries, vulns, levels, fixed, ks.get(n) ?? [], old), ...dep];
     // Compared field by field: Postgres jsonb hands objects back with their keys reordered.
-    const key = (ss: Signal[]) => ss.map((s) => [s.ruleId, s.severity, s.message, s.evidence].join("\u0000")).sort().join("\n");
+    const key = (ss: Signal[]) => ss.map((s) => [s.ruleId, s.severity, s.message, s.evidence, s.advisoryIds?.join(",")].join("\u0000")).sort().join("\n");
     if (key(next) === key(old)) continue;
     writes.push({ name: r.name, signals: next });
     changed.push(r.name);

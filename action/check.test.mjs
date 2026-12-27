@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
@@ -19,6 +19,17 @@ const repo = (files) => {
 const clean = async (_, { servers }) => ({ results: servers.map((s) => ({ ...s, vulns: [], item: null })) });
 const vulnerable = async (_, { servers }) => ({ results: servers.map((s) => ({ ...s, vulns: ["GHSA-x"], item: null })) });
 const mcp = (servers) => JSON.stringify({ mcpServers: servers }, null, 2);
+
+// A tag can be moved to other code, a commit cannot. When v1 moves, its commit changes in lib/site.ts and in the four READMEs.
+test("our workflows and the examples name actions by commit, and every example the same one of ours", () => {
+  const read = (p) => readFileSync(new URL("../" + p, import.meta.url), "utf8");
+  const flows = readdirSync(new URL("../.github/workflows", import.meta.url)).map((f) => ".github/workflows/" + f);
+  const readmes = ["README.md", "README.ko.md", "README.ja.md", "README.zh.md"];
+  const loose = [...flows, ...readmes, "apps/web/app/[lang]/docs/parts.tsx"].flatMap((p) => [...read(p).matchAll(/^\s*(?:- )?uses: (?!\.\/|\$\{ACTION\})(?!\S+@[0-9a-f]{40} # v\d)(.+)$/gm)].map((m) => p + ": " + m[1]));
+  assert.deepEqual(loose, []);
+  const ours = new Set([...readmes, "apps/web/lib/site.ts"].map((p) => read(p).match(/studodoum-sys\/DuoM@[^\s"`]+/)?.[0]));
+  assert.equal(ours.size, 1, [...ours].join(", "));
+});
 
 test("looks for project files only, never the user's own", () => {
   assert.deepEqual(PROJECT_FILES.map((c) => c.file).sort(), [".agents/mcp_config.json", ".codex/config.toml", ".cursor/mcp.json", ".gemini/settings.json", ".mcp.json", ".vscode/mcp.json"]);

@@ -10,6 +10,9 @@ import { Icon } from "@/app/material-icon";
 import { ServerIcon } from "@/app/server-card";
 import { WatchAll, WatchFromUrl } from "@/app/watch-button";
 import { readable, type Checked } from "@/lib/check-config";
+import { countStep } from "@/app/step";
+import { observeResult, startCheck } from "@/lib/check-progress";
+import { catalogQuery, matchesName } from "@/lib/check-search";
 import { summary } from "@/lib/check-summary";
 import { fmt } from "@/lib/i18n/config";
 import { isMalware, reported } from "@/lib/malware";
@@ -53,7 +56,7 @@ export function CheckDesk({ popular, malware = false, children }: { popular: Pro
   const { t } = useI18n();
   const c = t.check;
   const [tab, setTab] = useState<"pick" | "paste">(malware ? "paste" : "pick");
-  const [picked, setPicked] = useState<Pick[]>([]); // newest first, so its answer is at the top
+  const [picked, setPicked] = useState<(Pick & { progress: ReturnType<typeof startCheck> })[]>([]); // newest first, so its answer is at the top
   const [answers, setAnswers] = useState<Record<string, Answer>>({});
   const [retrying, setRetrying] = useState(false);
   const [pasted, setPasted] = useState<Checked[] | null>(null);
@@ -71,8 +74,13 @@ export function CheckDesk({ popular, malware = false, children }: { popular: Pro
     if (r) jump();
   });
 
-  async function add(p: Pick) {
-    setPicked((now) => (now.some((x) => x.name === p.name) ? now : [p, ...now]));
+  function add(p: Pick) {
+    if (picked.some((x) => x.name === p.name)) return;
+    const entry = { ...p, progress: startCheck(countStep) };
+    setPicked((now) => [entry, ...now]);
+    void lookup(p);
+  }
+  async function lookup(p: Pick) {
     if (answers[p.name] && answers[p.name] !== "failed") return;
     const r = await fetch(`/api/v1/servers/${path(p.name)}`).catch(() => null);
     const d = Detail.safeParse(r?.ok ? await r.json().catch(() => null) : null);
@@ -94,7 +102,7 @@ export function CheckDesk({ popular, malware = false, children }: { popular: Pro
   async function retryPicks() {
     setRetrying(true);
     try {
-      await Promise.all(failedPicks.map(add));
+      await Promise.all(failedPicks.map(lookup));
     } finally {
       setRetrying(false);
     }
@@ -134,6 +142,15 @@ export function CheckDesk({ popular, malware = false, children }: { popular: Pro
         })) ?? null);
   const found = rows?.every((r) => !r.busy) ? summary(rows, t, malware) : null; // null: still looking
   const looked = !!rows?.some((r) => r.checked !== "none");
+  const ready = !!found && looked;
+  useEffect(() => {
+    if (!ready || !heading.current) return;
+    if (tab === "paste") return form.progress ? observeResult(heading.current, form.progress.seen) : undefined;
+    return observeResult(heading.current, () => {
+      for (const p of picked) if (typeof answers[p.name] === "object") p.progress.seen();
+    });
+  }, [ready, tab, form.progress, picked, answers]);
+
   const watchable = tab === "pick" ? picked.map((p) => p.name).filter((name) => typeof answers[name] === "object") : (pasted?.flatMap((r) => (r.watch ? [r.watch] : [])) ?? []);
 
   return (
@@ -159,7 +176,7 @@ export function CheckDesk({ popular, malware = false, children }: { popular: Pro
           <>
             <Search
               onPick={(p) => {
-                void add(p);
+                add(p);
                 if (narrow()) jump(); // beside the report, the cursor stays in the field for the next name
               }}
               onCommand={(text) => {
@@ -169,7 +186,7 @@ export function CheckDesk({ popular, malware = false, children }: { popular: Pro
             />
             <h2 className="mb-3 mt-6 text-[13px] text-muted">{c.pickPopular}</h2>
             <Suspense fallback={<ul className={tiles}>{Array.from({ length: 9 }, (_, i) => <li key={i} className="h-14 rounded-card bg-surface max-sm:last:hidden" />)}</ul>}>
-              <Tiles popular={popular} on={(n) => picked.some((p) => p.name === n)} toggle={(p) => (picked.some((x) => x.name === p.name) ? remove(p.name) : void add(p))} />
+              <Tiles popular={popular} on={(n) => picked.some((p) => p.name === n)} toggle={(p) => (picked.some((x) => x.name === p.name) ? remove(p.name) : add(p))} />
             </Suspense>
             {picked.length > 0 && (
               <button type="button" onClick={jump} className="press btn btn-lg btn-main sticky bottom-4 z-10 mt-4 w-full lg:hidden">
@@ -242,25 +259,26 @@ function Tiles({ popular, on, toggle }: { popular: Promise<Pick[]>; on: (name: s
 function Search({ onPick, onCommand }: { onPick: (p: Pick) => void; onCommand: (text: string) => void }) {
   const { t } = useI18n();
   const [q, setQ] = useState("");
-  const [hits, setHits] = useState<Hit[]>([]);
+  const [results, setResults] = useState<{ word: string; servers: Hit[] } | null>(null);
+  const word = catalogQuery(q);
+  const hits = results?.word === word ? results.servers.filter((h) => matchesName(q, h)).slice(0, 6) : [];
   useEffect(() => {
-    const word = q.trim();
-    if (word.length < 2) return;
+    if (!word) return;
     const ctl = new AbortController();
     const id = setTimeout(async () => {
       const r = await fetch(`/api/v1/servers?q=${encodeURIComponent(word)}`, { signal: ctl.signal }).catch(() => null);
       const p = Hits.safeParse(r?.ok ? await r.json().catch(() => null) : null);
-      if (p.success && !ctl.signal.aborted) setHits(p.data.servers.slice(0, 6));
+      if (p.success && !ctl.signal.aborted) setResults({ word, servers: p.data.servers });
     }, 200);
     return () => {
       clearTimeout(id);
       ctl.abort();
     };
-  }, [q]);
+  }, [word]);
   const pick = (h: Hit) => {
     onPick(h);
     setQ("");
-    setHits([]);
+    setResults(null);
   };
   return (
     <div className="relative">
@@ -269,7 +287,7 @@ function Search({ onPick, onCommand }: { onPick: (p: Pick) => void; onCommand: (
         value={q}
         onChange={(e) => {
           setQ(e.target.value);
-          if (e.target.value.trim().length < 2) setHits([]);
+          if (catalogQuery(e.target.value) !== word) setResults(null);
         }}
         onPaste={(e) => {
           const text = e.clipboardData.getData("text");
@@ -278,7 +296,7 @@ function Search({ onPick, onCommand }: { onPick: (p: Pick) => void; onCommand: (
           onCommand(text);
         }}
         onKeyDown={(e) => {
-          if (e.key === "Escape") setHits([]);
+          if (e.key === "Escape") setResults(null);
           if (e.key === "Enter" && readable(q)) onCommand(q);
           else if (e.key === "Enter" && hits[0]) {
             e.preventDefault();

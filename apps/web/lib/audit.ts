@@ -6,8 +6,11 @@ import { looksTest } from "./derive";
 import { fetchRelease } from "./latest";
 import type { ServerJson } from "./install-config";
 import { packageKey } from "./maker-advisories";
+import { recentAt } from "./pin-choice";
+import { releases as releasesOf } from "./pins";
 import type { Signal } from "./signals";
 import { SITE } from "./site";
+import { within } from "./within";
 
 // MCP servers already set up somewhere, matched to the catalog by package or remote address, for /api/v1/audit and the
 // remote MCP server's check_servers. Keys are normalized the same way in packages/cli/src/mcp-config.mjs:
@@ -59,6 +62,16 @@ export async function auditServers(servers: { key?: unknown; version?: unknown }
   const releases = await releasing;
   const release = new Map(packages.map((k, i) => [k, releases[i]]));
 
+  // Only names go to npm and PyPI, never the pinned version. A list that takes too long is left out: the next check finds it cached.
+  const dating = Promise.all(asked.map((x) => {
+    if (!x.version || !release.has(x.key)) return null;
+    const list = async () => {
+      const data = await within(2500, releasesOf(x.key.startsWith("npm:") ? "npm" : "pypi", x.key.slice(x.key.indexOf(":") + 1)));
+      return data?.recent ?? null;
+    };
+    return recentAt(x.version, release.get(x.key) ?? null, list).catch(() => null);
+  }));
+
   // The exact version someone runs can differ from the one DuoM checked, so pinned npm and PyPI versions go to OSV as well.
   // So does the newest release of a package DuoM doesn't list: with no version pinned, that is what runs.
   const queries = asked.flatMap((x, i) => {
@@ -66,12 +79,13 @@ export async function auditServers(servers: { key?: unknown; version?: unknown }
     return version && release.has(x.key) ? [{ i, q: packageOf(x.key, version) }] : [];
   });
   const vulns = await osvSoon(queries.map((p) => p.q));
-  const levels = await osvLevels(vulns, 3000);
+  const [levels, dates] = await Promise.all([osvLevels(vulns, 3000), dating]);
   const vulnOf = new Map(queries.map((p, j) => [p.i, { vulns: vulns[j], vulnLevel: vulns[j]?.length ? (levels[j] ?? "high") : null }]));
   const unasked = { vulns: null, vulnLevel: null };
 
   return asked.map((x, i) => {
     const r = listed(x.key);
+    const recent = dates[i];
     const newest = release.get(x.key);
     const found = vulnOf.get(i) ?? unasked;
     return {
@@ -79,9 +93,11 @@ export async function auditServers(servers: { key?: unknown; version?: unknown }
       version: x.version ?? null,
       // vulns null: not asked (no pinned version), or OSV did not answer and DuoM knows nothing itself. vulnLevel: the worst published severity among them.
       ...(x.version ? found : unasked),
+      // When the pinned version came out, only while DuoM would still wait before it recommends one that new.
+      recent: recent ? new Date(recent).toISOString() : null,
       // The package's newest release. withdrawn: its maker marked it as no longer to be used (deprecated, yanked).
       // Its vulns are asked only when nothing is pinned and DuoM doesn't list the package.
-      release: newest ? { ...newest, ...(x.version ? unasked : found) } : null,
+      release: newest ? { version: newest.version, withdrawn: newest.withdrawn, ...(x.version ? unasked : found) } : null,
       item: r
         ? { name: r.name, title: r.title, version: versionOf(r, x.key), level: r.signal_level, url: `${SITE}${itemPath(r.name, "mcp")}`, signals: r.signals.map(({ ruleId, severity, message, evidence }) => ({ ruleId, severity, message, evidence })) }
         : null,
