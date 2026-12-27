@@ -392,9 +392,10 @@ async function listedCards(names: string[]) {
 }
 export async function fixedServers() {
   const file = await fixedFile();
-  if (!file || (Object.keys(file.names).length && !Object.keys(file.to).length)) return null; // no versions at all: npm, PyPI or OSV did not answer
+  if (!file) return null;
   const cards = new Map((await listedCards([...new Set(Object.keys(file.to).flatMap((k) => file.names[k] ?? []))].sort())).map((c) => [c.name, c]));
-  return { ...fixedRows(file, new Map([...cards].map(([n, c]) => [n, c.popularity])), Date.now()), cards };
+  const rows = fixedRows(file, new Map([...cards].map(([n, c]) => [n, c.popularity])), Date.now());
+  return !rows.week.length && file.failed ? null : { ...rows, cards }; // "none this week" only when npm, PyPI and OSV answered
 }
 
 // The cards of /start and /connectors (lib/start.ts, lib/connector-start.ts) or /skills (lib/skill-start.ts), in no order.

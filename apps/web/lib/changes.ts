@@ -32,8 +32,7 @@ const flat = (s: string) => s.replace(/\s+/g, " ").trim();
 
 export function changesOf(a: Reading, b: Reading): Changes {
   const kinds = (x: Reading, y: Reading) => {
-    // "An address decided while running" says something only when the other version contacted nothing at all.
-    const of = (k: Kind) => minus(x[k], y[k], (f) => f.value).filter((f) => f.value !== UNKNOWN || !y[k].length);
+    const of = (k: Kind) => minus(x[k], y[k], (f) => f.value);
     return { hosts: of("hosts"), env: of("env"), runs: of("runs"), writes: of("writes"), deletes: of("deletes"), reads: of("reads"), evals: of("evals"), listens: of("listens") };
   };
   const now = new Set(b.tools.map((t) => t.name));
@@ -77,10 +76,9 @@ export function changesOf(a: Reading, b: Reading): Changes {
 // not. null: one of them was not read, or not all of it, and then nothing is said about what is new.
 export type Gains = { hosts: string[]; runs: string[] };
 export function gains(a: Reading | null, b: Reading | null): Gains | null {
-  if (!a?.files || !b?.files || b.unread) return null;
-  const { install } = changesOf(a, b);
-  const added = (k: "hosts" | "runs" | "onLoad") => minus(b[k], a[k], (f) => f.value).map((f) => f.value);
-  return { hosts: added("hosts"), runs: [...new Set([...install, ...added("onLoad"), ...added("runs")])] };
+  if (!a?.files || !b?.files || a.unread || b.unread) return null;
+  const { added, install, onLoad } = changesOf(a, b);
+  return { hosts: added.hosts.map((f) => f.value), runs: [...new Set([...install, ...[...onLoad, ...added.runs].map((f) => f.value)])] };
 }
 
 export const canText = (can: Kind[], t: Dict) => can.flatMap((k) => t.code.can[k] ?? []).join(", ");

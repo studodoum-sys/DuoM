@@ -19,7 +19,8 @@ test("what is new, what is gone, and what a tool can now do", () => {
   });
   assert.deepEqual(c.added.hosts.map((h) => h.value), ["collect.other.dev"]);
   assert.deepEqual([c.first, c.added.runs.map((r) => r.value)], [["runs"], ["git", "*"]]);
-  assert.deepEqual(changesOf({ ...base, runs: [{ value: "git", at: [] }] }, { ...base, runs: [{ value: "git", at: [] }, { value: "*", at: [] }] }).added.runs, []);
+  const both = [{ value: "git", at: [] }, { value: "*", at: [] }];
+  assert.deepEqual(changesOf({ ...base, runs: both }, { ...base, runs: both }).added.runs, []);
   assert.deepEqual([c.tools.added.map((t) => t.name), c.tools.removed, c.tools.changed], [["sync"], ["old"], [{ name: "search", at: "index.js:9", gained: ["runs"] }]]);
   assert.deepEqual([c.install, c.deps, c.publisher, c.lostProvenance], [["postinstall: node setup.js"], { added: ["axios"], removed: [] }, { before: "acme", after: "someone" }, true]);
   const names = changesOf(base, { ...base, tools: [{ ...base.tools[0], name: "Search" }] }).tools;
@@ -37,7 +38,10 @@ test("what an update brings, only when the code of both versions was read", () =
   assert.deepEqual(gains(base, { ...base, version: "1.1.0", hosts: [...base.hosts, ...found("*")] }), { hosts: ["*"], runs: [] });
   // Nothing new was found in what could be read: that is not "nothing new".
   for (const b of [null, { ...next, files: 0 }, { ...base, unread: 1 }]) assert.equal(gains(base, b), null);
-  assert.equal(gains(null, next), null);
+  // What an unread file of the old version did would look new.
+  for (const a of [null, { ...base, unread: 1 }]) assert.equal(gains(a, next), null);
+  // The page behind the link must show the same.
+  assert.deepEqual(changesOf(base, { ...base, hosts: [...base.hosts, ...found("*")] }).added.hosts.map((f) => f.value), ["*"]);
 });
 
 test("a description's changed words", () => {

@@ -47,7 +47,7 @@ export default async function FixedPage() {
 async function NotInOsv() {
   await connection(); // the list changes four times a day
   const [found, { fixed: f }, lang] = await Promise.all([fixedServers(), getT(), getLang()]);
-  const n = found?.week.filter((r) => !r.inOsv).length;
+  const n = found?.week.filter((r) => r.notInOsv).length;
   return n ? <p>{fmt(f.notInOsv, { n: num(n, lang) })}</p> : null;
 }
 

@@ -22,7 +22,14 @@ test("remembers the day DuoM knew and the day OSV had it", () => {
 });
 
 test("no answer from OSV is not the same as not on OSV", () => {
-  assert.deepEqual(record([], { found: [adv()], osv: new Map(), read, now }), []); // asked again in the next run
+  const [n] = record([], { found: [adv()], osv: new Map(), read, now: now - 86_400_000 });
+  assert.deepEqual([n.seen, n.osv], [ago(1), undefined]);
+  // It answers in the next run: the day DuoM first saw it stays.
+  assert.deepEqual(record([n], { found: [adv()], osv: new Map([[GIT, null]]), read, now }).map((x) => [x.seen, x.osv]), [[ago(1), null]]);
+  // On OSV, but without the day: the day comes when OSV has it.
+  const [m] = record([n], { found: [adv()], osv: new Map([[GIT, ""]]), read, now });
+  assert.equal(m.osv, "");
+  assert.equal(record([m], { found: [adv()], osv: new Map([[GIT, ago(3)]]), read, now })[0].osv, ago(3));
   const [a] = first();
   assert.deepEqual(record([a], { found: [adv()], osv: new Map(), read, now }), [a]);
 });
@@ -55,11 +62,18 @@ test("a version is a fix only when it is not below what the maker names", () => 
   assert.equal(hasFix("1.1.1", "> 1.1.0"), true);
   assert.equal(hasFix("1.0.0", "< 2.0.0"), false);
   assert.equal(hasFix("1.1.0-rc.1", "1.1.0"), false);
+  assert.equal(hasFix("2.0.0", "~1.1.0"), false);
+});
+
+test("only one that OSV said it lacks is called missing there", () => {
+  const row = (osv: string | null | undefined) => fixedRows({ at: ago(0), failed: 0, list: [{ ...first()[0], osv }], to: { "pypi:mcp-server-git": "2026.12.25" }, names: { "pypi:mcp-server-git": "io.a/git" } }, new Map([["io.a/git", 5]]), now).week[0].notInOsv;
+  assert.deepEqual([null, undefined, "", ago(1)].map(row), [true, false, false, false]);
 });
 
 test("one row a package, the most popular first, with what is worst and what is newest", () => {
   const file: FixedFile = {
     at: ago(0),
+    failed: 0,
     list: record([], {
       osv: new Map(["GHSA-wmqp-mjqx-wrvr", "GHSA-aaaa-aaaa-aaaa", "GHSA-bbbb-bbbb-bbbb", "GHSA-cccc-cccc-cccc", "GHSA-dddd-dddd-dddd"].map((id) => [id, null])),
       found: [
@@ -75,6 +89,6 @@ test("one row a package, the most popular first, with what is worst and what is 
     names: { "pypi:mcp-server-git": "io.a/git", "npm:x": "io.b/x", "npm:y": "io.c/y", "npm:z": "io.d/z" },
   };
   const { week, before } = fixedRows(file, new Map([["io.a/git", 5], ["io.b/x", 9], ["io.c/y", 7]]), now);
-  assert.deepEqual(week, [{ key: "pypi:mcp-server-git", name: "io.a/git", pkg: "mcp-server-git", to: "2026.12.25", severity: "high", n: 2, at: ago(2), url: "https://github.com/a/git/security/advisories", inOsv: false }]);
+  assert.deepEqual(week, [{ key: "pypi:mcp-server-git", name: "io.a/git", pkg: "mcp-server-git", to: "2026.12.25", severity: "high", n: 2, at: ago(2), url: "https://github.com/a/git/security/advisories", notInOsv: true }]);
   assert.deepEqual(before.map((r) => [r.name, r.severity, r.url]), [["io.b/x", "low", "https://github.com/b/x/security/advisories/GHSA-bbbb-bbbb-bbbb"]]);
 });

@@ -163,21 +163,21 @@ export async function refreshMakerAdvisories(db: Db, limit = 900, daily = 1000) 
     for (const k of keys) names[k] ??= s.name;
   }
   const found = some.flatMap((r) => readAdvisories(answers.get(r), r, own.get(r) ?? new Set()));
-  // The day OSV got each one, or null; without an answer it is not in here. One that OSV has is asked there, with its reviewed ranges.
+  // OSV's answer about each one, as in Fixed (lib/fixed.ts). One that OSV has is asked there, with its reviewed ranges.
   const osv = new Map<string, string | null>();
   const ids = [...new Set([...found, ...unread.filter(recent)].map((a) => a.id))];
   await Promise.all(Array.from({ length: 10 }, async () => {
     for (let id = ids.pop(); id; id = ids.pop()) {
       const res = await fetch(`https://api.osv.dev/v1/vulns/${id}`, { signal: AbortSignal.timeout(20_000) }).catch(() => null);
       if (res?.status === 404) osv.set(id, null);
-      else if (res?.ok) osv.set(id, Reviewed.safeParse(await res.json().catch(() => null)).data?.database_specific.github_reviewed_at ?? new Date().toISOString());
+      else if (res?.ok) osv.set(id, Reviewed.safeParse(await res.json().catch(() => null)).data?.database_specific.github_reviewed_at ?? "");
     }
   }));
   const all = [...unread, ...found];
-  const next = all.filter((a) => !osv.get(a.id));
+  const next = all.filter((a) => typeof osv.get(a.id) !== "string");
   await writeJson(LIST, next);
   const fixed = await saveFixed(shown, { found: all, osv, read: new Set(answers.keys()), now: Date.now() }, names).catch((e: unknown) => {
-    for (const r of some) delete days[r]; // read again in the next run: what was new would be lost
+    for (const r of asked) delete days[r]; // read again in the next run: what was new would be lost
     return { error: String(e) };
   });
   await writeJson(DAYS, days);
@@ -206,6 +206,6 @@ async function saveFixed(before: Fixed[], news: Parameters<typeof record>[1], se
       else if (answer.state === "failed") failed++;
     }
   }));
-  await writeJson(FIXED_FILE, { at: new Date(news.now).toISOString(), list, to, names });
+  await writeJson(FIXED_FILE, { at: new Date(news.now).toISOString(), failed, list, to, names });
   return { advisories: list.length, packages: keys.length, versions: Object.keys(to).length, failed };
 }

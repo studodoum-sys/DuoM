@@ -13,6 +13,61 @@ export type Entry = { id: string; date: string; areas: Area[]; image?: string; d
 
 export const CHANGELOG: Entry[] = [
   {
+    id: "update-this-week",
+    date: "2026-12-27",
+    areas: ["website", "safety"],
+    doc: {
+      en: {
+        title: "Servers to update this week",
+        summary: "A list of the servers whose makers published a security problem in the last seven days, with the version to change to.",
+        changes: [
+          "The most popular servers come first, each with a link to what its maker published.",
+          "Press Email me on a server and DuoM writes to you when it gets a new problem.",
+          "Before you change a version, you see what the update does: the problems that go away, new addresses it connects to and new programs it runs. DuoM shows this when it has read the code of both versions.",
+        ],
+        steps: [{ text: "Open Update this week at the bottom of any page." }, { text: "Not sure which servers you use? Press Check if I use one." }],
+        why: "39 problems of MCP servers reached the public list of vulnerabilities (OSV) in the last six months. Half of them took more than 62 days after their maker had published them, and none took less than 13. A check that only asks OSV does not know about them until then.",
+        links: [["/fixed", "Servers to update this week"], ["/check", "Check your servers"]],
+      },
+      ko: {
+        title: "이번 주에 업데이트할 서버",
+        summary: "최근 7일 동안 만든 곳이 보안 문제를 알린 서버와 바꿀 버전을 한곳에 모았어요.",
+        changes: [
+          "많이 쓰는 서버부터 나와요. 만든 곳이 올린 글도 바로 열어 볼 수 있어요.",
+          "메일 받기를 누르면 그 서버에 새 문제가 생길 때 메일로 알려 줘요.",
+          "버전을 바꾸기 전에 무엇이 달라지는지 보여 줘요. 사라지는 문제, 새로 연결하는 주소, 새로 실행하는 프로그램이에요. 두 버전의 코드를 DuoM이 읽었을 때 나와요.",
+        ],
+        steps: [{ text: "어느 페이지에서든 맨 아래의 '이번 주에 업데이트할 서버'를 누르세요." }, { text: "어떤 서버를 쓰는지 모르겠다면 '내가 쓰는지 검사하기'를 누르세요." }],
+        why: "최근 6개월 동안 공개 취약점 목록(OSV)에 오른 MCP 서버 문제는 39건이에요. 만든 곳이 공개한 뒤 목록에 오르기까지 절반은 62일이 넘게 걸렸고, 가장 빠른 것도 13일이 걸렸어요. OSV만 보는 검사는 그때까지 그 문제를 몰라요.",
+        links: [["/fixed", "이번 주에 업데이트할 서버"], ["/check", "내 서버 검사하기"]],
+      },
+      ja: {
+        title: "今週アップデートするサーバー",
+        summary: "この7日間に作者がセキュリティの問題を公開したサーバーと、変更先のバージョンをまとめました。",
+        changes: [
+          "よく使われているサーバーから順に並びます。作者が公開した内容もすぐに開けます。",
+          "「メールで受け取る」を押すと、そのサーバーに新しい問題が出たときにメールでお知らせします。",
+          "バージョンを変える前に、何が変わるかを表示します。なくなる問題、新しい接続先、新しく実行するプログラムです。DuoM が両方のバージョンのコードを読んでいるときに表示します。",
+        ],
+        steps: [{ text: "どのページでも、いちばん下の「今週アップデートするサーバー」を押してください。" }, { text: "どのサーバーを使っているか分からないときは「使っているか検査する」を押してください。" }],
+        why: "この6か月間に公開の脆弱性リスト（OSV）に載った MCP サーバーの問題は39件です。作者が公開してから載るまでに、半分は62日より長くかかり、最も早いものでも13日かかりました。OSV だけを見るチェックは、それまでその問題を知りません。",
+        links: [["/fixed", "今週アップデートするサーバー"], ["/check", "サーバーをチェックする"]],
+      },
+      zh: {
+        title: "本周该更新的服务器",
+        summary: "汇总了最近 7 天作者公开了安全问题的服务器，以及要换成的版本。",
+        changes: [
+          "常用的服务器排在前面，还能直接打开作者发布的说明。",
+          "点击“发邮件给我”，该服务器出现新问题时会发邮件通知你。",
+          "更换版本之前，先看看会有什么变化：消失的问题、新连接的地址、新运行的程序。DuoM 读过两个版本的代码时会显示。",
+        ],
+        steps: [{ text: "在任意页面最下方点击“本周该更新的服务器”。" }, { text: "不确定自己用了哪些服务器？点击“检查我有没有在用”。" }],
+        why: "最近 6 个月，有 39 个 MCP 服务器的问题进入了公开漏洞列表（OSV）。从作者公开到进入列表，一半用了 62 天以上，最快的也用了 13 天。只查询 OSV 的检查在那之前并不知道这些问题。",
+        links: [["/fixed", "本周该更新的服务器"], ["/check", "检查你的服务器"]],
+      },
+    },
+  },
+  {
     id: "new-version-note",
     date: "2026-12-27",
     areas: ["website", "cli", "safety"],
