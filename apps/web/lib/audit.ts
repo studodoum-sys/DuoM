@@ -1,7 +1,7 @@
 import { sql } from "drizzle-orm";
 import { getDb } from "@/db/client";
 import { itemPath } from "./catalog";
-import { osvBatch, osvLevels } from "./code-scan";
+import { osvLevels, osvSoon } from "./code-scan";
 import { looksTest } from "./derive";
 import { fetchRelease } from "./latest";
 import type { ServerJson } from "./install-config";
@@ -65,8 +65,8 @@ export async function auditServers(servers: { key?: unknown; version?: unknown }
     const version = x.version ?? (listed(x.key) ? undefined : release.get(x.key)?.version);
     return version && release.has(x.key) ? [{ i, q: packageOf(x.key, version) }] : [];
   });
-  const vulns = await osvBatch(queries.map((p) => p.q)).catch(() => queries.map(() => null));
-  const levels = await osvLevels(vulns);
+  const vulns = await osvSoon(queries.map((p) => p.q));
+  const levels = await osvLevels(vulns, 3000);
   const vulnOf = new Map(queries.map((p, j) => [p.i, { vulns: vulns[j], vulnLevel: vulns[j]?.length ? (levels[j] ?? "high") : null }]));
   const unasked = { vulns: null, vulnLevel: null };
 
@@ -77,7 +77,7 @@ export async function auditServers(servers: { key?: unknown; version?: unknown }
     return {
       key: x.key,
       version: x.version ?? null,
-      // vulns null: not asked (no pinned version) or OSV did not answer. vulnLevel: the worst published severity among them.
+      // vulns null: not asked (no pinned version), or OSV did not answer and DuoM knows nothing itself. vulnLevel: the worst published severity among them.
       ...(x.version ? found : unasked),
       // The package's newest release. withdrawn: its maker marked it as no longer to be used (deprecated, yanked).
       // Its vulns are asked only when nothing is pinned and DuoM doesn't list the package.

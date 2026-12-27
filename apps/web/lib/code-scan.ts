@@ -19,7 +19,9 @@ import { releasesOf } from "./releases.ts";
 import { timeLimit } from "./time-limit.ts";
 import { PRE } from "./versions.ts";
 import { type Dep, type DepVuln, depKey, depSignals, fixedOnlyInNewerMajor, resolveDeps } from "./deps.ts";
-import { affecting, asOsv, makerAdvisories, packageKey } from "./maker-advisories.ts";
+import { affecting, asOsv, type MakerAdvisory, makerAdvisories, packageKey } from "./maker-advisories.ts";
+import { MALWARE } from "./malware.ts";
+import { within } from "./within.ts";
 
 const CODE = /\.(c|m)?js$|(?<!\.d)\.ts$/i;
 const INSTALL_HOOKS = ["preinstall", "install", "postinstall"];
@@ -165,14 +167,28 @@ export async function osvBatch(queries: Query[]): Promise<(string[] | null)[]> {
     getJson("https://api.osv.dev/v1/querybatch", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ queries }) }),
     makerAdvisories().catch(() => null),
   ]);
-  if (!j?.results) return queries.map(() => null);
+  if (j?.results?.length !== queries.length) return queries.map(() => null); // answers belong to questions by their place
   return j.results.map((r: { vulns?: { id: string }[] }, i: number) => {
     const ids = (r.vulns ?? []).map((v) => v.id);
-    const { package: p, version } = queries[i];
+    const { version } = queries[i];
     // Without the makers' list, what OSV found still counts, but "nothing known" cannot be said.
     if (!own) return ids.length ? ids : null;
-    return [...new Set([...ids, ...affecting(own, packageKey(p.ecosystem === "npm" ? "npm" : "pypi", p.name), version)])];
+    return [...new Set([...ids, ...affecting(own, keyOf(queries[i]), version)])];
   });
+}
+
+const keyOf = ({ package: p }: Query) => packageKey(p.ecosystem === "npm" ? "npm" : "pypi", p.name);
+// What DuoM knows about a version by itself. null, not an empty list: nothing known here does not make it clean.
+export function knownHere(own: MakerAdvisory[], q: Query): string[] | null {
+  const key = keyOf(q);
+  const ids = [...MALWARE.filter((m) => m.key === key && m.versions.includes(q.version)).map((m) => m.id), ...affecting(own, key, q.version)];
+  return ids.length ? ids : null;
+}
+
+// osvBatch for someone who is waiting: when OSV is down or takes longer than `ms`, DuoM's own knowledge still counts.
+export async function osvSoon(queries: Query[], ms = 6000): Promise<(string[] | null)[]> {
+  const [got, own] = await Promise.all([within(ms, osvBatch(queries).catch(() => null)), within(ms, makerAdvisories().catch(() => null))]);
+  return queries.map((q, i) => got?.[i] ?? knownHere(own ?? [], q));
 }
 
 // An advisory's published severity as a signal level. Python's own database (PYSEC) and malware reports (MAL) carry none.
@@ -200,9 +216,9 @@ export function vulnLevel(advisories: unknown[]): Level | null {
   return (["high", "medium", "low"] as const).find((l) => rated.includes(l)) ?? "high";
 }
 
-// One level per answer of osvBatch; null where there is no vulnerability or its severity could not be read.
-export async function osvLevels(vulns: (string[] | null)[]): Promise<(Level | null)[]> {
-  const got = await osvAdvisories([...new Set(vulns.flatMap((v) => v ?? []))]);
+// One level per answer of osvBatch; null where there is no vulnerability or its severity could not be read (within `ms`).
+export async function osvLevels(vulns: (string[] | null)[], ms?: number): Promise<(Level | null)[]> {
+  const got = await osvAdvisories([...new Set(vulns.flatMap((v) => v ?? []))], ms);
   return vulns.map((v) => (v?.length ? vulnLevel(v.map((id) => got.get(id))) : null));
 }
 
@@ -212,17 +228,18 @@ export async function osvAliases(ids: string[]) {
   return new Map(ids.map((id) => [id, ADVISORY.safeParse(got.get(id)).data?.aliases ?? []]));
 }
 
-// Each advisory's full record, 10 at a time; null where OSV did not answer.
-async function osvAdvisories(ids: string[]) {
+// Each advisory's full record, 10 at a time; null where OSV did not answer, and after `ms` the ones that came so far.
+async function osvAdvisories(ids: string[], ms?: number) {
   const got = new Map<string, unknown>();
-  const own = await makerAdvisories().catch(() => []);
+  const until = ms ? Date.now() + ms : Infinity;
   let i = 0;
-  await Promise.all(Array.from({ length: 10 }, async () => {
-    while (i < ids.length) {
+  const all = makerAdvisories().catch(() => []).then((own) => Promise.all(Array.from({ length: 10 }, async () => {
+    while (i < ids.length && Date.now() < until) {
       const id = ids[i++];
       got.set(id, asOsv(own, id) ?? (await getJson(`https://api.osv.dev/v1/vulns/${encodeURIComponent(id)}`)));
     }
-  }));
+  })));
+  await (ms ? within(ms, all) : all);
   return got;
 }
 

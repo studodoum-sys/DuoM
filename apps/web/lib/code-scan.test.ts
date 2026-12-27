@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { fixedSince, liveCodeSignals, isCurrent, newer, newerOf, repoVersionOf, scanPackage, scanPython, vulnLevel, vulnSignals } from "./code-scan.ts";
+import { fixedSince, knownHere, liveCodeSignals, isCurrent, newer, newerOf, repoVersionOf, scanPackage, scanPython, vulnLevel, vulnSignals, osvSoon } from "./code-scan.ts";
 
 test("code scan: known-vulnerability signals per row, with the fixed release when there is one", () => {
   const q = (name: string, version: string) => ({ package: { name, ecosystem: "npm" as const }, version });
@@ -169,3 +169,30 @@ test("quiet ways to start: a .pth file, code far to the right, a program named .
   assert.deepEqual(ids("_build.py", "MZ\0\0"), ["code.disguised"]);
   assert.deepEqual(scanPackage([{ path: "index.js", text: `a();${" ".repeat(600)}b()` }]).map((s) => s.ruleId), ["code.far-right"]);
 });
+
+test("what DuoM knows without OSV: malware and the makers' own advisories, never an all-clear", () => {
+  const own = [{ id: "GHSA-aaaa-bbbb-cccc", cve: null, repo: "a/b", key: "npm:srv", severity: "low", published: "2026-12-01", range: "< 2.0.0", fixed: "2.0.0" }];
+  const ask = (name: string, version: string) => knownHere(own, { package: { name, ecosystem: "npm" }, version });
+  assert.deepEqual([ask("srv", "1.9.0"), ask("srv", "2.0.0"), ask("aegis-x402", "1.1.0"), ask("aegis-x402", "1.2.0")], [["GHSA-aaaa-bbbb-cccc"], null, ["MAL-2026-20998"], null]);
+});
+
+// OSV down in each way it can be. The server waits a moment, not 20 seconds, and still says what DuoM knows by itself.
+for (const [how, answer] of Object.entries({
+  "never answers": () => new Promise<Response>(() => {}),
+  refuses: () => Promise.reject(new TypeError("fetch failed")),
+  "answers with an error": async () => new Response("down", { status: 503 }),
+  "answers with a page": async () => new Response("<html>maintenance</html>"),
+  "answers about fewer than were asked": async () => Response.json({ results: [] }),
+}))
+  test(`OSV ${how}: a version known as malware still warns, and nothing else is called clean`, async () => {
+    const real = globalThis.fetch;
+    globalThis.fetch = answer;
+    try {
+      const ask = (name: string, ecosystem: "npm" | "PyPI", version: string) => ({ package: { name, ecosystem }, version });
+      const started = Date.now();
+      assert.deepEqual(await osvSoon([ask("Zotero_MCP-server", "PyPI", "0.18.1"), ask("zotero-mcp-server", "PyPI", "0.18.2"), ask("is-number", "npm", "7.0.0")], 50), [["MAL-2026-21771"], null, null]);
+      assert.ok(Date.now() - started < 5000);
+    } finally {
+      globalThis.fetch = real;
+    }
+  });

@@ -172,7 +172,7 @@ export function CheckDesk({ popular, malware = false, children }: { popular: Pro
               <Tiles popular={popular} on={(n) => picked.some((p) => p.name === n)} toggle={(p) => (picked.some((x) => x.name === p.name) ? remove(p.name) : void add(p))} />
             </Suspense>
             {picked.length > 0 && (
-              <button type="button" onClick={jump} className="press btn btn-lg btn-main mt-4 w-full lg:hidden">
+              <button type="button" onClick={jump} className="press btn btn-lg btn-main sticky bottom-4 z-10 mt-4 w-full lg:hidden">
                 {fmt(c.seeReport, { n: picked.length })}
               </button>
             )}
@@ -187,7 +187,7 @@ export function CheckDesk({ popular, malware = false, children }: { popular: Pro
             <>
               {`${t.signals.noteMcp}${tab === "pick" && (looked || !found) ? ` ${c.pickBasis}` : ""}`}
               {found && looked && (
-                <Link href="/connect" prefetch={false} className="mt-3 block w-fit text-[14px] text-fg underline decoration-line underline-offset-2 hover:decoration-fg">
+                <Link href="/connect" prefetch={false} className="mt-3 block w-fit pointer-coarse:py-2 text-[14px] text-fg underline decoration-line underline-offset-2 hover:decoration-fg">
                   {t.connect.link}
                 </Link>
               )}
@@ -199,9 +199,9 @@ export function CheckDesk({ popular, malware = false, children }: { popular: Pro
               )}
             </>
           }>
-          {found?.rest && <p className="mt-1 text-[14px] text-muted">{found.rest}</p>}
+          {found?.rest && <p className="mt-1 text-balance text-[14px] text-muted">{found.rest}</p>}
           {found && retry && (
-            <button type="button" className="press btn btn-soft btn-sm mt-3" disabled={pending} onClick={retry}>
+            <button type="button" className="press btn btn-soft btn-sm mt-3 self-start" disabled={pending} onClick={retry}>
               {pending ? c.looking : c.retryFailed}
             </button>
           )}

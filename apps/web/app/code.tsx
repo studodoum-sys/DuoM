@@ -16,7 +16,7 @@ export function CopyButton({ text, target, beforeCopy, className = "" }: { text:
   return (
     <button
       type="button"
-      className={`press inline-flex shrink-0 items-center gap-1.5 rounded-md px-2 py-1 text-[12px] text-muted hover:bg-surface hover:text-fg ${className}`}
+      className={`press inline-flex shrink-0 items-center gap-1.5 rounded-md px-2 py-1 pointer-coarse:py-2 text-[12px] text-muted hover:bg-surface hover:text-fg ${className}`}
       onClick={async () => {
         if (beforeCopy && !beforeCopy()) return;
         try {

@@ -71,7 +71,7 @@ const Answer = z.object({
 export type Unpinned = { key: string; spec: string; now?: string; why?: "malware" | "vuln" | "risk" };
 
 // "unlisted": DuoM answered that it doesn't know it. "failed": DuoM did not answer. "local": nothing to look up.
-// checked: how much of it was, by the rule `duom audit` uses (coverage). missed: a version written there that could not be checked.
+// checked: how much of it was, by the rule `duom audit` uses (coverage). missed: a version that could not be checked.
 export type Checked = { name: string; runs: string; title?: string; href?: string; state: "listed" | "unlisted" | "failed" | "local"; checked: "full" | "part" | "none"; missed?: string; signals: Shown[]; basis?: { version: string; pinned: boolean }; watch?: string; pin?: Unpinned };
 
 const identified = (servers: Pasted) => servers.map((s) => ({ ...s, scope: "pasted", id: identify(s.server) }));
@@ -81,7 +81,16 @@ export const outgoing = (servers: Pasted, from: "web" | "example"): string => JS
 
 // mcp-remote runs here too, whichever server it connects to, so its version is the one to write.
 const runsHere = (id: ReturnType<typeof identify>): { key?: string; version?: string } => ("via" in id && id.via ? id.via : id);
-type Found = ReturnType<typeof identified>[number] & { viaAnswer?: { vulns: string[] | null } | null };
+type Answered = z.infer<typeof Answer>["results"][number];
+type Found = ReturnType<typeof identified>[number] & { viaAnswer?: Answered };
+// The version DuoM asked OSV about without getting an answer (not one its nightly check covers). Asking again can help.
+function silent(id: { key?: string }, r?: Answered): string | undefined {
+  if (!r || r.vulns || r.release?.vulns || !id.key || !/^(npm|pypi):/.test(id.key) || (r.item && [null, r.item.version].includes(r.version))) return;
+  const version = r.version ?? r.release?.version;
+  return version && `${id.key.replace(/^\w+:/, "")}@${version}`;
+}
+// The same for the server and for the mcp-remote version it is reached through.
+const silentIn = (f: Found, r?: Answered) => silent(f.id, r) ?? ("via" in f.id && f.id.via?.version ? silent(f.id.via, f.viaAnswer) : undefined);
 const VERSION_RULES = new Set(["code.known-vuln", "local.vuln", "local.remote-vuln"]);
 function unpinned(f: Found, r: { vulns: string[] | null } | null, known: (Shown & { ruleId: string })[]): Unpinned | undefined {
   const id = runsHere(f.id);
@@ -98,22 +107,25 @@ export async function checkServers(servers: Pasted, from: "web" | "example", ask
 
 // A retry belongs to this exact input, even if the editor has changed since.
 export function createCheck(servers: Pasted, from: "web" | "example", ask: typeof fetch = fetch) {
-  const found = identified(servers);
-  const answers = new Map();
+  const found: Found[] = identified(servers);
+  const answers = new Map<object, Answered>();
   const request = async (path: string, body: object) => {
     const r = await ask(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...body, from }) });
     if (!r.ok) throw new Error(String(r.status));
     return Answer.parse(await r.json());
   };
   return async () => {
-    const { results, offline } = await lookup(request, found, answers);
-    return { checked: found.map((f, i) => describe(f, results[i])), retryable: !!offline };
+    const kept = new Map([...answers].filter(([id, r]) => !silent(id, r)));
+    const { offline } = await lookup(request, found, kept);
+    kept.forEach((r, id) => answers.set(id, r)); // one asked again without an answer keeps what DuoM said before
+    for (const f of found) if ("via" in f.id && f.id.via) f.viaAnswer = answers.get(f.id.via);
+    return { checked: found.map((f) => describe(f, answers.get(f.id) ?? null)), retryable: !!offline || found.some((f) => silentIn(f, answers.get(f.id))) };
   };
 }
 
-function describe(f: Found, r: z.infer<typeof Answer>["results"][number] | null): Checked {
+function describe(f: Found, r: Answered): Checked {
   const known = signalsFor(f, r);
-  const { level, version, missed } = coverage(f, r);
+  const { level, version, missed = silentIn(f, r) } = coverage(f, r);
   // A version written there that OSV answered about needs no guess from the list of past reports.
   const past = "version" in f.id && f.id.version && r?.vulns ? [] : reported({ key: f.id.key, command: base(f.server.command) });
   const about = missed ? undefined : (version ?? (r?.vulns ? r.version : r?.item?.version));

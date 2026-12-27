@@ -7,7 +7,7 @@ import { PRE } from "./versions.ts";
 export const WAIT = 7 * 86_400_000;
 
 // newest: the newest release is old enough. wait: it is not yet. fix: every old enough one after the last clean one has a
-// known problem and a younger release is free of it. older: nothing newer is clean.
+// known problem and a younger release is free of it. older: a later one has a known problem.
 export type PinWhy = "newest" | "wait" | "fix" | "older";
 export type Pin = { version: string; at: number; newest: string; newestAt: number; why: PinWhy };
 
@@ -25,7 +25,7 @@ export function choosePin(releases: Release[], known: string[][], now = Date.now
   if (head < 0) return null;
   const clean = (i: number) => !known[i]?.length;
   const pin = (i: number, why: PinWhy): Pin => ({ version: releases[i].version, at: releases[i].at, newest: releases[0].version, newestAt: releases[0].at, why });
-  if (clean(head)) return pin(head, head ? "wait" : "newest");
+  if (clean(head)) return pin(head, !head ? "newest" : clean(0) ? "wait" : "older");
   for (let i = head - 1; i >= 0; i--) if (clean(i)) return pin(i, "fix"); // the one closest to what was out before
   const older = releases.findIndex((_, i) => i > head && clean(i));
   return older < 0 ? null : pin(older, "older");

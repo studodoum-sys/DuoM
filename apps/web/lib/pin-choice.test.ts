@@ -30,5 +30,6 @@ test("a version with a known problem is never recommended; a young release only 
   assert.equal(pick(all, { "1.1.0": ["GHSA-1"] }), "1.1.1 fix");
   assert.equal(pick(all, { "1.1.0": ["GHSA-1"], "1.1.1": ["GHSA-1"], "1.2.0": ["MAL-1"] }), "1.0.0 older");
   assert.equal(pick(all, Object.fromEntries(all.map((x) => [x.version, ["MAL-1"]]))), null);
-  assert.equal(pick(all, { "1.2.0": ["MAL-1"] }), "1.1.0 wait");
+  assert.equal(pick(all, { "1.2.0": ["MAL-1"] }), "1.1.0 older", "a reported newest release is not only too young");
+  assert.equal(pick(all, { "1.1.1": ["GHSA-1"] }), "1.1.0 wait");
 });

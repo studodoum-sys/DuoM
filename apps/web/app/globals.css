@@ -52,6 +52,8 @@ html[data-theme="light"] .dark-only, html:not([data-theme="light"]) .light-only 
 html { color-scheme: dark; scrollbar-color: var(--color-line) transparent; }
 .tile { background: oklch(0.95 0.03 var(--tile-h)); color: oklch(0.44 0.09 var(--tile-h)); }
 html[data-theme="dark"] .tile { background: oklch(0.3 0.04 var(--tile-h)); color: oklch(0.86 0.07 var(--tile-h)); }
+/* iPhones zoom the page in on a field with smaller text, and leave it zoomed. */
+@media (pointer: coarse) { input, textarea { font-size: 16px; } }
 html { scroll-padding-top: 116px; } @media (min-width: 48rem) { html { scroll-padding-top: 80px; } }
 @layer base { * { scrollbar-width: thin; } } /* in a layer, so a row can hide its own */
 
@@ -258,7 +260,7 @@ body {
 }
 /* Japanese and Chinese have no spaces to break at: kept whole, a line ended wherever a Latin word stood. */
 body:lang(zh) { word-break: normal; }
-body:lang(ja) { word-break: normal; word-break: auto-phrase; }
+body:lang(ja) { word-break: normal; word-break: auto-phrase; line-break: strict; } /* strict: Safari has no auto-phrase, and would start a line with a small ェ or ー */
 
 /* README rendering: GitHub-like, quiet, readable. */
 .bg-surface .code-box { border-color: transparent; } /* inside a filled panel the tone is enough: no box in a box */

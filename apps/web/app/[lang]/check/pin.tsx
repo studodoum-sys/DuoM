@@ -38,7 +38,7 @@ export function PinVersions({ checked, source }: { checked: Checked[]; source: s
     if (typeof pin === "string") return { risk: c.pinRisk, none: c.pinNone, failed: c.pinFailed }[pin];
     if (from.why === "malware") return c.pinMalware;
     if (from.why === "vuln") return c.pinVuln;
-    return { newest: fmt(c.pinNewest, { ago: days(pin.at, lang) }), wait: fmt(c.pinWait, { v: pin.newest, ago: days(pin.newestAt, lang) }), fix: fmt(c.pinFix, { ago: days(pin.at, lang) }), older: c.pinOlder }[pin.why];
+    return { newest: c.pinNewest, wait: fmt(c.pinWait, { v: pin.newest, ago: days(pin.newestAt, lang) }), fix: c.pinFix, older: c.pinOlder }[pin.why];
   };
   async function copy(text: string) {
     try {
@@ -57,7 +57,7 @@ export function PinVersions({ checked, source }: { checked: Checked[]; source: s
           {busy ? c.pinBusy : c.pin}
           <Icon name="expandMore" size={18} className={`-mr-1 transition-transform duration-600 ease-soft ${open ? "rotate-180" : ""}`} />
         </button>
-        {!open && <p className="text-[13px] leading-5 text-muted">{c.pinNote}</p>}
+        {!open && <p className="text-balance text-[13px] leading-5 text-muted">{c.pinNote}</p>}
       </div>
       <div id={id} className="tray-rows" data-open={open}>
         <div inert={!open} className="min-w-0">
@@ -80,6 +80,7 @@ export function PinVersions({ checked, source }: { checked: Checked[]; source: s
                           {r.from.now || /@latest$/.test(r.from.spec) ? <span className="text-muted">{r.from.now ?? "latest"}</span> : <span className="font-sans text-[13px] text-muted">{c.pinNoVersion}</span>}
                           <Icon name="arrowForward" size={14} className="text-muted" />
                           <span className="font-semibold">{r.pin.version}</span>
+                          <span className="whitespace-nowrap font-sans text-[13px] text-muted">{days(r.pin.at, lang)}</span>
                         </span>
                       )}
                     </div>
@@ -109,7 +110,7 @@ export function PinVersions({ checked, source }: { checked: Checked[]; source: s
                     </p>
                   </div>
                   <details className="mt-4 text-[13px] leading-5" open={fixed.length < 200}>
-                    <summary className="cursor-pointer text-muted underline underline-offset-2 hover:text-fg">{c.pinView}</summary>
+                    <summary className="cursor-pointer pointer-coarse:py-2 text-muted underline underline-offset-2 hover:text-fg">{c.pinView}</summary>
                     <Marked text={fixed} words={rows.flatMap((r) => (r.to ? [r.to] : []))} />
                   </details>
                 </>

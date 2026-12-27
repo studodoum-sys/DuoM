@@ -139,7 +139,7 @@ export function Checker({ form: { text, setText, busy, error, run, open }, where
           {error || c.privacy}
         </p>
         <details className="mt-2 text-[13px] leading-5">
-          <summary className="cursor-pointer text-muted underline underline-offset-2 hover:text-fg">{c.sentTitle}</summary>
+          <summary className="cursor-pointer pointer-coarse:py-2 text-muted underline underline-offset-2 hover:text-fg">{c.sentTitle}</summary>
           {preview ? <pre className="mt-2 overflow-x-auto font-mono text-[12px] leading-5">{preview}</pre> : <p className="mt-2 text-muted">{c.sentEmpty}</p>}
           <p className="mt-2 text-muted">
             {c.sentCode}{" "}

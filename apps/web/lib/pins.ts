@@ -1,6 +1,6 @@
 // The version to pin each package to, for /api/v1/pins (the "Pin versions" button on /check).
 import { cacheLife } from "next/cache";
-import { osvBatch } from "./code-scan";
+import { osvSoon } from "./code-scan";
 import type { PackageType } from "./package-fetch";
 import { choosePin, pinnable, type Pin } from "./pin-choice";
 import { releasesOf } from "./releases";
@@ -26,7 +26,7 @@ async function pinOf(key: string): Promise<PinAnswer> {
   const all = await releases(type, id);
   if (!all) return { state: "failed" };
   // Asked every time and never cached: a report can come at any minute.
-  const known = await osvBatch(all.map((r) => ({ package: { name: id, ecosystem: type === "npm" ? "npm" : "PyPI" }, version: r.version })));
+  const known = await osvSoon(all.map((r) => ({ package: { name: id, ecosystem: type === "npm" ? "npm" : "PyPI" }, version: r.version })));
   if (known.some((k) => !k)) return { state: "failed" };
   const pin = choosePin(all, known.map((k) => k ?? []));
   return pin ? { state: "ok", pin } : { state: "none" };

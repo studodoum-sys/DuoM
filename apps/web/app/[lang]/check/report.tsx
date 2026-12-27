@@ -24,20 +24,22 @@ export type ReportRow = {
 const SHAPE = { high: "⬣", medium: "▲", low: "●", info: "●" } as const;
 const LEVELS = ["high", "medium", "low"] as const;
 
-// The right side of /check: one line per server with everything DuoM found, under a count of the signals at each level.
+// The right side of /check: one line per server with everything DuoM found, under a count of the signals at each level. Notes
+// are counted only when there are some.
 export function Report({ rows, title, foot, heading, howPage = "/malware", children }: { rows: ReportRow[]; title: string; foot?: React.ReactNode; howPage?: string; heading?: Ref<HTMLHeadingElement>; children?: React.ReactNode }) {
   const { t, lang } = useI18n();
+  const all = rows.flatMap((r) => r.signals);
   return (
     <section className="flex min-w-0 flex-col rounded-[24px] bg-surface p-5 sm:p-8">
       <div aria-live="polite" className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-        <h2 ref={heading} tabIndex={-1} className="scroll-mt-32 text-balance text-[20px] font-semibold tracking-[-0.02em] outline-none!">
+        <h2 ref={heading} tabIndex={-1} className="scroll-mt-8 text-balance text-[20px] [&:lang(ja),&:lang(zh)]:break-keep font-semibold tracking-[-0.02em] outline-none!">
           {title}
         </h2>
-        <ul className="flex gap-x-5 text-[14px]">
-          {LEVELS.map((l) => {
-            const n = rows.flatMap((r) => r.signals).filter((s) => s.severity === l).length;
+        <ul className="flex flex-wrap gap-x-3 text-[14px] sm:gap-x-5">
+          {[...LEVELS, ...(all.some((s) => s.severity === "info") ? (["info"] as const) : [])].map((l) => {
+            const n = all.filter((s) => s.severity === l).length;
             return (
-              <li key={l} className={`flex items-center gap-1.5 ${n ? "" : "text-muted"}`}>
+              <li key={l} className={`flex items-center gap-1.5 whitespace-nowrap ${n ? "" : "text-muted"}`}>
                 <span aria-hidden className={n ? SEV[l] : ""}>
                   {SHAPE[l]}
                 </span>

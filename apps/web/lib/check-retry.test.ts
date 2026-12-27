@@ -13,7 +13,7 @@ test("retry only the missed mcp-remote lookup, keeping the address and earlier w
     if (requests.length === 2) return new Response("{}", { status: 503 });
     return Response.json({ results: servers.map(({ key, version }) => ({
       key, version: version ?? null,
-      vulns: key === "npm:pkg-0" || key === "npm:mcp-remote" ? ["GHSA-test"] : null,
+      vulns: key === "npm:pkg-0" || key === "npm:mcp-remote" ? ["GHSA-test"] : key.startsWith("npm:") ? [] : null,
       item: key.startsWith("url:") ? { title: "Remote", version: null, url: "https://duom.cloud/servers/x/y", signals: [] } : null,
     })) });
   });
@@ -65,4 +65,32 @@ test("no retry for an unlisted answer or a local script", async () => {
   const { checked, retryable } = await run();
   assert.deepEqual(checked.map((r) => r.state), ["unlisted", "local"]);
   assert.equal(retryable, false);
+});
+
+// DuoM answers, but OSV, which it asks about exact versions, does not: vulns is null for a version it was asked about.
+test("a version OSV did not answer about is named and asked again; what DuoM said meanwhile stays", async () => {
+  const input = readPasted('{"a":{"command":"npx","args":["a@1.2.3"]},"b":{"command":"npx","args":["b"]},"c":{"command":"npx","args":["c@2.0.0"]},"d":{"command":"npx","args":["d@1.0.0"]},"e":{"url":"https://x.dev/mcp"}}');
+  const item = { title: "C", version: "1.0.0", url: "https://duom.cloud/servers/x/c", signals: [{ ruleId: "meta.x", severity: "medium", message: "m", evidence: "e" }] };
+  const requests: string[][] = [];
+  const run = createCheck(input, "web", async (_, init) => {
+    const { servers }: { servers: { key: string; version?: string }[] } = JSON.parse(String(init?.body));
+    requests.push(servers.map((s) => s.key));
+    if (requests.length === 2) return new Response("{}", { status: 503 });
+    const up = requests.length === 3;
+    return Response.json({ results: servers.map(({ key, version }) => ({
+      key, version: version ?? null,
+      vulns: version && up ? [] : null,
+      release: key === "npm:b" ? { version: "3.0.0", withdrawn: false, vulns: up ? [] : null } : null,
+      item: key === "npm:c" ? item : key === "npm:d" ? { ...item, signals: [] } : null,
+    })) });
+  });
+  const said = (r: Awaited<ReturnType<typeof run>>) => r.checked.map((x) => [x.name, x.checked, x.missed ?? null, x.signals.filter((s) => s.severity === "medium").length]);
+  const silent = [["a", "none", "a@1.2.3", 0], ["b", "none", "b@3.0.0", 0], ["c", "part", "c@2.0.0", 1], ["d", "full", null, 0], ["e", "none", null, 0]];
+  const first = await run();
+  assert.deepEqual([said(first), first.retryable], [silent, true]);
+  const failed = await run(); // the second question gets no answer at all: nothing is lost
+  assert.deepEqual([said(failed), failed.retryable], [silent, true]);
+  const last = await run();
+  assert.deepEqual(requests, [["npm:a", "npm:b", "npm:c", "npm:d", "url:x.dev/mcp"], ["npm:a", "npm:b", "npm:c"], ["npm:a", "npm:b", "npm:c"]]);
+  assert.deepEqual([said(last), last.retryable], [[["a", "part", null, 0], ["b", "part", null, 0], ["c", "full", null, 1], ["d", "full", null, 0], ["e", "none", null, 0]], false]);
 });
