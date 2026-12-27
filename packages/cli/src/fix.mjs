@@ -1,0 +1,95 @@
+import { randomUUID } from "node:crypto";
+import { advisory, behind, collect, findings, lookup, malwareAdvice, plural, recommend, signalsFor, versionFix } from "./audit.mjs";
+import { changeVersions, writeWithBackup } from "./files.mjs";
+
+export async function fix(api, ctx = {}) {
+  const say = (line) => (ctx.log ?? console.log)(line.replace(/\p{Cc}/gu, " "));
+  const { found, problems } = collect(ctx);
+  const { results, offline } = await lookup(api, found);
+  const invalidIds = (ids) => ids != null && (!Array.isArray(ids) || ids.some((v) => typeof v !== "string"));
+  const invalid = (a, id) => a && (a.error || a.state === "failed" || invalidIds(a.vulns) ||
+    invalidIds(a.release?.vulns) || (a.vulns?.length && a.version !== id.version));
+  let failed = !!offline;
+  for (const [i, f] of found.entries()) {
+    if (invalid(results[i], f.id) || invalid(f.viaAnswer, f.id.via)) {
+      failed = true;
+      results[i] = f.viaAnswer = null;
+    }
+  }
+  if (!failed) failed = !(await recommend(api, found, results, behind));
+  const files = new Map();
+  let other = false;
+  let status = problems.length ? 1 : 0;
+  for (const p of problems) say(`Skipped ${p.split(": could not read")[0]} (could not read it).`);
+  for (const [i, f] of found.entries()) {
+    const r = results[i];
+    const answer = f.id.via ? f.viaAnswer : r;
+    const pin = f.id.via ? f.viaPin : f.pin;
+    const bad = [r, r?.release, f.viaAnswer, f.viaAnswer?.release]
+      .flatMap((a) => a?.vulns ?? []).find((v) => v.startsWith("MAL-"));
+    if (bad) {
+      say(`Malware (${bad}): ${malwareAdvice(f.name)} ${advisory(bad)}`);
+      status = 1;
+      continue;
+    }
+    if (!answer?.vulns?.length) {
+      other ||= findings(f, r, signalsFor(f, r)).length > 0;
+      continue;
+    }
+    const change = versionFix(f, r);
+    if (!change) {
+      other = true;
+      if (pin === null) say(`${f.name}: No fixed version exists yet.`);
+      continue;
+    }
+    if (!files.has(f.file)) {
+      const { file, tool, scope, format, key } = f;
+      files.set(file, { tool, scope, entry: { kind: "fix", format, key, changes: [] } });
+    }
+    files.get(f.file).entry.changes.push({ ...change, advisory: answer.vulns[0] });
+  }
+  if (failed) {
+    say("The check failed. DuoM did not answer correctly. Nothing was changed. Try again later.");
+    return 1;
+  }
+  if (!files.size) {
+    say("Nothing to fix." + (other ? " See other findings with npx @duom/cli audit." : ""));
+    return status;
+  }
+  let count = 0;
+  for (const [file, { tool, scope, entry }] of files) {
+    say(`${tool} ${file}${scope === "project" ? " (others who use this project get this change too)" : ""}`);
+    for (const c of entry.changes) {
+      say(`  ${c.name}${c.where ? " in " + c.where : ""}: ${c.from} -> ${c.to} (${c.advisory}) ${advisory(c.advisory)}`);
+      count++;
+    }
+  }
+  if (!ctx.yes && !ctx.tty) {
+    say("No terminal to confirm in. Re-run with --yes after reading the list above.");
+    return 1;
+  }
+  if (!ctx.yes && await ctx.ask(count === 1 ? "Change this version? [y/N] " : `Change these ${plural(count, "version")}? [y/N] `) !== "y") {
+    say("Cancelled. Nothing was changed.");
+    return 1;
+  }
+  const group = randomUUID();
+  const tools = new Set();
+  for (const [file, { tool, entry }] of files) {
+    try {
+      const { text, changed, skipped } = changeVersions(file, entry);
+      for (const name of skipped) say(`Skipped ${name} in ${file}. Its argument changed.`);
+      if (!changed.length) continue;
+      writeWithBackup(file, text, { group, item: tool, cwd: ctx.cwd ?? process.cwd() }, ctx.home, { ...entry, changes: changed });
+      for (const c of changed) say(`Changed ${c.name} in ${file}: ${c.from} -> ${c.to}`);
+      tools.add(tool);
+    } catch {
+      say(`Skipped ${file}. Could not verify or save the changes.`);
+      status = 1;
+    }
+  }
+  if (tools.size) {
+    say(`Restart ${[...tools].join(", ")} to use the new version.`);
+    say("Undo with: npx @duom/cli undo");
+  }
+  return status;
+}

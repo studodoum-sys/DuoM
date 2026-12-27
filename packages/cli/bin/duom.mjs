@@ -28,7 +28,7 @@ const USAGE = `duom: install MCP servers, skills, rules and stacks with a risk c
 
   duom remove <name>   take out one item you added (a stack name removes its members);
                        rules and MCP entries come out of the file, the rest of it stays as it is now
-  duom undo [--yes]    show what the last add put in (a whole stack at once) and where, then take it out
+  duom undo [--yes]    show and reverse the last add or fix, including all files changed together
                        after you confirm; the history is per computer, so check the folder it names
   duom check <install command>
                        look at a server before you install it: paste the command from its page as it is
@@ -38,6 +38,8 @@ const USAGE = `duom: install MCP servers, skills, rules and stacks with a risk c
                        Cursor, VS Code, Windsurf, Antigravity, Gemini CLI, LM Studio, Codex, Grok Build;
                        this folder's project files too) for risk signals and known vulnerabilities. Reads only.
                        --all shows the details of every server
+  duom fix [--yes]     show and change versions with known problems after one confirmation
+                       --yes skips the question. Use duom undo to put the versions back
   duom diff <package>[@<version>] [<newer version>]
                        what changed in an npm or PyPI package's code before you update: new addresses, programs,
                        files and tools (diff tavily-mcp@0.2.9, diff mcp-server-git==0.6.2). Nothing is run.
@@ -125,9 +127,10 @@ async function undo(args) {
   if (!last) return console.log("Nothing to undo.");
   const first = last.at(-1);
   const where = first.cwd ? ` in ${first.cwd}` : "";
-  console.log(`The last add (${first.at?.slice(0, 16).replace("T", " ") ?? "time unknown"} UTC${where}) put in:`);
+  const fixing = first.entry?.kind === "fix";
+  console.log(`The last ${fixing ? "fix" : "add"} (${first.at?.slice(0, 16).replace("T", " ") ?? "time unknown"} UTC${where})${fixing ? "" : " put in"}:`);
   for (const e of last) console.log(`  ${e.item ?? e.server}: ${undoPlan(e)}`);
-  if (first.cwd && !sameDir(first.cwd, process.cwd())) console.log(`\nNote: that was added from another folder, not this one (${process.cwd()}).`);
+  if (first.cwd && !sameDir(first.cwd, process.cwd())) console.log(`\nNote: that was done from another folder, not this one (${process.cwd()}).`);
   console.log("");
   if (!values.yes && (await ask("Undo it? [y/N] ")) !== "y")
     throw new Error(process.stdin.isTTY ? "Cancelled. Nothing was changed." : "No terminal to confirm in. Re-run with --yes after reading the list above.");
@@ -174,7 +177,12 @@ const [cmd, ...rest] = process.argv.slice(2);
 try {
   if (cmd === "add") await add(rest);
   else if (cmd === "undo") await undo(rest);
-  else if (cmd === "audit") {
+  else if (cmd === "fix") {
+    const { api } = await import("../src/api.mjs");
+    const { fix } = await import("../src/fix.mjs");
+    const { values } = parseArgs({ args: rest, options: { yes: { type: "boolean" } } });
+    process.exitCode = await fix(api, { yes: values.yes, tty: process.stdin.isTTY, ask });
+  } else if (cmd === "audit") {
     const { audit, looks } = await import("../src/audit.mjs");
     const { api } = await import("../src/api.mjs");
     const { hasClaudeCode, isOn } = await import("../src/watch.mjs");

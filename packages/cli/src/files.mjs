@@ -1,5 +1,7 @@
 // Config file editing with backup and undo. Pure helpers are exported for tests.
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { isDeepStrictEqual } from "node:util";
+import { identify, parseConfig, rewritten, serversIn } from "./mcp-config.mjs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 
@@ -103,6 +105,7 @@ const readHistory = (home) => (existsSync(historyFile(home)) ? JSON.parse(readFi
 // `entry` says what was added ({kind: "json", key, name} | {kind: "toml", name} | {kind: "rule", name} | {kind: "hook"}), so undo
 // removes just that and keeps any edits made to the file since. The backup is a safety copy, not what undo uses.
 export function writeWithBackup(file, next, meta, home = homedir(), entry = null) {
+  const history = readHistory(home);
   const existed = existsSync(file);
   let backup = null;
   if (existed) {
@@ -113,7 +116,6 @@ export function writeWithBackup(file, next, meta, home = homedir(), entry = null
   }
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, next);
-  const history = readHistory(home);
   history.push({ ...meta, file, backup, entry, created: !existed, at: new Date().toISOString() });
   mkdirSync(stateDir(home), { recursive: true });
   writeFileSync(historyFile(home), JSON.stringify(history, null, 2));
@@ -126,6 +128,44 @@ export function recordDir(dir, meta, home = homedir()) {
   history.push({ ...meta, dir, at: new Date().toISOString() });
   mkdirSync(stateDir(home), { recursive: true });
   writeFileSync(historyFile(home), JSON.stringify(history, null, 2));
+}
+
+// Each candidate changes exactly one quoted word. For TOML this also keeps every byte
+// outside the part the MCP reader understands, even another list with the same word.
+export function changeVersions(file, entry, undo = false) {
+  const original = readFileSync(file, "utf8");
+  let text = original;
+  const toml = entry.format === "toml";
+  if (toml && /"""|'''/.test(text)) throw Error("Unsupported multiline string");
+  const parse = (s) => parseConfig(entry, s);
+  const expected = parse(text);
+  const servers = serversIn(entry, text, expected.doc);
+  const changed = [], skipped = [];
+  for (const change of entry.changes) {
+    const { name, where, key } = change;
+    const [from, to] = undo ? [change.to, change.from] : [change.from, change.to];
+    const server = servers.find((s) => s.name === name && s.where === where)?.server;
+    const id = server && identify(server);
+    const current = id?.via ?? id;
+    // --with and --from can name the same package. Only the launch argument changes identify().
+    const index = current?.key !== key ? -1 : server.args.findIndex((arg, i) => {
+      if (arg !== from) return false;
+      const next = identify({ ...server, args: server.args.with(i, to) });
+      const target = next.via ?? next;
+      return target.key === key && target.version !== current.version;
+    });
+    if (index < 0) {
+      skipped.push(name);
+      continue;
+    }
+    server.args[index] = to;
+    const next = rewritten(text, new Map([[from, to]]), (candidate) => isDeepStrictEqual(parse(candidate), expected));
+    if (next === text) throw Error("Could not verify the edit");
+    changed.push(change);
+    text = next;
+  }
+  if (!readFileSync(file).equals(Buffer.from(original))) throw Error("File changed or is not UTF-8");
+  return { text, changed, skipped };
 }
 
 // Returns what was done, for the message.
@@ -141,6 +181,15 @@ function undoOne(e) {
     else rmSync(e.file, { force: true });
     return e.backup ? `restored ${e.file}` : `removed ${e.file}`;
   }
+  if (e.entry.kind === "fix") {
+    try {
+      const { text, changed, skipped } = changeVersions(e.file, e.entry, true);
+      if (changed.length) writeFileSync(e.file, text);
+      return `restored ${changed.length} in ${e.file}${skipped.length ? `; left alone (changed since): ${skipped.join(", ")}` : ""}`;
+    } catch {
+      return `left ${e.file} alone because the changes could not be verified or saved`;
+    }
+  }
   const text = readFileSync(e.file, "utf8");
   const { kind, key, name } = e.entry;
   const next = kind === "json" ? removeJson(text, key, name) : kind === "toml" ? removeToml(text, name) : kind === "hook" ? removeHook(text) : removeRule(text, name);
@@ -154,8 +203,8 @@ function undoOne(e) {
   return next === text ? `nothing of it left in ${e.file}` : `took it out of ${e.file}`;
 }
 
-// The entries of the last add, newest first, without changing anything: what undo would take out.
-// Entries from one add share a group (a stack writes several), and are undone together.
+// The entries of the last add or fix, newest first, without changing anything: what undo would take out.
+// Entries from one run share a group (a stack writes several), and are undone together.
 export function lastAdd(home = homedir()) {
   const history = readHistory(home);
   const last = history.at(-1);
@@ -167,9 +216,10 @@ export function lastAdd(home = homedir()) {
 
 // What undoing one entry will do, in words, before doing it.
 export const undoPlan = (e) =>
+  e.entry?.kind === "fix" ? `in ${e.file}, restore ${e.entry.changes.map((c) => `${c.name}: ${c.to} -> ${c.from}`).join(", ")} (leave changed arguments alone)` :
   e.dir ? `delete the folder ${e.dir}` : !e.entry ? `put ${e.file} back as it was before` : `take it out of ${e.file}${e.created ? " (the file goes if nothing else is in it)" : ""}`;
 
-// Undoes the last add: removes only what it put in, and files and folders duom created. Returns the entries, newest first.
+// Undo one run, newest entry first.
 export function undoLast(home = homedir()) {
   const last = lastAdd(home);
   if (!last) return null;
@@ -182,7 +232,7 @@ export function undoLast(home = homedir()) {
 // Removes one item by name, however long ago it was added. A stack name removes every member that add put in.
 export function removeItem(name, home = homedir()) {
   const history = readHistory(home);
-  const hit = (e) => e.item === name || e.group?.startsWith(`${name}@`);
+  const hit = (e) => e.entry?.kind !== "fix" && (e.item === name || e.group?.startsWith(`${name}@`));
   const done = history.filter(hit).reverse().map((e) => ({ ...e, result: undoOne(e) }));
   writeFileSync(historyFile(home), JSON.stringify(history.filter((e) => !hit(e)), null, 2));
   return done;

@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { RULES } from "./audit-rules.mjs";
-import { canPin, coverage, fromCommand, goodVersion, identify, lookup, pinned, serversIn, signalsFor } from "./mcp-config.mjs";
+import { canPin, coverage, fromCommand, goodVersion, identify, lookup, pinned, serversIn, signalsFor, specOf, withVersion } from "./mcp-config.mjs";
 export * from "./mcp-config.mjs";
 
 // Where each tool keeps its MCP servers. scope "project" files live in the folder you run audit in and often go into git.
@@ -57,7 +57,7 @@ export function compareVersions(a, b) {
 }
 
 // Does DuoM know a newer good version than the one written there?
-const behind = (f, r) => compareVersions(f.id.version, goodVersion(f, r.item)) === -1;
+export const behind = (f, r) => compareVersions(f.id.version, goodVersion(f, r.item)) === -1;
 
 // The version to name when a problem or an update is told. The site picks it, as for "Pin versions" on /check: out for at
 // least 7 days with no known problem, or sooner when only a newer one fixes the problem. Sets f.pin, and f.viaPin for
@@ -76,11 +76,13 @@ export async function recommend(api, found, results, also = () => false) {
       const index = part.indexOf(key);
       if (index < 0 || !Array.isArray(answer?.results) || answer.results.length !== part.length) continue;
       const a = answer.results[index];
+      if (a?.error) continue;
       if (a?.state === "none") f[field] = null;
       // It goes into a command to copy, so nothing but a version is taken.
       else if (a?.state === "ok" && typeof a.pin?.version === "string" && /^v?\d[\w.+!-]*$/.test(a.pin.version)) f[field] = a.pin;
     }
   }
+  return asks.every(([, f, field]) => f[field] !== undefined);
 }
 
 const outFor = (at) => {
@@ -95,7 +97,19 @@ const noReplacement = (pin) => ["Fix", pin === null
   ? "No version to recommend was found. Stop using it until a replacement is verified."
   : "DuoM could not verify a replacement. Stop using this version and check again later."];
 // Some advisories are only on their maker's repository, where OSV has no page: duom.cloud knows which.
-const advisory = (id) => (id.startsWith("GHSA-") ? "https://duom.cloud/advisory/" : "https://osv.dev/vulnerability/") + id;
+export const advisory = (id) => (id.startsWith("GHSA-") ? "https://duom.cloud/advisory/" : "https://osv.dev/vulnerability/") + id;
+export const malwareAdvice = (name) => `Remove "${name}" now. If it ever ran, replace the passwords and keys it could reach.`;
+
+export function versionFix(f, r) {
+  const { key, version } = f.id.via ?? f.id;
+  const answer = f.id.via ? f.viaAnswer : r;
+  const pin = f.id.via ? f.viaPin : f.pin;
+  if (!version || !answer?.vulns?.length || !pin || pin.version === version || answer.vulns.some((v) => v.startsWith("MAL-"))) return;
+  const from = specOf(f.server, key);
+  if (!from || !(from.endsWith("@" + version) || from.endsWith("==" + version))) return;
+  return { name: f.name, where: f.where, key, from, to: withVersion(from, key, pin.version) };
+}
+
 const KNOWN = ["Known security problem", "Attackers can read how to use it."];
 
 // What is wrong with one server, worst first, for `report`, `check` and the daily watch: [{level, title, why, notes: [[label, text]]}]. Low and info signals are not in it.
@@ -111,7 +125,7 @@ export function findings(f, r, sig) {
     if (s.ruleId === "local.vuln") {
       const bad = r.vulns.find((v) => v.startsWith("MAL-"));
       const more = ["Read more", advisory(bad ?? r.vulns[0])];
-      if (bad) add(["Malware", `Version ${r.version} was made to do harm.`], ["Fix", `Remove "${f.name}" now. If it ever ran, replace the passwords and keys it could reach.`], more);
+      if (bad) add(["Malware", `Version ${r.version} was made to do harm.`], ["Fix", malwareAdvice(f.name)], more);
       else add(KNOWN, change || noReplacement(f.pin), more);
     } else if (s.severity !== "high" && s.severity !== "medium") continue;
     else if (s.ruleId === "local.remote-vuln") {
@@ -244,8 +258,11 @@ export function report(found, results, { problems = [], home = homedir(), all = 
 
   if (seen.size) {
     lines.push("");
-    say(["To fix it with your AI tool, paste this into it:", "bold"]);
-    say(["Run npx @duom/cli audit and help me fix what it finds. Ask me before each change."]);
+    if (rows.some(({ f, r }) => versionFix(f, r))) say(["To change versions with known problems, run npx @duom/cli fix", "bold"]);
+    else {
+      say(["To fix it with your AI tool, paste this into it:", "bold"]);
+      say(["Run npx @duom/cli audit and help me fix what it finds. Ask me before each change."]);
+    }
   }
 
   lines.push("");

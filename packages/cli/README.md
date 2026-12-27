@@ -16,6 +16,7 @@ npx @duom/cli add io.github.github/github-mcp-server rule/nextjs skill/anthropic
 npx @duom/cli undo
 npx @duom/cli check claude mcp add playwright npx @playwright/mcp@latest
 npx @duom/cli audit
+npx @duom/cli fix
 npx @duom/cli diff tavily-mcp@0.2.9
 npx @duom/cli watch
 ```
@@ -25,12 +26,18 @@ Several names install as one bundle: one question, and one `undo` takes them all
 Clients: Claude Code, Cursor, VS Code (Copilot), Codex, Antigravity, Gemini CLI, LM Studio, Grok.
 
 - Before writing anything, `duom` shows the item's risk signals and asks; high ones always ask again unless you pass `--allow-high`.
-- Your existing config is backed up to `~/.duom`. `undo` first shows what the last add put in and where, then takes out only that after you confirm (`--yes` skips the question).
+- Your existing config is backed up to `~/.duom`. `undo` first shows what the last add or fix changed and where, then reverses it after you confirm (`--yes` skips the question).
 - Skills are pinned to the commit DuoM checked and installed with their license.
 
 ## Before you install one (check)
 
 Put `npx @duom/cli check` in front of the install command from any page: `claude mcp add`, `codex mcp add`, `agy mcp add`, `gemini mcp add`, `code --add-mcp`, `npx`, `uvx`, `docker run`, or the server's address. Nothing is installed or run. It shows the server's risk signals and known vulnerabilities, says when its maker no longer supports the package or when the version you wrote has been out for less than 7 days, and prints the same command with a fixed version: one that has been out for at least 7 days with no known problem, or a newer one when only that fixes a known problem. An npm or PyPI package that DuoM does not list is still checked for known vulnerabilities in its newest version. The exit code is 1 when a high risk is found.
+
+## Change versions with known problems (fix)
+
+Run `npx @duom/cli fix` to check the same files as audit. It shows each proposed change and its advisory, then asks once. Project files affect others who use the project too. Use `--yes` to skip the question.
+Only pinned packages and mcp-remote with a known problem and a recommended replacement change. Ordinary updates, ranges, tags and malware stay untouched. Follow the removal advice for malware.
+Restart the tools listed. Run `npx @duom/cli undo` to put the old arguments back together. Arguments you changed since are left alone.
 
 ## Check what you already have (audit)
 

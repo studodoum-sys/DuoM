@@ -22,19 +22,20 @@ export function stripJsonc(text) {
 
 // Only what audit needs from TOML: [mcp_servers.<name>] and [mcp_servers.<name>.<table>] with strings, string arrays
 // (also over several lines) and inline tables of strings.
-export function parseTomlServers(text) {
+export function parseTomlServers(text, rest) {
   const servers = {};
   let cur = null;
   const lines = text.split(/\r?\n/);
+  const uncomment = (line) => line.replace(/"(?:[^"\\]|\\.)*"|'[^']*'|#.*/g, (part) => part.startsWith("#") ? "" : part);
   const str = (v) => (v.startsWith("'") ? v.slice(1, -1) : JSON.parse(v));
   const value = (v) => {
     v = v.trim();
     if (v.startsWith("[")) return [...v.matchAll(/"(?:[^"\\]|\\.)*"|'[^']*'/g)].map((m) => str(m[0]));
     if (v.startsWith("{")) return Object.fromEntries([...v.matchAll(/([\w-]+|"[^"]*")\s*=\s*("(?:[^"\\]|\\.)*"|'[^']*')/g)].map((m) => [m[1].replace(/"/g, ""), str(m[2])]));
-    return /^("|')/.test(v) ? str(v.replace(/\s+#.*$/, "")) : v;
+    return /^("|')/.test(v) ? str(v) : v;
   };
   for (let i = 0; i < lines.length; i++) {
-    const line = lines[i].trim();
+    const line = uncomment(lines[i]).trim();
     const head = line.match(/^\[mcp_servers\.("[^"]+"|[\w-]+)(?:\.([\w-]+))?\]$/);
     if (head) {
       const name = head[1].replace(/"/g, "");
@@ -45,10 +46,12 @@ export function parseTomlServers(text) {
     if (line.startsWith("[")) cur = null;
     const kv = cur && line.match(/^([\w-]+)\s*=\s*(.*)$/);
     if (!kv) continue;
+    const start = i;
     let v = kv[2];
-    while (v.trim().startsWith("[") && (v.match(/\[/g) ?? []).length > (v.match(/\]/g) ?? []).length && i + 1 < lines.length) v += " " + lines[++i].trim();
+    while (v.trim().startsWith("[") && (v.match(/\[/g) ?? []).length > (v.match(/\]/g) ?? []).length && i + 1 < lines.length) v += " " + uncomment(lines[++i]).trim();
     try {
       cur[kv[1]] = value(v);
+      if (rest && kv[1] === "args" && Array.isArray(cur.args)) rest.fill(null, start, i + 1);
     } catch {
       // A value this reader does not understand is skipped, not guessed.
     }
@@ -56,10 +59,16 @@ export function parseTomlServers(text) {
   return servers;
 }
 
+// Keep TOML outside the parsed argument lists verbatim for whole-file comparisons.
+export function parseConfig(cfg, text) {
+  if (cfg.format !== "toml") return { doc: JSON.parse(stripJsonc(text).trim() || "{}") };
+  const rest = text.split(/\r?\n/);
+  return { doc: parseTomlServers(text, rest), rest };
+}
+
 // Every server in one config file, as [{name, where, server}]. Claude Code also keeps servers per project in ~/.claude.json.
-export function serversIn(cfg, text) {
-  if (cfg.format === "toml") return Object.entries(parseTomlServers(text)).map(([name, server]) => ({ name, where: "", server }));
-  const doc = JSON.parse(stripJsonc(text).trim() || "{}"); // Antigravity starts with an empty file
+export function serversIn(cfg, text, doc = parseConfig(cfg, text).doc) {
+  if (cfg.format === "toml") return Object.entries(doc).map(([name, server]) => ({ name, where: "", server }));
   const list = (obj, where) => Object.entries(obj && typeof obj === "object" ? obj : {}).map(([name, server]) => ({ name, where, server }));
   const out = list(doc?.[cfg.key], "");
   if (cfg.format === "claude") for (const [dir, p] of Object.entries(doc?.projects ?? {})) out.push(...list(p?.mcpServers, dir));
@@ -252,7 +261,18 @@ export const withVersion = (spec, key, version) => (key.startsWith("npm:") ? spe
 
 // A config or a command with some arguments changed (a Map from the old one to the new one) and every other character as it
 // was: keys, comments, order, spaces. The caller reads the result again to see that only those changed.
-export function rewritten(text, changes) {
+export function rewritten(text, changes, accept) {
+  // For one precise edit, the caller can prove which occurrence belongs to the chosen server.
+  if (accept) {
+    for (const [old, next] of changes) {
+      for (let i = text.indexOf(old); i >= 0; i = text.indexOf(old, i + old.length)) {
+        if (!['"', "'"].includes(text[i - 1]) || text[i - 1] !== text[i + old.length]) continue;
+        const candidate = text.slice(0, i) + next + text.slice(i + old.length);
+        if (accept(candidate)) return candidate;
+      }
+    }
+    return text;
+  }
   let out = "";
   let from = 0;
   const put = (at, old) => {
