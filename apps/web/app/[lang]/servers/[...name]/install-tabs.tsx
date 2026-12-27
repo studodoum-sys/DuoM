@@ -319,6 +319,7 @@ function AppSteps({ app, o, highSignals }: { app: NonNullable<ClaudeApp>; o: Ins
                   {app.way === "listed" ? t.install.appOpenList : fmt(t.install.addTo, { client: t.install.app })}
                 </a>
               </li>
+              {app.way === "address" && o.launch.type !== "stdio" && <li>{rich(t.install.appWarn, { url: <span className="block font-mono text-[13px] font-medium wrap-anywhere">{o.launch.url}</span> })}</li>}
               <li>{app.way === "listed" ? t.install.appConnect : t.install.appAddress}</li>
               <li>{t.install.appAsk}</li>
             </ol>
