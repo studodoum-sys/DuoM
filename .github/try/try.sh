@@ -4,7 +4,7 @@ BIN="$GITHUB_WORKSPACE/packages/cli/bin/duom.mjs"
 export DUOM_TEST=1
 mkdir -p "$RUNNER_TEMP/my project" && cd "$RUNNER_TEMP/my project"
 OLD=@ritualdev-lab/agentshield@0.2.2; GIT=mcp-server-git==2026.12.18
-if [ "$RUNNER_OS" = Windows ]; then claude mcp add -s user one -- cmd /c npx -y $OLD; else claude mcp add -s user one -- npx -y $OLD; fi
+if [ "$RUNNER_OS" = Windows ]; then MSYS_NO_PATHCONV=1 claude mcp add -s user one -- cmd /c npx -y $OLD; else claude mcp add -s user one -- npx -y $OLD; fi
 codex mcp add two -- uvx $GIT
 gemini mcp add -s user three uvx $GIT
 WANT=3
