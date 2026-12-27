@@ -58,6 +58,9 @@ test("a version with a known problem is never recommended; a young release only 
   assert.equal(pick(all, Object.fromEntries(all.map((x) => [x.version, ["MAL-1"]]))), null);
   assert.equal(pick(all, { "1.2.0": ["MAL-1"] }), "1.1.0 older", "a reported newest release is not only too young");
   assert.equal(pick(all, { "1.1.1": ["GHSA-1"] }), "1.1.0 wait");
+  const patched = [r("1.0.0", 60), r("1.0.1", 1), r("2.0.0", 20, { latest: true })];
+  assert.equal(pick(patched, { "2.0.0": ["GHSA-1"] }), "1.0.0 older", "a day-old patch of an older line waits like any other");
+  assert.equal(pick(patched, { "2.0.0": ["GHSA-1"], "1.0.0": ["GHSA-1"] }), "1.0.1 fix", "unless only it is free of the problem");
 });
 
 test("the reason names the problem it is about, once when two databases list it", () => {

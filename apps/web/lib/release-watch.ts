@@ -8,7 +8,7 @@ import { changesOf } from "./changes.ts";
 import { getFile, putFile } from "./file-store.ts";
 import type { ServerJson } from "./install-config.ts";
 import { fetchPackage, type PackageType } from "./package-fetch.ts";
-import { readPackage } from "./read-package.ts";
+import { readInTurn } from "./read-package.ts";
 import { packagesOf, type Reading, savedReading, saveReading } from "./reading.ts";
 import { ownPart, Sign, signsOf, stepsSince } from "./release-signs.ts";
 import { releasesOf } from "./releases.ts";
@@ -29,7 +29,7 @@ async function readingOf(type: PackageType, id: string, version: string): Promis
   const saved = await savedReading(type, id, version);
   if (saved) return saved;
   const code = await fetchPackage(type, id, version);
-  const r = code && (await readPackage(type, id, code));
+  const r = code && (await readInTurn(type, id, code));
   if (r) await saveReading(r).catch(() => {});
   return r;
 }

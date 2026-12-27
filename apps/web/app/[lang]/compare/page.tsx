@@ -16,6 +16,7 @@ import type { Dict } from "@/lib/i18n/en";
 import { getLang, getT } from "@/lib/i18n/server";
 import { hit } from "@/lib/limit";
 import type { Reading } from "@/lib/reading";
+import { SITE } from "@/lib/site";
 import { compareHref, type PackageName, parsePackage, pickVersions } from "@/lib/versions";
 
 type Search = PageProps<"/[lang]/compare">["searchParams"];
@@ -49,8 +50,12 @@ const field = "h-11 w-full min-w-0 rounded-field border border-line bg-bg px-3 t
 
 async function Desk({ searchParams }: { searchParams: Search }) {
   await connection();
-  const [q, t] = await Promise.all([searchParams, getT()]);
+  const [q, t, h] = await Promise.all([searchParams, getT(), headers()]);
   const c = t.compare;
+  // Compare or a link was pressed on this site, before or after the page was ready; an address opened from outside was not.
+  // Safari before 16.4 does not say, so there it goes by the page the visitor was on.
+  const from = h.get("sec-fetch-site");
+  const pressed = from ? from === "same-origin" : !!h.get("referer")?.startsWith(SITE);
   const text = one(q.package)?.slice(0, 300);
   const pkg = text ? parsePackage(text) : null;
   const versions = pkg && (await versionsOf(pkg.type, pkg.id));
@@ -68,6 +73,8 @@ async function Desk({ searchParams }: { searchParams: Search }) {
   return (
     <>
       <Form action="/compare" className="mt-8 space-y-4">
+        {/* Pressed a second time with the same versions ("press Compare", "try again"), the address has to change: the router does not always show a new answer to the same one. */}
+        {text && !q.again && <input type="hidden" name="again" value="1" />}
         <div className={`grid gap-4 ${picked?.from ? "sm:grid-cols-[minmax(0,3fr)_minmax(0,1fr)_minmax(0,1fr)_auto]" : "sm:grid-cols-[minmax(0,1fr)_auto]"} sm:items-end`}>
           <div className="min-w-0 space-y-1.5">
             <label htmlFor="package" className={label}>{c.package}</label>
@@ -97,8 +104,8 @@ async function Desk({ searchParams }: { searchParams: Search }) {
         )}
       </Form>
       {pkg && picked?.from && !wrong && (
-        <Suspense key={`${pkg.type}:${pkg.id} ${picked.from} ${picked.to}`} fallback={<p role="status" className="mt-14 min-h-[60vh] text-muted">{c.loading}</p>}>
-          <Result pkg={pkg} from={picked.from} to={picked.to} />
+        <Suspense key={`${pkg.type}:${pkg.id} ${picked.from} ${picked.to} ${pressed}`} fallback={<p role="status" className="mt-14 min-h-[60vh] text-muted">{c.loading}</p>}>
+          <Result pkg={pkg} from={picked.from} to={picked.to} pressed={pressed} />
         </Suspense>
       )}
     </>
@@ -107,12 +114,14 @@ async function Desk({ searchParams }: { searchParams: Search }) {
 
 const h2 = "text-[20px] font-semibold tracking-[-0.01em]";
 
-async function Result({ pkg, from, to }: { pkg: PackageName; from: string; to: string }) {
+async function Result({ pkg, from, to, pressed }: { pkg: PackageName; from: string; to: string; pressed: boolean }) {
   const [t, bot, h] = await Promise.all([getT(), isBot(), headers()]);
   const c = t.compare;
-  // Reading code is this site's most expensive answer: crawlers get only what has been read before.
-  const r = await compare(pkg.type, pkg.id, from, to, () => !bot && hit(`read:${clientIp(h)}`, READS_A_MINUTE));
-  if (typeof r === "string") return <p role="alert" className="mt-14 max-w-[68ch] text-pretty">{c[r]}</p>;
+  // Reading code is this site's most expensive answer, and everyone else waits while it happens. Opening an address gets only what has
+  // been read before; pressing Compare or a link here reads the rest. On 2026-12-27 copiers opened 740 such addresses under browsers' names, and
+  // nobody came to one from inside the site.
+  const r = await compare(pkg.type, pkg.id, from, to, () => pressed && !bot && hit(`read:${clientIp(h)}`, READS_A_MINUTE));
+  if (typeof r === "string") return <p role="alert" className="mt-14 max-w-[68ch] text-pretty">{r === "busy" && !pressed ? c.press : c[r]}</p>;
   if (!bot) count("diff:web");
   const { a, b, changes: x } = r;
   if (!a.files || !b.files) return <p className="mt-14 max-w-[68ch] text-pretty">{c.noCode}</p>;

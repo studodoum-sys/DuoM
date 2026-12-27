@@ -708,6 +708,7 @@ export const en = {
     same: "Pick two different versions.",
     large: "One of these versions is too large to read here, or could not be downloaded. The latest versions of popular servers are read every night, so try one of those.",
     busy: "DuoM is reading other packages right now. Try again in a minute.",
+    press: "These versions have not been read yet. Press Compare to read them now.",
     noCode: "One of these versions has no JavaScript or Python code to read, so its behavior cannot be compared.",
     first: "Look at these first",
     firstNone: "No new risk signals, no unknown publisher, and nothing it could not already do.",

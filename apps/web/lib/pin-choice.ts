@@ -49,6 +49,8 @@ export function choosePin(releases: Release[], known: string[][], now = Date.now
   const pin = (i: number, why: PinWhy, about?: string[]): Pin => ({ version: releases[i].version, at: releases[i].at, newest: releases[0].version, newestAt: releases[0].at, why, ...(about && { ids: mainIds(about) }) });
   if (clean(head)) return !head ? pin(head, "newest") : clean(0) ? pin(head, "wait") : pin(head, "older", known[0]);
   for (let i = head - 1; i >= 0; i--) if (clean(i)) return pin(i, "fix", known[head]); // the one closest to what was out before
-  const older = releases.findIndex((_, i) => i > head && clean(i));
-  return older < 0 ? null : pin(older, "older", known[0]);
+  const older = releases.findIndex((r, i) => i > head && clean(i) && !tooNew(r.at, now));
+  if (older >= 0) return pin(older, "older", known[0]);
+  const patch = releases.findIndex((_, i) => i > head && clean(i)); // of an older line, only days old
+  return patch < 0 ? null : pin(patch, "fix", known[head]);
 }

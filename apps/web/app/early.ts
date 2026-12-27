@@ -2,7 +2,7 @@
 // does nothing and the press is lost: this keeps what the visitor did and does it, in order, once I18nProvider says the page is ready.
 // - Left alone, because they work without React: links, and forms with an address or a server action (both have an "action").
 //   A link that asks first, before a server with a high risk signal, carries data-ask and waits for its question.
-// - keep: a button pressed three times out of impatience counts once.
+// - keep: a button pressed three times in a row out of impatience counts once; first tab, second tab, first tab ends on the first.
 // - tell: React only sees a change of the value, and it starts with what was typed already, so the value goes away and comes back.
 //   The page may have drawn the field again and emptied it by then, so what was typed is remembered.
 // - told: a Korean or Japanese syllable still being typed would be cut off by that, so it is finished first.
@@ -12,8 +12,8 @@ export const EARLY = `(function () {
   var on = true, todo = [], typing = null;
   function keep(e, el, act) {
     if (e) { e.preventDefault(); e.stopPropagation(); }
-    var x = todo.find(function (x) { return x[0] === el && x[1] === act; });
-    if (!x) todo.push(x = [el, act]);
+    var x = todo[todo.length - 1];
+    if (!x || x[0] !== el || x[1] !== act) todo.push(x = [el, act]);
     x[2] = el.value;
   }
   function press(el) { el.click(); }

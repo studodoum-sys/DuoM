@@ -1,6 +1,7 @@
 // Every release of an npm or PyPI package with the moment it came out.
 import { z } from "zod";
 import type { PackageType } from "./package-fetch.ts";
+import { queue } from "./queue.ts";
 import type { Release } from "./release-signs.ts";
 
 // The longest lists are 30 MB (next) and 80 MB (renovate), and take five times that in memory once parsed. Six named in one
@@ -24,14 +25,7 @@ export async function capped(res: Response, max = LIST): Promise<unknown> {
     return null;
   }
 }
-const lanes: Promise<unknown>[] = [Promise.resolve(), Promise.resolve(), Promise.resolve()];
-let turn = 0;
-export function inTurn<T>(run: () => Promise<T>): Promise<T> {
-  const i = turn++ % lanes.length;
-  const mine = lanes[i].then(run);
-  lanes[i] = mine.catch(() => {});
-  return mine;
-}
+export const inTurn = queue(3);
 const get = (url: string, accept = "application/json") =>
   inTurn(() => fetch(url, { headers: { "user-agent": "duom", accept }, signal: AbortSignal.timeout(30_000) }).then((r) => (r.ok ? capped(r) : null)).catch(() => null));
 const npmUrl = (id: string) => `https://registry.npmjs.org/${id.replace("/", "%2F")}`;

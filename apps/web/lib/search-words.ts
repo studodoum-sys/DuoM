@@ -80,8 +80,8 @@ export function firstPicks(q: string): string[] {
 // For ILIKE. The index (items_search_trgm) holds pieces of three characters, with two blanks before each word and one after: "%메모%" has none
 // of them and read every row (10 to 20 seconds), "% 메모%" and "%메모 %" have.
 // shortcut: a word this short is not found in the middle of another one ("sandbox" for "db": good; a Chinese or Japanese sentence: only its translation is).
-const BEFORE = [" ", "-", "/", "(", "."];
-const AFTER = [" ", "-", "/", ")", ".", ",", ":"];
+const BEFORE = [" ", "-", "/", "(", "[", "."];
+const AFTER = [" ", "-", "/", ")", "]", ".", ",", ":"];
 export function likePatterns(word: string): string[] {
   const w = word.replace(/[\\%_]/g, "\\$&");
   const letters = [...word].length;

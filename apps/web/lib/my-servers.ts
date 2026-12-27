@@ -20,20 +20,22 @@ export type Problem = { malware: boolean; severity: Severity; from: string; to: 
 // checked: false for a server that left the list or has no npm or PyPI package any more; nobody looks at it at night.
 export type MyServer = { name: string; title: string; icon: string | null; high: boolean; checked: boolean; problem: Problem | null };
 
+// The worst one among its packages.
 function problemOf(it: Found): Problem | null {
-  for (const p of it.serverJson?.packages ?? []) {
-    if ((p.registryType !== "npm" && p.registryType !== "pypi") || !p.identifier || !p.version) continue;
+  const all = (it.serverJson?.packages ?? []).flatMap((p): Problem[] => {
+    if ((p.registryType !== "npm" && p.registryType !== "pypi") || !p.identifier || !p.version) return [];
     const at = `${p.identifier}@${p.version}: `; // a signal of an earlier version stays until the next night
     const known = it.codeSignals?.find((s) => s.ruleId === "code.known-vuln" && s.evidence.startsWith(at));
-    if (!known) continue;
+    if (!known) return [];
     const to = it.codeSignals?.map((s) => (s.ruleId === "code.newer-release" ? fixedIn(s.evidence) : null)).find((f) => f?.pkg === p.identifier)?.version ?? null;
-    return { malware: isMalware([known]), severity: known.severity, from: p.version, to, change: to && `${p.identifier}${p.registryType === "pypi" ? "==" : "@"}${to}` };
-  }
-  return null;
+    return [{ malware: isMalware([known]), severity: known.severity, from: p.version, to, change: to && `${p.identifier}${p.registryType === "pypi" ? "==" : "@"}${to}` }];
+  });
+  return all.sort((a, b) => worst(a) - worst(b))[0] ?? null;
 }
 
 const RANK = { high: 1, medium: 2, low: 3, info: 4 };
-const rank = ({ checked, problem }: MyServer) => (!checked ? 6 : !problem ? 5 : problem.malware ? 0 : RANK[problem.severity]);
+const worst = (p: Problem) => (p.malware ? 0 : RANK[p.severity]);
+const rank = ({ checked, problem }: MyServer) => (!checked ? 6 : problem ? worst(problem) : 5);
 
 // names: in the order they were added.
 export function myServers(names: string[], found: Map<string, Found>): MyServer[] {

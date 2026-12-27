@@ -35,6 +35,14 @@ test("problems come first, malware before all, the rest as they were added", () 
   assert.equal(list[0].problem?.malware, true);
 });
 
+test("a server with two packages shows the worse problem, malware before all", () => {
+  const two = { serverJson: { packages: [{ registryType: "npm", identifier: "a", version: "1.0.0" }, { registryType: "pypi", identifier: "b", version: "2.0.0" }] } };
+  const [s] = mine(["s"], server("s", { ...two, codeSignals: [vuln("a@1.0.0: GHSA-1", "low"), vuln("b@2.0.0: MAL-1", "high", "This version was reported as malware")] }));
+  assert.deepEqual([s.problem?.malware, s.problem?.from], [true, "2.0.0"]);
+  const [h] = mine(["h"], server("h", { ...two, codeSignals: [vuln("a@1.0.0: GHSA-1", "low"), vuln("b@2.0.0: GHSA-2", "high")] }));
+  assert.equal(h.problem?.from, "2.0.0");
+});
+
 test("a server that left the list or has no package is not said to be checked", () => {
   const list = mine(["io.github.x/gone-mcp", "off", "remote", "ok"], server("off", { listed: false }), server("remote", { serverJson: { remotes: [] } }), server("ok"));
   assert.deepEqual(list.map((s) => [s.title, s.checked]), [["ok", true], ["gone-mcp", false], ["off", false], ["remote", false]]);

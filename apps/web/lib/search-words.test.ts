@@ -51,8 +51,8 @@ test("everyday Korean searches that used to find nothing", () => {
 
 test("a word of two letters is looked for where a word starts or ends, one letter only where it starts: the index has no shorter piece of it", () => {
   // The same as Postgres does with these patterns.
-  const finds = (word: string, text: string) => likePatterns(word).some((p) => new RegExp(`^${p.replace(/[.()/]/g, "\\$&").replaceAll("%", ".*")}$`, "i").test(text));
-  for (const text of ["DB tools", "a DB for you", "MongoDB MCP Server", "works with MongoDB.", "duckdb-mcp", "MongoDB"]) assert.equal(finds("db", text), true, text);
+  const finds = (word: string, text: string) => likePatterns(word).some((p) => new RegExp(`^${p.replace(/[.()/[\]]/g, "\\$&").replaceAll("%", ".*")}$`, "i").test(text));
+  for (const text of ["DB tools", "a DB for you", "MongoDB MCP Server", "works with MongoDB.", "duckdb-mcp", "MongoDB", "[DB] Tools", "tools [duckdb]!"]) assert.equal(finds("db", text), true, text);
   for (const text of ["Babylon.js Node Editor", "next.js", "NextJS app"]) assert.equal(finds("js", text), true, text);
   assert.equal(finds("증권", "Kiwoom Securities (키움증권) REST"), true);
   assert.equal(finds("ai", "email and html"), false);

@@ -7,6 +7,7 @@ import { mergeCodeSignals, scanPackage, scanPython } from "./code-scan.ts";
 import type { ServerJson } from "./install-config.ts";
 import { fetchRelease } from "./latest.ts";
 import { fetchPackage, type PackageCode, type PackageType } from "./package-fetch.ts";
+import { queue } from "./queue.ts";
 import { isRead, packagesOf, type Reading, saveReading } from "./reading.ts";
 import type { Signal } from "./signals.ts";
 import { timeLimit } from "./time-limit.ts";
@@ -29,6 +30,11 @@ export async function readPackage(type: PackageType, id: string, code: PackageCo
     onLoad: cap(a.onLoad), deps: code.deps, outside: code.outside, publisher: code.publisher, maintainers: code.maintainers, provenance: code.provenance, archive: code.archive,
   };
 }
+
+// For the jobs, which fetch several packages at once. Reading a package takes about 35 times its size in memory (50 MB of
+// code: 1.7 GB), so large ones side by side ended a night's run (2026-12-27). It is all CPU work: in turn takes no longer.
+const inTurn = queue();
+export const readInTurn = (type: PackageType, id: string, code: PackageCode): Promise<Reading> => inTurn(() => readPackage(type, id, code));
 
 // Reads the packages of every server, the most popular first, that no run has read yet: the version the registry lists and,
 // for the first `newest` servers, the package's newest release too, so the two can be compared. Several runs share the
@@ -57,7 +63,7 @@ export async function refreshReadings(db: Db, minutes: number, [mine, runs]: [nu
           }
           // One odd package, or a hiccup of the file store, must not end the night's run.
           const reading = await fetchPackage(p.type, p.id, version).then(async (code) => {
-            const r = code && (await readPackage(p.type, p.id, code));
+            const r = code && (await readInTurn(p.type, p.id, code));
             if (r) await saveReading(r);
             return r;
           }).catch((e: unknown) => void console.warn(`${p.type}:${p.id}@${version} could not be read: ${String(e)}`));
