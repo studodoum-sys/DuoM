@@ -579,8 +579,8 @@ export const en: DocsContent = {
             server&apos;s page here.
           </li>
           <li>
-            <b className="text-fg">Emails about old versions</b> start on January 2, 2027, for servers under <C>io.github.&lt;your login&gt;/</C> once you
-            sign in with that GitHub account. You get one when the registry lists a version with known vulnerabilities and a fixed one is out.
+            <b className="text-fg">Emails about old versions</b> start on January 3, 2027, for servers under <C>io.github.&lt;your login&gt;/</C> once you
+            sign in with that GitHub account. You get one when the registry lists a version with known vulnerabilities and a fixed one is out, and another only when a new vulnerability is reported in that version.
           </li>
           <li>
             <b className="text-fg">Skills</b> are imported from a list of public repositories, checked again every day. A skill is listed only if its

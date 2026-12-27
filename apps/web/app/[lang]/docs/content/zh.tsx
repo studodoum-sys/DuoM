@@ -552,8 +552,8 @@ export const zh: DocsContent = {
             信号变化后一天内更新,点击会打开 DuoM 上该服务器的页面。
           </li>
           <li>
-            <b className="text-fg">旧版本提醒邮件</b>从 2027 年 1 月 2 日开始。服务器在 <C>io.github.&lt;你的登录名&gt;/</C> 下，且你用该 GitHub
-            账户登录过时，如果注册表列出的版本有已知漏洞而修复版本已发布，我们会发一次邮件。
+            <b className="text-fg">旧版本提醒邮件</b>从 2027 年 1 月 3 日开始。服务器在 <C>io.github.&lt;你的登录名&gt;/</C> 下，且你用该 GitHub
+            账户登录过时，如果注册表列出的版本有已知漏洞而修复版本已发布，我们会发一次邮件。只有该版本又出现新漏洞时才会再发。
           </li>
           <li>
             <b className="text-fg">技能</b>从一组公开仓库导入,每天重新检查。只有当文件夹或仓库采用开放许可证(MIT、Apache-2.0、BSD、ISC、MPL-2.0、CC0、CC-BY、

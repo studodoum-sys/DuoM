@@ -126,7 +126,7 @@ export const user = pgTable("user", {
   image: text(),
   githubLogin: text(), // from the GitHub profile; used to match io.github.<login>/ server namespaces
   marketingOptIn: boolean().notNull().default(false), // optional box at sign-up: product news by email
-  fixMailed: text().array().notNull().default([]), // servers and versions the maker was told about (api/internal/maker-mail)
+  fixMailed: text().array().notNull().default([]), // what the maker was told about (toldEntry in lib/maker.ts)
   fixMailOff: boolean().notNull().default(false), // pressed "Stop these emails" in one
   onboardedAt: timestamp({ withTimezone: true }), // finished or closed the first-visit tour (app/tour.tsx)
   role: text().notNull().default("user"), // user | maker | moderator | admin | super_admin (plan §6); maker is set by an admin

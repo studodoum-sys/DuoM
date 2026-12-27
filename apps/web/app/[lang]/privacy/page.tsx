@@ -42,7 +42,7 @@ function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
 // PIPC guideline's section order. Review it whenever a field, cookie or service is added.
 const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
   ko: {
-    updated: "2026년 12월 25일",
+    updated: "2026년 12월 27일",
     body: (
       <>
         <p>
@@ -56,8 +56,8 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           새 버전의 코드에 전에 없던 동작이나 주소가 생겼을 때도 메일을 보내요. 메일은 그대로 하루 한 통까지예요. 설정 파일은 저장하지 않아요.
         </p>
         <p>
-          제작자에게 알림 메일도 보내요. GitHub로 확인한 내 서버의 취약한 버전이 레지스트리에 올라가 있고 고친 버전이 나왔으면, 가입한 이메일로 버전마다 한 번 알려요.
-          이때 알린 서버와 버전, 메일을 그만 받기로 했는지를 저장해요.
+          1월 3일부터는 제작자에게 알림 메일도 보내요. GitHub로 확인한 내 서버의 취약한 버전이 레지스트리에 올라가 있고 고친 버전이 나왔으면, 가입한 이메일로 버전마다 한 번 알려요. 그 버전에 새 취약점이 나왔을 때만 다시 알려요.
+          이때 알린 서버와 버전과 취약점, 메일을 그만 받기로 했는지를 저장해요.
         </p>
         <p>Resend로 메일을 보내지 못할 때는 우리 Gmail로 대신 보내요. 새로 저장하는 정보는 없어요.</p>
 
@@ -96,7 +96,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
             ["설정 검사", "설정에 있는 MCP 서버의 위험 신호와 알려진 취약점 찾기"],
             ["제품 소식 메일", "동의한 사람에게만 소식 안내"],
             ["지켜보기 메일", "지켜보는 서버에 새 보안 권고나 새 주 버전이 생기면 하루 한 통까지 알림 (12월 26일부터). 새 버전의 코드에 전에 없던 동작이 생겨도 알림 (1월 2일부터)"],
-            ["제작자 알림 메일", "내 서버의 취약한 버전이 레지스트리에 올라가 있고 고친 버전이 나왔을 때 버전마다 한 번 알림 (1월 2일부터)"],
+            ["제작자 알림 메일", "내 서버의 취약한 버전이 레지스트리에 올라가 있고 고친 버전이 나왔을 때 버전마다 한 번, 그 버전에 새 취약점이 나오면 다시 알림 (1월 3일부터)"],
             ["신고와 삭제 요청", "신고 내용 확인, 처리 결과 회신, 위험 항목 숨김"],
             ["제작자 대기 명단", "제작자 계정이 열릴 때 안내"],
             ["아이콘 업로드", "본인 서버 확인(GitHub 아이디), 아이콘 표시"],
@@ -118,7 +118,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
             ["아이콘 업로드", "올린 이미지", "선택"],
             ["후기와 답글 쓰기", "별점, 내용, 쓴 날짜 (이름과 프로필 사진이 함께 공개돼요)", "후기는 별점 필수, 내용 선택. 답글은 내용 필수"],
             ["서버 지켜보기 (12월 26일부터)", "지켜보는 서버 이름, 메일 언어, 마지막으로 알린 상태와 날짜. 설정에 고정된 버전 (1월 2일부터)", "선택"],
-            ["제작자 알림 메일 (1월 2일부터)", "이메일, GitHub 아이디, 알린 서버 이름과 버전, 그만 받기 여부", "GitHub를 연결한 제작자만. 언제든 그만 받을 수 있어요"],
+            ["제작자 알림 메일 (1월 3일부터)", "이메일, GitHub 아이디, 알린 서버 이름과 버전과 취약점, 그만 받기 여부", "GitHub를 연결한 제작자만. 언제든 그만 받을 수 있어요"],
             ["MCP 서버 등록, 제작자 답변", "GitHub 아이디, 서버 이름, 설명, 패키지나 서버 주소, 위험 신호에 대한 답변 (모두 공개돼요)", "등록할 때 필수, 답변은 선택"],
             ["설정 검사 (사이트, CLI, GitHub Action, Claude·Codex 연결)", "MCP 서버의 패키지 이름, 버전, 서버 주소. 검사 결과를 만드는 데만 쓰고 저장하지 않으며, 하루 검사 횟수만 세요", "검사할 때만 (CLI의 자동 확인을 직접 켜면 폴더마다 하루 한 번)"],
             ["사이트와 API 접속 (접속 기록)", "IP 주소, 브라우저 정보(User-Agent), 요청한 주소(검색어가 들어갈 수 있어요), 시각", "자동 수집"],
@@ -255,7 +255,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           <li>2026년 12월 24일: 카탈로그 데이터베이스 운영을 Neon에서 Supabase(12월 17일부터 사용)로 변경 (12월 17일 공지)</li>
           <li>2027년 1월 2일: Resend로 보내지 못한 메일을 Gmail로 대신 발송 (2026년 12월 25일 공지)</li>
           <li>2027년 1월 2일: 지켜보는 서버의 설정에 고정된 버전 저장, 새 동작 알림 추가 (2026년 12월 23일 공지)</li>
-          <li>2027년 1월 2일: 제작자 알림 메일과 그 기록 추가 (2026년 12월 24일 공지)</li>
+          <li>2027년 1월 3일: 제작자 알림 메일과 그 기록 추가 (2026년 12월 24일 공지). 시작일을 1월 2일에서 옮기고, 알린 취약점도 함께 기록 (2026년 12월 27일 공지)</li>
           <li>2026년 12월 26일: 서버 지켜보기(선택)와 지켜보기 메일 추가 (12월 19일 공지)</li>
           <li>바꿀 때는 시행 7일 전까지 이 페이지에 알려요. 중요한 변경은 30일 전까지 알려요.</li>
         </ul>
@@ -263,7 +263,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
     ),
   },
   en: {
-    updated: "December 25, 2026",
+    updated: "December 27, 2026",
     body: (
       <>
         <p>
@@ -277,8 +277,8 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           We also email you when the code of a new release does something, or names an address, that it did not before. Still at most one email a day. We do not store your config file.
         </p>
         <p>
-          We also email makers. If the registry lists a vulnerable version of a server we know is yours through GitHub, and a fixed one is out, we tell you once per version at your account&apos;s email address.
-          We store which servers and versions we told you about, and whether you stopped these emails.
+          From January 3 we also email makers. If the registry lists a vulnerable version of a server we know is yours through GitHub, and a fixed one is out, we tell you once per version at your account&apos;s email address, and again only when a new vulnerability is reported in that version.
+          We store which servers, versions and vulnerabilities we told you about, and whether you stopped these emails.
         </p>
         <p>When Resend cannot send an email, our Gmail account sends it instead. Nothing new is stored.</p>
 
@@ -318,7 +318,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
             ["Config checks", "Finding risk signals and known vulnerabilities in the MCP servers you set up"],
             ["Product news emails", "Sent only to people who opted in"],
             ["Watch emails", "At most one email a day when a server you watch gets a new security advisory or a new major version (from December 26), or when a new release's code does something it did not do before (from January 2)"],
-            ["Maker emails", "Once per version, when the registry lists a vulnerable version of your server and a fixed one is out (from January 2)"],
+            ["Maker emails", "Once per version, when the registry lists a vulnerable version of your server and a fixed one is out, and again when a new vulnerability is reported in that version (from January 3)"],
             ["Reports and takedowns", "Reviewing reports, replying, hiding dangerous items"],
             ["Maker waitlist", "Telling you when maker accounts open"],
             ["Icon uploads", "Checking the server is yours (GitHub username), showing the icon"],
@@ -332,7 +332,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           rows={[
             ["Email sign-up", "Email, password (stored only as a one-way hash), name (if you enter one in Settings), whether you want product news", "Email and password required, name and product news optional"],
             ["Watching servers (from December 26)", "Names of the servers you watch, email language, the state and date we last told you about. The version pinned in your config (from January 2)", "Optional"],
-            ["Maker emails (from January 2)", "Email, GitHub username, names and versions of the servers we told you about, whether you stopped the emails", "Only makers who connected GitHub. You can stop them any time"],
+            ["Maker emails (from January 3)", "Email, GitHub username, the servers, versions and vulnerabilities we told you about, whether you stopped the emails", "Only makers who connected GitHub. You can stop them any time"],
             ["Google sign-in", "Name, email, profile picture, Google account id, sign-in tokens issued by Google", "Required"],
             ["GitHub sign-in", "Name, email, profile picture, GitHub username, GitHub numeric id, sign-in tokens issued by GitHub", "Required"],
             ["Every sign-in", "Session token, IP address, browser (User-Agent), expiry", "Required"],
@@ -478,7 +478,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           <li>December 24, 2026: catalog database moved from Neon to Supabase (in use since December 17; announced December 17)</li>
           <li>January 2, 2027: Gmail sends emails that Resend could not send (announced December 25, 2026)</li>
           <li>January 2, 2027: added storing the version pinned in your config for a watched server, and emails about new behavior (announced December 23, 2026)</li>
-          <li>January 2, 2027: added maker emails and the record of them (announced December 24, 2026)</li>
+          <li>January 3, 2027: added maker emails and the record of them (announced December 24, 2026). The start moved from January 2, and the record now includes the vulnerabilities we told you about (announced December 27, 2026)</li>
           <li>December 26, 2026: added watching servers (optional) and watch emails (announced December 19)</li>
           <li>We announce changes on this page at least 7 days before they take effect, 30 days for significant ones.</li>
         </ul>

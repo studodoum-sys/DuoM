@@ -1,7 +1,7 @@
 // Run: pnpm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cleanNote, fixedIn, lateFixes, makerLogin, makerPrefix, NOTE_MAX } from "./maker.ts";
+import { cleanNote, fixedIn, lateFixes, makerLogin, makerPrefix, NOTE_MAX, toldEntry, untold } from "./maker.ts";
 
 test("makerLogin: the account in the name, as written; domain names have none", () => {
   assert.equal(makerLogin("io.github.FunplayAI/godot"), "FunplayAI");
@@ -29,6 +29,19 @@ test("lateFixes: a listed vulnerable version with a dated fix, as lib/code-scan.
   assert.deepEqual(fixedIn("@a/b@1.4.0"), { since: null, pkg: "@a/b", version: "1.4.0" });
   assert.deepEqual(lateFixes([s("code.newer-release", "since 2026-11-03: @a/b@1.4.0")]), []);
   assert.deepEqual(lateFixes(null), []);
+});
+
+test("untold: a maker hears about a listed version again only for another vulnerability", async () => {
+  const f = { name: "io.github.a/b", pkg: "@a/b", listed: "1.0.0", ids: ["GHSA-1", "GHSA-2"] };
+  const told = f.ids.map((id) => toldEntry(f, id));
+  const ask = (more: Partial<typeof f>, names: [string, string[]][] = []) => untold({ ...f, ...more }, told, async () => new Map(names));
+  assert.deepEqual(await untold(f, [], async () => new Map()), [], "the first email");
+  assert.equal(await ask({}), null, "told already");
+  assert.equal(await ask({ ids: ["GHSA-2"] }), null, "one was withdrawn");
+  assert.deepEqual(await ask({ ids: [...f.ids, "GHSA-3"] }), ["GHSA-3"]);
+  assert.equal(await ask({ ids: [...f.ids, "PYSEC-1"] }, [["PYSEC-1", ["CVE-1"]], ["GHSA-1", ["CVE-1"]]]), null, "another name for one of them");
+  assert.deepEqual(await ask({ listed: "1.0.0-1" }), [], "another listed version");
+  assert.deepEqual(await ask({ name: "io.github.a/b2" }), [], "another server");
 });
 
 test("cleanNote: trims, empty clears, too long refused", () => {

@@ -1,7 +1,18 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:net";
-import { sendMail } from "./mail.ts";
+import { makerMail, sendMail } from "./mail.ts";
+
+test("maker email: a second one about the same version names what is new", () => {
+  const f = { name: "io.github.a/b", title: "B", pkg: "@a/b", listed: "1.0.0", ids: ["GHSA-1", "GHSA-2"], fixed: "1.4.0", since: "2026-12-20" };
+  const now = Date.parse("2027-01-03");
+  const first = makerMail([{ ...f, fresh: [] }], "https://x.dev/stop", now);
+  assert.doesNotMatch(first.text + first.html, /New since/);
+  const again = makerMail([{ ...f, fresh: ["GHSA-2"] }], "https://x.dev/stop", now);
+  assert.match(again.subject, /^B: a new vulnerability/);
+  assert.match(again.text, /New since our last email: GHSA-2\nKnown vulnerabilities in 1\.0\.0: GHSA-1, GHSA-2/);
+  assert.match(again.html, /New since our last email: <a .*?>GHSA-2</);
+});
 
 test("Resend sends; the spare mailbox takes over when Resend cannot, but not for a bad address", async () => {
   const got: string[] = [];
