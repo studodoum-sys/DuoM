@@ -61,7 +61,7 @@ const field = "h-11 w-full rounded-field border border-line bg-bg px-3.5 text-[1
 const go = "press btn btn-lg btn-main w-full";
 const provider = "press btn btn-lg btn-soft w-full gap-2.5";
 
-export function SignInForm({ github, google, mail, next, kind, turnstile }: { github: boolean; google: boolean; mail: boolean; next: string; kind: "in" | "up"; turnstile?: string }) {
+export function SignInForm({ github, google, mail, next, kind, turnstile, why }: { github: boolean; google: boolean; mail: boolean; next: string; kind: "in" | "up"; turnstile?: string; why?: { title: string; sub: string } }) {
   const router = useRouter();
   const { t, lang } = useI18n();
   const s = t.signIn;
@@ -189,7 +189,7 @@ export function SignInForm({ github, google, mail, next, kind, turnstile }: { gi
   );
   const head = (title: string, sub: string) => (
     <div className="space-y-3">
-      <h1 className="page-title">{title}</h1>
+      <h1 className="page-title wrap-anywhere">{title}</h1>
       <p className="text-pretty text-[15px] leading-relaxed text-muted">{sub}</p>
     </div>
   );
@@ -259,7 +259,7 @@ export function SignInForm({ github, google, mail, next, kind, turnstile }: { gi
 
   return (
     <div className="space-y-8">
-      {head(up ? s.create : s.h1, up ? s.upText : s.sub)}
+      {head(why?.title ?? (up ? s.create : s.h1), why?.sub ?? (up ? s.upText : s.sub))}
       {step === "email" && (google || github) && (
         <div className="space-y-6">
           <div className="space-y-3">

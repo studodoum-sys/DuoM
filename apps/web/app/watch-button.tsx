@@ -6,11 +6,11 @@ import { useI18n } from "@/app/i18n";
 import { unwatch, watchEnabled, watchServers } from "@/app/watch-actions";
 import { fmt } from "@/lib/i18n/config";
 
-const line = "order-last basis-full text-pretty text-[13px] leading-5";
+const line = "basis-full sm:order-last text-pretty text-[13px] leading-5";
 const signIn = (back: string) => `/sign-in?next=${encodeURIComponent(back)}`;
 
 // Under the /check results: watch every watchable server of the pasted config at once. Not signed in: sign in, and
-// come back to /check?watch=<names>, which watches them (WatchFromUrl). Its line sits under the row of buttons (desk.tsx).
+// come back to /check?watch=<names>, which watches them (WatchFromUrl). Its line sits under the row of buttons (desk.tsx); on phones, where each button has its own row, right under this one.
 export function WatchAll({ names }: { names: string[] }) {
   const { t, lang } = useI18n();
   const w = t.watch;

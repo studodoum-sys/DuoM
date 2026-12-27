@@ -43,11 +43,25 @@ export function distinct(ids: string[], known: string[], aliases: Map<string, st
   });
 }
 
+// Makers write the titles, so one can be long or have line breaks.
+export function shortTitle(title: string) {
+  const s = title.replace(/\s+/g, " ").trim();
+  return s.length > 60 ? `${s.slice(0, 59)}…` : s;
+}
+
+// The servers someone was about to watch when sign-in interrupted them: `next` is an address app/watch-button.tsx wrote.
+export function watchFrom(next: string): string[] {
+  const { pathname, searchParams } = new URL(next, "https://duom.invalid");
+  const names = searchParams.get("watch");
+  if (pathname === "/check") return names?.split(",").filter(Boolean) ?? [];
+  const server = /^\/servers\/(.+)$/.exec(pathname)?.[1];
+  return server && names === "1" ? [server] : [];
+}
+
 // The subject names the server (the first one of several), so it says something in a full inbox.
 export function watchSubject(t: { subject: string; subjectAdvisory: string; subjectMajor: string }, changed: { title: string; advisories: string[]; major: number | null }[]) {
   const [c] = changed;
-  const title = c.title.replace(/\s+/g, " ").trim();
-  return fmt(changed.length > 1 ? t.subject : c.advisories.length ? t.subjectAdvisory : t.subjectMajor, { title: title.length > 60 ? `${title.slice(0, 59)}…` : title, more: changed.length - 1, major: c.major ?? "", n: changed.length });
+  return fmt(changed.length > 1 ? t.subject : c.advisories.length ? t.subjectAdvisory : t.subjectMajor, { title: shortTitle(c.title), more: changed.length - 1, major: c.major ?? "", n: changed.length });
 }
 
 type Pkg = { registryType?: string; identifier?: string; version?: string };

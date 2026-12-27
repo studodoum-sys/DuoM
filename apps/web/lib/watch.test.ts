@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { changes, distinct, installedPackage, watchKey, watchSubject } from "./watch.ts";
+import { changes, distinct, installedPackage, shortTitle, watchFrom, watchKey, watchSubject } from "./watch.ts";
 
 test("key lists advisory ids and the newer major", () => {
   assert.equal(watchKey([{ ruleId: "code.known-vuln", evidence: "a@1.0.0: GHSA-2, GHSA-1" }], "1.0.0", "3.1.0"), "adv:GHSA-1,GHSA-2|major:3");
@@ -34,4 +34,16 @@ test("the subject names the server and what happened", () => {
   assert.equal(watchSubject(t, [adv]), "New security problem in A B");
   assert.equal(watchSubject(t, [big]), `${"x".repeat(59)}…: version 2 is out`);
   assert.equal(watchSubject(t, [adv, big, big]), "Changes in A B and 2 more");
+});
+
+test("the sign-in page knows which servers someone was about to watch", () => {
+  assert.deepEqual(watchFrom("/servers/io.github.microsoft/playwright-mcp?watch=1"), ["io.github.microsoft/playwright-mcp"]);
+  assert.deepEqual(watchFrom("/check?watch=a%2Fb%2Cc%2Fd"), ["a/b", "c/d"]);
+  for (const other of ["/", "/servers/a/b", "/servers/a/b?watch=2", "/check", "/check?watch=", "/account?watch=1"]) assert.deepEqual(watchFrom(other), [], other);
+});
+
+test("a long title is cut, and line breaks in it are gone", () => {
+  assert.equal(shortTitle("Play\n  wright"), "Play wright");
+  assert.equal(shortTitle("x".repeat(60)), "x".repeat(60));
+  assert.equal(shortTitle("x".repeat(61)), `${"x".repeat(59)}…`);
 });
