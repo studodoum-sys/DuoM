@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { advisory, behind, collect, findings, lookup, malwareAdvice, plural, recommend, signalsFor, versionFix } from "./audit.mjs";
+import { advisory, behind, collect, findings, lookup, malwareAdvice, plural, recommend, signalsFor, specOf, versionFix } from "./audit.mjs";
 import { changeVersions, writeWithBackup } from "./files.mjs";
 
 export async function fix(api, ctx = {}) {
@@ -9,14 +9,21 @@ export async function fix(api, ctx = {}) {
   const invalidIds = (ids) => ids != null && (!Array.isArray(ids) || ids.some((v) => typeof v !== "string"));
   const invalid = (a, id) => a && (a.error || a.state === "failed" || invalidIds(a.vulns) ||
     invalidIds(a.release?.vulns) || (a.vulns?.length && a.version !== id.version));
-  let failed = !!offline;
+  const missed = new Set();
   for (const [i, f] of found.entries()) {
-    if (invalid(results[i], f.id) || invalid(f.viaAnswer, f.id.via)) {
-      failed = true;
-      results[i] = f.viaAnswer = null;
-    }
+    if (invalid(results[i], f.id)) results[i] = null;
+    if (invalid(f.viaAnswer, f.id.via)) f.viaAnswer = null;
+    const { key, version } = f.id.via ?? f.id;
+    const answer = f.id.via ? f.viaAnswer : results[i];
+    if (f.id.key?.startsWith("url:") && !results[i]) missed.add(f);
+    if (/^(npm|pypi):/.test(key) && (!answer || (version && specOf(f.server, key) && answer.vulns == null))) missed.add(f);
   }
-  if (!failed) failed = !(await recommend(api, found, results, behind));
+  if (offline && !found.some((f, i) => results[i] || f.viaAnswer)) {
+    say("The check failed. DuoM did not answer correctly. Nothing was changed. Try again later.");
+    return 1;
+  }
+  const failed = await recommend(api, found, results, behind);
+  const unchecked = [];
   const files = new Map();
   let other = false;
   let status = problems.length ? 1 : 0;
@@ -29,6 +36,11 @@ export async function fix(api, ctx = {}) {
       .flatMap((a) => a?.vulns ?? []).find((v) => v.startsWith("MAL-"));
     if (bad) {
       say(`Malware (${bad}): ${malwareAdvice(f.name)} ${advisory(bad)}`);
+      status = 1;
+      continue;
+    }
+    if (missed.has(f) || failed.has(f)) {
+      unchecked.push(f.name);
       status = 1;
       continue;
     }
@@ -48,11 +60,9 @@ export async function fix(api, ctx = {}) {
     }
     files.get(f.file).entry.changes.push({ ...change, advisory: answer.vulns[0] });
   }
-  if (failed) {
-    say("The check failed. DuoM did not answer correctly. Nothing was changed. Try again later.");
-    return 1;
-  }
+  if (unchecked.length) say(`Could not check: ${unchecked.join(", ")}. Try again later.`);
   if (!files.size) {
+    if (status) return status;
     say("Nothing to fix." + (other ? " See other findings with npx @duom/cli audit." : ""));
     return status;
   }

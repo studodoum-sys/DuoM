@@ -82,7 +82,7 @@ export async function recommend(api, found, results, also = () => false) {
       else if (a?.state === "ok" && typeof a.pin?.version === "string" && /^v?\d[\w.+!-]*$/.test(a.pin.version)) f[field] = a.pin;
     }
   }
-  return asks.every(([, f, field]) => f[field] !== undefined);
+  return new Set(asks.filter(([, f, field]) => f[field] === undefined).map(([, f]) => f));
 }
 
 const outFor = (at) => {

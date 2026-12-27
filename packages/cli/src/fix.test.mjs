@@ -82,7 +82,7 @@ for (const mode of ["no terminal", "offline", "pins failed", "no replacement"]) 
   });
   assert.equal(read(file), old);
   assert.equal(result, mode === "no replacement" ? 0 : 1);
-  assert.match(output(), mode === "no terminal" ? /--yes/ : mode === "no replacement" ? /no fixed version/i : /check failed/i);
+  assert.match(output(), mode === "no terminal" ? /--yes/ : mode === "no replacement" ? /no fixed version/i : mode === "offline" ? /check failed/i : /Could not check: a/);
   assert.doesNotMatch(output(), /SECRET/);
 });
 
@@ -94,16 +94,17 @@ test("fix ignores quoted TOML comments and preserves unrelated settings", async 
   assert.equal(read(file), old.replace('\n "pkg@1', '\n "pkg@2'));
 });
 
-test("fix does not write any file if even an ordinary update lookup fails", async () => {
+test("fix skips only the ordinary update whose lookup failed", async () => {
   const old = json({ a: server("pkg@1.0.0"), b: server("other@0.9.0") });
-  const { file, run } = setup(old);
+  const { file, run, output } = setup(old);
   assert.equal(await run({}, async (path, data) => {
     const response = await api(path, data);
-    if (path.endsWith("pins")) response.results[1] = { state: "error" };
+    if (path.endsWith("pins")) response.results[1] = { state: "failed" };
     else response.results[1].item = { version: "2.0.0", signals: [] };
     return response;
   }), 1);
-  assert.equal(read(file), old);
+  assert.equal(read(file), old.replace("pkg@1", "pkg@2"));
+  assert.match(output(), /Could not check: b\. Try again later\./);
 });
 
 test("fix skips an unverifiable file, still fixes another, and uses a singular prompt", async () => {
@@ -130,7 +131,7 @@ test("fix rejects a mismatched advisory version and malformed answers", async ()
       return response;
     }), 1);
     assert.equal(read(file), old);
-    assert.match(output(), /check failed/i);
+    assert.match(output(), /Could not check: a/);
     assert.doesNotMatch(output(), /SECRET/);
   }
 });
@@ -146,7 +147,7 @@ test("fix leaves the relay alone when its advisory reports malware", async () =>
   }), 1);
   assert.equal(read(file), old);
   assert.match(output(), /MAL-2.*replace the passwords/);
-  assert.match(output(), /check failed/i);
+  assert.doesNotMatch(output(), /Nothing to fix/);
 });
 
 test("fix warns about malware in an unpinned release without changing the tag", async () => {
@@ -169,4 +170,47 @@ test("fix refuses a file that cannot round trip as UTF-8", async () => {
   const { file, run } = setup(old);
   assert.equal(await run(), 1);
   assert.deepEqual(readFileSync(file), old);
+});
+
+test("fix names failed audit results and still offers the checked server", async () => {
+  const old = json({ a: server("a@1.0.0"), b: server("b@1.0.0"), c: server("c@1.0.0") });
+  const { run, file, output } = setup(old);
+  assert.equal(await run({}, async (path, data) => {
+    if (path.endsWith("pins")) return api(path, data);
+    return { results: [{ error: "SECRET" }, null, (await api(path, data)).results[2]] };
+  }), 1);
+  assert.match(output(), /Could not check: a, b\. Try again later\./);
+  assert.doesNotMatch(output(), /SECRET/);
+  assert.equal(read(file), old.replace("c@1", "c@2"));
+});
+
+test("fix names only unchecked pins, including the relay for a private address", async () => {
+  const old = json({ npm: server("a@1.0.0"), py: { command: "uvx", args: ["foo==1.0.0"] },
+    via: server("mcp-remote@1.0.0", "https://x:y@example.org"), local: { command: "node" },
+    image: { command: "docker", args: ["run", "abc:1.0.0"] }, private: { url: "https://x:y@example.org" },
+    range: server("c@^1"), tag: server("pkg@next") });
+  const { run, output } = setup(old);
+  assert.equal(await run({}, async (_, { servers }) => ({ results: servers.map(() => ({ item: null, vulns: null })) })), 1);
+  assert.equal(output(), "Could not check: npm, py, via. Try again later.");
+});
+
+test("undo names the backup if it cannot verify the current file", async () => {
+  const { file, home, run } = setup(json({ a: server("a@1.0.0") }));
+  await run();
+  writeFileSync(file, "{");
+  const [entry] = undoLast(home);
+  assert.ok(entry.result.includes(entry.backup));
+  assert.equal(read(file), "{");
+});
+
+test("fix reports a failed public address check and keeps other fixes", async () => {
+  const old = json({ remote: { url: "https://example.org" }, good: server("pkg@1.0.0") });
+  const { run, output, file } = setup(old);
+  assert.equal(await run({}, async (path, data) => {
+    const response = await api(path, data);
+    if (path.endsWith("audit")) response.results[0] = { error: "unavailable" };
+    return response;
+  }), 1);
+  assert.match(output(), /Could not check: remote\./);
+  assert.equal(read(file), old.replace("pkg@1", "pkg@2"));
 });

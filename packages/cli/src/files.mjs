@@ -187,7 +187,7 @@ function undoOne(e) {
       if (changed.length) writeFileSync(e.file, text);
       return `restored ${changed.length} in ${e.file}${skipped.length ? `; left alone (changed since): ${skipped.join(", ")}` : ""}`;
     } catch {
-      return `left ${e.file} alone because the changes could not be verified or saved`;
+      return `left ${e.file} alone because the changes could not be verified or saved. Backup: ${e.backup}`;
     }
   }
   const text = readFileSync(e.file, "utf8");
