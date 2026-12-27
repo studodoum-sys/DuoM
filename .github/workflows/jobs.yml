@@ -148,6 +148,11 @@ jobs:
           SECRET=$(printf %s "$SECRET" | LC_ALL=C tr -cd '[:graph:]')
           node_modules/.bin/tsx scripts/job.ts lists
           for u in "$URL" "$SITE"; do curl -sS --fail-with-body -m 310 -X POST -d '' -H "authorization: Bearer $SECRET" "$u/api/internal/revalidate"; echo; done
+      # Once a week: the catalog's indexes back to their real size (lib/tidy.ts). After every job that writes to it.
+      - name: Tidy the database
+        if: ${{ !cancelled() && env.DATABASE_URL != '' && env.SYNC_ONLY != 'true' }}
+        working-directory: apps/web
+        run: if [ "$(date +%u)" = 1 ]; then node_modules/.bin/tsx scripts/job.ts tidy || echo "::warning::tidy failed"; fi
       # Emails to watchers and makers: after the vulnerability check, so a new advisory reaches them the same night. The site
       # sends nothing while WATCH_ENABLED is off or before the makers' start date (it answers {off: true}).
       - name: Watch and maker emails

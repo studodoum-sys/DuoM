@@ -10,11 +10,12 @@ import { getFile, putFile } from "./file-store";
 import { requiredSkills } from "./skill-needs";
 import { inSearch } from "./in-search";
 import { relatedServers } from "./related";
+import { shelfNames, shelvesOf } from "./skill-shelves";
 import { OG_IMAGE } from "./site";
 import { DEFAULT_LOCALE, fmt, hasLocale, localePath } from "./i18n/config";
 import { getDict } from "./i18n";
 import { inLang } from "./translate-page";
-import { items, translations, type ItemType } from "@/db/schema";
+import { ITEM_TYPES, items, translations, type ItemType } from "@/db/schema";
 import { itemHref, RUNS, type ListParams } from "./catalog-params";
 import { bundleFiles, installOptions, runsIn } from "./install-config";
 import { TESTY_SQL } from "./derive";
@@ -157,6 +158,13 @@ const LISTS = z.object({
   counts: z.array(z.object({ type: z.string(), category: z.string(), level: z.string().nullable(), n: z.number() })),
   topics: z.record(z.string(), PICKED),
   checked: z.array(z.object({ category: z.string(), servers: z.array(z.object({ name: z.string(), version: z.string() })) })),
+  skills: z.object({
+    popular: z.array(z.string()),
+    makers: z.array(z.object({ id: z.string(), name: z.string(), count: z.number(), icon: z.string().nullable() })),
+    chips: z.array(z.object({ id: z.string(), total: z.number() })),
+    cats: z.array(z.object({ id: z.string(), total: z.number(), rows: z.array(z.string()) })),
+    top: z.array(z.string()),
+  }).optional(), // not in a file written before 2026-12-27
 });
 type Lists = z.infer<typeof LISTS>;
 
@@ -183,9 +191,11 @@ export async function saveLists(db: Db) {
   const topics = await pickedTopics(db, TOPICS);
   const checked = await pickedChecked(db);
   if (!checked.length) throw new Error("no checked servers: npm and PyPI did not answer"); // the file of the day before stays
-  const lists: Lists = { counts: await countsOf(db), topics, checked };
+  const lists: Lists = { counts: await countsOf(db), topics, checked, skills: shelfNames(await skillRows(db)) };
   await putFile(LISTS_FILE, new TextEncoder().encode(JSON.stringify(lists)), "application/json");
-  return { counts: lists.counts.length, topics: Object.keys(topics).length, checked: checked.reduce((a, c) => a + c.servers.length, 0) };
+  const pages = await sitemapQuery(db);
+  await putFile(SITEMAP_FILE, new TextEncoder().encode(JSON.stringify(pages)), "application/json");
+  return { counts: lists.counts.length, pages: pages.length, topics: Object.keys(topics).length, checked: checked.reduce((a, c) => a + c.servers.length, 0) };
 }
 
 // "Similar servers": 256 small files by the name's hash, so a page reads 40 KB and not all 10 MB.
@@ -253,17 +263,30 @@ export async function listServers(p: ListParams, page: number, spread = false) {
 }
 export type CardRow = Awaited<ReturnType<typeof listServers>>["rows"][number];
 
-// Every listed skill, most popular first, for the shelves on the skills tab (about 1,200 small rows).
-export async function skillRows() {
+// Every listed skill, most popular first: what the shelves on the skills tab are picked from.
+const skillRows = (db: Db) =>
+  db
+    .select({ name: items.name, ownerName: items.ownerName, icon: items.icon, category: items.category, featured: items.featured })
+    .from(items)
+    .where(where({ q: "", type: "skill", run: "", cat: "", sort: "popular", all: false }))
+    .orderBy(...ORDER.popular);
+
+export async function skillShelves() {
   "use cache";
   cacheTag(CATALOG_TAG);
   cacheLife("days");
   const db = await getDb();
-  return db
-    .select(CARD)
-    .from(items)
-    .where(where({ q: "", type: "skill", run: "", cat: "", sort: "popular", all: false }))
-    .orderBy(...ORDER.popular);
+  const saved = (await savedLists())?.skills ?? shelfNames(await skillRows(db));
+  return shelvesOf(saved, await cardsOf(db, [...saved.popular, ...saved.cats.flatMap((c) => c.rows)]));
+}
+
+// The most popular skill of each maker, for the home page.
+export async function topSkills() {
+  "use cache";
+  cacheTag(CATALOG_TAG);
+  cacheLife("days");
+  const db = await getDb();
+  return cardsOf(db, ((await savedLists())?.skills ?? shelfNames(await skillRows(db))).top);
 }
 
 // The first lines of these skills' own files, in the reader's language when the page already has a translation.
@@ -470,12 +493,8 @@ export const itemPath = (name: string, type: string) => itemHref(name, type).spl
 
 // Every item page a search engine should know: listed, active, not hidden. Under the 50,000-URL sitemap limit the least popular
 // servers fall out; skills, rules and stacks never do (DuoM's own rules and stacks have no popularity).
-export async function sitemapRows() {
-  "use cache";
-  cacheTag(CATALOG_TAG);
-  cacheLife("days"); // the sitemap is fetched often; read the ~49k rows once, not on every fetch
-  const db = await getDb();
-  return db
+const sitemapQuery = (db: Db) =>
+  db
     .select({ name: items.name, type: items.type, updated: items.registryUpdatedAt, known: sql<boolean>`${items.popularity} >= 30` })
     .from(items)
     // shortcut: Googlebot reads up to 5,000 of these pages a day, fine on Cloud Run; back to popularity 20 (~5,000 servers) on a
@@ -483,6 +502,21 @@ export async function sitemapRows() {
     .where(and(eq(items.status, "active"), isNull(items.hiddenAt), eq(items.listed, true), or(ne(items.type, "mcp"), inSearch)))
     .orderBy(sql`${items.type} = 'mcp'`, desc(items.popularity), asc(items.name))
     .limit(49_000);
+
+// Saved as a file by the nightly `lists` job: these 4 MB were read from the database again at every start of a server.
+const SITEMAP_FILE = "sitemap-rows.json";
+const SITEMAP = z.array(z.object({ name: z.string(), type: z.enum(ITEM_TYPES), updated: z.coerce.date(), known: z.boolean() }));
+export async function sitemapRows() {
+  "use cache";
+  cacheTag(CATALOG_TAG);
+  cacheLife("days"); // the sitemap is fetched often; read the ~49k rows once, not on every fetch
+  try {
+    const file = await getFile(SITEMAP_FILE);
+    if (file) return SITEMAP.parse(JSON.parse(new TextDecoder().decode(file)));
+  } catch (e) {
+    console.error("sitemap file not read", String(e));
+  }
+  return sitemapQuery(await getDb());
 }
 
 // An MCP server, with its registry JSON known to be there.

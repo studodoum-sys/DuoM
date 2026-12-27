@@ -1,3 +1,5 @@
+import { spreadOwners } from "./spread-owners.ts";
+
 // The skills tab's first screen: shelves instead of one long list, where a single repo filled the top 15 places.
 type Shelved = { name: string; ownerName: string | null; category: string | null; featured: boolean; icon: string | null };
 const owner = (r: Shelved) => r.ownerName ?? r.name.split("/")[1] ?? r.name;
@@ -49,4 +51,19 @@ export function pickShelves<T extends Shelved>(rows: T[], size = 6, perCat = 4, 
       .map(([id, list]) => ({ id, total: list.length, rows: take(list, perCat) }))
       .filter((c) => c.rows.length === perCat), // a half-empty row looks broken
   };
+}
+
+// The shelves and the home page's passing skills as names only, for the file the nightly `lists` job writes: reading all
+// 2,700 cards to show 30 of them was about 1 MB of the database's monthly traffic at every start of a server.
+export function shelfNames<T extends Shelved>(rows: T[]) {
+  const { popular, cats, ...rest } = pickShelves(rows);
+  const names = (list: T[]) => list.map((r) => r.name);
+  return { ...rest, popular: names(popular), cats: cats.map((c) => ({ ...c, rows: names(c.rows) })), top: names(spreadOwners(rows).slice(0, 20)) };
+}
+
+// The same shelves with their cards. A name without a card (hidden since) is left out.
+export function shelvesOf<T extends { name: string }>(saved: Pick<ReturnType<typeof shelfNames>, "popular" | "makers" | "chips" | "cats">, cards: T[]) {
+  const found = new Map(cards.map((r) => [r.name, r]));
+  const rows = (names: string[]) => names.flatMap((n) => found.get(n) ?? []);
+  return { popular: rows(saved.popular), makers: saved.makers, chips: saved.chips, cats: saved.cats.map((c) => ({ ...c, rows: rows(c.rows) })) };
 }

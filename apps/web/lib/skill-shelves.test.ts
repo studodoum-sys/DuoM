@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { makerName, pickShelves } from "./skill-shelves.ts";
+import { makerName, pickShelves, shelfNames, shelvesOf } from "./skill-shelves.ts";
 
 test("pickShelves: one skill per maker, category rows skip what popular showed, 'other' chip last", () => {
   const r = (name: string, ownerName: string, category: string, featured = false, icon: string | null = null) => ({ name, ownerName, category, featured, icon });
@@ -22,4 +22,13 @@ test("pickShelves: one skill per maker, category rows skip what popular showed, 
     ["cloud", ["skill/ms/b", "skill/cf/a"]],
   ]);
   assert.equal(makerName("someone"), "someone");
+});
+
+test("shelves saved as names come back the same with the cards read fresh, without a skill hidden since", () => {
+  const rows = Array.from({ length: 40 }, (_, i) => ({ name: `skill/o${i % 9}/${i}`, ownerName: `o${i % 9}`, category: ["dev", "cloud", "other"][i % 3], featured: i % 4 === 0, icon: null }));
+  const saved = JSON.parse(JSON.stringify(shelfNames(rows))) as ReturnType<typeof shelfNames>;
+  assert.deepEqual(shelvesOf(saved, rows), pickShelves(rows));
+  assert.equal(saved.top[8], "skill/o8/8"); // every maker's first skill before any maker's second
+  const gone = saved.popular[0];
+  assert.ok(!shelvesOf(saved, rows.filter((r) => r.name !== gone)).popular.some((r) => r.name === gone));
 });

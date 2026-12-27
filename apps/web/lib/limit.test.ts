@@ -11,6 +11,13 @@ test("a person's browser is counted by address, 100 pages an hour", () => {
   assert.equal(tooManyPages(CHROME, "document", "2.2.2.2"), false);
 });
 
+test("a copier that spreads its reading over one network's addresses is still one reader", () => {
+  for (let i = 0; i < 100; i++) assert.equal(tooManyPages(CHROME, "document", `6.6.6.${i}`), false);
+  assert.equal(tooManyPages(CHROME, "document", "6.6.6.200"), true);
+  assert.equal(tooManyPages(CHROME, "document", "6.6.7.1"), false);
+  assert.equal(tooManyPages(CHROME, "document", "2001:db8:1:2::"), false);
+});
+
 test("programs under a browser's name share one count whatever address they use", () => {
   for (let i = 0; i < 100; i++) assert.equal(tooManyPages(CHROME, null, `10.0.0.${i}`), false);
   assert.equal(tooManyPages(CHROME, null, "10.0.1.1"), true);

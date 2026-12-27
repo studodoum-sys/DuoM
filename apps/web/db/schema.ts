@@ -84,8 +84,8 @@ export const items = pgTable(
     index("servers_registry_updated_at_index").on(t.registryUpdatedAt),
     index("servers_first_seen_at_index").on(t.firstSeenAt),
     index().on(t.type),
-    // The default "Popular" order, so the first page does not sort every row.
-    index().on(t.featured.desc(), t.popularity.desc(), t.registryUpdatedAt.desc()),
+    // items_featured_popularity_registry_updated_at_index (migration 0003) was dropped by hand on 2026-12-27: 16 MB, nothing read it any
+    // more. The next generated migration will hold its DROP INDEX: write it as DROP INDEX IF EXISTS.
     // Lists and counts read this small copy (about 13 MB) instead of the whole table (about 150 MB): the free database server
     // has 0.5 GB of memory, and a full read took over 10 seconds under load. Keep every column the list filters or sorts by here.
     index("items_list_index")

@@ -2,8 +2,7 @@ import Link from "@/app/lang-link";
 import { connection } from "next/server";
 import { isBot } from "@/lib/bot";
 import { Suspense } from "react";
-import { countServers, listServers, skillPeeks, skillRows } from "@/lib/catalog";
-import { pickShelves } from "@/lib/skill-shelves";
+import { countServers, listServers, skillPeeks, skillShelves } from "@/lib/catalog";
 import { SkillShelves } from "@/app/skill-shelves";
 import { isLanding, listHref, parseParams } from "@/lib/catalog-params";
 import { Landing } from "@/app/home";
@@ -87,9 +86,9 @@ async function Results({ searchParams }: Pick<PageProps<"/[lang]">, "searchParam
   const [{ rows: raw, hasMore }, total, lang, bot] = await Promise.all([listServers(params, 0, true), countServers(params), getLang(), isBot()]);
   const plain = listHref(params) === "/?type=mcp"; // the plain MCP tab only, not after a search or filter
   const rows = plain ? spreadOwners(await inLang(raw, lang, !bot)) : await inLang(raw, lang, !bot);
-  const shelves = listHref(params) === "/?type=skill" ? await skillShelves(lang, !bot) : null; // the plain skills tab only
+  const shelves = listHref(params) === "/?type=skill" ? await shelvesIn(lang, !bot) : null; // the plain skills tab only
 
-  const skills = params.type === "skill" ? pickShelves(await skillRows()) : null;
+  const skills = params.type === "skill" ? await skillShelves() : null;
 
   return (
     <div className="space-y-6">
@@ -108,8 +107,8 @@ async function Results({ searchParams }: Pick<PageProps<"/[lang]">, "searchParam
   );
 }
 
-async function skillShelves(lang: string, translate: boolean) {
-  const picked = pickShelves(await skillRows());
+async function shelvesIn(lang: string, translate: boolean) {
+  const picked = await skillShelves();
   const shown = [...picked.popular, ...picked.cats.flatMap((c) => c.rows)];
   const [local, peeks] = await Promise.all([inLang(shown, lang, translate), skillPeeks(picked.popular.map((r) => r.name), lang)]);
   const byName = new Map(local.map((r) => [r.name, r]));

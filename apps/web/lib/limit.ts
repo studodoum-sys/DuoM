@@ -43,7 +43,9 @@ export function tooManyPages(ua: string, dest: string | null, ip: string) {
   const named = /compatible;|bot|crawl|spider|\+https?:/i.test(ua) || !ua.startsWith("Mozilla/");
   // Every real Chrome sends Sec-Fetch-Dest: a "Chrome" without it is a program, and all of those share one count.
   const fake = dest === null && /\bChrome\//.test(ua);
-  // The address counts as well: a program that made up a new name for every page was never stopped.
-  if (!fake && !hit(`pages:${ip}`, PAGES_PER_HOUR, 3_600_000)) return true;
+  // The address counts as well: a program that made up a new name for every page was never stopped. All 256 neighbours
+  // of an IPv4 address share the count: on 2026-12-27 one copier read 43 pages a minute, as a perfect Chrome, from 280
+  // addresses in 5 such networks, each below 50 an hour. That was most of what the free database may send.
+  if (!fake && !hit(`pages:${ip.replace(/^(\d+\.\d+\.\d+)\.\d+$/, "$1")}`, PAGES_PER_HOUR, 3_600_000)) return true;
   return (named || fake) && !hit(named ? `pages:ua:${ua.slice(0, 200)}` : "pages:programs", PAGES_PER_HOUR, 3_600_000);
 }

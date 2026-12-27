@@ -8,7 +8,7 @@ import { SponsorBand } from "@/app/sponsor-band";
 import { Icon } from "@/app/material-icon";
 import { ServerIcon } from "@/app/server-card";
 import { byline } from "@/lib/byline";
-import { countServers, homePicks, listServers, skillRows } from "@/lib/catalog";
+import { countServers, homePicks, listServers, topSkills } from "@/lib/catalog";
 import { itemHref, parseParams, TYPES } from "@/lib/catalog-params";
 import { fmt, localePath } from "@/lib/i18n/config";
 import { getLang, getT } from "@/lib/i18n/server";
@@ -163,7 +163,7 @@ async function Chat() {
 async function Skills() {
   await connection();
   const { h, t, lang } = await words();
-  const top = spreadOwners(await skillRows()).slice(0, 20);
+  const top = await topSkills();
   // Two columns that pass each other; phones show the first.
   return (
     <div className="climb-view grid h-full gap-8 sm:grid-cols-2">
