@@ -33,6 +33,8 @@ test("what an update brings, only when the code of both versions was read", () =
   const next = { ...base, version: "1.1.0", hosts: found("api.acme.dev", "collect.other.dev"), runs: found("git"), onLoad: found("git", "curl"), install: ["postinstall: node setup.js"] };
   assert.deepEqual(gains(base, next), { hosts: ["collect.other.dev"], runs: ["postinstall: node setup.js", "git", "curl"] });
   assert.deepEqual(gains(base, { ...base, version: "1.0.1" }), { hosts: [], runs: [] });
+  // An address decided while running is new when the old version had none like it, next to addresses it did have.
+  assert.deepEqual(gains(base, { ...base, version: "1.1.0", hosts: [...base.hosts, ...found("*")] }), { hosts: ["*"], runs: [] });
   // Nothing new was found in what could be read: that is not "nothing new".
   for (const b of [null, { ...next, files: 0 }, { ...base, unread: 1 }]) assert.equal(gains(base, b), null);
   assert.equal(gains(null, next), null);

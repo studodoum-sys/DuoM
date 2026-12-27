@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { useI18n } from "@/app/i18n";
+import { UNKNOWN } from "@/lib/abilities-shared";
 import type { Gains } from "@/lib/changes";
 import { fmt } from "@/lib/i18n/config";
 import { compareHref, type PackageName } from "@/lib/versions";
@@ -14,7 +15,7 @@ export function GainLines({ pkg, from, to, known, gains, className = "" }: { pkg
   // "*": decided while it runs.
   const line = (all: string[], unknown: string, some: string, none: string) =>
     all.length ? (
-      <li className="wrap-anywhere">{fmt(some, { n: all.length, list: all.slice(0, SHOWN).map((v) => (v === "*" ? unknown : v)).join(", ") + (all.length > SHOWN ? " …" : "") })}</li>
+      <li className="wrap-anywhere">{fmt(some, { n: all.length, list: all.slice(0, SHOWN).map((v) => (v === UNKNOWN ? unknown : v)).join(", ") + (all.length > SHOWN ? " …" : "") })}</li>
     ) : (
       <li className="text-muted">{none}</li>
     );
