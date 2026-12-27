@@ -61,8 +61,8 @@ test("finds what affects one exact version, each advisory once", () => {
   assert.deepEqual(affecting(list, "npm:unifi-network-mcp", "0.7.8"), []);
 });
 
-// DuoM's list can be hours old, so "not on OSV yet" is said only when OSV itself says now that it has none.
-test("an advisory is only its maker's when OSV answers that it does not know it", async () => {
+// Leaving one out because OSV was slow would read as "the others are on OSV".
+test("an advisory on DuoM's list is only its maker's until OSV answers that it has it", async () => {
   const id = (c: string) => `GHSA-${c.repeat(4)}-${c.repeat(4)}-${c.repeat(4)}`;
   const list = ["a", "b", "c", "d"].map((c) => ({ id: id(c), cve: null, repo: "a/b", key: "npm:srv", severity: null, published: "2026-12-25", range: "< 2.0.0", fixed: "2.0.0" }));
   const real = globalThis.fetch;
@@ -74,7 +74,7 @@ test("an advisory is only its maker's when OSV answers that it does not know it"
     return new Response("{}", { status: { [id("a")]: 404, [id("b")]: 200 }[last] ?? 503 });
   };
   try {
-    assert.deepEqual(await makerOnly([id("a"), id("b"), id("c"), id("d"), id("e"), id("a")], list), new Set([id("a")]));
+    assert.deepEqual(await makerOnly([id("a"), id("b"), id("c"), id("d"), id("e"), id("a")], list), new Set(["a", "c", "d"].map(id)));
     assert.deepEqual(asked.sort(), ["a", "b", "c", "d"].map(id), "each once, and none that is not on the list");
   } finally {
     globalThis.fetch = real;
