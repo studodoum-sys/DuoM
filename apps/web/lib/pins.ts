@@ -19,11 +19,18 @@ export async function releases(type: PackageType, id: string) {
   return all && releaseLists(all);
 }
 
-async function pinOf(key: string): Promise<PinAnswer> {
+const pinOf = (key: string) => recommended(key, releases);
+// A job runs outside Next, where there is no cache to ask.
+const fresh: typeof releases = async (type, id) => {
+  const all = await within(30_000, releasesOf(type, id, 0));
+  return all && releaseLists(all);
+};
+
+export async function recommended(key: string, read = fresh): Promise<PinAnswer> {
   const [, kind, id] = key.match(KEY) ?? [];
   if (!id) return { state: "none" };
   const type = kind === "npm" ? "npm" : "pypi";
-  const all = (await releases(type, id))?.candidates;
+  const all = (await read(type, id))?.candidates;
   if (!all) return { state: "failed" };
   // Asked every time and never cached: a report can come at any minute.
   const known = await osvSoon(all.map((r) => ({ package: { name: id, ecosystem: type === "npm" ? "npm" : "PyPI" }, version: r.version })));

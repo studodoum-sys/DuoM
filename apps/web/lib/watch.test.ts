@@ -39,6 +39,7 @@ test("the subject names the server and what happened", () => {
 test("the sign-in page knows which servers someone was about to watch", () => {
   assert.deepEqual(watchFrom("/servers/io.github.microsoft/playwright-mcp?watch=1"), ["io.github.microsoft/playwright-mcp"]);
   assert.deepEqual(watchFrom("/check?watch=a%2Fb%2Cc%2Fd"), ["a/b", "c/d"]);
+  assert.deepEqual(watchFrom("/fixed?watch=io.a%2Fgit"), ["io.a/git"]);
   for (const other of ["/", "/servers/a/b", "/servers/a/b?watch=2", "/check", "/check?watch=", "/account?watch=1"]) assert.deepEqual(watchFrom(other), [], other);
 });
 

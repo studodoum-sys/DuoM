@@ -7,6 +7,7 @@ import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { getDb, type Db } from "@/db/client";
 import { getFile, putFile } from "./file-store";
+import { FIXED_FILE, FixedFile, fixedRows } from "./fixed";
 import { requiredSkills } from "./skill-needs";
 import { inSearch } from "./in-search";
 import { relatedServers } from "./related";
@@ -368,6 +369,32 @@ export async function checkedServers() {
   return picked
     .map((c) => ({ category: c.category, servers: c.servers.flatMap((s) => { const card = cards.get(s.name); return card?.signalCount === 0 ? [{ ...card, version: s.version }] : []; }) }))
     .filter((c) => c.servers.length);
+}
+
+// /fixed: the servers fixed in the last 30 days (lib/fixed.ts). The file is read every hour, the cards when the catalog changed.
+async function fixedFile() {
+  "use cache";
+  try {
+    const file = await getFile(FIXED_FILE);
+    cacheLife("hours");
+    return file && FixedFile.parse(JSON.parse(new TextDecoder().decode(file)));
+  } catch (e) {
+    console.error("fixed servers not read", String(e));
+    cacheLife("minutes");
+    return null;
+  }
+}
+async function listedCards(names: string[]) {
+  "use cache";
+  cacheTag(CATALOG_TAG);
+  cacheLife("days");
+  return (await cardsOf(await getDb(), names)).filter((c) => c.type === "mcp" && c.listed);
+}
+export async function fixedServers() {
+  const file = await fixedFile();
+  if (!file) return null;
+  const cards = new Map((await listedCards([...new Set(Object.keys(file.to).flatMap((k) => file.names[k] ?? []))].sort())).map((c) => [c.name, c]));
+  return { ...fixedRows(file, new Map([...cards].map(([n, c]) => [n, c.popularity])), Date.now()), cards };
 }
 
 // The cards of /start and /connectors (lib/start.ts, lib/connector-start.ts) or /skills (lib/skill-start.ts), in no order.

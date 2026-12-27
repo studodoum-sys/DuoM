@@ -74,31 +74,36 @@ export function WatchFromUrl() {
 }
 
 // On a server page. Not signed in: sign in, and come back to ?watch=1, which watches it (pressing twice would be missed).
-export function WatchToggle({ name, watching, signedIn }: { name: string; watching: boolean; signedIn: boolean }) {
+// row: the server's title, in the list on /fixed, where every row has one; back there the address names the server.
+export function WatchToggle({ name, watching, signedIn, row }: { name: string; watching: boolean; signedIn: boolean; row?: string }) {
   const { t, lang } = useI18n();
   const router = useRouter();
   const [on, setOn] = useState(watching);
   const [busy, start] = useTransition();
+  const button = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    if (new URLSearchParams(location.search).get("watch") !== "1") return;
+    if (new URLSearchParams(location.search).get("watch") !== (row ? name : "1")) return;
     history.replaceState(null, "", location.pathname);
+    if (row) button.current?.scrollIntoView({ block: "center" });
     if (signedIn) void watchServers([name], lang).then((r) => "error" in r || setOn(true));
-  }, [signedIn, name, lang]);
+  }, [signedIn, name, lang, row]);
   return (
     <button
+      ref={button}
       disabled={busy}
+      aria-label={row && `${row}: ${on ? t.watch.watching : t.watch.button}`}
       aria-pressed={on}
       onClick={() =>
         start(async () => {
-          if (!signedIn) return router.push(signIn(`/servers/${name}?watch=1`));
+          if (!signedIn) return router.push(signIn(row ? `/fixed?watch=${encodeURIComponent(name)}` : `/servers/${name}?watch=1`));
           if (on) await unwatch(name);
           else if ("error" in (await watchServers([name], lang))) return;
           setOn(!on);
         })
       }
-      className="press btn btn-soft"
+      className={`press btn btn-soft ${row ? "btn-sm shrink-0" : ""}`}
     >
-      {on ? t.watch.watching : t.watch.button}
+      {on ? t.watch.watching : row ? t.fixed.mail : t.watch.button}
     </button>
   );
 }

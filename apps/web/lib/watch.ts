@@ -53,7 +53,7 @@ export function shortTitle(title: string) {
 export function watchFrom(next: string): string[] {
   const { pathname, searchParams } = new URL(next, "https://duom.invalid");
   const names = searchParams.get("watch");
-  if (pathname === "/check") return names?.split(",").filter(Boolean) ?? [];
+  if (pathname === "/check" || pathname === "/fixed") return names?.split(",").filter(Boolean) ?? [];
   const server = /^\/servers\/(.+)$/.exec(pathname)?.[1];
   return server && names === "1" ? [server] : [];
 }
