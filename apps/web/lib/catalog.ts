@@ -1,8 +1,9 @@
 import { createHash } from "node:crypto";
-import { and, arrayContains, asc, count, desc, eq, inArray, isNull, ne, or, sql, type SQL } from "drizzle-orm";
+import { and, arrayContains, asc, count, desc, eq, getTableColumns, inArray, isNull, ne, or, sql, type SQL } from "drizzle-orm";
 import { cache } from "react";
 import { z } from "zod";
 import { cacheLife, cacheTag, revalidateTag } from "next/cache";
+import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { getDb, type Db } from "@/db/client";
 import { getFile, putFile } from "./file-store";
@@ -218,7 +219,13 @@ export async function relatedTo(name: string) {
   const file = await getFile(relatedFile(name));
   const names = file ? RELATED.parse(JSON.parse(new TextDecoder().decode(file)))[name] : undefined;
   if (!names) return [];
-  return (await cardsOf(await getDb(), names)).filter((r) => r.signalLevel !== "high").map((r) => ({ name: r.name, title: r.title, icon: r.icon, ownerName: r.ownerName }));
+  const db = await getDb();
+  // Only what the short list shows: every server page has one, and whole cards were a third of what the page read.
+  const rows = await db
+    .select({ name: items.name, title: items.title, icon: items.icon, ownerName: items.ownerName })
+    .from(items)
+    .where(and(inArray(items.name, names), isNull(items.hiddenAt), sql`${items.signalLevel} is distinct from 'high'`));
+  return names.flatMap((n) => rows.find((r) => r.name === n) ?? []);
 }
 
 const countsOf = (db: Db) =>
@@ -385,18 +392,40 @@ export async function countServers(p: ListParams) {
   return n;
 }
 
+// What pages and the API need of an item. The free database may send 5 GB a month and robots open tens of thousands of item
+// pages a day, so the columns only the jobs use stay out (each costs its name on every answer too).
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- named only to leave them out
+const { iconHash, iconCheckedAt, ownerAvatar, categorySource, hiddenAt, listScore, depsCheckedAt, ...ITEM } = getTableColumns(items);
+
 // React cache: generateMetadata and the page ask for the same item in one request; the database is read once.
 // Not "use cache": the README refresh writes readmeFetchedAt to the row, and a stale cached row would refetch on every view.
 // "deleted": its maker withdrew it from the official registry, so no page and no connection details here either. It comes
 // back by itself when it is published again.
 export const getItem = cache(async (name: string) => {
   const db = await getDb();
-  const [row] = await db.select().from(items).where(and(eq(items.name, name), isNull(items.hiddenAt), ne(items.status, "deleted")));
+  const [row] = await db.select(ITEM).from(items).where(and(eq(items.name, name), isNull(items.hiddenAt), ne(items.status, "deleted")));
   return row;
 });
 
+// What a README badge says. Asked for as often as whole pages, so it reads a tenth of what they do.
+export async function badgeOf(name: string) {
+  const db = await getDb();
+  const [row] = await db
+    .select({
+      type: items.type, kinds: items.kinds, version: items.version, codeCheckedVersion: items.codeCheckedVersion, codeRead: items.codeRead,
+      signalCount: items.signalCount, signalLevel: items.signalLevel, allSignals: sql<number>`jsonb_array_length(${items.signals})`,
+    })
+    .from(items)
+    .where(and(eq(items.name, name), isNull(items.hiddenAt), eq(items.status, "active")));
+  if (!row) return null;
+  // An MCP server whose package code was not read for its current version yet (remote-only servers have none to read).
+  const pending = row.type === "mcp" && !row.kinds.every((k) => k === "remote") && row.codeCheckedVersion !== row.version;
+  return { signalCount: row.signalCount, signalLevel: row.signalLevel, infoCount: row.allSignals - row.signalCount, pending, unread: row.type === "mcp" && !row.codeRead };
+}
+
 // Title and description of an item page, for search engines and link previews.
 export async function itemMeta(name: string, lang: string) {
+  await connection(); // Next draws the page's frame once more after a first visit: without this it read the item again for its title
   const s = await getItem(name);
   // Here and not only in the page: crawlers get the metadata before the first byte, so this answers them with a real 404.
   // The page's own notFound() comes after streaming started, when the status is already 200.
@@ -505,7 +534,7 @@ export function publicItem(s: Row) {
 export async function getItems(names: string[]) {
   if (!names.length) return new Map<string, Row>();
   const db = await getDb();
-  const rows = await db.select().from(items).where(and(inArray(items.name, names), isNull(items.hiddenAt)));
+  const rows = await db.select(ITEM).from(items).where(and(inArray(items.name, names), isNull(items.hiddenAt)));
   return new Map(rows.map((r) => [r.name, r]));
 }
 

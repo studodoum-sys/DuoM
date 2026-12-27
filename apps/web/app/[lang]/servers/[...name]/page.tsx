@@ -52,6 +52,7 @@ import { Icon } from "@/app/material-icon";
 export async function generateMetadata({ params }: PageProps<"/[lang]/servers/[...name]">) {
   const p = await params;
   const name = p.name.map(decodeSegment).join("/");
+  await connection(); // as in itemMeta
   if (!(await getServer(name))) notFound(); // a skill's name under /servers/ has no page either
   return itemMeta(name, p.lang);
 }
