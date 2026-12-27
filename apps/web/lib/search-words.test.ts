@@ -35,7 +35,7 @@ test("everyday Korean searches that used to find nothing", () => {
   for (const [q, english] of [
     ["한글 파일", "hwp"], ["한글 문서", "hwp"], ["피피티", "ppt"], ["발표 자료", "presentation"], ["엑셀 자동화", "excel"], ["PDF 파일", "PDF"],
     ["이미지 만들기", "image"], ["그림 그리기", "그림"], ["웹사이트 만들기", "website"], ["홈페이지", "website"], ["일정 관리", "calendar"],
-    ["인터넷 검색", "web search"], ["화면 캡처", "screen screenshot"], ["할 일 관리", "todo"], ["캔바", "canva"], ["AI 이미지", "image"],
+    ["인터넷 검색", "web search"], ["화면 캡처", "screen screenshot"], ["할 일 관리", "todo"], ["캔바", "canva"], ["AI 이미지", "AI image"],
     ["이메일 보내기", "email"], ["블로그 글쓰기", "blog"], ["노션 정리", "notion"], ["카톡", "kakao"], ["기차표", "train ticket"], ["영어 공부", "language learn"],
     ["공부", "study"], ["ブラウザ自動化", "browser automation"], ["浏览器自动化", "browser automation"], ["メモ", "note"], ["笔记", "note"],
   ])
@@ -44,13 +44,23 @@ test("everyday Korean searches that used to find nothing", () => {
   assert.equal(searchPhrase("고객 관리"), "고객 관리"); // here the second word says what is meant
   assert.equal(searchPhrase("만들기"), "만들기");
   assert.equal(searchPhrase("파일 검색"), "file search");
+  assert.equal(searchPhrase("키워드 파일"), "키워드 file"); // not "워드 파일"
+  assert.equal(searchPhrase("AI Studio"), "AI Studio"); // product names keep every word
+  assert.equal(searchPhrase("Best Buy"), "Best Buy");
 });
 
-test("a word of one or two letters is looked for at the start of a word: the index has no shorter piece of it", () => {
+test("a word of two letters is looked for where a word starts or ends, one letter only where it starts: the index has no shorter piece of it", () => {
+  // The same as Postgres does with these patterns.
+  const finds = (word: string, text: string) => likePatterns(word).some((p) => new RegExp(`^${p.replace(/[.()/]/g, "\\$&").replaceAll("%", ".*")}$`, "i").test(text));
+  for (const text of ["DB tools", "a DB for you", "MongoDB MCP Server", "works with MongoDB.", "duckdb-mcp", "MongoDB"]) assert.equal(finds("db", text), true, text);
+  for (const text of ["Babylon.js Node Editor", "next.js", "NextJS app"]) assert.equal(finds("js", text), true, text);
+  assert.equal(finds("증권", "Kiwoom Securities (키움증권) REST"), true);
+  assert.equal(finds("ai", "email and html"), false);
+  assert.equal(finds("db", "sandbox"), false);
+  assert.ok(likePatterns("깃").every((p) => !p.endsWith("깃"))); // the end of a word gives the index two characters only
   assert.deepEqual(likePatterns("notion"), ["%notion%"]);
   assert.deepEqual(likePatterns("노션툴"), ["%노션툴%"]);
-  assert.deepEqual(likePatterns("메모"), ["메모%", "% 메모%", "%-메모%", "%/메모%", "%(메모%"]);
-  assert.deepEqual(likePatterns("5%"), ["5\\%%", "% 5\\%%", "%-5\\%%", "%/5\\%%", "%(5\\%%"]);
+  assert.equal(likePatterns("5%")[0], "5\\%%");
 });
 
 test("a broad search starts with the servers picked by hand", () => {

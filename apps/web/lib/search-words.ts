@@ -32,11 +32,13 @@ const ENGLISH: Record<string, string> = {
   浏览器自动化: "browser automation", 笔记: "note", 会议: "meeting", 会议记录: "meeting", 待办: "todo", 待办事项: "todo",
 };
 // Said about every item here, so they narrow nothing: "노션 연결", "slack mcp server".
-const FILLER = new Set(["mcp", "server", "servers", "ai", "best", "서버", "연결", "연동", "설치", "추천", "인기", "사용법", "도구", "サーバー", "接続", "服务器", "连接"]);
+const FILLER = new Set(["mcp", "server", "servers", "서버", "연결", "연동", "설치", "추천", "인기", "사용법", "도구", "サーバー", "接続", "服务器", "连接"]);
+// These fit every item too, but are part of names ("AI Studio", "Best Buy"), so they only count when nothing else is asked.
+const VAGUE = new Set([...FILLER, "ai", "best"]);
 // What one wants to do with the thing named before it. No description says it that way.
 const DOING = new Set(["만들기", "그리기", "만들어", "만들어줘", "보내기", "글쓰기", "쓰기", "읽기", "찾기", "정리"]);
 // A second word that adds nothing to these first ones: "한글 파일", "엑셀 자동화", "일정 관리". ("고객 관리" is another thing than "고객".)
-const TWICE = /(한글|엑셀|워드|파워포인트|피피티|ppt|pdf|hwp|csv|발표|회의|브라우저) ?(?:파일|문서|자료|자동화)(?= |$)|(일정|할 ?일|메모|노트|회의|파일|문서) ?(?:관리|정리|작성)(?= |$)/gi;
+const TWICE = /(?<![^ ])(?:(한글|엑셀|워드|파워포인트|피피티|ppt|pdf|hwp|csv|발표|회의|브라우저) ?(?:파일|문서|자료|자동화)|(일정|할 ?일|메모|노트|회의|파일|문서) ?(?:관리|정리|작성))(?= |$)/gi;
 
 // Broad searches, and the servers picked by hand on /start and /connectors that go first: their own words often miss the search
 // (Playwright's say nothing about browser automation) and strangers' servers came before Notion for "메모".
@@ -66,7 +68,7 @@ const typed = (q: string): string[] => q.normalize("NFC").trim().replace(/\s+/g,
 const split = (q: string) => without(typed(q), FILLER);
 
 // "mcp", "MCP 서버 추천": every server fits, so the plain list is the answer.
-export const saysNothing = (q: string) => typed(q).every((w) => FILLER.has(w.toLowerCase()));
+export const saysNothing = (q: string) => typed(q).every((w) => VAGUE.has(w.toLowerCase()));
 
 export const searchWords = (q: string): SearchWord[] => without(split(q), DOING).map((text) => (Object.hasOwn(ENGLISH, text) ? { text, english: ENGLISH[text] } : { text }));
 
@@ -75,12 +77,17 @@ export function firstPicks(q: string): string[] {
   return FIRST.find(([words]) => words.split("|").includes(asked))?.[1] ?? [];
 }
 
-// For ILIKE. The index (items_search_trgm) holds pieces of three characters, with a blank before each word: "%메모%" has none of them and
-// read every row (10 to 20 seconds), "% 메모%" has.
-// shortcut: a word this short is only found where a word starts, so not in the middle of a Chinese or Japanese sentence (their translations are searched whole).
+// For ILIKE. The index (items_search_trgm) holds pieces of three characters, with two blanks before each word and one after: "%메모%" has none
+// of them and read every row (10 to 20 seconds), "% 메모%" and "%메모 %" have.
+// shortcut: a word this short is not found in the middle of another one ("sandbox" for "db": good; a Chinese or Japanese sentence: only its translation is).
+const BEFORE = [" ", "-", "/", "(", "."];
+const AFTER = [" ", "-", "/", ")", ".", ",", ":"];
 export function likePatterns(word: string): string[] {
   const w = word.replace(/[\\%_]/g, "\\$&");
-  return [...word].length > 2 ? [`%${w}%`] : [`${w}%`, ...[" ", "-", "/", "("].map((before) => `%${before}${w}%`)];
+  const letters = [...word].length;
+  if (letters > 2) return [`%${w}%`];
+  const starts = [`${w}%`, ...BEFORE.map((c) => `%${c}${w}%`)];
+  return letters === 2 ? [...starts, `%${w}`, ...AFTER.map((c) => `%${w}${c}%`)] : starts;
 }
 
 // "MCP for Blender" and "MCP Server for MySQL" start with their subject once this is gone. Also used as a Postgres pattern.

@@ -250,7 +250,7 @@ const countsOf = (db: Db) =>
     .groupBy(items.type, items.category, items.signalLevel);
 
 // "mcp" fits every server: reading them all took over 20 seconds, and the popular list is the answer. Among skills it does narrow ("mcp-builder").
-const asked = (p: ListParams): ListParams => (p.q && (p.type === "mcp" || p.type === "all") && saysNothing(p.q) ? { ...p, q: "" } : p);
+const asked = (p: ListParams): ListParams => (p.q && (p.type === "mcp" || p.type === "all") && saysNothing(p.q) ? { ...p, q: "", type: "mcp" } : p);
 
 // spread: the skills tab shows every maker's most popular skill, then every maker's second, and so on. One repo holds the
 // top 15 places by popularity, so the plain order was one face repeated. The API keeps the plain order.
