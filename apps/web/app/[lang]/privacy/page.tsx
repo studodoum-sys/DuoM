@@ -62,6 +62,9 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           MCP 서버 중에는 미리 설치해 둔 프로그램(예: {code("npm install -g")}, {code("uv tool")})으로 실행하는 것도 있어요. CLI의 {code("duom audit")}, {code("duom fix")}, {code("duom watch")}가 이런 서버도 검사해요. 그래서 그 프로그램의 npm·PyPI 패키지 이름과 버전을 설치 폴더에서 읽어
           DuoM으로 보내요. 파일 내용과 위치는 보내지 않고, 보낸 이름은 저장하지 않아요. CLI 1.4.17부터예요.
         </p>
+        <p>
+          지켜보는 서버의 연결 주소가 공개 목록에서 바뀌어도 메일로 알려요. 그래서 주소로만 연결하는 서버도 지켜볼 수 있어요. 새로 저장하는 항목은 없고, 마지막으로 알린 상태에 공개 목록에 적힌 주소가 들어가요. 설정에 적은 주소는 저장하지 않아요.
+        </p>
 
         <h2>2027년 1월 4일부터 바뀌는 내용</h2>
         <p>2026년 12월 27일에 알렸어요.</p>
@@ -117,7 +120,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
             ["MCP 서버 등록과 제작자 답변", "본인 저장소 확인(GitHub 아이디), 서버 페이지에 공개"],
             ["설정 검사", "설정에 있는 MCP 서버의 위험 신호와 알려진 취약점 찾기"],
             ["제품 소식 메일", "동의한 사람에게만 소식 안내"],
-            ["지켜보기 메일", "지켜보는 서버에 새 보안 권고나 새 주 버전이 생기면 하루 한 통까지 알림 (12월 26일부터). 새 버전의 코드에 전에 없던 동작이 생겨도 알림 (1월 2일부터)"],
+            ["지켜보기 메일", "지켜보는 서버에 새 보안 권고나 새 주 버전이 생기면 하루 한 통까지 알림 (12월 26일부터). 새 버전의 코드에 전에 없던 동작이 생겨도 알림 (1월 2일부터). 공개 목록에 적힌 연결 주소가 바뀌어도 알림 (1월 5일부터)"],
             ["제작자 알림 메일", "내 서버의 취약한 버전이 레지스트리에 올라가 있고 고친 버전이 나왔을 때 버전마다 한 번, 그 버전에 새 취약점이 나오면 다시 알림 (1월 3일부터). 이미 알린 취약점의 등급이 높음으로 올라가도 알림 (1월 6일부터)"],
             ["신고와 삭제 요청", "신고 내용 확인, 처리 결과 회신, 위험 항목 숨김"],
             ["제작자 대기 명단", "제작자 계정이 열릴 때 안내"],
@@ -281,6 +284,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           <li>2027년 1월 3일: 제작자 알림 메일과 그 기록 추가 (2026년 12월 24일 공지). 시작일을 1월 2일에서 옮기고, 알린 취약점도 함께 기록 (2026년 12월 27일 공지)</li>
           <li>2027년 1월 4일: 설치와 검사 횟수 집계, 접속 기록을 이용한 방문 통계 추가 (2026년 12월 27일 공지)</li>
           <li>2027년 1월 5일: CLI가 미리 설치된 프로그램으로 실행하는 MCP 서버의 패키지 이름과 버전도 검사하도록 추가 (2026년 12월 28일 공지)</li>
+          <li>2027년 1월 5일: 지켜보는 서버의 연결 주소가 바뀌었을 때의 메일 추가, 주소로만 연결하는 서버도 지켜보기 (2026년 12월 28일 공지)</li>
           <li>2027년 1월 6일: 제작자에게 알린 취약점의 등급 저장, 등급이 높음으로 올라갔을 때의 메일 추가 (2026년 12월 28일 공지)</li>
           <li>2026년 12월 26일: 서버 지켜보기(선택)와 지켜보기 메일 추가 (12월 19일 공지)</li>
           <li>바꿀 때는 시행 7일 전까지 이 페이지에 알려요. 중요한 변경은 30일 전까지 알려요.</li>
@@ -308,6 +312,9 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
         <p>
           Some MCP servers run from a program you installed before, for example with {code("npm install -g")} or {code("uv tool")}. {code("duom audit")}, {code("duom fix")} and {code("duom watch")} in the CLI will check these too. For that, the CLI reads the program&apos;s npm or PyPI package name and version
           from its install folder and sends them to DuoM. It does not send what is in the files or where they are, and we do not store the names. This starts with CLI 1.4.17.
+        </p>
+        <p>
+          We also email you when the address of a server you watch changes in the public list. So servers that connect by address only can be watched too. Nothing new is stored: the state we last told you about then holds the address in the public list. We do not store the address in your config.
         </p>
 
         <h2>What changes on January 4, 2027</h2>
@@ -365,7 +372,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
             ["Adding MCP servers, maker answers", "Checking the repository is yours (GitHub username), showing them on the server's page"],
             ["Config checks", "Finding risk signals and known vulnerabilities in the MCP servers you set up"],
             ["Product news emails", "Sent only to people who opted in"],
-            ["Watch emails", "At most one email a day when a server you watch gets a new security advisory or a new major version (from December 26), or when a new release's code does something it did not do before (from January 2)"],
+            ["Watch emails", "At most one email a day when a server you watch gets a new security advisory or a new major version (from December 26), or when a new release's code does something it did not do before (from January 2). Also when its address in the public list changes (from January 5)"],
             ["Maker emails", "Once per version, when the registry lists a vulnerable version of your server and a fixed one is out, and again when a new vulnerability is reported in that version (from January 3) or one we told you about is now rated high (from January 6)"],
             ["Reports and takedowns", "Reviewing reports, replying, hiding dangerous items"],
             ["Maker waitlist", "Telling you when maker accounts open"],
@@ -530,6 +537,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           <li>January 3, 2027: added maker emails and the record of them (announced December 24, 2026). The start moved from January 2, and the record now includes the vulnerabilities we told you about (announced December 27, 2026)</li>
           <li>January 4, 2027: added daily install and check totals and visit statistics from access logs (announced December 27, 2026)</li>
           <li>January 5, 2027: added that the CLI also checks the package name and version of MCP servers that run from a program you installed before (announced December 28, 2026)</li>
+          <li>January 5, 2027: added an email when the address of a watched server changes, and watching servers that connect by address only (announced December 28, 2026)</li>
           <li>January 6, 2027: added storing how a vulnerability was rated when we told its maker, and an email when it is rated high later (announced December 28, 2026)</li>
           <li>December 26, 2026: added watching servers (optional) and watch emails (announced December 19)</li>
           <li>We announce changes on this page at least 7 days before they take effect, 30 days for significant ones.</li>
