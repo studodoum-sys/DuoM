@@ -404,6 +404,7 @@ export const en: DocsContent = {
         </Muted>
         <ul className="list-disc space-y-2 pl-5 text-muted">
           <li>The newest release that has been out for at least 7 days. Of the 9 MCP packages reported as malware, 8 were reported within 3 days of the release and one took two weeks (December 2026).</li>
+          <li>14 days when the code DuoM read in the package can run programs or delete files. A version that gets you past a known problem never waits longer than 7.</li>
           <li>Never one with a malware report or a known vulnerability on OSV, one its maker withdrew, or a test version.</li>
           <li>When only a younger release fixes a known problem, that one is recommended, and the page says so.</li>
           <li>When a version you already pinned has been out for less than 7 days, the check says so. It is a note, not a risk signal, and it does not fail the GitHub Action.</li>

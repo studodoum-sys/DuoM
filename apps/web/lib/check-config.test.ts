@@ -193,9 +193,10 @@ test("says which version each package answer is about: the pinned one, or DuoM's
 });
 
 test("a problem only the package's maker has published keeps that on its way to the page", async () => {
-  const [one] = await checkServers(readPasted("uvx git==1.0.0"), "web", async () => Response.json({ results: [{ version: "1.0.0", vulns: ["GHSA-a"], vulnLevel: "high", makerOnly: ["GHSA-a"], item: null }] }));
-  assert.equal(one.signals.find((s) => s.ruleId === "local.vuln")?.makerOnly, "all");
+  const [one] = await checkServers(readPasted("uvx git==1.0.0"), "web", async () => Response.json({ results: [{ version: "1.0.0", vulns: ["GHSA-a"], vulnLevel: "high", makerOnly: ["GHSA-a"], makerSince: { "GHSA-a": "2026-10-27" }, item: null }] }));
+  const said = one.signals.find((s) => s.ruleId === "local.vuln");
+  assert.deepEqual([said?.makerOnly, said?.makerSince], ["all", { at: "2026-10-27", many: false }]);
   const checked = await checkServers(readPasted("uvx git"), "web", async () => Response.json({ results: [{ version: null, vulns: null, item: null }] }));
-  const [row] = await pinRows(checked, async () => Response.json({ results: [{ state: "ok", pin: { version: "2.0.0", at: 1, newest: "2.0.0", newestAt: 1, why: "fix", ids: ["GHSA-a"], makerOnly: ["GHSA-a"] } }] }));
-  assert.deepEqual(typeof row.pin === "object" && row.pin.makerOnly, ["GHSA-a"]);
+  const [row] = await pinRows(checked, async () => Response.json({ results: [{ state: "ok", pin: { version: "2.0.0", at: 1, newest: "2.0.0", newestAt: 1, why: "fix", ids: ["GHSA-a"], makerOnly: ["GHSA-a"], makerSince: { "GHSA-a": "2026-10-27" }, waits: 14 } }] }));
+  assert.deepEqual(typeof row.pin === "object" && [row.pin.makerOnly, row.pin.makerSince, row.pin.waits], [["GHSA-a"], { "GHSA-a": "2026-10-27" }, 14]);
 });

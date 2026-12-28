@@ -2,20 +2,21 @@ import { and, eq, isNotNull, sql } from "drizzle-orm";
 import { getAccountsDb, getDb } from "@/db/client";
 import { items, user } from "@/db/schema";
 import { getItems } from "@/lib/catalog";
-import { liveCodeSignals, osvAliases } from "@/lib/code-scan";
+import { liveCodeSignals, osvAliases, osvLevels } from "@/lib/code-scan";
 import { reportError } from "@/lib/error-mail";
 import { authorized } from "@/lib/internal-auth";
 import { mailConfigured, type MakerFix, makerMail, sendMail } from "@/lib/mail";
-import { lateFixes, makerPrefix, toldEntry, untold } from "@/lib/maker";
+import { lateFixes, makerPrefix, noted, raised, untold } from "@/lib/maker";
 import { SITE } from "@/lib/site";
 import { stopToken } from "@/lib/watch-link";
 
 export const maxDuration = 300;
 const START = Date.parse("2027-01-03T00:00:00+09:00"); // the privacy policy announces these emails for this day
+const LEVELS_FROM = Date.parse("2027-01-06T00:00:00+09:00"); // and for this one, that they keep how bad each vulnerability was rated
 const CAP = 5; // a run; see CAP in watch-mail
 
 // Daily, after the scans (jobs.yml): tells the maker of a server (lib/maker.ts) that the registry lists a version with known
-// vulnerabilities although a fixed one is out: once per version, and again for each new vulnerability in it. The page counts it
+// vulnerabilities although a fixed one is out: once per version, and again for each new vulnerability in it or one now rated high. The page counts it
 // 30 days after the fix.
 export async function POST(req: Request) {
   if (!authorized(req)) return Response.json({ error: "unauthorized" }, { status: 401 });
@@ -34,12 +35,21 @@ export async function POST(req: Request) {
     const late = servers
       .filter((s) => prefix && s.name.toLowerCase().startsWith(prefix))
       .flatMap((s) => lateFixes(liveCodeSignals(s)).map((f) => ({ ...f, name: s.name, title: s.title ?? s.name })));
+    const ids = Date.now() < LEVELS_FROM ? [] : [...new Set(late.flatMap((f) => f.ids))];
+    const levels = await osvLevels(ids.map((id) => [id]));
+    const rated = new Map(ids.map((id, i) => [id, levels[i]]));
     const fixes: MakerFix[] = [];
     for (const f of late) {
       const fresh = await untold(f, m.told, osvAliases);
-      if (fresh) fixes.push({ ...f, fresh });
+      const up = raised(f, m.told, rated);
+      if (fresh || up.length) fixes.push({ ...f, fresh: fresh ?? [], raised: up });
     }
-    if (!fixes.length) continue;
+    const save = (told: string[]) => db.update(user).set({ fixMailed: told }).where(eq(user.id, m.id));
+    if (!fixes.length) {
+      const told = late.reduce((t, f) => noted(f, t, [], rated), m.told);
+      if (told.join() !== m.told.join()) await save(told);
+      continue;
+    }
     if (sent >= CAP) {
       waiting++;
       continue;
@@ -52,7 +62,7 @@ export async function POST(req: Request) {
       continue; // not marked: tomorrow's run tries again
     }
     sent++;
-    await db.update(user).set({ fixMailed: [...new Set([...m.told, ...fixes.flatMap((f) => f.ids.map((id) => toldEntry(f, id)))])] }).where(eq(user.id, m.id));
+    await save(fixes.reduce((t, f) => noted(f, t, f.ids, rated), m.told));
   }
   return Response.json({ sent, waiting });
 }

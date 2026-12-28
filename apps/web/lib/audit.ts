@@ -91,13 +91,15 @@ export async function auditServers(servers: { key?: unknown; version?: unknown }
     const recent = dates[i];
     const newest = release.get(x.key);
     const found = vulnOf.get(i) ?? unasked;
+    const mine = [...only].filter(([id]) => named[i].includes(id));
     return {
       key: x.key,
       version: x.version ?? null,
       // vulns null: not asked (no pinned version), or OSV did not answer and DuoM knows nothing itself. vulnLevel: the worst published severity among them.
       ...(x.version ? found : unasked),
-      // The advisories named here that only the package's maker has published so far: OSV has none of them yet.
-      makerOnly: [...new Set(named[i])].filter((id) => only.has(id)),
+      // The advisories named here that only the package's maker has published so far, and when: OSV has none of them yet.
+      makerOnly: mine.map(([id]) => id),
+      makerSince: Object.fromEntries(mine),
       // When the pinned version came out, only while DuoM would still wait before it recommends one that new.
       recent: recent ? new Date(recent).toISOString() : null,
       // The package's newest release. withdrawn: its maker marked it as no longer to be used (deprecated, yanked).

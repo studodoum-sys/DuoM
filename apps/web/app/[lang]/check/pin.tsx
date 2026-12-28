@@ -7,7 +7,7 @@ import { CopyButton } from "@/app/code";
 import { GainLines } from "@/app/gains";
 import { useI18n } from "@/app/i18n";
 import { Icon } from "@/app/material-icon";
-import { pinRows, withPins, type Checked, type PinRow } from "@/lib/check-config";
+import { pinRows, sinceMaker, withPins, type Checked, type PinRow } from "@/lib/check-config";
 import { ago } from "@/lib/format";
 import { fmt } from "@/lib/i18n/config";
 import { parsePackage } from "@/lib/versions";
@@ -55,8 +55,8 @@ export function PinVersions({ checked, source }: { checked: Checked[]; source: s
   };
   // For a version in the config the list below says it, next to that problem.
   const saidBy = ({ pin, from }: PinRow) => {
-    const only = typeof pin === "object" && !from.ids && pin.makerOnly?.length;
-    return only ? sourceNote(only === pin.ids?.length ? "all" : only, t) : null;
+    if (typeof pin !== "object" || from.ids || !pin.makerOnly) return null;
+    return sourceNote({ makerOnly: pin.makerOnly.length === pin.ids?.length ? "all" : pin.makerOnly.length, makerSince: sinceMaker(pin.makerOnly, pin.makerSince) }, t, lang);
   };
   async function copy(text: string) {
     try {
@@ -107,6 +107,7 @@ export function PinVersions({ checked, source }: { checked: Checked[]; source: s
                       {why(r)} {named(r)}
                     </p>
                     <p className="text-pretty text-[13px] leading-5 text-muted empty:hidden">{saidBy(r)}</p>
+                    {typeof r.pin === "object" && r.pin.waits && <p className="text-pretty text-[13px] leading-5 text-muted">{fmt(c.pinLonger, { n: r.pin.waits })}</p>}
                     <Brings row={r} />
                     {r.to && !fixed && (
                       <p className="mt-1 flex items-center gap-2">

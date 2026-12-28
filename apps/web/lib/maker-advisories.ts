@@ -103,13 +103,13 @@ export async function makerAdvisories(): Promise<MakerAdvisory[]> {
   }
 }
 
-// Which of these only their maker has published so far. The list above holds the ones OSV did not have, but can be hours old:
+// Which of these only their maker has published so far, and when. The list above holds the ones OSV did not have, but can be hours old:
 // one that OSV has by now is left out. No answer in time: the list counts, or "1 of 2" would say that OSV has the other one.
-export async function makerOnly(ids: string[], list: MakerAdvisory[] | Promise<MakerAdvisory[]> = makerAdvisories(), ms = 3000): Promise<Set<string>> {
+export async function makerOnly(ids: string[], list: MakerAdvisory[] | Promise<MakerAdvisory[]> = makerAdvisories(), ms = 3000): Promise<Map<string, string>> {
   const own = (await within(ms, Promise.resolve(list).catch(() => null))) ?? [];
-  const mine = [...new Set(ids)].filter((id) => own.some((a) => a.id === id));
-  const there = await Promise.all(mine.slice(0, 20).map((id) => within(ms, fetch(`https://api.osv.dev/v1/vulns/${id}`, { signal: AbortSignal.timeout(ms) }).then((r) => r.ok, () => false))));
-  return new Set(mine.filter((_, i) => !there[i]));
+  const mine = [...new Set(ids)].flatMap((id) => own.find((a) => a.id === id) ?? []);
+  const there = await Promise.all(mine.slice(0, 20).map(({ id }) => within(ms, fetch(`https://api.osv.dev/v1/vulns/${id}`, { signal: AbortSignal.timeout(ms) }).then((r) => r.ok, () => false))));
+  return new Map(mine.filter((_, i) => !there[i]).map((a) => [a.id, a.published]));
 }
 
 // closed: gone, or blocked by GitHub (also a 403). limit: out of questions for this hour, the next run goes on from here.

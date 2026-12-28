@@ -2,6 +2,7 @@ import { dateLong } from "@/lib/format";
 import { fmt } from "@/lib/i18n/config";
 import type { Dict } from "@/lib/i18n/en";
 import { fixedIn } from "@/lib/maker";
+import type { Shown } from "@/lib/malware";
 import { advisoryUrl } from "@/lib/site";
 
 // Advisory ids in a signal's evidence link to their page, and a package's npm or PyPI address to itself.
@@ -25,6 +26,13 @@ export function evidenceText(s: { ruleId?: string; evidence: string }, t: Dict, 
 }
 
 // Whose word it is when the public list has no such advisory yet: a team that makes an exception writes that down too.
-export const sourceNote = (only: "all" | number | undefined, t: Dict) => (only === "all" ? t.check.makerOnly : only ? fmt(t.fixed.notInOsv, { n: only }) : null);
+// And since when, in days ("2 months" would hide how long the list is behind); nothing on the first day.
+export function sourceNote({ makerOnly: only, makerSince: since }: Pick<Shown, "makerOnly" | "makerSince">, t: Dict, lang: string) {
+  if (!only) return null;
+  const days = since ? Math.floor((Date.now() - Date.parse(since.at)) / 86_400_000) : 0;
+  const when = days > 0 && since ? fmt(since.many ? t.check.makerOldest : t.check.makerSaid, { ago: new Intl.RelativeTimeFormat(lang).format(-days, "day") }) : "";
+  const said = only === "all" ? t.check.makerOnly : fmt(t.fixed.notInOsv, { n: only });
+  return said + (when && !said.endsWith("。") ? " " : "") + when;
+}
 
 export const SEV = { high: "text-sev-high", medium: "text-sev-medium", low: "text-sev-low", info: "text-sev-info" };

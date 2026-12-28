@@ -4,7 +4,7 @@ import { gains, type Gains } from "./changes";
 import { osvSoon } from "./code-scan";
 import { makerOnly } from "./maker-advisories";
 import type { PackageType } from "./package-fetch";
-import { choosePin, releaseLists, type Pin } from "./pin-choice";
+import { choosePin, longerPin, powerful, releaseLists, type Pin } from "./pin-choice";
 import { queue } from "./queue";
 import { savedReading } from "./reading";
 import { releasesOf } from "./releases";
@@ -40,11 +40,24 @@ export async function recommended(key: string, read = fresh): Promise<PinAnswer>
   // Asked every time and never cached: a report can come at any minute.
   const known = await osvSoon(all.map((r) => ({ package: { name: id, ecosystem: type === "npm" ? "npm" : "PyPI" }, version: r.version })));
   if (known.some((k) => !k)) return { state: "failed" };
-  const pin = choosePin(all, known.map((k) => k ?? []));
-  return pin ? { state: "ok", pin } : { state: "none" };
+  const problems = known.map((k) => k ?? []);
+  const pin = choosePin(all, problems);
+  if (!pin) return { state: "none" };
+  const longer = longerPin(all, problems, pin);
+  return { state: "ok", pin: longer && (await isPowerful(type, id, [pin.version, pin.newest])) ? longer : pin };
 }
 
 const inTurn = queue(AT_ONCE);
+// From the first of these versions DuoM has read. None read, or no answer in time: the ordinary week.
+function isPowerful(type: PackageType, id: string, versions: string[]): Promise<boolean | null> {
+  return within(4000, inTurn(async () => {
+    for (const v of new Set(versions)) {
+      const code = await savedReading(type, id, v, true);
+      if (code) return powerful(code);
+    }
+    return false;
+  })).catch(() => null);
+}
 // What changing from the version someone runs to another brings, from code DuoM read before. A version that was not read is
 // not downloaded for this: npm and PyPI would learn it, and only names go there.
 export async function gainsBetween({ type, id }: { type: PackageType; id: string }, from: string, to: string): Promise<Gains | null> {
@@ -75,7 +88,7 @@ export async function pinsFor(servers: { key?: unknown }[]): Promise<PinAnswer[]
   const only = await makerOnly([...got.values()].flatMap((a) => (a.state === "ok" ? (a.pin.ids ?? []) : [])));
   return asked.map((key) => {
     const a = got.get(key) ?? { state: "failed" };
-    const mine = a.state === "ok" ? (a.pin.ids ?? []).filter((id) => only.has(id)) : [];
-    return a.state === "ok" && mine.length ? { ...a, pin: { ...a.pin, makerOnly: mine } } : a;
+    const mine = a.state === "ok" ? [...only].filter(([id]) => a.pin.ids?.includes(id)) : [];
+    return a.state === "ok" && mine.length ? { ...a, pin: { ...a.pin, makerOnly: mine.map(([id]) => id), makerSince: Object.fromEntries(mine) } } : a;
   });
 }

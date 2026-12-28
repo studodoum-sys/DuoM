@@ -74,7 +74,7 @@ test("an advisory on DuoM's list is only its maker's until OSV answers that it h
     return new Response("{}", { status: { [id("a")]: 404, [id("b")]: 200 }[last] ?? 503 });
   };
   try {
-    assert.deepEqual(await makerOnly([id("a"), id("b"), id("c"), id("d"), id("e"), id("a")], list), new Set(["a", "c", "d"].map(id)));
+    assert.deepEqual(await makerOnly([id("a"), id("b"), id("c"), id("d"), id("e"), id("a")], list), new Map(["a", "c", "d"].map((c) => [id(c), "2026-12-25"])));
     assert.deepEqual(asked.sort(), ["a", "b", "c", "d"].map(id), "each once, and none that is not on the list");
   } finally {
     globalThis.fetch = real;

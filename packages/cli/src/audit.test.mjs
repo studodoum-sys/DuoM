@@ -64,7 +64,7 @@ test("a pinned version that has just come out is a note, never a problem, for mc
   assert.match(text, /Out for less than 7 days: /);
   assert.equal(high, 0);
   const api = async (path, { servers }) => ({ results: servers.map((s) => ({ key: s.key, version: s.version, vulns: [], recent, item: null, release: null })) });
-  assert.match((await check(api, ["npx", "-y", "x-mcp@2.6.0"])).text, /Note: 2\.6\.0 has been out for 1 day\. DuoM waits 7 days/);
+  assert.match((await check(api, ["npx", "-y", "x-mcp@2.6.0"])).text, /Note: 2\.6\.0 has been out for 1 day\. DuoM waits at least 7 days/);
 });
 
 test("localSignals: a folder too wide to open, named after the package or mounted into a container", () => {
@@ -321,6 +321,17 @@ test("a problem only the package's maker has published says so: in the signal, i
   assert.match(text(["GHSA-a"], ["GHSA-a"]), /Read more: \S+GHSA-a\n +Source: The maker's own advisory, not on OSV \(the public list\) yet\n/);
   assert.match(text(["GHSA-a", "GHSA-b"], ["GHSA-b"]), /Source: 1 of its advisories is not on OSV \(the public list\) yet, only on its maker's page\n/);
   assert.doesNotMatch(text(["GHSA-a"], []), /OSV/);
+  const day = (n) => new Date(Date.now() - n * 86_400_000).toISOString();
+  const dated = (vulns, makerSince) => report([f], [{ ...answer(vulns, vulns), makerSince }], { home: "/h" }).text;
+  assert.match(dated(["GHSA-a"], { "GHSA-a": day(62) }), /not on OSV \(the public list\) yet, published 62 days ago\n/);
+  assert.match(dated(["GHSA-a"], { "GHSA-a": day(1) }), /yet, published 1 day ago\n/);
+  assert.match(dated(["GHSA-a", "GHSA-b"], { "GHSA-a": day(3), "GHSA-b": day(62) }), /yet, the oldest published 62 days ago\n/);
+  for (const none of [{ "GHSA-a": day(0) }, { "GHSA-a": "oops" }, {}, "oops"]) assert.match(dated(["GHSA-a"], none), /\(the public list\) yet\n/);
   const api = async (path, { servers }) => ({ results: servers.map(({ key }) => (path.endsWith("pins") ? { state: "ok", pin: { version: "1.1.0", at: Date.now(), newest: "1.1.0", newestAt: Date.now(), why: "fix", ids: ["GHSA-a"], makerOnly: ["GHSA-a"] } } : { key, version: null, vulns: null, item: { title: "Git", version: "1.0.0", url: "https://duom.cloud/servers/a/git", signals: [] } })) });
   assert.match((await check(api, ["uvx", "git"])).text, /it fixes a known problem: GHSA-a \(its maker's own advisory, not on OSV yet\)/);
+  const more = (pin) => async (...a) => { const got = await api(...a); return { results: got.results.map((r) => (r.pin ? { ...r, pin: { ...r.pin, ...pin } } : r)) }; };
+  assert.match((await check(more({ makerSince: { "GHSA-a": day(62) } }), ["uvx", "git"])).text, /GHSA-a \(its maker's own advisory, not on OSV yet, published 62 days ago\)/);
+  const waits = more({ why: "wait", newest: "1.2.0", newestAt: Date.now() - 9 * 86_400_000, waits: 14 });
+  assert.match((await check(waits, ["uvx", "git"])).text, /too recent \(out for 9 days\)\. It can start programs or delete files, so DuoM waits 14 days\./);
+  assert.doesNotMatch((await check(api, ["uvx", "git"])).text, /waits 14/);
 });

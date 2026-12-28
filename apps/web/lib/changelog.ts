@@ -13,6 +13,61 @@ export type Entry = { id: string; date: string; areas: Area[]; image?: string; d
 
 export const CHANGELOG: Entry[] = [
   {
+    id: "longer-wait",
+    date: "2026-12-28",
+    areas: ["safety", "website", "cli"],
+    doc: {
+      en: {
+        title: "Servers that can do more wait two weeks",
+        summary: "For a server that can run programs or delete files, DuoM now recommends a version that has been out for 14 days, not 7.",
+        changes: [
+          "Whether it can comes from the code DuoM read in the package. All other servers still wait 7 days.",
+          "A version that gets you past a known problem never waits longer than before.",
+          "When only the maker has published a problem, the check now says how many days ago that was.",
+        ],
+        steps: [{ text: "Paste your config on the Check page and press “Pin versions”. A server that waits two weeks says so." }],
+        why: "Of the 9 MCP packages reported as malware, one took two weeks to be found. Readers on dev.to asked for a longer wait where a bad version could do more harm.",
+        links: [["/check", "Check"], ["/docs#pin", "How versions are picked"]],
+      },
+      ko: {
+        title: "할 수 있는 일이 많은 서버는 2주를 기다려요",
+        summary: "프로그램을 실행하거나 파일을 지울 수 있는 서버는 이제 나온 지 7일이 아니라 14일이 지난 버전을 권해요.",
+        changes: [
+          "할 수 있는 일은 DuoM이 읽은 패키지 코드로 알아내요. 다른 서버는 지금처럼 7일을 기다려요.",
+          "알려진 문제에서 벗어나게 해 주는 버전은 전보다 오래 기다리지 않아요.",
+          "만든 곳만 알린 문제에는 며칠 전에 알렸는지도 나와요.",
+        ],
+        steps: [{ text: "검사 화면에 설정을 붙여 넣고 ‘버전 고정하기’를 누르세요. 2주를 기다리는 서버에는 그 이유가 나와요." }],
+        why: "악성 코드로 신고된 MCP 패키지 9개 중 하나는 2주 만에 발견됐어요. 나쁜 버전이 더 큰 피해를 줄 수 있는 서버는 더 오래 기다리자는 의견을 dev.to 독자들이 주셨어요.",
+        links: [["/check", "검사하기"], ["/docs#pin", "버전을 고르는 방법"]],
+      },
+      ja: {
+        title: "できることが多いサーバーは2週間待ちます",
+        summary: "プログラムの実行やファイルの削除ができるサーバーには、公開から7日ではなく14日たったバージョンをすすめるようになりました。",
+        changes: [
+          "できることは、DuoM が読んだパッケージのコードから判断します。ほかのサーバーはこれまでどおり7日待ちます。",
+          "既知の問題を避けられるバージョンは、これまでより長くは待ちません。",
+          "作者だけが公開している問題には、何日前に公開されたかも表示します。",
+        ],
+        steps: [{ text: "チェックのページに設定を貼り付けて「バージョンを固定する」を押します。2週間待つサーバーには理由が表示されます。" }],
+        why: "マルウェアとして報告された MCP パッケージ9件のうち1件は、見つかるまで2週間かかりました。悪いバージョンの被害が大きくなりうるサーバーはもっと長く待つべきだという意見を、dev.to の読者からいただきました。",
+        links: [["/check", "チェックする"], ["/docs#pin", "バージョンの選び方"]],
+      },
+      zh: {
+        title: "能做更多事的服务器要等两周",
+        summary: "对于能运行程序或删除文件的服务器，DuoM 现在推荐发布满 14 天的版本，而不是 7 天。",
+        changes: [
+          "能做什么，来自 DuoM 读到的软件包代码。其他服务器仍然等 7 天。",
+          "能避开已知问题的版本，不会比以前等得更久。",
+          "只有作者公开的问题，现在会显示是几天前公开的。",
+        ],
+        steps: [{ text: "在检查页面粘贴配置，然后点击“固定版本”。需要等两周的服务器会写明原因。" }],
+        why: "在被报告为恶意软件的 9 个 MCP 软件包中，有 1 个过了两周才被发现。dev.to 的读者建议：坏版本危害更大的服务器，应该等得更久。",
+        links: [["/check", "检查"], ["/docs#pin", "如何挑选版本"]],
+      },
+    },
+  },
+  {
     id: "fix-command",
     date: "2026-12-27",
     areas: ["cli", "safety"],

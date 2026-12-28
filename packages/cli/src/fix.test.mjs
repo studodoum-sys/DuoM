@@ -259,15 +259,17 @@ test("fix bounds untrusted gains and ignores malformed or absent comparisons", a
 });
 
 test("fix says when only the package's maker has published the problem", async () => {
-  const from = (makerOnly) => async (path, body) => {
+  const from = (makerOnly, makerSince) => async (path, body) => {
     const answer = await api(path, body);
-    return path.endsWith("pins") ? answer : { results: answer.results.map((r) => ({ ...r, makerOnly })) };
+    return path.endsWith("pins") ? answer : { results: answer.results.map((r) => ({ ...r, makerOnly, makerSince })) };
   };
-  const text = async (makerOnly) => {
+  const text = async (makerOnly, makerSince) => {
     const { run, output } = setup(json({ a: server("pkg@1.0.0") }));
-    assert.equal(await run({}, from(makerOnly)), 0);
+    assert.equal(await run({}, from(makerOnly, makerSince)), 0);
     return output();
   };
   assert.match(await text(["GHSA-test"]), /GHSA-test\n {4}from its maker's own advisory, not on OSV \(the public list\) yet\n/);
   for (const none of [[], undefined, "GHSA-test"]) assert.doesNotMatch(await text(none), /OSV/);
+  const at = new Date(Date.now() - 62 * 86_400_000).toISOString();
+  assert.match(await text(["GHSA-test"], { "GHSA-test": at }), /\(the public list\) yet, published 62 days ago\n/);
 });

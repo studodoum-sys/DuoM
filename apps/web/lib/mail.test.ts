@@ -6,12 +6,17 @@ import { makerMail, sendMail } from "./mail.ts";
 test("maker email: a second one about the same version names what is new", () => {
   const f = { name: "io.github.a/b", title: "B", pkg: "@a/b", listed: "1.0.0", ids: ["GHSA-1", "GHSA-2"], fixed: "1.4.0", since: "2026-12-20" };
   const now = Date.parse("2027-01-03");
-  const first = makerMail([{ ...f, fresh: [] }], "https://x.dev/stop", now);
+  const first = makerMail([{ ...f, fresh: [], raised: [] }], "https://x.dev/stop", now);
   assert.doesNotMatch(first.text + first.html, /New since/);
-  const again = makerMail([{ ...f, fresh: ["GHSA-2"] }], "https://x.dev/stop", now);
+  const again = makerMail([{ ...f, fresh: ["GHSA-2"], raised: [] }], "https://x.dev/stop", now);
   assert.match(again.subject, /^B: a new vulnerability/);
   assert.match(again.text, /New since our last email: GHSA-2\nKnown vulnerabilities in 1\.0\.0: GHSA-1, GHSA-2/);
   assert.match(again.html, /New since our last email: <a .*?>GHSA-2</);
+  assert.doesNotMatch(first.text + again.text, /Now rated/);
+  const up = makerMail([{ ...f, fresh: [], raised: ["GHSA-1"] }], "https://x.dev/stop", now);
+  assert.equal(up.subject, "B: a vulnerability in the version the registry lists is now rated high");
+  assert.match(up.text, /Now rated high: GHSA-1\nKnown vulnerabilities in 1\.0\.0: GHSA-1, GHSA-2/);
+  assert.match(up.html, /Now rated high: <a .*?>GHSA-1</);
 });
 
 test("Resend sends; the spare mailbox takes over when Resend cannot, but not for a bad address", async () => {

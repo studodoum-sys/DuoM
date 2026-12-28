@@ -85,7 +85,7 @@ export function Report({ rows, title, foot, heading, howPage = "/malware", child
                         <span className="sr-only">{t.signals.severity[s.severity]}: </span>
                         {t.signals.messages[s.message] ?? s.message}
                         {s.evidence !== r.sub && <span className="block break-words font-mono text-[12px] leading-5 text-muted">{withLinks(evidenceText(s, t, lang))}</span>}
-                        {s.makerOnly && <span className="block text-[13px] leading-5 text-muted">{sourceNote(s.makerOnly, t)}</span>}
+                        {s.makerOnly && <span className="block text-[13px] leading-5 text-muted">{sourceNote(s, t, lang)}</span>}
                         {s.how && (
                           <Link href={howPage + s.how} className="text-[13px] underline underline-offset-2">
                             {t.check.malHow}

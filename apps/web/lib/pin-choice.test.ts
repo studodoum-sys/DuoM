@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { choosePin, pinnable, recentAt, releaseLists, tooNew } from "./pin-choice.ts";
+import { choosePin, longerPin, pinnable, powerful, recentAt, releaseLists, tooNew } from "./pin-choice.ts";
 import type { Release } from "./release-signs.ts";
 
 const now = Date.parse("2026-12-24");
@@ -61,6 +61,29 @@ test("a version with a known problem is never recommended; a young release only 
   const patched = [r("1.0.0", 60), r("1.0.1", 1), r("2.0.0", 20, { latest: true })];
   assert.equal(pick(patched, { "2.0.0": ["GHSA-1"] }), "1.0.0 older", "a day-old patch of an older line waits like any other");
   assert.equal(pick(patched, { "2.0.0": ["GHSA-1"], "1.0.0": ["GHSA-1"] }), "1.0.1 fix", "unless only it is free of the problem");
+});
+
+test("two weeks instead of one, but never for a version that gets past a known problem", () => {
+  const longer = (all: Release[], bad: Record<string, string[]> = {}) => {
+    const list = pinnable(all);
+    const known = list.map((x) => bad[x.version] ?? []);
+    const week = choosePin(list, known, now);
+    const p = week && longerPin(list, known, week, now);
+    return p && `${p.version} ${p.why} ${p.waits}`;
+  };
+  const all = [r("1.0.0", 60), r("1.1.0", 20), r("1.2.0", 9), r("1.3.0", 2, { latest: true })];
+  assert.equal(longer(all), "1.1.0 wait 14");
+  assert.equal(longer(all, { "1.3.0": ["MAL-1"] }), "1.1.0 older 14");
+  assert.equal(longer(all, { "1.1.0": ["GHSA-1"], "1.0.0": ["GHSA-1"] }), null, "1.2.0 is the fix");
+  assert.equal(longer([r("1.0.0", 60), r("1.1.0", 12), r("1.2.0", 9, { latest: true })], { "1.1.0": ["GHSA-1"] }), null, "someone on 1.1.0 goes up to the fix, not back");
+  assert.equal(longer([r("1.0.0", 60), r("1.1.0", 9), r("1.2.0", 2, { latest: true })], { "1.1.0": ["GHSA-1"] }), null, "a fix two days old");
+  assert.equal(longer([r("1.0.0", 60), r("1.1.0", 14, { latest: true })]), null, "nothing to wait for");
+  assert.equal(longer([r("1.0.0", 9, { latest: true })]), null, "nothing has been out for two weeks");
+});
+
+test("code that starts programs or deletes files; opening a page in the browser is neither", () => {
+  const code = (runs: string[], deletes: string[] = []) => powerful({ runs: runs.map((value) => ({ value, at: [] })), deletes: deletes.map((value) => ({ value, at: [] })) });
+  assert.deepEqual([code([]), code(["open", "xdg-open"]), code(["git"]), code(["open", "*"]), code([], ["*"])], [false, false, true, true, true]);
 });
 
 test("the reason names the problem it is about, once when two databases list it", () => {

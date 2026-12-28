@@ -106,8 +106,8 @@ export function knownMail(d: Dict, lang: Locale) {
   };
 }
 
-export type MakerFix = LateFix & { name: string; title: string; fresh: string[] }; // fresh: what is new since our last email about this version
-// To a maker, once per listed version and again for each new vulnerability in it: the registry still lists it although a fixed one is out.
+export type MakerFix = LateFix & { name: string; title: string; fresh: string[]; raised: string[] }; // fresh: what is new since our last email about this version. raised: what is rated high since
+// To a maker, once per listed version and again for each new vulnerability in it or one now rated high: the registry still lists it although a fixed one is out.
 // shortcut: English only, the language of the registry and its tools; no language is stored for makers.
 export function makerMail(fixes: MakerFix[], stopUrl: string, now = Date.now()) {
   const day = (d: number) => dateLong(new Date(d), "en");
@@ -121,13 +121,13 @@ export function makerMail(fixes: MakerFix[], stopUrl: string, now = Date.now()) 
       then: now < counts ? `If the registry still lists ${f.listed} on ${day(counts)}, DuoM adds a risk signal about it.` : `This has lasted over 30 days, so DuoM shows a risk signal about it until the registry lists a fixed version.`,
     };
   });
-  const title = items.length === 1 ? `${items[0].title}: ${items[0].fresh.length ? "a new vulnerability in the version the registry lists" : "the registry lists a version with a known vulnerability"}` : `${items.length} of your MCP servers are listed with a known vulnerability`;
+  const title = items.length === 1 ? `${items[0].title}: ${items[0].fresh.length ? "a new vulnerability in the version the registry lists" : items[0].raised.length ? "a vulnerability in the version the registry lists is now rated high" : "the registry lists a version with a known vulnerability"}` : `${items.length} of your MCP servers are listed with a known vulnerability`;
   const lead = "A fixed version is out, but the official MCP registry still sends people to the old one.";
-  const why = "You get this once per listed version, and again only when a new vulnerability is reported in it, because you connected the GitHub account that publishes this server to DuoM.";
+  const why = "You get this once per listed version, and again only when a new vulnerability is reported in it or one of them is rated high later, because you connected the GitHub account that publishes this server to DuoM.";
   const ids = (a: string[]) => a.map((id) => `<a href="${advisoryUrl(id, SITE)}" style="color:#000000">${esc(id)}</a>`).join(", ");
   return {
     subject: title,
-    text: [title, lead, ...items.map((f) => `${f.title} (${f.pkg} ${f.listed})\n${f.fresh.length ? `New since our last email: ${f.fresh.join(", ")}\n` : ""}Known vulnerabilities in ${f.listed}: ${f.ids.join(", ")}\n${f.out}\n${f.todo}\n${f.then}\n${f.page}`), `${why}\nStop these emails: ${stopUrl}\nContact: ${CONTACT_EMAIL}`].join("\n\n"),
+    text: [title, lead, ...items.map((f) => `${f.title} (${f.pkg} ${f.listed})\n${f.fresh.length ? `New since our last email: ${f.fresh.join(", ")}\n` : ""}${f.raised.length ? `Now rated high: ${f.raised.join(", ")}\n` : ""}Known vulnerabilities in ${f.listed}: ${f.ids.join(", ")}\n${f.out}\n${f.todo}\n${f.then}\n${f.page}`), `${why}\nStop these emails: ${stopUrl}\nContact: ${CONTACT_EMAIL}`].join("\n\n"),
     html: frame({
       title: esc(title),
       preheader: lead,
@@ -136,6 +136,7 @@ export function makerMail(fixes: MakerFix[], stopUrl: string, now = Date.now()) 
         `<hr style="${LINE}"><p style="margin:0;font-size:16px;font-weight:600">${esc(f.title)}</p>` +
         `<p style="margin:0 0 10px;font-family:${mono};font-size:12px;color:#666666">${esc(`${f.pkg} ${f.listed}`)}</p>` +
         (f.fresh.length ? para(`New since our last email: ${ids(f.fresh)}`, "margin:0 0 10px;font-weight:600") : "") +
+        (f.raised.length ? para(`Now rated high: ${ids(f.raised)}`, "margin:0 0 10px;font-weight:600") : "") +
         para(`Known vulnerabilities in ${esc(f.listed)}: ${ids(f.ids)}`, "margin:0 0 10px") +
         [f.out, f.todo, f.then].map((l) => para(esc(l), "margin:0 0 10px")).join("") +
         `<p style="margin:16px 0 0">${button(f.page, "Open the server page")}</p>`).join(""),

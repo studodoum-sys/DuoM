@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { advisory, behind, collect, coverage, findings, lookup, malwareAdvice, plural, recommend, signalsFor, specOf, versionFix } from "./audit.mjs";
+import { advisory, behind, collect, coverage, findings, lookup, malwareAdvice, plural, publishedAgo, recommend, signalsFor, sinceMaker, specOf, versionFix } from "./audit.mjs";
 import { changeVersions, writeWithBackup } from "./files.mjs";
 
 function showGains(say, gains) {
@@ -40,7 +40,7 @@ export async function fix(api, ctx = {}) {
   const unchecked = [];
   const files = new Map();
   const gains = new Map();
-  const makerOnly = new Set();
+  const makerOnly = new Map();
   let other = false;
   let status = problems.length ? 1 : 0;
   for (const p of problems) say(`Skipped ${p.split(": could not read")[0]} (could not read it).`);
@@ -75,7 +75,7 @@ export async function fix(api, ctx = {}) {
       files.set(file, { tool, scope, entry: { kind: "fix", format, key, changes: [] } });
     }
     change.advisory = answer.vulns[0];
-    if (Array.isArray(answer.makerOnly) && answer.makerOnly.includes(change.advisory)) makerOnly.add(change);
+    if (Array.isArray(answer.makerOnly) && answer.makerOnly.includes(change.advisory)) makerOnly.set(change, publishedAgo(sinceMaker([change.advisory], answer.makerSince)));
     files.get(f.file).entry.changes.push(change);
     gains.set(change, pin.gains);
   }
@@ -93,7 +93,7 @@ export async function fix(api, ctx = {}) {
     say(`${tool} ${file}${scope === "project" ? " (others who use this project get this change too)" : ""}`);
     for (const c of entry.changes) {
       say(`  ${c.name}${c.where ? " in " + c.where : ""}: ${c.from} -> ${c.to} (${c.advisory}) ${advisory(c.advisory)}`);
-      if (makerOnly.has(c)) say("    from its maker's own advisory, not on OSV (the public list) yet");
+      if (makerOnly.has(c)) say(`    from its maker's own advisory, not on OSV (the public list) yet${makerOnly.get(c)}`);
       showGains(say, gains.get(c));
       count++;
     }

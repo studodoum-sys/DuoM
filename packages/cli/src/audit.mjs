@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { RULES } from "./audit-rules.mjs";
-import { canPin, coverage, fromCommand, goodVersion, identify, lookup, pinned, serversIn, signalsFor, specOf, withVersion } from "./mcp-config.mjs";
+import { canPin, coverage, fromCommand, goodVersion, identify, lookup, pinned, serversIn, signalsFor, sinceMaker, specOf, withVersion } from "./mcp-config.mjs";
 export * from "./mcp-config.mjs";
 
 // Where each tool keeps its MCP servers. scope "project" files live in the folder you run audit in and often go into git.
@@ -96,6 +96,12 @@ const outFor = (at) => {
 // The pinned version, or the mcp-remote one, that has only just come out. The site decides what is too new.
 const justOut = (f, r) => [[r, ""], [f.viaAnswer, "mcp-remote "]].filter(([a]) => a?.recent).map(([a, name]) => `${name}${a.version} has been ${outFor(Date.parse(a.recent))}`);
 
+// ", published 62 days ago" after a line about an advisory that only its maker has published; nothing on its first day.
+export function publishedAgo(since) {
+  const days = since ? Math.floor((Date.now() - Date.parse(since.at)) / 86_400_000) : 0;
+  return days > 0 ? `, ${since.many ? "the oldest " : ""}published ${plural(days, "day")} ago` : "";
+}
+
 const noReplacement = (pin) => ["Fix", pin === null
   ? "No version to recommend was found. Stop using it until a replacement is verified."
   : "DuoM could not verify a replacement. Stop using this version and check again later."];
@@ -124,7 +130,7 @@ export function findings(f, r, sig) {
   const out = [];
   for (const s of sig) {
     const level = s.severity === "high" ? "high" : "medium";
-    const source = ["Source", s.makerOnly === "all" ? "The maker's own advisory, not on OSV (the public list) yet" : s.makerOnly && `${s.makerOnly} of its advisories ${s.makerOnly === 1 ? "is" : "are"} not on OSV (the public list) yet, only on its maker's page`];
+    const source = ["Source", s.makerOnly && `${s.makerOnly === "all" ? "The maker's own advisory, not on OSV (the public list) yet" : `${s.makerOnly} of its advisories ${s.makerOnly === 1 ? "is" : "are"} not on OSV (the public list) yet, only on its maker's page`}${publishedAgo(s.makerSince)}`];
     const add = ([title, why], ...notes) => out.push({ level, title, why, notes: [...notes, source].filter(([, text]) => text) });
     if (s.ruleId === "local.vuln") {
       const bad = r.vulns.find((v) => v.startsWith("MAL-"));
@@ -329,15 +335,15 @@ Or paste it at https://duom.cloud/check`);
       // The advice of audit is for a server already in use.
       for (const [label, note] of b.notes) lines.push(`    ${paint("dim", `${label}:`)} ${clean(note).replace("before you use it again. If you don't trust who made it, remove it.", "before you install it. If you don't trust who made it, don't.").replace(/^Remove ".*" now\./, "Do not install it.")}`);
     }
-    for (const text of justOut(f, r)) lines.push(`  ${paint("dim", "Note:")} ${clean(text)}. DuoM waits 7 days before it recommends a version, unless only that one fixes a known problem: a hacked version is usually found in its first days.`);
+    for (const text of justOut(f, r)) lines.push(`  ${paint("dim", "Note:")} ${clean(text)}. DuoM waits at least 7 days before it recommends a version, unless only that one fixes a known problem: a hacked version is usually found in its first days.`);
     if (r?.item) lines.push(`  ${paint("dim", `Page: ${clean(r.item.url)}`)}`);
     if (!open) return;
     const fixed = pinned(text, f.id, f.pin?.version);
     const ids = f.pin?.ids ?? [];
-    const named = `${ids.length ? `: ${ids.slice(0, 2).join(", ")}` : ""}${ids.length > 2 ? ` +${ids.length - 2}` : ids.length ? "" : "."}${ids.length && ids.every((id) => f.pin.makerOnly?.includes(id)) ? " (its maker's own advisory, not on OSV yet)" : ""}`;
+    const named = `${ids.length ? `: ${ids.slice(0, 2).join(", ")}` : ""}${ids.length > 2 ? ` +${ids.length - 2}` : ids.length ? "" : "."}${ids.length && ids.every((id) => f.pin.makerOnly?.includes(id)) ? ` (its maker's own advisory, not on OSV yet${publishedAgo(sinceMaker(ids, f.pin.makerSince))})` : ""}`;
     const why = { wait: `The newest, ${f.pin?.newest}, has no known problem either, but is too recent (${outFor(f.pin?.newestAt)}).`, fix: `It is newer than 7 days because it fixes a known problem${named}`, older: `A later version has a known problem${named}` }[f.pin?.why];
     lines.push("", `This command installs whatever is newest each time it starts. ${fixed ? `DuoM recommends ${f.pin.version} (${outFor(f.pin.at)}):` : f.pin === null ? "No version to recommend was found." : "The version to use instead could not be looked up. Try again in a minute."}`);
-    if (fixed) lines.push(`  ${paint("bold", clean(fixed))}`, ...(why ? [paint("dim", clean(why))] : []));
+    if (fixed) lines.push(`  ${paint("bold", clean(fixed))}`, ...(why ? [paint("dim", clean(why + (Number.isInteger(f.pin.waits) ? ` It can start programs or delete files, so DuoM waits ${f.pin.waits} days.` : "")))] : []));
   });
   lines.push("");
   if (offline) lines.push(paint("medium", `DuoM could not be reached (${offline}), so this check is not complete. Try again in a moment.`));

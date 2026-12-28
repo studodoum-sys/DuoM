@@ -1,6 +1,7 @@
 // The /check page: reads a pasted MCP config in the browser and asks DuoM about the servers in it. The text itself never
 // leaves the browser; lookup() sends package names, pinned versions and server addresses only, as `duom audit` does.
 import { z } from "zod";
+export { sinceMaker } from "../../../packages/cli/src/mcp-config.mjs";
 import { auditQueries, base, coverage, fromCommand, identify, lookup, rewritten, serversIn, signalsFor, specOf, stripJsonc, withVersion } from "../../../packages/cli/src/mcp-config.mjs";
 import { isMalware, reported, type Shown } from "./malware.ts";
 import type { Gains } from "./changes.ts";
@@ -47,6 +48,7 @@ export function readable(pasted: string): boolean {
 }
 
 const Level = z.enum(["low", "medium", "high"]).nullish();
+const Since = z.record(z.string(), z.string());
 const Answer = z.object({
   results: z.array(
     z.object({
@@ -56,6 +58,7 @@ const Answer = z.object({
       vulnLevel: Level,
       recent: z.string().nullish(),
       makerOnly: z.array(z.string()).nullish(),
+      makerSince: Since.nullish(),
       release: z.object({ version: z.string(), withdrawn: z.boolean(), vulns: z.array(z.string()).nullable(), vulnLevel: Level }).nullish(),
       item: z.object({ title: z.string(), version: z.string().nullable(), url: z.url(), signals: z.array(z.object({ ruleId: z.string(), severity: z.enum(["info", "low", "medium", "high"]), message: z.string(), evidence: z.string() })) }).nullable(),
     }).nullable().catch(null), // Retain valid neighbours when one answer cannot be read.
@@ -144,7 +147,7 @@ function describe(f: Found, r: Answered): Checked {
 }
 
 const PinWhy = z.enum(["newest", "wait", "fix", "older"]);
-const Pins = z.object({ results: z.array(z.union([z.object({ state: z.literal("ok"), pin: z.object({ version: z.string(), at: z.number(), newest: z.string(), newestAt: z.number(), why: PinWhy, ids: z.array(z.string()).optional(), makerOnly: z.array(z.string()).optional() }), gains: z.object({ hosts: z.array(z.string()), runs: z.array(z.string()) }).nullish() }), z.object({ state: z.enum(["none", "failed"]) })])) });
+const Pins = z.object({ results: z.array(z.union([z.object({ state: z.literal("ok"), pin: z.object({ version: z.string(), at: z.number(), newest: z.string(), newestAt: z.number(), why: PinWhy, ids: z.array(z.string()).optional(), makerOnly: z.array(z.string()).optional(), makerSince: Since.optional(), waits: z.number().optional() }), gains: z.object({ hosts: z.array(z.string()), runs: z.array(z.string()) }).nullish() }), z.object({ state: z.enum(["none", "failed"]) })])) });
 
 // row: the server's name in the config. pin: the version to write, or why there is none.
 // gains: what the change brings, when DuoM has read the code of both versions.
