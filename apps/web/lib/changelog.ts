@@ -13,6 +13,61 @@ export type Entry = { id: string; date: string; areas: Area[]; image?: string; d
 
 export const CHANGELOG: Entry[] = [
   {
+    id: "installed-programs",
+    date: "2026-12-28",
+    areas: ["cli", "safety"],
+    doc: {
+      en: {
+        title: "The CLI knows the programs you installed yourself",
+        summary: "A server that runs from a program you installed, for example with npm or uv, is now shown with its package name and version.",
+        changes: [
+          "From January 5, 2027, audit, fix and watch check these servers for known problems too. Until then they show the command to check one yourself.",
+          "The CLI sends only the package name and version. Your own scripts stay unknown to DuoM.",
+          "When there is nothing to fix, fix now says which servers it could not check, and why.",
+        ],
+        steps: [{ text: "Update to version 1.4.17 and run it in your project folder:", code: "npx @duom/cli@latest audit" }],
+        why: "The settings of such a server hold only a path to a program, so the check said it was not a public package, even when it was.",
+        links: [["/docs#cli", "The DuoM CLI"], ["/privacy", "What a check sends"]],
+      },
+      ko: {
+        title: "미리 설치해 둔 프로그램도 CLI가 알아봐요",
+        summary: "npm이나 uv로 설치한 프로그램으로 실행하는 서버도 이제 패키지 이름과 버전이 나와요.",
+        changes: [
+          "2027년 1월 5일부터 audit, fix, watch가 이런 서버의 알려진 문제도 검사해요. 그 전에는 직접 검사하는 명령을 알려 줘요.",
+          "CLI는 패키지 이름과 버전만 보내요. 직접 만든 스크립트는 보내지 않아요.",
+          "고칠 것이 없을 때 fix가 어떤 서버를 왜 확인하지 못했는지 알려 줘요.",
+        ],
+        steps: [{ text: "1.4.17 버전으로 프로젝트 폴더에서 실행하세요.", code: "npx @duom/cli@latest audit" }],
+        why: "이런 서버는 설정에 프로그램 위치만 적혀 있어요. 그래서 공개 패키지인데도 검사에는 ‘공개 패키지가 아님’이라고 나왔어요.",
+        links: [["/docs#cli", "DuoM CLI 설명"], ["/privacy", "검사할 때 보내는 정보"]],
+      },
+      ja: {
+        title: "インストール済みのプログラムも CLI が見分けます",
+        summary: "npm や uv でインストールしたプログラムで動くサーバーも、パッケージ名とバージョンが表示されるようになりました。",
+        changes: [
+          "2027年1月5日から、audit、fix、watch がこうしたサーバーの既知の問題も調べます。それまでは、自分で調べるためのコマンドを表示します。",
+          "CLI が送るのはパッケージ名とバージョンだけです。自分で書いたスクリプトは送りません。",
+          "直すものがないとき、fix がどのサーバーをなぜ確認できなかったかを知らせます。",
+        ],
+        steps: [{ text: "バージョン 1.4.17 をプロジェクトのフォルダーで実行します。", code: "npx @duom/cli@latest audit" }],
+        why: "こうしたサーバーの設定にはプログラムの場所しか書かれていません。そのため、公開パッケージなのに違うと表示していました。",
+        links: [["/docs#cli", "DuoM CLI の説明"], ["/privacy", "チェックで送る情報"]],
+      },
+      zh: {
+        title: "CLI 能认出你自\u2060己安装的程序",
+        summary: "用 npm 或 uv 安装的程序来运行的服务器，现在会显示软件包名称和版本。",
+        changes: [
+          "从 2027 年 1 月 5 日起，audit、fix 和 watch 也会检查这些服务器的已知问题。在那之前，会显示自行检查的命令。",
+          "CLI 只发送软件包名称和版本，不会发送你自己写的脚本。",
+          "没有需要修复的内容时，fix 会说明哪些服务器没能检查，以及原因。",
+        ],
+        steps: [{ text: "使用 1.4.17 版本，在项目文件夹中运行：", code: "npx @duom/cli@latest audit" }],
+        why: "这类服务器的配置里只有程序的位置，所以明明是公开的软件包，检查却说不是。",
+        links: [["/docs#cli", "DuoM CLI 说明"], ["/privacy", "检查时发送的信息"]],
+      },
+    },
+  },
+  {
     id: "longer-wait",
     date: "2026-12-28",
     areas: ["safety", "website", "cli"],

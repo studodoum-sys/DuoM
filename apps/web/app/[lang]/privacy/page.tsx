@@ -56,6 +56,13 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           제작자에게 이미 알린 취약점의 위험 등급이 나중에 높음으로 올라가면 메일로 한 번 더 알려요. 그래서 알린 취약점마다 그때의 등급도 저장해요. 1월 6일 전에 알린 취약점에는 그날의 등급을 적어요.
         </p>
 
+        <h2>2027년 1월 5일부터 추가되는 내용</h2>
+        <p>2026년 12월 28일에 알렸어요.</p>
+        <p>
+          MCP 서버 중에는 미리 설치해 둔 프로그램(예: {code("npm install -g")}, {code("uv tool")})으로 실행하는 것도 있어요. CLI의 {code("duom audit")}, {code("duom fix")}, {code("duom watch")}가 이런 서버도 검사해요. 그래서 그 프로그램의 npm·PyPI 패키지 이름과 버전을 설치 폴더에서 읽어
+          DuoM으로 보내요. 파일 내용과 위치는 보내지 않고, 보낸 이름은 저장하지 않아요. CLI 1.4.17부터예요.
+        </p>
+
         <h2>2027년 1월 4일부터 바뀌는 내용</h2>
         <p>2026년 12월 27일에 알렸어요.</p>
         <p>
@@ -136,7 +143,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
             ["서버 지켜보기 (12월 26일부터)", "지켜보는 서버 이름, 메일 언어, 마지막으로 알린 상태와 날짜. 설정에 고정된 버전 (1월 2일부터)", "선택"],
             ["제작자 알림 메일 (1월 3일부터)", "이메일, GitHub 아이디, 알린 서버 이름과 버전과 취약점, 그만 받기 여부. 알린 취약점의 등급 (1월 6일부터)", "GitHub를 연결한 제작자만. 언제든 그만 받을 수 있어요"],
             ["MCP 서버 등록, 제작자 답변", "GitHub 아이디, 서버 이름, 설명, 패키지나 서버 주소, 위험 신호에 대한 답변 (모두 공개돼요)", "등록할 때 필수, 답변은 선택"],
-            ["설정 검사 (사이트, CLI, GitHub Action, Claude·Codex 연결)", "MCP 서버의 패키지 이름, 버전, 서버 주소. 검사 결과를 만드는 데만 쓰고 저장하지 않으며, 하루 검사 횟수만 세요", "검사할 때만 (CLI의 자동 확인을 직접 켜면 폴더마다 하루 한 번)"],
+            ["설정 검사 (사이트, CLI, GitHub Action, Claude·Codex 연결)", "MCP 서버의 패키지 이름, 버전, 서버 주소. CLI는 미리 설치된 프로그램으로 실행하는 서버의 패키지 이름과 버전도 (1월 5일부터). 검사 결과를 만드는 데만 쓰고 저장하지 않으며, 하루 검사 횟수만 세요", "검사할 때만 (CLI의 자동 확인을 직접 켜면 폴더마다 하루 한 번)"],
             ["사이트와 API 접속 (접속 기록)", "IP 주소, 브라우저 정보(User-Agent), 요청한 주소(검색어가 들어갈 수 있어요), 시각", "자동 수집"],
             ["이용 제한", "정지 사유, 기간, 처리한 관리자", "운영자가 기록"],
             ["사이트 방문 (방문 통계)", "본 페이지 주소, 들어온 경로, 브라우저 종류, 국가, 페이지 로딩 속도. 쿠키 없이 모으고, 한 사람을 알아볼 수 있는 형태로 남기지 않아요", "자동 수집"],
@@ -257,7 +264,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
         </p>
 
         <p>
-          설정 검사({code("duom audit")}, {code("duom check")}, {code("duom watch")}, GitHub Action, 사이트의 {to("/check", "설정 검사")}, Claude·Codex에서 부르는 DuoM)는 MCP 설정에서 패키지 이름, 버전, 서버 주소만 골라 DuoM으로 보내요. 설정 파일 전체, 환경 변수,
+          설정 검사({code("duom audit")}, {code("duom fix")}, {code("duom check")}, {code("duom watch")}, GitHub Action, 사이트의 {to("/check", "설정 검사")}, Claude·Codex에서 부르는 DuoM)는 MCP 설정에서 패키지 이름, 버전, 서버 주소만 골라 DuoM으로 보내요. 설정 파일 전체, 환경 변수,
           토큰은 보내지 않아요. {to("/compare", "버전 비교")}와 {code("duom diff")}는 비교할 패키지 이름과 버전을 보내요. DuoM은 공개 패키지에서 읽은 내용을 다시 읽지 않으려고 보관하지만, 누가 비교했는지는 저장하지 않아요. Claude나 Codex에서 쓰면 검색어와 검사할 서버 이름이 그 도구를 거쳐 DuoM으로 오고, 대화 내용은 각 회사의 처리방침을 따라요.
         </p>
 
@@ -273,6 +280,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           <li>2027년 1월 2일: 지켜보는 서버의 설정에 고정된 버전 저장, 새 동작 알림 추가 (2026년 12월 23일 공지)</li>
           <li>2027년 1월 3일: 제작자 알림 메일과 그 기록 추가 (2026년 12월 24일 공지). 시작일을 1월 2일에서 옮기고, 알린 취약점도 함께 기록 (2026년 12월 27일 공지)</li>
           <li>2027년 1월 4일: 설치와 검사 횟수 집계, 접속 기록을 이용한 방문 통계 추가 (2026년 12월 27일 공지)</li>
+          <li>2027년 1월 5일: CLI가 미리 설치된 프로그램으로 실행하는 MCP 서버의 패키지 이름과 버전도 검사하도록 추가 (2026년 12월 28일 공지)</li>
           <li>2027년 1월 6일: 제작자에게 알린 취약점의 등급 저장, 등급이 높음으로 올라갔을 때의 메일 추가 (2026년 12월 28일 공지)</li>
           <li>2026년 12월 26일: 서버 지켜보기(선택)와 지켜보기 메일 추가 (12월 19일 공지)</li>
           <li>바꿀 때는 시행 7일 전까지 이 페이지에 알려요. 중요한 변경은 30일 전까지 알려요.</li>
@@ -293,6 +301,13 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
         <p>Announced December 28, 2026.</p>
         <p>
           When a vulnerability we already told a maker about is later rated high, we email the maker once more. For that, we also store how each vulnerability was rated when we told them. Those we told them about before January 6 get the rating of that day.
+        </p>
+
+        <h2>What we add from January 5, 2027</h2>
+        <p>Announced December 28, 2026.</p>
+        <p>
+          Some MCP servers run from a program you installed before, for example with {code("npm install -g")} or {code("uv tool")}. {code("duom audit")}, {code("duom fix")} and {code("duom watch")} in the CLI will check these too. For that, the CLI reads the program&apos;s npm or PyPI package name and version
+          from its install folder and sends them to DuoM. It does not send what is in the files or where they are, and we do not store the names. This starts with CLI 1.4.17.
         </p>
 
         <h2>What changes on January 4, 2027</h2>
@@ -374,7 +389,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
             ["Report form", "Email, reason, item, message", "Email, reason and message required, item optional"],
             ["Writing a review or reply", "Rating, text, date (shown publicly with your name and profile picture)", "Reviews: rating required, text optional. Replies: text required"],
             ["Adding an MCP server, maker answers", "GitHub username, server name, description, package or server address, your answer to risk signals (all public)", "Required to add a server; answers optional"],
-            ["Config checks (site, CLI, GitHub Action, Claude and Codex)", "Package names, versions and addresses of the MCP servers. Used only to produce the result and not stored; we count only the number of checks per day", "Only when you run a check (once a day per folder if you turn on the CLI's daily check)"],
+            ["Config checks (site, CLI, GitHub Action, Claude and Codex)", "Package names, versions and addresses of the MCP servers. From the CLI also the package name and version of servers that run from a program you installed before (from January 5). Used only to produce the result and not stored; we count only the number of checks per day", "Only when you run a check (once a day per folder if you turn on the CLI's daily check)"],
             ["Using the site or API (access logs)", "IP address, browser (User-Agent), requested address (may include a search term), time", "Collected automatically"],
             ["Suspensions", "Reason, period, the admin who acted", "Recorded by the operator"],
             ["Visiting the site (visit statistics)", "Page address, where you came from, browser type, country, page load speed. Collected without cookies and not kept in a form that identifies a person", "Collected automatically"],
@@ -498,7 +513,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
         </p>
 
         <p>
-          Config checks ({code("duom audit")}, {code("duom check")}, {code("duom watch")}, the GitHub Action, the {to("/check", "check page")}, and DuoM inside Claude or Codex) pick only package names, versions and server addresses from your MCP config and send those to DuoM. The whole config file,
+          Config checks ({code("duom audit")}, {code("duom fix")}, {code("duom check")}, {code("duom watch")}, the GitHub Action, the {to("/check", "check page")}, and DuoM inside Claude or Codex) pick only package names, versions and server addresses from your MCP config and send those to DuoM. The whole config file,
           environment variables and tokens are not sent. {to("/compare", "Comparing versions")} and {code("duom diff")} send the package name and the versions to compare. DuoM keeps what it read in the public package so it is not read twice, but not who asked. In Claude or Codex, the search words and the servers to check reach DuoM through that tool; your conversation is covered by that company&apos;s policy.
         </p>
 
@@ -514,6 +529,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           <li>January 2, 2027: added storing the version pinned in your config for a watched server, and emails about new behavior (announced December 23, 2026)</li>
           <li>January 3, 2027: added maker emails and the record of them (announced December 24, 2026). The start moved from January 2, and the record now includes the vulnerabilities we told you about (announced December 27, 2026)</li>
           <li>January 4, 2027: added daily install and check totals and visit statistics from access logs (announced December 27, 2026)</li>
+          <li>January 5, 2027: added that the CLI also checks the package name and version of MCP servers that run from a program you installed before (announced December 28, 2026)</li>
           <li>January 6, 2027: added storing how a vulnerability was rated when we told its maker, and an email when it is rated high later (announced December 28, 2026)</li>
           <li>December 26, 2026: added watching servers (optional) and watch emails (announced December 19)</li>
           <li>We announce changes on this page at least 7 days before they take effect, 30 days for significant ones.</li>

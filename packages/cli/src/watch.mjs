@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { addHook, HOOK_DIR, recordDir, removeHook, removeItem, writeWithBackup } from "./files.mjs";
 import { run, watchDir } from "./watch-hook.mjs";
 
-const FILES = ["watch-hook.mjs", "audit.mjs", "audit-rules.mjs", "mcp-config.mjs", "api.mjs"];
+const FILES = ["watch-hook.mjs", "audit.mjs", "audit-rules.mjs", "mcp-config.mjs", "installed.mjs", "api.mjs"];
 const ITEM = "watch";
 const here = (ctx = {}) => ({ home: homedir(), cwd: process.cwd(), env: process.env, ...ctx });
 const claudeDir = ({ home, env }) => env.CLAUDE_CONFIG_DIR || join(home, ".claude");

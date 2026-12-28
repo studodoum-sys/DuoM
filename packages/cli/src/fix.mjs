@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { advisory, behind, collect, coverage, findings, lookup, malwareAdvice, plural, publishedAgo, recommend, signalsFor, sinceMaker, specOf, versionFix } from "./audit.mjs";
+import { advisory, behind, collect, findings, lookup, malwareAdvice, plural, publishedAgo, recommend, signalsFor, sinceMaker, specOf, stateOf, versionFix } from "./audit.mjs";
 import { changeVersions, writeWithBackup } from "./files.mjs";
 
 function showGains(say, gains) {
@@ -30,7 +30,7 @@ export async function fix(api, ctx = {}) {
     const { key, version } = f.id.via ?? f.id;
     const answer = f.id.via ? f.viaAnswer : results[i];
     if (f.id.key?.startsWith("url:") && !results[i]) missed.add(f);
-    if (/^(npm|pypi):/.test(key) && (!answer || (version && specOf(f.server, key) && answer.vulns == null))) missed.add(f);
+    if (/^(npm|pypi):/.test(key) && (!answer || (version && (f.id.installed || specOf(f.server, key)) && answer.vulns == null))) missed.add(f);
   }
   if (offline && !found.some((f, i) => results[i] || f.viaAnswer)) {
     say("The check failed. DuoM did not answer correctly. Nothing was changed. Try again later.");
@@ -68,6 +68,10 @@ export async function fix(api, ctx = {}) {
     if (!change) {
       other = true;
       if (pin === null) say(`${f.name}: No fixed version exists yet.`);
+      else if (f.id.installed) {
+        say(`${f.name}: fix can't change a program installed on this computer. Update ${f.id.installed.name} from ${f.id.version} to ${pin.version} yourself. (${answer.vulns[0]}) ${advisory(answer.vulns[0])}`);
+        status = 1;
+      }
       continue;
     }
     if (!files.has(f.file)) {
@@ -82,9 +86,15 @@ export async function fix(api, ctx = {}) {
   if (unchecked.length) say(`Could not check: ${unchecked.join(", ")}. Try again later.`);
   if (!files.size) {
     if (status) return status;
-    const part = found.filter((f, i) => coverage(f, results[i]).level !== "full").length;
+    const part = found.map((f, i) => ({ f, ...stateOf(f, results[i], signalsFor(f, results[i]), false) })).filter((x) => !x.full);
     say(`Nothing to fix. Looked at ${plural(found.length, "MCP server")} in ${[...new Set(found.map((f) => f.tool))].join(", ")}.`);
-    say([[found.length - part, "without a known problem that a version change fixes"], [part, "not fully checked"]].filter(([n]) => n).map((x) => x.join(" ")).join(", ") + ".");
+    say([[found.length - part.length, "without a known problem that a version change fixes"], [part.length, "not fully checked"]].filter(([n]) => n).map((x) => x.join(" ")).join(", ") + (part.length ? ":" : "."));
+    const same = ({ f, state }) => f.name + state; // often set up in several tools
+    for (const [i, x] of part.entries()) {
+      if (part.findIndex((y) => same(y) === same(x)) < i) continue;
+      say(`  ${x.f.name} (${[...new Set(part.filter((y) => same(y) === same(x)).map((y) => y.f.tool))].join(", ")}): ${x.state.replace(/^not checked: /, "")}`);
+      if (x.f.id.local && x.f.id.installed) say(`    To check it: npx @duom/cli check ${x.f.id.installed.check}`);
+    }
     say(`${other ? "See the other findings" : "See every detail"}: npx @duom/cli audit`);
     return status;
   }

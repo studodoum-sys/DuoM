@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { RULES } from "./audit-rules.mjs";
+import { installedPackage, SEND_FROM } from "./installed.mjs";
 import { canPin, coverage, fromCommand, goodVersion, identify, lookup, pinned, serversIn, signalsFor, sinceMaker, specOf, withVersion } from "./mcp-config.mjs";
 export * from "./mcp-config.mjs";
 
@@ -32,7 +33,8 @@ export function configFiles({ home = homedir(), cwd = process.cwd(), platform = 
   ];
 }
 
-// Everything audit found, without asking DuoM: [{tool, file, scope, where, name, server, id}].
+// Everything audit found, without asking DuoM: [{tool, file, scope, where, name, server, id}]. id.installed: the package of a
+// program that is already on this disk.
 export function collect(ctx = {}) {
   const found = [];
   const problems = [];
@@ -42,7 +44,13 @@ export function collect(ctx = {}) {
     if (seen.has(cfg.file) || !existsSync(cfg.file)) continue;
     seen.add(cfg.file);
     try {
-      for (const s of serversIn(cfg, readFileSync(cfg.file, "utf8"))) if (s.server && typeof s.server === "object") found.push({ ...cfg, ...s, id: identify(s.server) });
+      for (const s of serversIn(cfg, readFileSync(cfg.file, "utf8"))) {
+        if (!s.server || typeof s.server !== "object") continue;
+        const id = identify(s.server);
+        const installed = id.local && installedPackage(s.server, ctx);
+        if (installed) Object.assign(id, { installed }, (ctx.now ?? Date.now()) >= SEND_FROM && { local: undefined, key: installed.key, version: installed.version });
+        found.push({ ...cfg, ...s, id });
+      }
     } catch (e) {
       problems.push(`${cfg.file}: could not read it (${e.message.split("\n")[0]})`);
     }
@@ -126,7 +134,7 @@ export function findings(f, r, sig) {
   const to = f.pin?.version === f.id.version ? undefined : f.pin?.version;
   // As written in the file ("Zotero_MCP==0.18.1"), so it can be found with a search.
   const from = f.id.version && ((f.server.args ?? []).map(String).find((a) => a.endsWith(`@${f.id.version}`) || a.endsWith(`==${f.id.version}`)) ?? f.id.version);
-  const change = to && from && ["Fix", `Change ${from} to ${from.slice(0, -f.id.version.length)}${to}`];
+  const change = to && from && ["Fix", f.id.installed ? `Update the installed ${f.id.installed.name} from ${from} to ${to}` : `Change ${from} to ${from.slice(0, -f.id.version.length)}${to}`];
   const out = [];
   for (const s of sig) {
     const level = s.severity === "high" ? "high" : "medium";
@@ -153,9 +161,9 @@ export function findings(f, r, sig) {
   return out;
 }
 
-const WHY = { private: "its address may hold a personal key", local: "not a public package", failed: "DuoM did not answer", unlisted: "not in DuoM's list" };
+const WHY = { private: "its address may hold a personal key", local: "a program on this computer that DuoM can't look up", failed: "DuoM did not answer", unlisted: "not in DuoM's list" };
 // Report coverage even when a warning or an update takes the main line.
-function stateOf(f, r, sig, hasFindings) {
+export function stateOf(f, r, sig, hasFindings) {
   const low = sig.find((s) => s.severity === "low");
   const { level, why, version, missed } = coverage(f, r);
   const state = level === "full"
@@ -163,7 +171,7 @@ function stateOf(f, r, sig, hasFindings) {
     : missed ? `partly checked: ${missed} itself was not checked`
     : level === "part" && !version ? `partly checked: checked mcp-remote@${f.id.via.version}, but not the server (${WHY[why]})`
     : level === "part" && hasFindings ? `partly checked: only version ${version} was checked for known vulnerabilities`
-    : level === "part" ? `partly checked: no known security problems in ${version === f.id.version ? "" : "its newest version, "}${version}` : `not checked: ${WHY[why]}`;
+    : level === "part" ? `partly checked: no known security problems in ${version === f.id.version ? "" : "its newest version, "}${version}` : `not checked: ${why === "local" && f.id.installed ? `installed on this computer as ${f.id.installed.name} ${f.id.installed.version}` : WHY[why]}`;
   return { full: level === "full", state };
 }
 
@@ -281,6 +289,7 @@ export function report(found, results, { problems = [], home = homedir(), all = 
   if (loose) hint(`No version set: a new release can start running without you noticing. Write the version you use after the name, like ${loose.replace(/^\w+:/, "")}${loose.startsWith("npm:") ? "@" : "=="}1.2.3`);
   if (rows.some((x) => x.recent)) hint("Out for less than 7 days: a hacked version is usually found in its first days. Keep it if it fixes a security problem. If not, an older one can be safer until then.");
   if (rows.some((x) => x.key)) hint("Key in plain text: don't share that file, back it up in public or show it on screen.");
+  for (const words of new Set(rows.flatMap((x) => (x.f.id.local && x.f.id.installed?.check) || []))) hint(`From January 5, 2027 installed programs are checked too. Until then: npx @duom/cli check ${words}`);
   if (count("unknown")) hint("Not checked: not a sign of danger. Don't remember adding it? Find out what it is, or remove it.");
   if (count("ok")) hint("No problems found: not a promise that it is safe.");
   lines.push("");
