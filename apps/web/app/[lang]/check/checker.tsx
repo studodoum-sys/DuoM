@@ -39,6 +39,7 @@ export function useChecker(onResults: (r: Checked[] | null) => void) {
   const [error, setError] = useState("");
   const current = useRef<ReturnType<typeof createCheck> | null>(null);
   const [retryText, setRetryText] = useState<string | null>(null);
+  const [checkedText, setCheckedText] = useState("");
   const field = useRef<HTMLTextAreaElement>(null);
 
   async function attempt(check: ReturnType<typeof createCheck>, input: string) {
@@ -48,6 +49,7 @@ export function useChecker(onResults: (r: Checked[] | null) => void) {
       if (current.current !== check) return;
       setRetryText(retryable ? input : null);
       if (!retryable) current.current = null;
+      setCheckedText(input);
       onResults(checked.sort((a, b) => worst(b) - worst(a)));
     } finally {
       if (!current.current || current.current === check) setBusy(false);
@@ -95,11 +97,12 @@ export function useChecker(onResults: (r: Checked[] | null) => void) {
     await run(JSON.stringify({ mcpServers }, null, 2), whole);
   }
 
-  return { field, progress, text, setText, source, busy, error, run, open, retry: retryText === text ? retry : null, example: text === EXAMPLE };
+  return { field, progress, text, setText, source, busy, error, run, open, retry: retryText === text ? retry : null, checked: checkedText === text, example: text === EXAMPLE };
 }
 
 // page: "/check" when this form is on another page. The list of config file places and the command that finds them are there.
-export function Checker({ form: { field, text, setText, busy, error, run, open }, page = "" }: { form: ReturnType<typeof useChecker>; page?: string }) {
+// answered: this text has its answer, so the next step is over there and not this button.
+export function Checker({ form: { field, text, setText, busy, error, run, open }, answered, page = "" }: { form: ReturnType<typeof useChecker>; answered: boolean; page?: string }) {
   const { t } = useI18n();
   const c = t.check;
   const file = useRef<HTMLInputElement>(null);
@@ -161,7 +164,7 @@ export function Checker({ form: { field, text, setText, busy, error, run, open }
           </p>
         </details>
         <div className="mt-5 flex flex-wrap items-center gap-2">
-          <button disabled={busy} className="press btn btn-lg btn-main">
+          <button disabled={busy} className={`press btn btn-lg ${answered ? "btn-soft" : "btn-main"}`}>
             {busy ? c.busy : c.go}
           </button>
           <input

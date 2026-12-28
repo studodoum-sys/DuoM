@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Suspense, use, useEffect, useRef, useState } from "react";
+import { Suspense, use, useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { z } from "zod";
 import { useI18n } from "@/app/i18n";
@@ -24,6 +24,7 @@ const Detail = z.object({
   icon: z.string().nullable(),
   version: z.string().nullable(),
   url: z.string(),
+  runs: z.array(z.string()),
   signals: z.array(z.object({ severity: z.enum(["info", "low", "medium", "high"]), message: z.string(), evidence: z.string() })),
 });
 type Detail = z.infer<typeof Detail>;
@@ -53,6 +54,8 @@ export function CheckDesk({ popular, malware = false, children }: { popular: Pro
   const [answers, setAnswers] = useState<Record<string, Answer>>({});
   const [retrying, setRetrying] = useState(false);
   const [pasted, setPasted] = useState<Checked[] | null>(null);
+  const [back, setBack] = useState<{ ids: string; n: number } | null>(null); // watched on the way back from sign-in
+  const onDone = useCallback((names: string[], n: number) => setBack({ ids: names.join(), n }), []);
   const heading = useRef<HTMLHeadingElement>(null);
 
   // To the answer: under the form on phones, and its top can be out of sight beside a long form.
@@ -144,7 +147,16 @@ export function CheckDesk({ popular, malware = false, children }: { popular: Pro
     });
   }, [ready, tab, form.progress, picked, answers]);
 
-  const watchable = tab === "pick" ? picked.map((p) => p.name).filter((name) => typeof answers[name] === "object") : (pasted?.flatMap((r) => (r.watch ? [r.watch] : [])) ?? []);
+  // Only npm and PyPI packages have a version to watch (app/watch-actions.ts checks again).
+  const watchable =
+    tab === "pick"
+      ? picked.flatMap(({ name }) => {
+          const a = answers[name];
+          return typeof a === "object" && a.runs.some((r) => r === "npm" || r === "pypi") ? [{ name, title: a.title }] : [];
+        })
+      : [...new Map(pasted?.flatMap((r) => (r.watch ? [[r.watch, { name: r.watch, title: r.title ?? r.name }] as const] : []))).values()];
+  const ids = watchable.map((s) => s.name).join();
+  const leftOut = tab === "pick" ? picked.filter((p) => !watchable.some((s) => s.name === p.name)).map((p) => p.title) : (pasted?.filter((r) => !r.watch).map((r) => r.name) ?? []);
 
   return (
     <div className="grid gap-x-12 gap-y-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] xl:gap-x-16">
@@ -164,7 +176,7 @@ export function CheckDesk({ popular, malware = false, children }: { popular: Pro
             </button>
           ))}
         </div>
-        <WatchFromUrl />
+        <WatchFromUrl onDone={onDone} />
         {tab === "pick" ? (
           <>
             <Search
@@ -191,11 +203,11 @@ export function CheckDesk({ popular, malware = false, children }: { popular: Pro
             <p className="mt-4 text-pretty text-[13px] leading-5 text-muted">{c.pickPrivacy}</p>
           </>
         ) : (
-          <Checker form={form} page={malware ? "/check" : undefined} />
+          <Checker form={form} answered={!!pasted && form.checked} page={malware ? "/check" : undefined} />
         )}
       </div>
       {rows ? (
-        <Report rows={rows} heading={heading} howPage={malware ? "" : undefined} title={found?.title ?? c.report} foot={
+        <Report rows={rows} heading={heading} howPage={malware ? "" : undefined} title={found?.title ?? c.report} after={found && looked && <WatchAll key={ids} servers={watchable} leftOut={leftOut} on={back?.ids === ids ? back.n : null} />} foot={
             <>
               {`${t.signals.noteMcp}${tab === "pick" && (looked || !found) ? ` ${c.pickBasis}` : ""}`}
               {found && looked && (
@@ -218,10 +230,9 @@ export function CheckDesk({ popular, malware = false, children }: { popular: Pro
             </button>
           )}
           {tab === "paste" && pasted && <PinVersions checked={pasted} source={form.source} />}
-          {found && (
-            <div className="mt-4 flex flex-wrap items-center gap-2 empty:hidden">
-              {looked && <WatchAll key={rows.map((r) => r.key).join()} names={watchable} />}
-              {found.share && !(tab === "paste" && form.example) && <ShareResult text={found.share} />}
+          {found?.share && !(tab === "paste" && form.example) && (
+            <div className="mt-4 flex">
+              <ShareResult text={found.share} />
             </div>
           )}
         </Report>

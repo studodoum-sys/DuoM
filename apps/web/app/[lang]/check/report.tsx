@@ -25,7 +25,7 @@ export type ReportRow = {
 const SHAPE = { high: "⬣", medium: "▲", low: "●", info: "●" } as const;
 
 // The right side of /check: one line per server with everything DuoM found, under a count of the signals at each level.
-export function Report({ rows, title, foot, heading, howPage = "/malware", children }: { rows: ReportRow[]; title: string; foot?: React.ReactNode; howPage?: string; heading?: Ref<HTMLHeadingElement>; children?: React.ReactNode }) {
+export function Report({ rows, title, after, foot, heading, howPage = "/malware", children }: { rows: ReportRow[]; title: string; after?: React.ReactNode; foot?: React.ReactNode; howPage?: string; heading?: Ref<HTMLHeadingElement>; children?: React.ReactNode }) {
   const { t, lang } = useI18n();
   return (
     <section className="min-w-0">
@@ -101,6 +101,7 @@ export function Report({ rows, title, foot, heading, howPage = "/malware", child
           </li>
         ))}
       </ul>
+      {after}
       {foot && <p className="border-t border-line pt-4 text-pretty text-[13px] leading-5 text-muted">{foot}</p>}
     </section>
   );

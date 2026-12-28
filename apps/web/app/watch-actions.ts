@@ -14,6 +14,12 @@ export async function watchEnabled() {
   return process.env.WATCH_ENABLED === "1";
 }
 
+// For the offer under a check result: whether to show it, and whether it still has to say that signing in is needed.
+export async function watchOffer(): Promise<"off" | "signIn" | "ready"> {
+  if (!(await watchEnabled())) return "off";
+  return (await getSession()) ? "ready" : "signIn";
+}
+
 // The watchable ones among these names: listed MCP servers with an npm or PyPI package (a remote-only server has no
 // version to fall behind), with the state they are in now, so the first email is about a change that comes later.
 async function watchable(names: string[]) {
@@ -28,7 +34,7 @@ async function watchable(names: string[]) {
   return out;
 }
 
-export async function watchServers(names: string[], lang: string): Promise<{ added: number } | { error: "signIn" | "off" | "none" }> {
+export async function watchServers(names: string[], lang: string): Promise<{ added: number; n: number } | { error: "signIn" | "off" | "none" }> {
   if (!(await watchEnabled())) return { error: "off" };
   const session = await getSession();
   if (!session) return { error: "signIn" };
@@ -41,7 +47,7 @@ export async function watchServers(names: string[], lang: string): Promise<{ add
     .values(rows.map((r) => ({ userId: session.user.id, itemName: r.name, lang: l, sentKey: r.key })))
     .onConflictDoNothing()
     .returning({ n: watches.itemName });
-  return { added: added.length };
+  return { added: added.length, n: rows.length }; // n: also those watched before
 }
 
 export async function unwatch(name: string) {
