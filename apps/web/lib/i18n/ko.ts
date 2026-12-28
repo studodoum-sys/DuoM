@@ -36,6 +36,7 @@ export const ko: Dict = {
     beta: "베타",
     betaUser: "베타 유저",
     betaUserHint: "DuoM 공식 베타 유저예요",
+    adminHint: "DuoM 관리자예요",
     directory: "디렉터리",
     docs: "문서",
     signIn: "로그인",

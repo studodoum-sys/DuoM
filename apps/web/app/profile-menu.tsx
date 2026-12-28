@@ -8,7 +8,7 @@ import { useI18n } from "./i18n";
 import { ThemePicker } from "./theme";
 import { useMenu } from "./use-menu";
 import { Icon as MIcon } from "@/app/material-icon";
-import { BetaMark } from "./beta-mark";
+import { NameMark } from "./name-mark";
 
 export function Avatar({ name, image, size = 32 }: { name: string; image?: string | null; size?: number }) {
   const src = avatarUrl(image);
@@ -55,11 +55,11 @@ export function ProfileMenu({ name, email, image, admin, maker = false, beta = f
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 text-[14px] font-medium">
                 <span className="truncate">{name || email}</span>
-                {beta && <BetaMark label={t.nav.betaUserHint} />}
+                {admin ? <NameMark admin label={t.nav.adminHint} /> : beta && <NameMark label={t.nav.betaUserHint} />}
                 {maker && <span className="shrink-0 text-[12px] font-normal text-muted">{t.menu.maker}</span>}
               </div>
               {name && <p className="truncate text-[12px] text-muted">{email}</p>}
-              {beta && <p className="text-[12px] text-muted">{t.nav.betaUser}</p>}
+              {beta && !admin && <p className="text-[12px] text-muted">{t.nav.betaUser}</p>}
             </div>
           </div>
           <hr className="border-line" />

@@ -36,6 +36,7 @@ export const en = {
     beta: "Beta",
     betaUser: "Beta user",
     betaUserHint: "Official DuoM beta user",
+    adminHint: "DuoM admin",
     directory: "Directory",
     docs: "Docs",
     signIn: "Sign in",

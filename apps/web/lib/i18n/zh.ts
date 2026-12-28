@@ -36,6 +36,7 @@ export const zh: Dict = {
     beta: "测试版",
     betaUser: "测试版用户",
     betaUserHint: "DuoM 官方测试版用户",
+    adminHint: "DuoM 管理员",
     directory: "目录",
     docs: "文档",
     signIn: "登录",

@@ -36,6 +36,7 @@ export const ja: Dict = {
     beta: "ベータ",
     betaUser: "ベータユーザー",
     betaUserHint: "DuoM 公式ベータユーザーです",
+    adminHint: "DuoM の管理者です",
     directory: "ディレクトリ",
     docs: "ドキュメント",
     signIn: "ログイン",
