@@ -39,7 +39,8 @@ test("uv tool on Windows: the program is a copy in another folder, and uv's own 
   const ctx = { home, env: { APPDATA: join(home, "Roaming") }, platform: "win32" };
   assert.equal(installedPackage({ command }, ctx), null, "the same name is not enough");
   put(join(tool, "uv-receipt.toml"), `[tool]\nentrypoints = [\n    { name = "headroom", install-path = "${command.replace(/\\/g, "/")}", from = "headroom-ai" },\n]\n`);
-  assert.equal(installedPackage({ command: command.replace(/exe$/, "EXE") }, ctx)?.check, "uvx headroom-ai==0.44.0");
+  // Written as .EXE in some configs. Only Windows finds the file that way.
+  assert.equal(installedPackage({ command: process.platform === "win32" ? command.replace(/exe$/, "EXE") : command }, ctx)?.check, "uvx headroom-ai==0.44.0");
   assert.equal(installedPackage({ command: "cmd", args: ["/c", command] }, ctx)?.name, "headroom-ai");
   assert.equal(installedPackage({ command: "headroom" }, { ...ctx, env: { ...ctx.env, Path: dirname(command) } })?.name, "headroom-ai");
 });
