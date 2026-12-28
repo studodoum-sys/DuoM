@@ -997,7 +997,9 @@ export const en = {
     badUrl: "Enter a public https address with nothing after a question mark.",
     noPackage: "No package with this name. Publish it first.",
     otherRepo: "This package does not point to {repo}. Add the address to the package and publish it again.",
-    adminTitle: "Added by makers ({n})",
+    adminTitle: "MCPs of signed-in makers ({n})",
+    addedHere: "Added on DuoM",
+    wasListed: "Already in the registry",
     adminNone: "Nothing added yet.",
   },
   makers: {

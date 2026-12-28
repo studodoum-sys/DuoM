@@ -1046,7 +1046,9 @@ export const ja: Dict = {
     badUrl: "「?」以降のない公開 https アドレスを入力してください。",
     noPackage: "この名前のパッケージがありません。先に公開してください。",
     otherRepo: "このパッケージは {repo} を指していません。パッケージにアドレスを追加して公開し直してください。",
-    adminTitle: "作者が登録した MCP ({n})",
+    adminTitle: "登録ユーザーの MCP ({n})",
+    addedHere: "DuoM に直接登録",
+    wasListed: "公式リストにあったサーバー",
     adminNone: "まだありません。",
   },
   makers: {

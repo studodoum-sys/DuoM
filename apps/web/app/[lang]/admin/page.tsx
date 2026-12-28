@@ -1,4 +1,4 @@
-import { desc, eq, gte, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, isNotNull, ne, or, sql } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getAccountsDb, getDb } from "@/db/client";
@@ -11,6 +11,7 @@ import { ServerIcon } from "@/app/server-card";
 import { ago } from "@/lib/format";
 import { fmt } from "@/lib/i18n/config";
 import { getLang, getT } from "@/lib/i18n/server";
+import { makerLogin, makerPrefix } from "@/lib/maker";
 import { isAdmin } from "@/lib/permissions";
 import { ticket, type ReportReason } from "@/lib/requests";
 import { setHidden, setMaker } from "./actions";
@@ -57,20 +58,36 @@ async function Inbox() {
   const names = [...new Set(reports.map((r) => r.item).filter((x): x is string => !!x))];
   // shortcut: newest 300 accounts, no search; add search when there are more.
   const accounts = await db
-    .select({ id: user.id, email: user.email, name: user.name, role: user.role, createdAt: user.createdAt })
+    .select({ id: user.id, email: user.email, name: user.name, role: user.role, createdAt: user.createdAt, githubLogin: user.githubLogin })
     .from(user)
     .orderBy(desc(user.createdAt))
     .limit(300);
   const byEmail = new Map(accounts.map((a) => [a.email.toLowerCase(), a]));
+  const byLogin = new Map(accounts.flatMap((a) => (a.githubLogin ? [[a.githubLogin.toLowerCase(), a] as const] : [])));
   const state = new Map(
     names.length ? (await catalog.select({ name: items.name, hiddenAt: items.hiddenAt }).from(items).where(inArray(items.name, names))).map((x) => [x.name, x.hiddenAt]) : [],
   );
+  const cols = { name: items.name, description: items.description, hiddenAt: items.hiddenAt, title: items.title, icon: items.icon, status: items.status };
   const added = await catalog
-    .select({ name: items.name, description: items.description, hiddenAt: items.hiddenAt, at: items.firstSeenAt, title: items.title, icon: items.icon, status: items.status })
+    .select({ ...cols, at: items.firstSeenAt })
     .from(items)
     .where(sql`${items.source} = 'user'`) // a literal, so the partial index items_user_added applies
     .orderBy(sql`${items.status} = 'pending' desc`, desc(items.firstSeenAt)) // waiting for approval first
     .limit(100);
+  // Servers that were in the registry before their maker signed in with GitHub, by the index items_name_lower_prefix.
+  const prefixes = accounts.flatMap((a) => makerPrefix(a.githubLogin) ?? []);
+  const linked = prefixes.length
+    ? await catalog
+        .select({ ...cols, at: sql<Date>`${items.makerVerifiedAt}`.mapWith(items.makerVerifiedAt) })
+        .from(items)
+        .where(and(or(...prefixes.map((p) => sql`lower(${items.name}) like ${p + "%"}`)), ne(items.source, "user"), isNotNull(items.makerVerifiedAt)))
+        .orderBy(desc(items.makerVerifiedAt))
+        .limit(100)
+    : [];
+  const waits = (m: { status: string }) => Number(m.status === "pending");
+  const theirs = [...added.map((m) => ({ ...m, here: true })), ...linked.map((m) => ({ ...m, here: false }))]
+    .map((m) => ({ ...m, by: byLogin.get(makerLogin(m.name)?.toLowerCase() ?? "") }))
+    .sort((a, b) => waits(b) - waits(a) || b.at.getTime() - a.at.getTime());
   const since = new Date(Date.now() - 29 * 864e5).toISOString().slice(0, 10);
   const done = { label: t.admin.done, ask: t.admin.doneConfirm };
   const calls = await catalog.select().from(mcpCalls).where(gte(mcpCalls.day, since)).orderBy(desc(mcpCalls.day));
@@ -80,28 +97,38 @@ async function Inbox() {
       <Daily title={t.admin.checkUsage} none={t.admin.checkNone} t={t} calls={calls} cols={CHECK_FROM.map((x) => [`check:${x}`, t.admin.checkFrom[x]])} />
       <Daily title={t.admin.mcpUsage} none={t.admin.mcpNone} t={t} calls={calls} cols={["search_catalog", "get_item", "get_install_plan", "check_servers"].map((x) => [x, x])} />
       <section className="space-y-3">
-        <h2 className="text-[17px] font-semibold">{fmt(t.submit.adminTitle, { n: added.length })}</h2>
-        {added.length === 0 && <p className="text-muted">{t.submit.adminNone}</p>}
+        <h2 className="text-[17px] font-semibold">{fmt(t.submit.adminTitle, { n: theirs.length })}</h2>
+        {theirs.length === 0 && <p className="text-muted">{t.submit.adminNone}</p>}
         <ul className="divide-y divide-line">
-          {added.map((m) => (
-            <li key={m.name} className="flex items-center gap-4 py-2.5 text-[14px]">
+          {theirs.map((m) => (
+            <li key={m.name} className="flex items-center gap-x-4 gap-y-2 py-2.5 text-[14px] max-sm:flex-wrap">
               <ServerIcon icon={m.icon} name={m.name} title={m.title} size={40} />
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 max-sm:basis-[calc(100%-56px)]">
                 <p className="truncate font-medium">{m.title}</p>
                 {/* A hidden one has no page: its repository instead. */}
                 <a href={m.hiddenAt ? `https://github.com/${m.name.replace(/^io\.github\./, "")}` : `/servers/${m.name}`} target="_blank" rel="noreferrer" className="font-mono text-[13px] text-muted underline">
                   {m.name}
                 </a>
                 <p className="truncate text-muted">{m.description}</p>
+                <p className="truncate text-muted">
+                  {m.here ? t.submit.addedHere : t.submit.wasListed}
+                  {m.by && (
+                    <Link href={`/admin/user/${m.by.id}`} className="ml-3 underline">
+                      {m.by.email}
+                    </Link>
+                  )}
+                </p>
               </div>
-              <span className="text-muted" suppressHydrationWarning>
+              <span className="text-muted max-sm:ml-14" suppressHydrationWarning>
                 {ago(m.at, lang)}
               </span>
-              <form action={setHidden}>
-                <input type="hidden" name="name" value={m.name} />
-                <input type="hidden" name="hide" value={m.hiddenAt ? "0" : "1"} />
-                <button className={`press btn btn-sm ${m.hiddenAt ? "btn-soft" : "btn-danger"}`}>{m.status === "pending" ? t.submit.approve : m.hiddenAt ? t.admin.unhide : t.admin.hideNow}</button>
-              </form>
+              {m.here && (
+                <form action={setHidden}>
+                  <input type="hidden" name="name" value={m.name} />
+                  <input type="hidden" name="hide" value={m.hiddenAt ? "0" : "1"} />
+                  <button className={`press btn btn-sm ${m.hiddenAt ? "btn-soft" : "btn-danger"}`}>{m.status === "pending" ? t.submit.approve : m.hiddenAt ? t.admin.unhide : t.admin.hideNow}</button>
+                </form>
+              )}
             </li>
           ))}
         </ul>

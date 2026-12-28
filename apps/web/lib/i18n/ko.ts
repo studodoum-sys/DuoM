@@ -1046,7 +1046,9 @@ export const ko: Dict = {
     badUrl: "물음표 뒤 내용이 없는 공개 https 주소를 넣어 주세요.",
     noPackage: "이 이름의 패키지가 없어요. 먼저 패키지를 게시해 주세요.",
     otherRepo: "이 패키지에 {repo} 주소가 없어요. 패키지에 저장소 주소를 넣고 다시 게시해 주세요.",
-    adminTitle: "제작자가 올린 MCP ({n})",
+    adminTitle: "가입한 사람의 MCP ({n})",
+    addedHere: "DuoM에 직접 등록",
+    wasListed: "공식 목록에 있던 서버",
     adminNone: "아직 없어요.",
   },
   makers: {

@@ -1046,7 +1046,9 @@ export const zh: Dict = {
     badUrl: "请填写公开的 https 地址，问号后不要有内容。",
     noPackage: "没有这个名称的包，请先发布。",
     otherRepo: "这个包没有指向 {repo}。请在包中加入该地址并重新发布。",
-    adminTitle: "开发者添加的 MCP（{n}）",
+    adminTitle: "注册用户的 MCP（{n}）",
+    addedHere: "直接添加到 DuoM",
+    wasListed: "原本就在官方列表",
     adminNone: "暂无。",
   },
   makers: {
