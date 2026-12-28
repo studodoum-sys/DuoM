@@ -55,6 +55,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
         <p>
           제작자에게 이미 알린 취약점의 위험 등급이 나중에 높음으로 올라가면 메일로 한 번 더 알려요. 그래서 알린 취약점마다 그때의 등급도 저장해요. 1월 6일 전에 알린 취약점에는 그날의 등급을 적어요.
         </p>
+        <p>먼저 가입한 50명은 후기와 답글의 이름 옆에 베타 유저 마크가 함께 보여요. 가입한 날짜 자체는 공개하지 않아요.</p>
 
         <h2>2027년 1월 5일부터 추가되는 내용</h2>
         <p>2026년 12월 28일에 알렸어요.</p>
@@ -116,7 +117,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           rows={[
             ["회원 가입과 로그인", "본인 확인, 로그인 유지, 다른 기기의 로그인 확인과 로그아웃"],
             ["API 키", "키 발급과 확인, 키별 요청 한도 적용"],
-            ["후기와 답글", "항목 페이지에 이름, 프로필 사진과 함께 공개"],
+            ["후기와 답글", "항목 페이지에 이름, 프로필 사진과 함께 공개. 먼저 가입한 50명이면 베타 유저 마크도 함께 공개 (1월 6일부터)"],
             ["MCP 서버 등록과 제작자 답변", "본인 저장소 확인(GitHub 아이디), 서버 페이지에 공개"],
             ["설정 검사", "설정에 있는 MCP 서버의 위험 신호와 알려진 취약점 찾기"],
             ["제품 소식 메일", "동의한 사람에게만 소식 안내"],
@@ -286,6 +287,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           <li>2027년 1월 5일: CLI가 미리 설치된 프로그램으로 실행하는 MCP 서버의 패키지 이름과 버전도 검사하도록 추가 (2026년 12월 28일 공지)</li>
           <li>2027년 1월 5일: 지켜보는 서버의 연결 주소가 바뀌었을 때의 메일 추가, 주소로만 연결하는 서버도 지켜보기 (2026년 12월 28일 공지)</li>
           <li>2027년 1월 6일: 제작자에게 알린 취약점의 등급 저장, 등급이 높음으로 올라갔을 때의 메일 추가 (2026년 12월 28일 공지)</li>
+          <li>2027년 1월 6일: 후기와 답글에 먼저 가입한 50명인지 표시 추가 (2026년 12월 28일 공지)</li>
           <li>2026년 12월 26일: 서버 지켜보기(선택)와 지켜보기 메일 추가 (12월 19일 공지)</li>
           <li>바꿀 때는 시행 7일 전까지 이 페이지에 알려요. 중요한 변경은 30일 전까지 알려요.</li>
         </ul>
@@ -306,6 +308,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
         <p>
           When a vulnerability we already told a maker about is later rated high, we email the maker once more. For that, we also store how each vulnerability was rated when we told them. Those we told them about before January 6 get the rating of that day.
         </p>
+        <p>Reviews and replies by the first 50 people who signed up show a beta user mark next to the name. The sign-up date itself is not shown.</p>
 
         <h2>What we add from January 5, 2027</h2>
         <p>Announced December 28, 2026.</p>
@@ -368,7 +371,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           rows={[
             ["Accounts and sign-in", "Knowing it's you, keeping you signed in, showing and ending your other sessions"],
             ["API keys", "Issuing and checking keys, per-key rate limits"],
-            ["Reviews and replies", "Shown publicly on the item's page with your name and profile picture"],
+            ["Reviews and replies", "Shown publicly on the item's page with your name and profile picture, and a beta user mark if you are one of the first 50 people who signed up (from January 6)"],
             ["Adding MCP servers, maker answers", "Checking the repository is yours (GitHub username), showing them on the server's page"],
             ["Config checks", "Finding risk signals and known vulnerabilities in the MCP servers you set up"],
             ["Product news emails", "Sent only to people who opted in"],
@@ -539,6 +542,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           <li>January 5, 2027: added that the CLI also checks the package name and version of MCP servers that run from a program you installed before (announced December 28, 2026)</li>
           <li>January 5, 2027: added an email when the address of a watched server changes, and watching servers that connect by address only (announced December 28, 2026)</li>
           <li>January 6, 2027: added storing how a vulnerability was rated when we told its maker, and an email when it is rated high later (announced December 28, 2026)</li>
+          <li>January 6, 2027: reviews and replies show whether you are one of the first 50 people who signed up (announced December 28, 2026)</li>
           <li>December 26, 2026: added watching servers (optional) and watch emails (announced December 19)</li>
           <li>We announce changes on this page at least 7 days before they take effect, 30 days for significant ones.</li>
         </ul>

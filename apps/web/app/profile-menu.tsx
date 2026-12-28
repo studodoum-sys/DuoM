@@ -8,6 +8,7 @@ import { useI18n } from "./i18n";
 import { ThemePicker } from "./theme";
 import { useMenu } from "./use-menu";
 import { Icon as MIcon } from "@/app/material-icon";
+import { BetaMark } from "./beta-mark";
 
 export function Avatar({ name, image, size = 32 }: { name: string; image?: string | null; size?: number }) {
   const src = avatarUrl(image);
@@ -26,7 +27,7 @@ const ICONS = { add: "add", mine: "visibility", settings: "settings", key: "key"
 const Icon = ({ name }: { name: keyof typeof ICONS }) => <MIcon name={ICONS[name]} size={18} />;
 
 // The account button in the header: the user's picture, opening a menu with settings, keys, theme and sign out.
-export function ProfileMenu({ name, email, image, admin, maker = false }: { name: string; email: string; image?: string | null; admin: boolean; maker?: boolean }) {
+export function ProfileMenu({ name, email, image, admin, maker = false, beta = false }: { name: string; email: string; image?: string | null; admin: boolean; maker?: boolean; beta?: boolean }) {
   const { open, setOpen, box } = useMenu();
   const router = useRouter();
   const { t } = useI18n();
@@ -52,11 +53,13 @@ export function ProfileMenu({ name, email, image, admin, maker = false }: { name
           <div className="flex items-center gap-3 px-3 py-2">
             <Avatar name={name || email} image={image} size={36} />
             <div className="min-w-0">
-              <p className="flex items-center gap-1.5 truncate text-[14px] font-medium">
-                {name || email}
+              <div className="flex items-center gap-1.5 text-[14px] font-medium">
+                <span className="truncate">{name || email}</span>
+                {beta && <BetaMark label={t.nav.betaUserHint} />}
                 {maker && <span className="shrink-0 text-[12px] font-normal text-muted">{t.menu.maker}</span>}
-              </p>
+              </div>
               {name && <p className="truncate text-[12px] text-muted">{email}</p>}
+              {beta && <p className="text-[12px] text-muted">{t.nav.betaUser}</p>}
             </div>
           </div>
           <hr className="border-line" />

@@ -474,7 +474,7 @@ export const en: DocsContent = {
       </Section>
 
       <Section id="api-keys" title="API keys">
-        <Muted>You do not need a key to read DuoM. A key raises the limits, and links its requests to your account. Keys only read the catalog; they cannot change anything.</Muted>
+        <Muted>You do not need a key to read DuoM. A key raises the limits, and links its requests to your account. Keys only read the catalog; they cannot change anything. Keys are free during the beta, and accounts made during the beta keep them free after it.</Muted>
         <Table
           head={["", "Without a key", "With a key"]}
           rows={[

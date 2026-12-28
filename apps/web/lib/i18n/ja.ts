@@ -34,6 +34,8 @@ export const ja: Dict = {
   nav: {
     home: "DuoM ホーム",
     beta: "ベータ",
+    betaUser: "ベータユーザー",
+    betaUserHint: "DuoM 公式ベータユーザーです",
     directory: "ディレクトリ",
     docs: "ドキュメント",
     signIn: "ログイン",
@@ -1154,13 +1156,14 @@ export const ja: Dict = {
   keys: {
     h1: "API キー",
     intro: "DuoM を頻繁に呼び出すエージェントやスクリプトのためのキーです。サイトと CLI はキーなしで使えます。",
+    beta: "ベータ期間中は無料です。期間中に登録した方は、その後も無料で使えます。",
     addsTitle: "キーがあるとできること",
     steps: [
       ["作成", "使う場所にちなんだ名前を付け、有効期限を選びます。"],
       ["コピー", "キーは一度だけ表示されます。パスワードマネージャーやツールの設定に保存してください。"],
       ["貼り付け", "Claude Code、Cursor、VS Code、Codex、CLI、curl 用の設定を、キーを埋め込んだ状態で表示します。"],
     ],
-    signInPrompt: "API キーを作成するにはログインしてください。無料です。",
+    signInPrompt: "API キーを作成するにはログインしてください。",
     yourKeys: "あなたのキー",
     ofMax: "{n} / 20",
     none: "まだキーがありません。上で作成してください。",

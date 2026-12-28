@@ -34,6 +34,8 @@ export const en = {
   nav: {
     home: "DuoM home",
     beta: "Beta",
+    betaUser: "Beta user",
+    betaUserHint: "Official DuoM beta user",
     directory: "Directory",
     docs: "Docs",
     signIn: "Sign in",
@@ -1105,13 +1107,14 @@ export const en = {
   keys: {
     h1: "API keys",
     intro: "For agents and scripts that call DuoM often. The website and the CLI work without one.",
+    beta: "Free during the beta. Accounts made during the beta keep it free.",
     addsTitle: "What a key adds",
     steps: [
       ["Create", "Name it after where it will live, and pick when it expires."],
       ["Copy", "The key is shown once. Put it in a password manager or your tool's settings."],
       ["Paste", "DuoM shows the exact setup for Claude Code, Cursor, VS Code, Codex, the CLI and curl, with your key filled in."],
     ] as [string, string][],
-    signInPrompt: "Sign in to create API keys. It's free.",
+    signInPrompt: "Sign in to create API keys.",
     yourKeys: "Your keys",
     ofMax: "{n} of 20",
     none: "No keys yet. Create one above.",

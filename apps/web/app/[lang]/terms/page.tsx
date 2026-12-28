@@ -18,7 +18,7 @@ const to = (href: string, text: string) => (
 // Each <h2> becomes an entry in the section list on the left (app/legal.tsx).
 const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
   ko: {
-    updated: "2026년 12월 9일",
+    updated: "2026년 12월 28일",
     body: (
       <>
         <h2>1. 목적과 적용 범위</h2>
@@ -58,6 +58,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
         <h2>4. 약관의 효력과 변경</h2>
         <ul>
           <li>시행일: 2026년 12월 5일</li>
+          <li>2027년 1월 6일: 베타가 끝난 뒤에도 API 키를 무료로 쓰는 사람을 13번에 추가 (2026년 12월 28일 공지)</li>
           <li>
             약관을 바꾸면 시행 7일 전까지 이 페이지와 사이트 공지로 알려요. 이용자에게 불리한 변경은 30일 전까지 알리고, 계정이 있으면 가능한 경우 이메일로도
             알려요.
@@ -172,6 +173,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
 
         <h2>13. 유료 기능</h2>
         <p>지금은 유료 기능이 없어요. 유료 기능이 생기면 가격, 결제, 환불 조건을 담은 별도 약관을 따르고, 시작 전에 알려요. 무료로 쓰던 기능을 말없이 유료로 바꾸지 않아요.</p>
+        <p>API 키는 베타 동안 무료예요. 베타가 끝나고 유료가 되더라도, 베타 때 만든 계정은 계속 무료로 써요.</p>
 
         <h2>14. 신고와 삭제 요청</h2>
         <ul>
@@ -239,7 +241,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
     ),
   },
   en: {
-    updated: "December 9, 2026",
+    updated: "December 28, 2026",
     body: (
       <>
         <h2>1. Purpose and scope</h2>
@@ -280,6 +282,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
         <h2>4. Effect and changes</h2>
         <ul>
           <li>Effective date: December 5, 2026</li>
+          <li>January 6, 2027: section 13 says who keeps using API keys for free after the beta (announced December 28, 2026)</li>
           <li>
             When we change these terms we announce it on this page and on the site at least 7 days before the change takes effect, or 30 days for changes that
             work against you, and by email where we can if you have an account.
@@ -401,6 +404,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           There are no paid features today. If any are added, they come with their own terms covering price, payment and refunds, announced before they start.
           Features you use for free won&apos;t silently become paid.
         </p>
+        <p>API keys are free during the beta. If they are paid for after it, accounts made during the beta keep using them for free.</p>
 
         <h2>14. Reports and takedowns</h2>
         <ul>

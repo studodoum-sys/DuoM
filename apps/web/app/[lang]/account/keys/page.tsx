@@ -27,6 +27,7 @@ export default async function KeysPage() {
         <div className="space-y-4">
           <h1 className="page-title">{t.keys.h1}</h1>
           <p className="text-pretty text-[15px] leading-relaxed text-muted">{t.keys.intro}</p>
+          <p className="text-pretty text-[15px] leading-relaxed">{t.keys.beta}</p>
           <p className="text-[14px]">
             <Link href="/docs#api-keys" className="text-muted underline hover:text-fg">
               {t.keys.addsTitle}

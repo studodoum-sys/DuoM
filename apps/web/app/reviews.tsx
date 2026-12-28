@@ -8,7 +8,10 @@ import { fmt } from "@/lib/i18n/config";
 import { getLang, getT } from "@/lib/i18n/server";
 import { activeSuspension } from "@/lib/suspension";
 import { deleteReply } from "./review-actions";
+import { betaIsPublic, betaUser } from "@/lib/beta";
+import { lastBeta } from "@/lib/beta-places";
 import { makerPrefix } from "@/lib/maker";
+import { BetaMark } from "./beta-mark";
 import { Avatar, ReplyBox, ReportReview, ReviewForm, ReviewPrompt, Stars } from "./review-form";
 import { Icon } from "@/app/material-icon";
 
@@ -17,7 +20,7 @@ export async function Reviews({ item }: { item: string }) {
   await connection(); // dates are read at request time
   const [t, lang, session] = await Promise.all([getT(), getLang(), getSession()]);
   const db = await getAccountsDb();
-  const who = { name: user.name, image: user.image, login: user.githubLogin };
+  const who = { name: user.name, image: user.image, login: user.githubLogin, joined: user.createdAt };
   const rows = await db
     .select({ id: reviews.id, rating: reviews.rating, body: reviews.body, updatedAt: reviews.updatedAt, userId: reviews.userId, ...who })
     .from(reviews)
@@ -33,6 +36,7 @@ export async function Reviews({ item }: { item: string }) {
         .where(and(inArray(reviewReplies.reviewId, rows.map((r) => r.id)), isNull(reviewReplies.hiddenAt)))
         .orderBy(asc(reviewReplies.createdAt))
     : [];
+  const last = rows.length ? await lastBeta() : undefined;
   const avg = rows.length ? rows.reduce((a, r) => a + r.rating, 0) / rows.length : 0;
   const me = session?.user.id;
   const mine = me && rows.find((r) => r.userId === me);
@@ -47,9 +51,10 @@ export async function Reviews({ item }: { item: string }) {
   // Who someone is here, as quiet text after the name: you, the review's author (in replies), the item's maker.
   const tags = (p: { userId: string; login: string | null }, authorId?: string) =>
     [isMaker(p.login) && t.reviews.maker, authorId && p.userId === authorId && t.reviews.author, p.userId === me && t.reviews.you].filter(Boolean) as string[];
-  const Who = ({ n, list, at, small }: { n: string | null; list: string[]; at: Date; small?: boolean }) => (
+  const Who = ({ n, joined, list, at, small }: { n: string | null; joined: Date; list: string[]; at: Date; small?: boolean }) => (
     <span className={`flex min-w-0 flex-wrap items-baseline gap-x-1.5 ${small ? "text-[13px]" : "text-[14px]"}`}>
       <span className="font-medium">{name(n)}</span>
+      {betaIsPublic() && betaUser(joined, last) && <BetaMark label={t.nav.betaUserHint} />}
       {list.map((x) => (
         <span key={x} className={`flex items-center gap-0.5 text-[12px] ${x === t.reviews.maker ? "font-medium text-fg" : "text-muted"}`}>
           {x === t.reviews.maker && (
@@ -100,7 +105,7 @@ export async function Reviews({ item }: { item: string }) {
                 <Avatar name={name(r.name)} image={r.image} size={32} />
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                    <Who n={r.name} list={tags(r)} at={r.updatedAt} />
+                    <Who n={r.name} joined={r.joined} list={tags(r)} at={r.updatedAt} />
                     <Stars value={r.rating} />
                   </div>
                   {r.body && <p className="mt-1.5 whitespace-pre-wrap break-words text-[14px] leading-relaxed">{r.body}</p>}
@@ -116,7 +121,7 @@ export async function Reviews({ item }: { item: string }) {
                           <Avatar name={name(x.name)} image={x.image} size={24} />
                           <div className="min-w-0 flex-1">
                             <div className="flex flex-wrap items-center gap-x-3">
-                              <Who n={x.name} list={tags(x, r.userId)} at={x.createdAt} small />
+                              <Who n={x.name} joined={x.joined} list={tags(x, r.userId)} at={x.createdAt} small />
                               <span className="text-muted">
                                 {x.userId === me ? (
                                   <form action={deleteReply}>

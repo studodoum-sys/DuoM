@@ -1,4 +1,4 @@
-// Google Material Symbols (Outlined, weight 300; "verified" filled), Apache-2.0: https://fonts.google.com/icons
+// Google Material Symbols (Outlined, weight 300; "verified" and "check_circle" filled), Apache-2.0: https://fonts.google.com/icons
 // The ones drawn small, beside 12-14px text, are weight 400: thinner lines would fade at that size.
 // Inline paths, so no icon font loads and each icon is a few hundred bytes.
 const PATHS = {
@@ -6,6 +6,7 @@ const PATHS = {
   arrowBack: "m313-440 224 224-57 56-320-320 320-320 57 56-224 224h487v80H313Z",
   arrowForward: "M647-440H160v-80h487L423-744l57-56 320 320-320 320-57-56 224-224Z",
   check: "M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z",
+  checkCircle: "m424-296 282-282-56-56-226 226-114-114-56 56 170 170Zm56 216q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Z",
   chevronLeft: "M560-253.85 333.85-480 560-706.15 602.15-664l-184 184 184 184L560-253.85Z",
   chevronRight: "m517.85-480-184-184L376-706.15 602.15-480 376-253.85 333.85-296l184-184Z",
   close: "M256-213.85 213.85-256l224-224-224-224L256-746.15l224 224 224-224L746.15-704l-224 224 224 224L704-213.85l-224-224-224 224Z",

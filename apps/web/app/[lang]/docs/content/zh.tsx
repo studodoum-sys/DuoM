@@ -450,7 +450,7 @@ export const zh: DocsContent = {
       </Section>
 
       <Section id="api-keys" title="API 密钥">
-        <Muted>读取 DuoM 不需要密钥。有了密钥，上限会提高，用密钥发出的请求会关联到你的账户。密钥只能读取目录，无法修改任何内容。</Muted>
+        <Muted>读取 DuoM 不需要密钥。有了密钥，上限会提高，用密钥发出的请求会关联到你的账户。密钥只能读取目录，无法修改任何内容。密钥在测试版期间免费，在此期间注册的账户之后也一直免费。</Muted>
         <Table
           head={["", "没有密钥", "有密钥"]}
           rows={[

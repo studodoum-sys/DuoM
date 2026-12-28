@@ -34,6 +34,8 @@ export const zh: Dict = {
   nav: {
     home: "DuoM 首页",
     beta: "测试版",
+    betaUser: "测试版用户",
+    betaUserHint: "DuoM 官方测试版用户",
     directory: "目录",
     docs: "文档",
     signIn: "登录",
@@ -1154,13 +1156,14 @@ export const zh: Dict = {
   keys: {
     h1: "API 密钥",
     intro: "供经常调用 DuoM 的智能体和脚本使用。网站和 CLI 不需要密钥。",
+    beta: "测试版期间免费。在此期间注册的账户，之后也一直免费。",
     addsTitle: "有了密钥可以",
     steps: [
       ["创建", "按使用位置命名，并选择有效期。"],
       ["复制", "密钥只显示一次。请保存到密码管理器或工具的设置中。"],
       ["粘贴", "DuoM 会显示 Claude Code、Cursor、VS Code、Codex、CLI 和 curl 的配置，已填好你的密钥。"],
     ],
-    signInPrompt: "登录后即可创建 API 密钥，完全免费。",
+    signInPrompt: "登录后即可创建 API 密钥。",
     yourKeys: "你的密钥",
     ofMax: "{n} / 20",
     none: "还没有密钥。请在上方创建。",
