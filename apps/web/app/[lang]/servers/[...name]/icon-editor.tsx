@@ -1,14 +1,24 @@
 "use client";
 
-import { useActionState } from "react";
+import { type ChangeEvent, useActionState, useState } from "react";
 import { useI18n } from "@/app/i18n";
+import { ICON_MAX } from "@/lib/maker";
 import { type IconState, resetIcon, uploadIcon } from "./icon-actions";
 
 export function IconEditor({ name, uploaded }: { name: string; uploaded: boolean }) {
   const { t } = useI18n();
   const [up, upload, uploading] = useActionState<IconState, FormData>(uploadIcon, {});
   const [rs, reset, resetting] = useActionState<IconState, FormData>(resetIcon, {});
-  const msg = up.error ?? rs.error ?? up.ok ?? rs.ok;
+  const [big, setBig] = useState(false);
+  const error = big ? t.icon.tooBig : (up.error ?? rs.error);
+  const msg = error ?? up.ok ?? rs.ok;
+  function pick(e: ChangeEvent<HTMLInputElement>) {
+    const input = e.currentTarget;
+    const over = (input.files?.[0]?.size ?? 0) > ICON_MAX;
+    setBig(over);
+    if (over) input.value = ""; // so the same file can be picked again once it is smaller
+    else input.form?.requestSubmit();
+  }
   return (
     <div className="flex flex-wrap items-center gap-3 text-[13px] text-muted">
       <form action={upload} className="flex items-center gap-2">
@@ -20,7 +30,7 @@ export function IconEditor({ name, uploaded }: { name: string; uploaded: boolean
             name="file"
             accept="image/png,image/jpeg,image/webp"
             className="sr-only"
-            onChange={(e) => e.currentTarget.form?.requestSubmit()}
+            onChange={pick}
           />
         </label>
       </form>
@@ -31,7 +41,7 @@ export function IconEditor({ name, uploaded }: { name: string; uploaded: boolean
         </form>
       )}
       <span>{t.icon.formats}</span>
-      {msg && <span className={up.error || rs.error ? "text-sev-high" : "text-fg"}>{msg}</span>}
+      <span aria-live="polite" className={error ? "text-sev-high" : "text-fg"}>{msg}</span>
     </div>
   );
 }

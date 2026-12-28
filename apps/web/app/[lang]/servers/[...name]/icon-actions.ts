@@ -13,10 +13,9 @@ import { sniff } from "@/lib/image";
 import { fmt, LOCALES } from "@/lib/i18n/config";
 import { actionT } from "@/lib/i18n/server";
 import { canEditServer } from "@/lib/permissions";
-import { cleanNote, NOTE_MAX } from "@/lib/maker";
+import { cleanNote, ICON_MAX, NOTE_MAX } from "@/lib/maker";
 
 export type IconState = { error?: string; ok?: string };
-const MAX = 1024 * 1024;
 
 // The page exists once per language: refresh each.
 const refresh = (name: string) => LOCALES.forEach((l) => revalidatePath(`/${l}/servers/${name}`));
@@ -38,7 +37,7 @@ export async function uploadIcon(_: IconState, form: FormData): Promise<IconStat
   if ("error" in e) return { error: e.error };
   const file = form.get("file");
   if (!(file instanceof File) || file.size === 0) return { error: t.icon.choose };
-  if (file.size > MAX) return { error: t.icon.tooBig };
+  if (file.size > ICON_MAX) return { error: t.icon.tooBig };
   const body = new Uint8Array(await file.arrayBuffer());
   // PNG, JPEG and WebP only: SVG can carry script and ICO is low quality.
   const type = sniff(body);
