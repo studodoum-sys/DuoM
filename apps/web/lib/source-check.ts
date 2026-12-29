@@ -12,38 +12,13 @@ import { fetchPackage, type PackageType } from "./package-fetch.ts";
 import { queue } from "./queue.ts";
 import { packagesOf } from "./reading.ts";
 import { matchSource, type Text } from "./source-match.ts";
+import { ask, HEADERS, places } from "./source-places.ts";
 import { repoId } from "./verify.ts";
-import { within } from "./within.ts";
 
 const MB = 1024 * 1024;
-const HEADERS = { "user-agent": "duom" };
 const inTurn = queue(); // unpacking and comparing: all CPU work, and up to 400 MB each
-const ask = async (url: string, headers: Record<string, string> = HEADERS): Promise<{ status: number; body: unknown } | null> =>
-  within(20_000, fetch(url, { headers, signal: AbortSignal.timeout(20_000) }).then(async (r) => ({ status: r.status, body: r.ok ? await r.json() : null })).catch(() => null));
-const github = (path: string) => ask(`https://api.github.com/repos/${path}`, { ...HEADERS, ...(process.env.GITHUB_TOKEN ? { authorization: `Bearer ${process.env.GITHUB_TOKEN}` } : {}) });
-
 const NpmList = z.object({ time: z.record(z.string(), z.string()), versions: z.record(z.string(), z.object({ gitHead: z.string().optional().catch(undefined), dist: z.object({ attestations: z.unknown().optional() }) })) });
 const PypiFiles = z.object({ urls: z.array(z.object({ upload_time_iso_8601: z.string() })).min(1) });
-const Commits = z.array(z.object({ sha: z.string() })).min(1);
-const Compared = z.object({ status: z.enum(["behind", "identical", "ahead", "diverged"]) });
-
-// The tags a release usually gets.
-export const tagsOf = (id: string, version: string) => {
-  const short = id.split("/").pop() ?? id;
-  return [`v${version}`, version, `${id}@${version}`, `${short}@${version}`, `${short}-v${version}`, `${short}/v${version}`];
-};
-
-// Where the source of this version may be, the surest place first. A commit the package names itself counts only when it is
-// part of the repository's main line: GitHub also answers for commits of anybody's fork under the repository's address.
-async function* places(repo: string, id: string, version: string, at: number, head: string | undefined) {
-  for (const tag of tagsOf(id, version)) yield `refs/tags/${tag}`;
-  if (head && /^[0-9a-f]{40}$/.test(head)) {
-    const said = Compared.safeParse((await github(`${repo}/compare/HEAD...${head}?per_page=1`))?.body).data?.status;
-    if (said === "behind" || said === "identical") yield head;
-  }
-  const then = Commits.safeParse((await github(`${repo}/commits?per_page=1&until=${new Date(at + 86_400_000).toISOString()}`))?.body).data?.[0].sha;
-  if (then && then !== head) yield then;
-}
 
 // Stops at the limit instead of fetching a repository of 1.5 GB first: GitHub does not say the size beforehand. null: too large.
 async function upTo(max: number, res: Response) {
