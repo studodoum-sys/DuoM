@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ANTIGRAVITY_MENU, forWindows, runsIn, type BundleFile, type InstallOption, type KeyVar, type Launch } from "@/lib/install-config";
 import { countStep } from "@/app/step";
@@ -221,7 +222,7 @@ export function InstallPanel({ options, app, highSignals }: { options: InstallOp
         </div>
       </div>
 
-      <Prepare launch={o.launch} fill={c.command && !c.deeplink ? fmt(t.install.fillInCommand, { mark: local ? "=" : ":" }) : fmt(t.install.fillAfter, { client: c.label })} />
+      <Prepare launch={o.launch} fill={c.command && !c.deeplink ? fmt(t.install.fillInCommand, { mark: local ? "=" : ":" }) : fmt(t.install.fillAfter, { client: c.label })} hole={c.command && !c.deeplink ? t.install.holeInCommand : t.install.holeAfter} />
 
       {/* The other ways sit right above the main action, so they are seen before it rather than after. */}
       <div className="space-y-5 border-t border-line pt-5">
@@ -261,11 +262,12 @@ export function InstallPanel({ options, app, highSignals }: { options: InstallOp
             <Summary />
           </>
         )}
-        {verify && (
-          <p className="text-[13px] text-muted">
-            {rich(t.install[verify.how], { client: c.label, cmd: <code className="font-mono text-[12px] text-fg">{verify.cmd}</code> })}
-          </p>
-        )}
+        <p className="text-[13px] text-muted">
+          {verify && rich(t.install[verify.how], { client: c.label, cmd: <code className="font-mono text-[12px] text-fg">{verify.cmd}</code> })}{" "}
+          <Link href="/errors" prefetch={false} className="whitespace-nowrap underline decoration-line underline-offset-2 hover:text-fg">
+            {t.install.notWorking}
+          </Link>
+        </p>
       </div>
       </div>
     </div>
@@ -299,7 +301,7 @@ function AppSteps({ app, o, highSignals }: { app: NonNullable<ClaudeApp>; o: Ins
         </div>
       </div>
       {/* A connector on Claude's own list asks for what it needs by itself. */}
-      {app.way !== "listed" && <Prepare launch={o.launch} fill={local ? t.install.appFill : t.install.appKey} />}
+      {app.way !== "listed" && <Prepare launch={o.launch} fill={local ? t.install.appFill : t.install.appKey} hole={t.install.holeAfter} />}
       <div className="space-y-5 border-t border-line pt-5">
         {highSignals.length > 0 && <p className="text-[13px] text-sev-high">{t.install.highConfirm}</p>}
         {local ? (
@@ -343,14 +345,18 @@ const toPrepare = (l: Launch) => {
     tool: l.type === "stdio" ? TOOLS[l.command] : undefined,
     needed: l.vars.filter((v) => inConfig.has(v.name)),
     optional: l.vars.filter((v) => !inConfig.has(v.name)),
+    holes: l.type === "stdio" ? l.args.filter((a) => /^<[^<>]+>$/.test(a)) : [], // written by argv() in lib/install-config.ts
   };
 };
 
-// What to have ready, before the button: a program the launch needs, then the keys, and where they go (`fill`).
-function Prepare({ launch, fill }: { launch: Launch; fill: string }) {
+const FOLDER = { win32: "C:/Users/me/Documents", darwin: "/Users/me/Documents", linux: "/home/me/documents" }; // with / also on Windows: \\ has to be written twice in a config
+// What to have ready, before the button: a program the launch needs, the places in it for the reader's own value (`hole`), then
+// the keys, and where they go (`fill`).
+function Prepare({ launch, fill, hole }: { launch: Launch; fill: string; hole: string }) {
   const { t } = useI18n();
-  const { tool, needed, optional } = toPrepare(launch);
-  if (!tool && !needed.length) return null;
+  const system = useSystem();
+  const { tool, needed, optional, holes } = toPrepare(launch);
+  if (!tool && !needed.length && !holes.length) return null;
   return (
     <div className={row}>
       <h3 className={rowLabel}>{t.install.prepare}</h3>
@@ -362,6 +368,12 @@ function Prepare({ launch, fill }: { launch: Launch; fill: string }) {
               {t.install.howToInstall} ↗
             </a>
           </div>
+        )}
+        {holes.length > 0 && (
+          <p className="text-pretty text-[13px]">
+            {rich(hole, { list: <code className="font-mono text-[12px] text-fg wrap-anywhere">{holes.join(", ")}</code> })}
+            {holes.some((h) => /dir|folder|path/i.test(h)) && <span className="block text-muted">{fmt(t.install.holeFolder, { path: FOLDER[system] })}</span>}
+          </p>
         )}
         {needed.length > 0 && (
           <>

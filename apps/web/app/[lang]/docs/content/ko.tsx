@@ -641,6 +641,7 @@ export const ko: DocsContent = {
         <Table
           head={["문제", "해결 방법"]}
           rows={[
+            ["서버가 연결되지 않아요", <Link key="e" href="/errors" className="underline">오류 글이나 설정을 붙여넣고 이유 찾기</Link>],
             ["로그인 페이지에 GitHub 버튼이 없어요", "이 사이트에 GitHub 로그인이 설정되지 않았어요. 이메일과 비밀번호를 쓰세요."],
             ["has no documented skills folder / rules file", "그 도구에는 이 종류를 둘 문서화된 위치가 없어요. 다른 --client를 고르거나 파일을 직접 복사하세요."],
             ["already configured / already exists / already in that file", <span key="a">이미 설치돼 있어요. 먼저 <C>{NPX} remove &lt;이름&gt;</C>을 하거나 그대로 두세요.</span>],

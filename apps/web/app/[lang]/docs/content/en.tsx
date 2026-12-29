@@ -644,6 +644,7 @@ export const en: DocsContent = {
         <Table
           head={["Problem", "What to do"]}
           rows={[
+            ["A server does not connect", <Link key="e" href="/errors" className="underline">Paste the error or your config and find out why</Link>],
             ["No GitHub button on the sign-in page", "This site hasn't set up GitHub sign-in. Use email and password."],
             ["has no documented skills folder / rules file", "That tool has no documented place for this type. Pick another --client, or copy the files by hand."],
             ["already configured / already exists / already in that file", <span key="a">It is installed already. <C>{NPX} remove &lt;name&gt;</C> first, or leave it.</span>],

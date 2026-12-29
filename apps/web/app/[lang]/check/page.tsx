@@ -5,6 +5,7 @@ import { Code } from "@/app/code";
 import { SignInBand } from "@/app/sign-in-band";
 import { checkPicks } from "@/lib/catalog";
 import { langAlternates } from "@/lib/i18n/config";
+import { CONNECT_TEXT } from "@/lib/connect-text";
 import { getLang, getT } from "@/lib/i18n/server";
 import { OG_IMAGE } from "@/lib/site";
 import { configFiles } from "../../../../../packages/cli/src/audit.mjs";
@@ -33,12 +34,15 @@ async function popular() {
 const h2 = "text-balance text-[22px] font-semibold leading-tight tracking-[-0.025em] sm:text-[26px]";
 
 export default async function CheckPage() {
-  const { check: c } = await getT();
+  const [{ check: c }, lang] = await Promise.all([getT(), getLang()]);
   return (
     <div className="space-y-20 pt-2 sm:space-y-24 sm:pt-6">
-      <CheckDesk popular={popular()}>
+      <CheckDesk popular={popular()} connect={CONNECT_TEXT[lang]}>
         <h1 className="page-title">{c.h1}</h1>
         <p className="mt-4 text-pretty text-[15px] leading-relaxed text-muted">{c.lead}</p>
+        <Link href="/errors" className="mt-2 block w-fit text-[14px] text-muted underline decoration-line underline-offset-2 pointer-coarse:py-2 hover:text-fg">
+          {CONNECT_TEXT[lang].checkLink}
+        </Link>
       </CheckDesk>
       <section id="all" className="grid scroll-mt-24 gap-x-12 gap-y-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] xl:gap-x-16">
         <div className="space-y-3">

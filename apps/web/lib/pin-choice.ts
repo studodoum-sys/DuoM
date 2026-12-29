@@ -44,7 +44,7 @@ export function pinnable(all: Release[]): Release[] {
 
 // Keep the OSV query bounded without hiding fresh patches outside the recommended versions.
 export function releaseLists(all: Release[], now = Date.now()) {
-  return { candidates: pinnable(all).slice(0, 60), recent: all.filter((r) => tooNew(r.at, now)) };
+  return { candidates: pinnable(all).slice(0, 60), recent: all.filter((r) => tooNew(r.at, now)), versions: all.map((r) => r.version) };
 }
 
 // releases: from pinnable(). known: the reports about each one, in the same order.

@@ -5,10 +5,17 @@ import { within } from "./within";
 
 // The newest release on npm or PyPI, when it came out and whether its maker withdrew it. null: it could not be looked up within ms.
 export async function fetchRelease(type: string, id: string, ms: number) {
+  const r = await askRelease(type, id, ms);
+  return r === "gone" ? null : r;
+}
+
+// The same, telling a name that npm or PyPI does not have ("gone") from a question that got no answer (null).
+export async function askRelease(type: string, id: string, ms: number) {
   const url = type === "npm" ? `https://registry.npmjs.org/${id.replace("/", "%2F")}/latest` : `https://pypi.org/pypi/${encodeURIComponent(id)}/json`;
   const j: unknown = await within(ms, fetch(url, { headers: { "user-agent": "duom" }, signal: AbortSignal.timeout(ms) })
-    .then((r) => (r.ok ? r.json() : null))
+    .then((r) => (r.ok ? r.json() : r.status === 404 ? "gone" : null))
     .catch(() => null));
+  if (j === "gone") return j;
   const r = RELEASE.safeParse(j && typeof j === "object" && "info" in j ? j.info : j);
   return r.success ? { version: r.data.version, withdrawn: !!r.data.deprecated || !!r.data.yanked, at: publishedAt(j) } : null;
 }

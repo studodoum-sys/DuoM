@@ -200,3 +200,12 @@ test("a problem only the package's maker has published keeps that on its way to 
   const [row] = await pinRows(checked, async () => Response.json({ results: [{ state: "ok", pin: { version: "2.0.0", at: 1, newest: "2.0.0", newestAt: 1, why: "fix", ids: ["GHSA-a"], makerOnly: ["GHSA-a"], makerSince: { "GHSA-a": "2026-10-27" }, waits: 14 } }] }));
   assert.deepEqual(typeof row.pin === "object" && [row.pin.makerOnly, row.pin.makerSince, row.pin.waits], [["GHSA-a"], { "GHSA-a": "2026-10-27" }, 14]);
 });
+
+test("a version that does not exist is not called checked, and one taken down as malware keeps that", async () => {
+  const servers = readPasted('{"mcpServers":{"g":{"command":"npx","args":["-y","g-mcp@99.0.0"]}}}');
+  const ask: typeof fetch = async () => Response.json({ results: [{ version: "99.0.0", vulns: [], gone: "version", item }] });
+  const [r] = await checkServers(servers, "web", ask);
+  assert.deepEqual([r.checked, r.missed, r.basis, r.pin?.spec], ["part", "g-mcp@99.0.0", undefined, "g-mcp@99.0.0"]);
+  const [bad] = await checkServers(servers, "web", async () => Response.json({ results: [{ version: "99.0.0", vulns: ["MAL-2026-1"], vulnLevel: "high", gone: "version", item }] }));
+  assert.deepEqual([bad.checked, bad.missed, bad.pin?.why, bad.signals[0].severity], ["full", undefined, "malware", "high"]);
+});

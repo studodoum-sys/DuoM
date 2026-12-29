@@ -633,6 +633,7 @@ export const ja: DocsContent = {
         <Table
           head={["問題", "対処"]}
           rows={[
+            ["サーバーに接続できない", <Link key="e" href="/errors" className="underline">エラー文か設定を貼り付けて原因を調べる</Link>],
             ["ログインページに GitHub ボタンがない", "このサイトでは GitHub ログインが設定されていません。メールアドレスとパスワードを使ってください。"],
             ["has no documented skills folder / rules file", "そのツールにはこの種類の文書化された置き場所がありません。別の --client を選ぶか、手動でファイルをコピーしてください。"],
             ["already configured / already exists / already in that file", <span key="a">すでにインストール済みです。先に <C>{NPX} remove &lt;名前&gt;</C> するか、そのままにしてください。</span>],

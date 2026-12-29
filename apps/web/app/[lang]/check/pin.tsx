@@ -17,7 +17,8 @@ const DAY = 86_400_000;
 const days = (at: number, lang: string) => ago(new Date(Date.now() - Math.floor((Date.now() - at) / DAY) * DAY), lang);
 
 // Under the count of a checked config: asks for the versions to pin, then opens a list of them with the changed text to copy.
-export function PinVersions({ checked, source }: { checked: Checked[]; source: string }) {
+// same: what else changed in this text, when it is not the one that was pasted. quiet: there is another main button over it.
+export function PinVersions({ checked, source, same, quiet = false }: { checked: Checked[]; source: string; same?: string; quiet?: boolean }) {
   const { t, lang } = useI18n();
   const c = t.check;
   const id = useId();
@@ -71,7 +72,7 @@ export function PinVersions({ checked, source }: { checked: Checked[]; source: s
   return (
     <div className="moves mt-5">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <button type="button" disabled={busy} aria-expanded={open} aria-controls={id} onClick={() => void toggle()} className={`press btn ${open ? "btn-soft" : "btn-main"}`}>
+        <button type="button" disabled={busy} aria-expanded={open} aria-controls={id} onClick={() => void toggle()} className={`press btn ${open || quiet ? "btn-soft" : "btn-main"}`}>
           {busy ? c.pinBusy : c.pin}
           <Icon name="expandMore" size={18} className={`-mr-1 transition-transform duration-600 ease-soft ${open ? "rotate-180" : ""}`} />
         </button>
@@ -127,7 +128,7 @@ export function PinVersions({ checked, source }: { checked: Checked[]; source: s
                       {c.pinCopy}
                     </button>
                     <p aria-live="polite" className="text-[13px] leading-5 text-muted">
-                      {copied ? c.pinCopied : c.pinSame}
+                      {copied ? c.pinCopied : (same ?? c.pinSame)}
                     </p>
                   </div>
                   <details className="mt-4 text-[13px] leading-5" open={fixed.length < 200}>

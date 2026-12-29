@@ -1,7 +1,7 @@
 // The /check page: reads a pasted MCP config in the browser and asks DuoM about the servers in it. The text itself never
 // leaves the browser; lookup() sends package names, pinned versions and server addresses only, as `duom audit` does.
 import { z } from "zod";
-export { sinceMaker } from "../../../packages/cli/src/mcp-config.mjs";
+export { base, identify, sinceMaker } from "../../../packages/cli/src/mcp-config.mjs";
 import { auditQueries, base, coverage, fromCommand, identify, lookup, rewritten, serversIn, signalsFor, specOf, stripJsonc, withVersion } from "../../../packages/cli/src/mcp-config.mjs";
 import { isMalware, reported, type Shown } from "./malware.ts";
 import type { Gains } from "./changes.ts";
@@ -57,10 +57,11 @@ const Answer = z.object({
       vulns: z.array(z.string()).nullable(),
       vulnLevel: Level,
       recent: z.string().nullish(),
+      gone: z.enum(["package", "version"]).nullish(),
       makerOnly: z.array(z.string()).nullish(),
       makerSince: Since.nullish(),
       release: z.object({ version: z.string(), withdrawn: z.boolean(), vulns: z.array(z.string()).nullable(), vulnLevel: Level }).nullish(),
-      item: z.object({ title: z.string(), version: z.string().nullable(), url: z.url(), signals: z.array(z.object({ ruleId: z.string(), severity: z.enum(["info", "low", "medium", "high"]), message: z.string(), evidence: z.string() })) }).nullable(),
+      item: z.object({ title: z.string(), version: z.string().nullable(), url: z.url(), needs: z.array(z.string()).optional(), address: z.string().nullish(), signals: z.array(z.object({ ruleId: z.string(), severity: z.enum(["info", "low", "medium", "high"]), message: z.string(), evidence: z.string() })) }).nullable(),
     }).nullable().catch(null), // Retain valid neighbours when one answer cannot be read.
   ),
 });
@@ -70,8 +71,9 @@ const Answer = z.object({
 export type Unpinned = { key: string; spec: string; now?: string; why?: "malware" | "vuln" | "risk"; ids?: string[] };
 
 // "unlisted": DuoM answered that it doesn't know it. "failed": DuoM did not answer. "local": nothing to look up.
+// answer: what lib/connect.ts needs of DuoM's answer to say why it does not start.
 // checked: how much of it was, by the rule `duom audit` uses (coverage). missed: a version that could not be checked.
-export type Checked = { name: string; runs: string; title?: string; href?: string; state: "listed" | "unlisted" | "failed" | "local"; checked: "full" | "part" | "none"; missed?: string; signals: Shown[]; basis?: { version: string; pinned: boolean }; watch?: string; pin?: Unpinned };
+export type Checked = { name: string; runs: string; title?: string; href?: string; state: "listed" | "unlisted" | "failed" | "local"; checked: "full" | "part" | "none"; missed?: string; signals: Shown[]; basis?: { version: string; pinned: boolean }; watch?: string; pin?: Unpinned; answer: { gone?: "package" | "version" | null; needs?: string[]; address?: string | null } | null };
 
 const identified = (servers: Pasted) => servers.map((s) => ({ ...s, scope: "pasted", id: identify(s.server) }));
 
@@ -91,10 +93,12 @@ function silent(id: { key?: string }, r?: Answered): string | undefined {
 // The same for the server and for the mcp-remote version it is reached through.
 const silentIn = (f: Found, r?: Answered) => silent(f.id, r) ?? ("via" in f.id && f.id.via?.version ? silent(f.id.via, f.viaAnswer) : undefined);
 const VERSION_RULES = new Set(["code.known-vuln", "local.vuln", "local.remote-vuln"]);
-function unpinned(f: Found, r: { vulns: string[] | null } | null, known: (Shown & { ruleId: string })[]): Unpinned | undefined {
+function unpinned(f: Found, r: { vulns: string[] | null; gone?: string | null } | null, known: (Shown & { ruleId: string })[]): Unpinned | undefined {
   const id = runsHere(f.id);
   const answer = id === f.id ? r : f.viaAnswer;
   const spec = id.key && specOf(f.server, id.key);
+  if (answer?.gone === "package") return;
+  if (id.key && spec && answer?.gone && !answer.vulns?.length) return { key: id.key, spec }; // no such version: any that exists is better
   if (!id.key || !spec || !answer || (id.version && !answer.vulns?.length)) return;
   const risk = known.some((s) => s.severity === "high" && !VERSION_RULES.has(s.ruleId));
   return { key: id.key, spec, now: id.version, why: risk ? "risk" : !id.version ? undefined : isMalware(known) ? "malware" : "vuln", ...(id.version && !risk && { ids: mainIds(answer.vulns ?? []) }) };
@@ -124,7 +128,9 @@ export function createCheck(servers: Pasted, from: "web" | "example", ask: typeo
 
 function describe(f: Found, r: Answered): Checked {
   const known = signalsFor(f, r);
-  const { level, version, missed = silentIn(f, r) } = coverage(f, r);
+  const { level, version, missed: unasked = silentIn(f, r) } = coverage(f, r);
+  const unreal = r?.gone === "version" && !r.vulns?.length && "version" in f.id && f.id.version ? `${f.id.key?.replace(/^\w+:/, "")}@${f.id.version}` : undefined; // a version that does not exist was not checked; one taken down for a reason has that reason
+  const missed = unreal ?? unasked;
   // A version written there that OSV answered about needs no guess from the list of past reports.
   const past = "version" in f.id && f.id.version && r?.vulns ? [] : reported({ key: f.id.key, command: base(f.server.command) });
   const about = missed ? undefined : (version ?? (r?.vulns ? r.version : r?.item?.version));
@@ -135,10 +141,11 @@ function describe(f: Found, r: Answered): Checked {
     title: r?.item?.title,
     href: r?.item ? new URL(r.item.url).pathname : undefined,
     state: !f.id.key ? "local" : !r ? "failed" : r.item ? "listed" : "unlisted",
-    checked: level,
+    checked: unreal ? (r?.item ? "part" : "none") : level,
     missed,
     signals,
     pin: f.id.key && !r ? undefined : unpinned(f, r, known),
+    answer: r && { gone: r.gone, needs: r.item?.needs, address: r.item?.address },
     // Which version the answer is about: the one pinned in the config, or else DuoM's newest (a package only; a remote server has no version to pin).
     // The catalog name, when it can be watched (a listed package; app/watch-actions.ts checks again).
     watch: r?.item && /^(npm|pypi):/.test(f.id.key ?? "") ? decodeURIComponent(new URL(r.item.url).pathname.replace(/^\/(?:[a-z]{2}\/)?servers\//, "")) : undefined,
@@ -154,7 +161,7 @@ const Pins = z.object({ results: z.array(z.union([z.object({ state: z.literal("o
 export type PinRow = { name: string; from: Unpinned; to?: string; pin: Pin | "risk" | "none" | "failed"; gains?: Gains | null };
 
 // The versions to pin the checked servers to, those without one last. Asks with keys and versions that checkServers has already sent.
-export async function pinRows(checked: Checked[], ask: typeof fetch = fetch): Promise<PinRow[]> {
+export async function pinRows(checked: Pick<Checked, "name" | "pin">[], ask: typeof fetch = fetch): Promise<PinRow[]> {
   const rows = checked.flatMap((c) => (c.pin ? [{ name: c.name, from: c.pin }] : []));
   const of = ({ key, now }: Unpinned) => `${key} ${now ?? ""}`;
   const keys = [...new Map(rows.flatMap((r) => (r.from.why === "risk" ? [] : [[of(r.from), r.from] as const]))).values()];
@@ -180,14 +187,14 @@ export function withPins(source: string, rows: PinRow[]): string | null {
   const changes = new Map(rows.flatMap((r) => (r.to ? [[r.from.spec, r.to] as const] : [])));
   if (!changes.size || /"projects"\s*:/.test(source)) return null;
   const out: string = rewritten(source, changes);
-  const want = readPasted(source).map((s) => {
-    const { key } = runsHere(identify(s.server));
-    const spec = key && specOf(s.server, key);
-    const to = rows.find((r) => r.from.key === key && r.from.spec === spec)?.to;
-    const at = to ? (s.server.args?.findIndex((a) => a === spec) ?? -1) : -1;
-    return at < 0 ? s : { ...s, server: { ...s.server, args: s.server.args?.map((a, i) => (i === at ? to : a)) } };
-  });
   try {
+    const want = readPasted(source).map((s) => {
+      const { key } = runsHere(identify(s.server));
+      const spec = key && specOf(s.server, key);
+      const to = rows.find((r) => r.from.key === key && r.from.spec === spec)?.to;
+      const at = to ? (s.server.args?.findIndex((a) => a === spec) ?? -1) : -1;
+      return at < 0 ? s : { ...s, server: { ...s.server, args: s.server.args?.map((a, i) => (i === at ? to : a)) } };
+    });
     return JSON.stringify(readPasted(out)) === JSON.stringify(want) ? out : null;
   } catch {
     return null;

@@ -7,6 +7,9 @@ import { useI18n } from "@/app/i18n";
 import { startCheck } from "@/lib/check-progress";
 import { countStep } from "@/app/step";
 import { createCheck, outgoing, readPasted, type Checked } from "@/lib/check-config";
+import { diagnose, meant, readBroken, type Reading, type Why } from "@/lib/connect";
+import type { ConnectText } from "@/lib/connect-text";
+import { systemOf } from "@/lib/system";
 
 const EXAMPLE = `{
   "mcpServers": {
@@ -24,33 +27,50 @@ const EXAMPLE = `{
     }
   }
 }`;
+// On /errors: a message, a value nobody filled in, and a whole command in one field.
+const BROKEN = `MCP error -32000: Connection closed
+
+{
+  "mcpServers": {
+    "filesystem": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "<allowed_directory>"]
+    },
+    "context7": {
+      "command": "npx -y @upstash/context7-mcp"
+    }
+  }
+}`;
 const SOURCE = "https://github.com/studodoum-sys/DuoM/blob/main/";
 const RANK = { high: 3, medium: 2, low: 1, info: 0 };
 const worst = (r: Checked) => Math.max(-1, ...r.signals.map((s) => RANK[s.severity]));
 
 // What is pasted, and checking it; the answers go to the report beside the form (null: none yet). Kept above the form, so it
-// stays while the other tab is open and the search field can hand a pasted command over.
-export function useChecker(onResults: (r: Checked[] | null) => void) {
+// stays while the other tab is open and the search field can hand a pasted command over. errors: the words of /errors, on that page.
+export function useChecker(onResults: (r: Checked[] | null, why: Why | null) => void, errors?: ConnectText) {
   const c = useI18n().t.check;
+  const example = errors ? BROKEN : EXAMPLE;
   const [text, setText] = useState("");
-  const [source, setSource] = useState(""); // what the answers are about: the text field can change after a check, and a file is shown there in short
+  const [source, setSource] = useState(""); // the config the answers are about: the text field can change after a check, and a file is shown there in short
   const [progress, setProgress] = useState<ReturnType<typeof startCheck> | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const current = useRef<ReturnType<typeof createCheck> | null>(null);
   const [retryText, setRetryText] = useState<string | null>(null);
   const [checkedText, setCheckedText] = useState("");
+  const reading = useRef<Reading | null>(null);
   const field = useRef<HTMLTextAreaElement>(null);
 
   async function attempt(check: ReturnType<typeof createCheck>, input: string) {
     setBusy(true);
     try {
       const { checked, retryable } = await check();
+      const why = reading.current && (await diagnose(reading.current, checked, systemOf(navigator.userAgent)));
       if (current.current !== check) return;
       setRetryText(retryable ? input : null);
       if (!retryable) current.current = null;
       setCheckedText(input);
-      onResults(checked.sort((a, b) => worst(b) - worst(a)));
+      onResults(checked.sort((a, b) => worst(b) - worst(a)), why);
     } finally {
       if (!current.current || current.current === check) setBusy(false);
     }
@@ -65,55 +85,55 @@ export function useChecker(onResults: (r: Checked[] | null) => void) {
     setRetryText(null);
     setBusy(false);
     setText(pasted);
-    setSource(whole);
     setError("");
-    onResults(null);
+    onResults(null, null);
     setProgress(null);
-    let servers;
-    try {
-      servers = readPasted(pasted);
-    } catch {
-      return setError(c.unreadable);
+    const read = readBroken(whole);
+    reading.current = read;
+    setSource(read.config ?? "");
+    if (!read.servers.length) {
+      if (!read.problem) return setError(errors?.unknown ?? unread(whole));
+      setCheckedText(pasted); // only an error message: nothing to ask about
+      return onResults(null, await diagnose(read, [], systemOf(navigator.userAgent)));
     }
-    if (!servers.length) return setError(c.none);
-    const own = pasted !== EXAMPLE;
-    current.current = createCheck(servers, own ? "web" : "example");
+    const own = pasted !== example;
+    current.current = createCheck(meant(read), own ? "web" : "example");
     if (own) setProgress(startCheck(countStep));
     await attempt(current.current, pasted);
+  }
+
+  function unread(whole: string) {
+    try {
+      readPasted(whole);
+      return c.none;
+    } catch {
+      return c.unreadable;
+    }
   }
 
   // Read here, never uploaded. Only its servers go into the field: ~/.claude.json also holds the history of every project.
   async function open(file: File) {
     const whole = file.size < 50_000_000 ? await file.text() : "";
-    let servers: ReturnType<typeof readPasted> = [];
-    try {
-      servers = readPasted(whole);
-    } catch {
-      return setError(c.unreadable);
-    }
-    if (!servers.length) return setError(c.none);
+    const { servers, problem } = readBroken(whole);
+    if (!servers.length) return problem ? run(whole.slice(-20_000)) : setError(errors?.unknown ?? unread(whole)); // a log file: its newest part
     const mcpServers: Record<string, unknown> = {};
     servers.forEach((s, i) => (mcpServers[s.name in mcpServers ? `${s.name} (${i + 1})` : s.name] = s.server)); // two projects can use the same name
     await run(JSON.stringify({ mcpServers }, null, 2), whole);
   }
 
-  return { field, progress, text, setText, source, busy, error, run, open, retry: retryText === text ? retry : null, checked: checkedText === text, example: text === EXAMPLE };
+  return { field, progress, text, setText, source, busy, error, run, open, retry: retryText === text ? retry : null, checked: checkedText === text, example, isExample: text === example };
 }
 
 // page: "/check" when this form is on another page. The list of config file places and the command that finds them are there.
 // answered: this text has its answer, so the next step is over there and not this button.
-export function Checker({ form: { field, text, setText, busy, error, run, open }, answered, page = "" }: { form: ReturnType<typeof useChecker>; answered: boolean; page?: string }) {
+export function Checker({ form: { field, text, setText, busy, error, run, open, example }, answered, page = "", errors }: { form: ReturnType<typeof useChecker>; answered: boolean; page?: string; errors?: ConnectText }) {
   const { t } = useI18n();
   const c = t.check;
   const file = useRef<HTMLInputElement>(null);
   const preview = useMemo(() => {
-    try {
-      const servers = readPasted(text);
-      return servers.length ? outgoing(servers, text === EXAMPLE ? "example" : "web") : "";
-    } catch {
-      return "";
-    }
-  }, [text]);
+    const servers = meant(readBroken(text));
+    return servers.length ? outgoing(servers, text === example ? "example" : "web") : "";
+  }, [text, example]);
 
   return (
     <>
@@ -124,7 +144,7 @@ export function Checker({ form: { field, text, setText, busy, error, run, open }
         }}
       >
         <label htmlFor="config" className="block pb-2 text-[13px] font-medium">
-          {c.label}
+          {errors?.label ?? c.label}
         </label>
         <textarea
           ref={field}
@@ -143,7 +163,7 @@ export function Checker({ form: { field, text, setText, busy, error, run, open }
           autoComplete="off"
           aria-invalid={error ? true : undefined}
           aria-describedby="config-note"
-          placeholder={'npx -y @playwright/mcp@latest\n\n{\n  "mcpServers": { … }\n}'}
+          placeholder={`${errors ? "MCP error -32000: Connection closed" : "npx -y @playwright/mcp@latest"}\n\n{\n  "mcpServers": { … }\n}`}
           className={`${inputCls} resize-y font-mono leading-6`}
         />
         <p id="config-note" role={error ? "alert" : undefined} className={`mt-2 text-[13px] leading-5 ${error ? "text-sev-high" : "text-muted"}`}>
@@ -165,7 +185,7 @@ export function Checker({ form: { field, text, setText, busy, error, run, open }
         </details>
         <div className="mt-5 flex flex-wrap items-center gap-2">
           <button disabled={busy} className={`press btn btn-lg ${answered ? "btn-soft" : "btn-main"}`}>
-            {busy ? c.busy : c.go}
+            {busy ? c.busy : (errors?.go ?? c.go)}
           </button>
           <input
             ref={file}
@@ -183,10 +203,10 @@ export function Checker({ form: { field, text, setText, busy, error, run, open }
           <button
             type="button"
             disabled={busy}
-            onClick={() => void run(EXAMPLE)}
+            onClick={() => void run(example)}
             className="press btn btn-lg btn-quiet"
           >
-            {c.example}
+            {errors?.example ?? c.example}
           </button>
         </div>
         <p className="mt-3 text-[13px] leading-5 text-muted">

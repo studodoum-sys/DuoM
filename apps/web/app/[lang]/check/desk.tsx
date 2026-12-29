@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense, use, useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { z } from "zod";
+import { Code } from "@/app/code";
 import { useI18n } from "@/app/i18n";
 import { Search, Tile, tiles, type Pick } from "@/app/server-picker";
 import { WatchAll, WatchFromUrl } from "@/app/watch-button";
@@ -13,11 +14,14 @@ import { observeResult, startCheck } from "@/lib/check-progress";
 import { summary } from "@/lib/check-summary";
 import { fmt } from "@/lib/i18n/config";
 import { isMalware, reported } from "@/lib/malware";
+import type { Why } from "@/lib/connect";
+import type { ConnectText } from "@/lib/connect-text";
 import { CONTACT_EMAIL } from "@/lib/site";
 import { Checker, useChecker } from "./checker";
 import { PinVersions } from "./pin";
 import { Report, type ReportRow } from "./report";
 import { ShareResult } from "./share";
+import { WhyNot } from "./why";
 
 const Detail = z.object({
   title: z.string(),
@@ -40,20 +44,30 @@ const MALWARE_EXAMPLE: ReportRow[] = [
   { key: "zotero", title: "zotero", sub: "zotero-mcp-server==0.18.1", signals: [{ severity: "high", message: "The version you run was reported as malware", evidence: "0.18.1: MAL-2026-21771" }] },
   EXAMPLE[2],
 ];
+const WHY_EXAMPLE: Why = {
+  asked: true,
+  problem: null,
+  states: { filesystem: { id: "closed" }, github: { id: "login" } },
+  causes: [{ id: "blank", server: "filesystem", v: "<allowed_directory>", sure: true, fixed: false }],
+  fixed: null,
+};
 const narrow = () => matchMedia("(max-width: 1023px)").matches; // one column: the report is under the form
 const path = (name: string) => name.split("/").map(encodeURIComponent).join("/");
 
 // Two ways in on the left (picking names comes first: most visitors never paste a config), the answer on the right.
 // A pick is looked up at once: only its name is sent. On /malware pasting comes first (a name has no version) and the answer
-// is about reported versions.
-export function CheckDesk({ popular, malware = false, children }: { popular: Promise<Pick[]>; malware?: boolean; children: React.ReactNode }) {
+// is about reported versions. connect: the words for why a server does not connect (not on /malware). On /errors, which has no
+// popular servers, there is only pasting, and that reason is the first answer.
+export function CheckDesk({ popular, malware = false, connect, children }: { popular?: Promise<Pick[]>; malware?: boolean; connect?: ConnectText; children: React.ReactNode }) {
   const { t } = useI18n();
   const c = t.check;
-  const [tab, setTab] = useState<"pick" | "paste">(malware ? "paste" : "pick");
+  const errors = popular ? undefined : connect;
+  const [tab, setTab] = useState<"pick" | "paste">(malware || errors ? "paste" : "pick");
   const [picked, setPicked] = useState<(Pick & { progress: ReturnType<typeof startCheck> })[]>([]); // newest first, so its answer is at the top
   const [answers, setAnswers] = useState<Record<string, Answer>>({});
   const [retrying, setRetrying] = useState(false);
   const [pasted, setPasted] = useState<Checked[] | null>(null);
+  const [reason, setReason] = useState<Why | null>(null);
   const [back, setBack] = useState<{ ids: string; n: number } | null>(null); // watched on the way back from sign-in
   const onDone = useCallback((names: string[], n: number) => setBack({ ids: names.join(), n }), []);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -65,10 +79,12 @@ export function CheckDesk({ popular, malware = false, children }: { popular: Pro
       heading.current?.scrollIntoView({ block: narrow() ? "start" : "nearest" });
     });
 
-  const form = useChecker((r) => {
+  const form = useChecker((r, why) => {
     setPasted(r);
-    if (r) jump();
-  });
+    setReason(why);
+    if (r || why) jump();
+  }, errors);
+  const why = tab === "paste" && connect && reason && (errors || reason.asked || reason.causes.some((x) => x.sure)) ? reason : null;
 
   function add(p: Pick) {
     if (picked.some((x) => x.name === p.name)) return;
@@ -158,11 +174,15 @@ export function CheckDesk({ popular, malware = false, children }: { popular: Pro
   const ids = watchable.map((s) => s.name).join();
   const leftOut = tab === "pick" ? picked.filter((p) => !watchable.some((s) => s.name === p.name)).map((p) => p.title) : (pasted?.filter((r) => !r.watch).map((r) => r.name) ?? []);
 
+  // A version reported as malware comes before anything else about the config.
+  const hacked = !!pasted?.some((r) => isMalware(r.signals));
+  const reasons = why && connect && <WhyNot why={why} text={connect} servers={pasted?.length ?? 0} heading={hacked ? undefined : heading} />;
+
   return (
     <div className="grid gap-x-12 gap-y-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] xl:gap-x-16">
       <div className="min-w-0">
         {children}
-        <div role="tablist" className="mb-6 mt-8 flex gap-6 border-b border-line">
+        <div role="tablist" className="mb-6 mt-8 flex gap-6 border-b border-line" hidden={!popular}>
           {(["pick", "paste"] as const).map((k) => (
             <button
               key={k}
@@ -177,7 +197,7 @@ export function CheckDesk({ popular, malware = false, children }: { popular: Pro
           ))}
         </div>
         <WatchFromUrl onDone={onDone} />
-        {tab === "pick" ? (
+        {tab === "pick" && popular ? (
           <>
             <Search
               label={c.pickLabel}
@@ -203,11 +223,21 @@ export function CheckDesk({ popular, malware = false, children }: { popular: Pro
             <p className="mt-4 text-pretty text-[13px] leading-5 text-muted">{c.pickPrivacy}</p>
           </>
         ) : (
-          <Checker form={form} answered={!!pasted && form.checked} page={malware ? "/check" : undefined} />
+          <div className={errors && "mt-8"}>
+            <Checker form={form} answered={(!!pasted || !!why) && form.checked} page={malware || errors ? "/check" : undefined} errors={errors} />
+          </div>
+        )}
+        {errors && (
+          <div className="mt-8 space-y-2 border-t border-line pt-5 text-pretty text-[13px] leading-5 text-muted">
+            <p>{errors.tip}</p>
+            <Code text="claude mcp list" />
+          </div>
         )}
       </div>
+      <div className="min-w-0 space-y-12">
+      {!hacked && reasons}
       {rows ? (
-        <Report rows={rows} heading={heading} howPage={malware ? "" : undefined} title={found?.title ?? c.report} after={found && looked && <WatchAll key={ids} servers={watchable} leftOut={leftOut} on={back?.ids === ids ? back.n : null} />} foot={
+        <Report rows={rows} heading={reasons && !hacked ? undefined : heading} howPage={malware ? "" : undefined} title={found?.title ?? c.report} after={found && looked && <WatchAll key={ids} servers={watchable} leftOut={leftOut} on={back?.ids === ids ? back.n : null} />} foot={
             <>
               {`${t.signals.noteMcp}${tab === "pick" && (looked || !found) ? ` ${c.pickBasis}` : ""}`}
               {found && looked && (
@@ -229,16 +259,25 @@ export function CheckDesk({ popular, malware = false, children }: { popular: Pro
               {pending ? c.looking : c.retryFailed}
             </button>
           )}
-          {tab === "paste" && pasted && <PinVersions checked={pasted} source={form.source} />}
-          {found?.share && !(tab === "paste" && form.example) && (
+          {tab === "paste" && pasted && (
+            <PinVersions
+              checked={why?.fixed ? pasted.filter((r) => r.answer?.gone !== "version") : pasted}
+              source={why?.fixed?.whole ? why.fixed.text : form.source}
+              same={why?.fixed?.whole ? connect?.both : undefined}
+              quiet={!!why?.fixed}
+            />
+          )}
+          {found?.share && !(tab === "paste" && form.isExample) && (
             <div className="mt-4 flex">
               <ShareResult text={found.share} />
             </div>
           )}
         </Report>
       ) : (
-        <Report rows={malware ? MALWARE_EXAMPLE : EXAMPLE} title={c.reportExample} foot={tab === "pick" ? c.reportEmpty : c.sentEmpty} />
+        !why && (errors ? <WhyNot why={WHY_EXAMPLE} text={errors} servers={2} title={errors.example} /> : <Report rows={malware ? MALWARE_EXAMPLE : EXAMPLE} title={c.reportExample} foot={tab === "pick" ? c.reportEmpty : c.sentEmpty} />)
       )}
+      {hacked && reasons}
+      </div>
     </div>
   );
 }

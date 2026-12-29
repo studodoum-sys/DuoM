@@ -612,6 +612,7 @@ export const zh: DocsContent = {
         <Table
           head={["问题", "解决方法"]}
           rows={[
+            ["服务器连接不上", <Link key="e" href="/errors" className="underline">粘贴错误信息或配置，查找原因</Link>],
             ["登录页面没有 GitHub 按钮", "本站尚未配置 GitHub 登录。请使用邮箱和密码。"],
             ["has no documented skills folder / rules file", "该工具没有为此类型记载的位置。请选择其他 --client,或手动复制文件。"],
             ["already configured / already exists / already in that file", <span key="a">已经安装过了。请先运行 <C>{NPX} remove &lt;名称&gt;</C>,或保持不变。</span>],

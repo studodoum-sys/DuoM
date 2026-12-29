@@ -3,11 +3,11 @@ import { getDb } from "@/db/client";
 import { itemPath } from "./catalog";
 import { osvLevels, osvSoon } from "./code-scan";
 import { looksTest } from "./derive";
-import { fetchRelease } from "./latest";
+import { askRelease } from "./latest";
 import type { ServerJson } from "./install-config";
 import { makerOnly, packageKey } from "./maker-advisories";
 import { recentAt } from "./pin-choice";
-import { releases as releasesOf } from "./pins";
+import { noSuchVersion, releases as releasesOf } from "./pins";
 import type { Signal } from "./signals";
 import { SITE } from "./site";
 import { within } from "./within";
@@ -24,7 +24,7 @@ const match = (keys: string[]) => {
   const wanted = sql`array[${sql.join(keys.map((k) => sql`${k}`), sql`, `)}]::text[]`;
   return sql`
   select i.name, i.title, i.version, i.signals, i.signal_level, i.popularity, x.k,
-    (select jsonb_agg(jsonb_build_object('registryType', p->'registryType', 'identifier', p->'identifier', 'version', p->'version')) from jsonb_array_elements(i.server_json->'packages') p) as packages from items i, unnest(mcp_keys(i.server_json)) x(k)
+    (select jsonb_agg(jsonb_build_object('registryType', p->'registryType', 'identifier', p->'identifier', 'version', p->'version', 'needs', jsonb_path_query_array(p, '$.environmentVariables[*] ? (@.isRequired == true).name'))) from jsonb_array_elements(i.server_json->'packages') p) as packages from items i, unnest(mcp_keys(i.server_json)) x(k)
   where i.type = 'mcp' and i.hidden_at is null and i.status = 'active' and mcp_keys(i.server_json) && ${wanted} and x.k = any(${wanted})`;
 };
 
@@ -32,23 +32,26 @@ const match = (keys: string[]) => {
 const otherAddress = (key: string) => (/^url:.*\/sse$/.test(key) ? key.replace(/sse$/, "mcp") : /^url:.*\/mcp$/.test(key) ? key.replace(/mcp$/, "sse") : null);
 const packageOf = (key: string, version: string) => ({ package: { name: key.slice(key.indexOf(":") + 1), ecosystem: key.startsWith("npm:") ? ("npm" as const) : ("PyPI" as const) }, version });
 
-type Row = { name: string; title: string; version: string; signals: Signal[]; signal_level: string | null; popularity: number; k: string; packages: ServerJson["packages"] | null };
+type Row = { name: string; title: string; version: string; signals: Signal[]; signal_level: string | null; popularity: number; k: string; packages: (NonNullable<ServerJson["packages"]>[number] & { needs?: string[] })[] | null };
 
 // The version of the package that was asked about: a registry entry has a number of its own, which npm or PyPI may not have.
 function versionOf(r: Row, key: string) {
-  const type = key.startsWith("npm:") ? "npm" : key.startsWith("pypi:") ? "pypi" : null;
-  if (!type) return r.version;
+  return /^(npm|pypi):/.test(key) ? (packageIn(r, key)?.version ?? null) : r.version;
+}
+function packageIn(r: Row, key: string) {
+  const type = key.startsWith("npm:") ? "npm" : "pypi";
   const wanted = packageKey(type, key.slice(type.length + 1));
-  return r.packages?.find((p) => p.registryType === type && packageKey(type, p.identifier) === wanted)?.version ?? null;
+  return r.packages?.find((p) => p.registryType === type && packageKey(type, p.identifier) === wanted);
 }
 
-export async function auditServers(servers: { key?: unknown; version?: unknown }[]) {
+// connecting: someone looks at the answer to see why a server does not start, so a version nobody published is worth a long list.
+export async function auditServers(servers: { key?: unknown; version?: unknown }[], connecting = false) {
   const asked = servers
     .slice(0, MAX)
     .map((x) => ({ key: String(x?.key ?? ""), version: typeof x?.version === "string" && PINNED.test(x.version) ? x.version : undefined }));
   const keys = [...new Set(asked.map((x) => x.key).filter((k) => KEY.test(k)))];
   const packages = keys.filter((k) => /^(npm|pypi):/.test(k));
-  const releasing = Promise.all(packages.map((k) => fetchRelease(k.startsWith("npm:") ? "npm" : "pypi", k.slice(k.indexOf(":") + 1), 2500)));
+  const releasing = Promise.all(packages.map((k) => askRelease(k.startsWith("npm:") ? "npm" : "pypi", k.slice(k.indexOf(":") + 1), 2500)));
 
   const db = await getDb();
   // Answers match questions by position, so a key DuoM can't read gets an empty answer instead of being left out.
@@ -60,7 +63,13 @@ export async function auditServers(servers: { key?: unknown; version?: unknown }
 
   const listed = (key: string) => best.get(key) ?? best.get(otherAddress(key) ?? "");
   const releases = await releasing;
-  const release = new Map(packages.map((k, i) => [k, releases[i]]));
+  const release = new Map(packages.map((k, i) => { const r = releases[i]; return [k, r === "gone" ? null : r]; }));
+  const noPackage = new Set(packages.filter((_, i) => releases[i] === "gone"));
+  const absent = Promise.all(asked.map(({ key, version }) => {
+    const newest = release.get(key);
+    const known = listed(key);
+    return connecting && !!newest && !!version && /^[\d.]+$/.test(version) && version !== newest.version && !(known && versionOf(known, key) === version) && noSuchVersion(key, version);
+  }));
 
   // Only names go to npm and PyPI, never the pinned version. A list that takes too long is left out: the next check finds it cached.
   const dating = Promise.all(asked.map((x) => {
@@ -82,7 +91,7 @@ export async function auditServers(servers: { key?: unknown; version?: unknown }
   // Every advisory an answer names: the ones above and those in the catalog's own signals.
   const named = asked.map((x) => (listed(x.key)?.signals ?? []).flatMap((s): string[] => s.evidence.match(/\bGHSA-[\w-]+/g) ?? []));
   queries.forEach((p, j) => named[p.i].push(...(vulns[j] ?? [])));
-  const [levels, dates, only] = await Promise.all([osvLevels(vulns, 3000), dating, makerOnly(named.flat())]);
+  const [levels, dates, only, noVersion] = await Promise.all([osvLevels(vulns, 3000), dating, makerOnly(named.flat()), absent]);
   const vulnOf = new Map(queries.map((p, j) => [p.i, { vulns: vulns[j], vulnLevel: vulns[j]?.length ? (levels[j] ?? "high") : null }]));
   const unasked = { vulns: null, vulnLevel: null };
 
@@ -95,6 +104,8 @@ export async function auditServers(servers: { key?: unknown; version?: unknown }
     return {
       key: x.key,
       version: x.version ?? null,
+      // Why it cannot start: npm or PyPI does not have the package, or not that version of it.
+      gone: noPackage.has(x.key) ? "package" : noVersion[i] ? "version" : null,
       // vulns null: not asked (no pinned version), or OSV did not answer and DuoM knows nothing itself. vulnLevel: the worst published severity among them.
       ...(x.version ? found : unasked),
       // The advisories named here that only the package's maker has published so far, and when: OSV has none of them yet.
@@ -106,7 +117,7 @@ export async function auditServers(servers: { key?: unknown; version?: unknown }
       // Its vulns are asked only when nothing is pinned and DuoM doesn't list the package.
       release: newest ? { version: newest.version, withdrawn: newest.withdrawn, ...(x.version ? unasked : found) } : null,
       item: r
-        ? { name: r.name, title: r.title, version: versionOf(r, x.key), level: r.signal_level, url: `${SITE}${itemPath(r.name, "mcp")}`, signals: r.signals.map(({ ruleId, severity, message, evidence }) => ({ ruleId, severity, message, evidence })) }
+        ? { name: r.name, title: r.title, version: versionOf(r, x.key), level: r.signal_level, needs: packageIn(r, x.key)?.needs ?? [], address: r.k !== x.key ? r.k : null, url: `${SITE}${itemPath(r.name, "mcp")}`, signals: r.signals.map(({ ruleId, severity, message, evidence }) => ({ ruleId, severity, message, evidence })) }
         : null,
     };
   });

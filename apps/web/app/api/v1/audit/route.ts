@@ -14,7 +14,7 @@ export async function POST(req: Request) {
   if (sent === null) return tooLarge();
   const body = auditBody(sent);
   if (!body) return badRequest("Send {servers: [{key, version?}]}");
-  const results = await auditServers(body.servers);
+  const results = await auditServers(body.servers, body.from === "web" || body.from === "example");
   // Our own checks after a deploy say so, or they would look like visitors in the daily numbers.
   if (results.length && !req.headers.has("x-duom-test")) count(`check:${CHECK_FROM.find((f) => f === body.from) ?? "cli"}`);
   return ok({ results });

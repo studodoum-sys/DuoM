@@ -13,6 +13,61 @@ export type Entry = { id: string; date: string; areas: Area[]; image?: string; d
 
 export const CHANGELOG: Entry[] = [
   {
+    id: "connection-errors",
+    date: "2026-12-29",
+    areas: ["website"],
+    doc: {
+      en: {
+        title: "Find out why an MCP server does not connect",
+        summary: "Paste an error message or your config. DuoM shows what is wrong and gives you the config back fixed.",
+        changes: [
+          "It finds mistakes in the file, values nobody filled in, and packages or versions that do not exist.",
+          "It also reads what claude mcp list prints, and looks only at the servers that fail.",
+          "A server's page now says which part of a command you have to replace, such as <allowed_directory>.",
+        ],
+        steps: [{ text: "Run this in a terminal and paste everything it prints on the connection errors page:", code: "claude mcp list" }],
+        why: "For eight different mistakes Claude Code prints the same three words: Failed to connect. The real reason is in the config, so DuoM reads that. It does not start the server.",
+        links: [["/errors", "Connection errors"], ["/check", "Check my servers"]],
+      },
+      ko: {
+        title: "MCP가 연결되지 않는 이유를 찾아 줘요",
+        summary: "오류 글이나 설정을 붙여넣으면 무엇이 틀렸는지 알려 주고, 고친 설정을 드려요.",
+        changes: [
+          "파일을 잘못 적은 곳, 채우지 않은 값, 없는 패키지나 버전을 찾아요.",
+          "claude mcp list가 보여 주는 글도 읽어요. 연결에 실패한 서버만 살펴봐요.",
+          "서버 페이지가 <allowed_directory>처럼 내 값으로 바꿔야 하는 곳을 알려 줘요.",
+        ],
+        steps: [{ text: "터미널에서 실행하고, 나온 글을 모두 연결 오류 페이지에 붙여넣으세요.", code: "claude mcp list" }],
+        why: "Claude Code는 서로 다른 실수 8가지에 똑같이 Failed to connect라고만 해요. 진짜 이유는 설정에 있어서 DuoM이 설정을 읽어요. 서버를 켜 보지는 않아요.",
+        links: [["/errors", "연결 오류"], ["/check", "내 서버 검사하기"]],
+      },
+      ja: {
+        title: "MCP サーバーに接続できない理由を調べられます",
+        summary: "エラー文か設定を貼り付けると、何が間違っているかを示し、直した設定をお渡しします。",
+        changes: [
+          "ファイルの書き間違い、入れ忘れた値、存在しないパッケージやバージョンを見つけます。",
+          "claude mcp list が表示する文も読み、失敗しているサーバーだけを調べます。",
+          "サーバーページが、<allowed_directory> のように自分の値に置き換える場所を知らせます。",
+        ],
+        steps: [{ text: "ターミナルで実行し、表示された文をすべて接続エラーのページに貼り付けてください。", code: "claude mcp list" }],
+        why: "Claude Code は 8 種類の違う間違いに、同じ Failed to connect とだけ表示します。本当の理由は設定にあるので、DuoM は設定を読みます。サーバーは起動しません。",
+        links: [["/errors", "接続エラー"], ["/check", "自分のサーバーをチェック"]],
+      },
+      zh: {
+        title: "找出 MCP 服务器连接不上的原因",
+        summary: "粘贴错误信息或配置，就能看到哪里有误，并得到修好的配置。",
+        changes: [
+          "能找出文件里的写法错误、没有填的值，以及不存在的软件包或版本。",
+          "也能读取 claude mcp list 显示的内容，只检查连接失败的服务器。",
+          "服务器页面会说明哪些地方要换成自己的值，例如 <allowed_directory>。",
+        ],
+        steps: [{ text: "在终端运行，把显示的内容全部粘贴到连接错误页面。", code: "claude mcp list" }],
+        why: "对八种不同的错误，Claude Code 都只显示 Failed to connect。真正的原因在配置里，所以 DuoM 读取配置。它不会启动服务器。",
+        links: [["/errors", "连接错误"], ["/check", "检查我的服务器"]],
+      },
+    },
+  },
+  {
     id: "installed-programs",
     date: "2026-12-28",
     areas: ["cli", "safety"],

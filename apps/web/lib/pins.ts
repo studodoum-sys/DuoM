@@ -31,6 +31,20 @@ const fresh: typeof releases = async (type, id) => {
   return all && releaseLists(all);
 };
 
+// Whether npm or PyPI has no such version of a package. Its list is read by the package's name alone. A list kept for hours may
+// lack a version of today, so "no" is asked again. false too when there is no answer.
+export async function noSuchVersion(key: string, version: string): Promise<boolean> {
+  const [, kind, id] = key.match(KEY) ?? [];
+  if (!id) return false;
+  const type = kind === "npm" ? "npm" : "pypi";
+  const same = (v: string) => (type === "npm" ? v === version : v.replace(/(\.0)+$/, "") === version.replace(/(\.0)+$/, "")); // PyPI: 1.2 is 1.2.0
+  for (const read of [releases, fresh]) {
+    const all = await within(3000, read(type, id)).catch(() => null);
+    if (!all || all.versions.some(same)) return false;
+  }
+  return true;
+}
+
 export async function recommended(key: string, read = fresh): Promise<PinAnswer> {
   const [, kind, id] = key.match(KEY) ?? [];
   if (!id) return { state: "none" };

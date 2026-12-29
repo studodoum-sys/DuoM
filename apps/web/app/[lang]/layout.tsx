@@ -8,6 +8,7 @@ import { JetBrains_Mono } from "next/font/google";
 import localFont from "next/font/local";
 import { getSession } from "@/lib/auth";
 import { hasLocale, LOCALES } from "@/lib/i18n/config";
+import { CONNECT_TEXT } from "@/lib/connect-text";
 import { getDict } from "@/lib/i18n";
 import { getT } from "@/lib/i18n/server";
 import { noticeEvents } from "@/lib/notices";
@@ -136,7 +137,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
                 [
                   [t.footer.browse, [["/start", t.catalog.start], ["/skills", t.catalog.startSkills], ["/connectors", t.catalog.startConnectors], ["/topics", t.topics.nav], ["/checked", t.checked.h1], ["/fixed", t.fixed.nav], ["/malware", t.malware.nav], ["/compare", t.footer.compare]]],
                   // Guides are written in Korean only.
-                  [t.footer.learn, [["/connect", t.connect.nav], ["/docs", t.footer.docs], ...(lang === "ko" ? [["/ko/guides", t.footer.guides] as const] : []), ["/changelog", t.footer.changelog]]],
+                  [t.footer.learn, [["/connect", t.connect.nav], ["/errors", CONNECT_TEXT[lang].nav], ["/docs", t.footer.docs], ...(lang === "ko" ? [["/ko/guides", t.footer.guides] as const] : []), ["/changelog", t.footer.changelog]]],
                   [t.footer.makers, [["/submit", t.submit.h1], ["/makers", t.footer.makersGuide]]],
                   [t.footer.policies, [["/terms", t.footer.terms], ["/privacy", t.footer.privacy], ["/report", t.footer.report]]],
                 ] satisfies [string, (readonly [string, string])[]][]
