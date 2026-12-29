@@ -16,7 +16,7 @@ import { ToolList } from "./tool-list";
 const ALWAYS = new Set(["hosts", "runs", "writes", "deletes"]);
 
 // Read once for the short version above the install panel and the full one below it.
-const readingOf = cache(async (json: ServerJson) => {
+export const readingOf = cache(async (json: ServerJson) => {
   const pkg = packagesOf(json)[0];
   const version = pkg && (pkg.version ?? (await newerRelease(pkg.type, pkg.id, "0.0.0")));
   const r = version ? await savedReading(pkg.type, pkg.id, version, true) : null;

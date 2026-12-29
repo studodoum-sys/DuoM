@@ -13,6 +13,61 @@ export type Entry = { id: string; date: string; areas: Area[]; image?: string; d
 
 export const CHANGELOG: Entry[] = [
   {
+    id: "security-check",
+    date: "2026-12-29",
+    areas: ["website", "safety"],
+    doc: {
+      en: {
+        title: "DuoM security check on server pages",
+        summary: "Six conditions, checked for one exact version. A server is called verified only when all six are met.",
+        changes: [
+          "Under “Is it safe?” you see how many of the six conditions the listed version meets. Open the line to see each one.",
+          "New: DuoM checks that the code comes from the server's public source. It uses the build record on npm or PyPI, or else compares the code files itself.",
+          "What could not be looked at is shown as unknown, never as passed.",
+        ],
+        steps: [{ text: "Open a server that runs from npm or PyPI and look under “Is it safe?”." }],
+        why: "“No risk signals” did not say how much had been looked at. Six named conditions do, and anybody can check them again. It is still not a guarantee.",
+        links: [["/docs#risk", "Risk signals and the six conditions"]],
+      },
+      ko: {
+        title: "서버 페이지에 DuoM 보안 검증이 생겼어요",
+        summary: "정확히 한 버전을 6개 조건으로 확인해요. 6개를 모두 만족할 때만 통과라고 해요.",
+        changes: [
+          "“안전한가요?” 아래에서 6개 조건 중 몇 개를 통과했는지 볼 수 있어요. 누르면 하나씩 보여요.",
+          "코드가 공개된 소스에서 나왔는지 새로 확인해요. npm이나 PyPI의 빌드 기록을 보고, 없으면 DuoM이 코드 파일을 직접 맞춰 봐요.",
+          "확인하지 못한 것은 통과로 치지 않고, 모른다고 적어요.",
+        ],
+        steps: [{ text: "npm이나 PyPI로 실행하는 서버를 열고 “안전한가요?” 아래를 보세요." }],
+        why: "“위험 신호가 없어요”만으로는 무엇까지 봤는지 알 수 없었어요. 조건 6개는 누구나 다시 확인할 수 있어요. 그래도 안전하다는 보증은 아니에요.",
+        links: [["/docs#risk", "위험 신호와 6개 조건"]],
+      },
+      ja: {
+        title: "サーバーページに DuoM セキュリティ検証を追加しました",
+        summary: "1 つのバージョンを 6 つの条件で確認します。6 つすべてを満たしたときだけ検証済みと表示します。",
+        changes: [
+          "「安全ですか？」の下で、6 つの条件のうちいくつを満たすかがわかります。押すと 1 つずつ見られます。",
+          "コードが公開ソースから来ているかを新しく確認します。npm や PyPI のビルド記録を見て、なければ DuoM がコードファイルを直接照合します。",
+          "確認できなかったことは合格とせず、不明と表示します。",
+        ],
+        steps: [{ text: "npm か PyPI で動くサーバーを開き、「安全ですか？」の下を見てください。" }],
+        why: "「リスクシグナルなし」だけでは、どこまで見たのかわかりませんでした。6 つの条件は誰でも確かめ直せます。それでも安全を保証するものではありません。",
+        links: [["/docs#risk", "リスクシグナルと 6 つの条件"]],
+      },
+      zh: {
+        title: "服务器页面新增 DuoM 安全验证",
+        summary: "用 6 项条件检查某一个确切版本，全部满足才显示已通过。",
+        changes: [
+          "在“安全吗？”下面可以看到 6 项条件中满足了几项，点开可逐项查看。",
+          "新增检查：代码是否来自公开源代码。先看 npm 或 PyPI 的构建记录，没有时由 DuoM 逐一比对代码文件。",
+          "没能检查的内容会标为未知，不会算作通过。",
+        ],
+        steps: [{ text: "打开一个用 npm 或 PyPI 运行的服务器，查看“安全吗？”下面的内容。" }],
+        why: "只说“没有风险信号”，看不出检查了多少。这 6 项条件谁都可以再次核对。但这仍不是安全保证。",
+        links: [["/docs#risk", "风险信号与 6 项条件"]],
+      },
+    },
+  },
+  {
     id: "connection-errors",
     date: "2026-12-29",
     areas: ["website"],

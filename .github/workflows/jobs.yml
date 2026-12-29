@@ -134,6 +134,14 @@ jobs:
           pids=""
           for i in 0 1 2 3; do node_modules/.bin/tsx scripts/job.ts readings 45 "$i/4" & pids="$pids $!"; done
           for p in $pids; do wait "$p" || echo "::warning::readings failed"; done
+      # Packages without a signature, compared with their public source (lib/source-check.ts): after the code checks, for what
+      # they read in the last days; on heavy nights the whole list, for what earlier nights did not reach.
+      - name: Public source
+        if: ${{ !cancelled() && env.DATABASE_URL != '' && env.R2_BUCKET != '' && env.SYNC_ONLY != 'true' }}
+        working-directory: apps/web
+        run: |
+          case "$(date +%u)" in 1|4) all=all;; *) all=;; esac
+          node_modules/.bin/tsx scripts/job.ts origins 25 $all || echo "::warning::origins failed"
       # New releases of the most popular packages, compared with the ones before them (lib/release-watch.ts). Every run, so four
       # times a day: a hacked release is often taken down within hours. The log shows counts only; names stay in the file store.
       - name: New releases

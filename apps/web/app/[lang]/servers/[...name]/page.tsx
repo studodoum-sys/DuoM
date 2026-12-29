@@ -20,6 +20,7 @@ import { getLang, getT } from "@/lib/i18n/server";
 import { docInLang, inLang } from "@/lib/translate-page";
 import { CodePanel, CodeSummary } from "@/app/code-panel";
 import { ToolList } from "@/app/tool-list";
+import { verifiable, Verified } from "@/app/verified";
 import { TranslatedDoc } from "@/app/translated-doc";
 import { Description } from "@/app/description";
 import { Official } from "@/app/official";
@@ -308,6 +309,12 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
             <h2 className="text-[20px] font-semibold">{t.safe.title}</h2>
             <p className={`text-pretty text-[15px] ${s.signalLevel === "high" ? "text-sev-high" : ""}`}>{safe.found}</p>
             <p className="text-pretty text-[14px] text-muted">{safe.basis}</p>
+            {/* Asks npm or PyPI for the signature: the line keeps its place meanwhile. Not for robots. */}
+            {!bot && s.codeCheckedVersion === s.version && verifiable(json) && (
+              <Suspense fallback={<div className="h-5" />}>
+                <Verified item={s} />
+              </Suspense>
+            )}
             {official && (
               <p className="text-[14px]">
                 <Link href={itemPath(official, "mcp")} className="underline decoration-line underline-offset-2 hover:decoration-fg">

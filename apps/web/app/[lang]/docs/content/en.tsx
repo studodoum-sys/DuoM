@@ -391,6 +391,20 @@ export const en: DocsContent = {
             [<span key="l" className="text-sev-low">● low / info</span>, "Shown on the page for context. Info is not counted as a signal, but the badge can still say info."],
           ]}
         />
+        <H3>Security check</H3>
+        <Muted>“DuoM security check” on a server&apos;s page shows whether one version meets the six conditions below. It says “verified” only when all six are met.</Muted>
+        <Table
+          head={["Condition", "How we check it"]}
+          rows={[
+            ["Code", "We read every code file in the package."],
+            ["Vulnerabilities", "Neither OSV nor the maker has published a vulnerability for the server or the packages it uses directly. We do not look at what those packages bring along. A problem in a used package that can only stop the server on a huge input, and is fixed only in a newer major version, passes once we have read it, and the page says so (today one: GHSA-mrhx-c7xc-m3w5 in zod 3)."],
+            ["Risk signals", "There are none, apart from notes (info)."],
+            ["Install", "Nothing runs by itself during the install, and no package comes from outside the registry."],
+            ["Public source", "The build record on npm or PyPI names this very file and the repository the server is listed with. Without a record, DuoM downloads that repository's code and compares the package's code files with it one by one, building bundled files again from the source first. All of them have to match."],
+            ["7 days", "It was signed, or reached the registry, at least 7 days ago. Most malicious versions are reported within a few days."],
+          ]}
+        />
+        <Muted>It is not a guarantee that a server is safe. The line is not shown for remote servers, Docker images, servers without a fixed version and new versions we have not read yet. npm and PyPI check the signature itself when a version is published; DuoM checks that the file and the repository match.</Muted>
       </Section>
 
       <Section id="pin" title="Pinning versions">
