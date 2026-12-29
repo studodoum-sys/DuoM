@@ -86,7 +86,8 @@ jobs:
           # so only a full pass brings the server back to its real latest version.
           if [ -n "$db" ]; then here "sync${heavy:+-full}"; else site "sync${heavy:+?full}"; fi
           # Skills stay on Vercel: their install counts come from an API that answers Vercel's own token only. Twice a week.
-          if [ -n "$heavy" ]; then site content; fi
+          # In four parts: one call may take 300 seconds.
+          if [ -n "$heavy" ]; then for p in 1 2 3 4; do site "content?part=$p/4"; done; fi
           # Skill repos with archives over 60 MB are imported here instead (a function would run out of memory).
           if [ -n "$heavy" ] && [ -n "$db" ]; then here skills-big; fi
           # Supabase free plan: a small shared CPU and 5 GB of traffic a month. Heavy jobs run on Mondays and Thursdays only, in short drains.

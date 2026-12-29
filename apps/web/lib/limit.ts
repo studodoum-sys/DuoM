@@ -36,8 +36,11 @@ export const tooManySearches = (ip: string) => !hit(`search:${ip}`, 120);
 // opens. Search engines and the assistants that link to pages (Claude, ChatGPT, Perplexity) are never limited: being found
 // there is what the pages are for. GPTBot only collects for training, so it keeps the limit.
 const PAGES_PER_HOUR = 100;
+// Pages a browser opened without following a link, from one provider's network (65,536 IPv4 addresses): on 2026-12-29 three such
+// networks read 900 an hour from 500 addresses. Whoever comes by a link, from a search or another site, is not counted here.
+const DIRECT_PER_HOUR = 60;
 const WELCOME = /googlebot|googleother|google-|bingbot|yandexbot|yeti|daum|duckduckbot|applebot|claude|oai-searchbot|chatgpt-user|perplexity/i;
-export function tooManyPages(ua: string, dest: string | null, ip: string) {
+export function tooManyPages(ua: string, dest: string | null, ip: string, direct = false) {
   if (WELCOME.test(ua)) return false;
   // A crawler or script that says its name: one count per name, whatever addresses it uses (link previews keep their own).
   const named = /compatible;|bot|crawl|spider|\+https?:/i.test(ua) || !ua.startsWith("Mozilla/");
@@ -47,5 +50,7 @@ export function tooManyPages(ua: string, dest: string | null, ip: string) {
   // of an IPv4 address share the count: on 2026-12-27 one copier read 43 pages a minute, as a perfect Chrome, from 280
   // addresses in 5 such networks, each below 50 an hour. That was most of what the free database may send.
   if (!fake && !hit(`pages:${ip.replace(/^(\d+\.\d+\.\d+)\.\d+$/, "$1")}`, PAGES_PER_HOUR, 3_600_000)) return true;
+  const wide = /^\d+\.\d+(?=\.\d+\.\d+$)/.exec(ip)?.[0];
+  if (!named && !fake && direct && wide && !hit(`pages:wide:${wide}`, DIRECT_PER_HOUR, 3_600_000)) return true;
   return (named || fake) && !hit(named ? `pages:ua:${ua.slice(0, 200)}` : "pages:programs", PAGES_PER_HOUR, 3_600_000);
 }

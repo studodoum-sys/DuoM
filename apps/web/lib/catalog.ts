@@ -10,6 +10,7 @@ import { getFile, putFile } from "./file-store";
 import { FIXED_FILE, FixedFile, fixedRows } from "./fixed";
 import { requiredSkills } from "./skill-needs";
 import { inSearch } from "./in-search";
+import { packed } from "./packed";
 import { relatedServers } from "./related";
 import { shelfNames, shelvesOf } from "./skill-shelves";
 import { OG_IMAGE } from "./site";
@@ -204,25 +205,28 @@ export async function saveLists(db: Db) {
   return { counts: lists.counts.length, pages: pages.length, topics: Object.keys(topics).length, checked: checked.reduce((a, c) => a + c.servers.length, 0) };
 }
 
-// "Similar servers": 256 small files by the name's hash, so a page reads 40 KB and not all 10 MB.
-const relatedFile = (name: string) => `related-${createHash("sha256").update(name).digest("hex").slice(0, 2)}.json`;
-const RELATED = z.record(z.string(), z.array(z.string()));
+// "Similar servers": 4,096 small files by the name's hash, so a page reads about 12 KB and not all 50 MB. With what the short list
+// shows (name, title, icon, owner): read from the database for every page, it was a tenth of what that may send.
+const relatedFile = (name: string) => `related-${createHash("sha256").update(name).digest("hex").slice(0, 3)}.json`;
+const SIMILAR = z.tuple([z.string(), z.string(), z.string().nullable(), z.string()]);
+const RELATED = z.record(z.string(), z.array(SIMILAR));
 
 // The `related` job, twice a week: it reads the words of every listed server (about 15 MB of the database's monthly traffic).
 export async function saveRelated(db: Db) {
   const rows = await db
     .select({
-      name: items.name, title: items.title, description: items.description, ownerName: items.ownerName, popularity: items.popularity,
+      name: items.name, title: items.title, description: items.description, ownerName: items.ownerName, icon: items.icon, popularity: items.popularity,
       // A server with a high risk signal keeps its own page, but is not suggested to someone reading about another one.
       offered: sql<boolean>`${inSearch} and ${items.signalLevel} is distinct from 'high'`,
     })
     .from(items)
     .where(where({ q: "", type: "mcp", run: "", cat: "", sort: "popular", all: false }));
-  const files = new Map<string, Record<string, string[]>>();
+  const files = new Map<string, z.infer<typeof RELATED>>();
   const related = relatedServers(rows);
-  for (const [name, names] of related) files.set(relatedFile(name), { ...files.get(relatedFile(name)), [name]: names });
+  const cards = new Map(rows.map((r): [string, z.infer<typeof SIMILAR>[]] => [r.name, [[r.name, r.title, r.icon, r.ownerName]]]));
+  for (const [name, names] of related) files.set(relatedFile(name), { ...files.get(relatedFile(name)), [name]: names.flatMap((n) => cards.get(n) ?? []) });
   const waiting = [...files];
-  await Promise.all(Array.from({ length: 8 }, async () => {
+  await Promise.all(Array.from({ length: 16 }, async () => {
     for (let f = waiting.pop(); f; f = waiting.pop()) await putFile(f[0], new TextEncoder().encode(JSON.stringify(f[1])), "application/json");
   }));
   return { servers: rows.length, related: related.size, files: files.size };
@@ -233,15 +237,14 @@ export async function relatedTo(name: string) {
   cacheTag(CATALOG_TAG);
   cacheLife("days");
   const file = await getFile(relatedFile(name));
-  const names = file ? RELATED.parse(JSON.parse(new TextDecoder().decode(file)))[name] : undefined;
-  if (!names) return [];
+  const cards = file ? RELATED.parse(JSON.parse(new TextDecoder().decode(file)))[name] : undefined;
+  if (!cards?.length) return [];
   const db = await getDb();
-  // Only what the short list shows: every server page has one, and whole cards were a third of what the page read.
-  const rows = await db
-    .select({ name: items.name, title: items.title, icon: items.icon, ownerName: items.ownerName })
-    .from(items)
-    .where(and(inArray(items.name, names), isNull(items.hiddenAt), sql`${items.signalLevel} is distinct from 'high'`));
-  return names.flatMap((n) => rows.find((r) => r.name === n) ?? []);
+  // The file is up to four days old. Asked are the ones that may not be shown any more, which is nearly always none.
+  const { rows: gone } = await db.execute<{ name: string }>(
+    sql`select n as name from unnest(array[${sql.join(cards.map(([n]) => sql`${n}`), sql`, `)}]::text[]) n where not exists (select 1 from ${items} where ${items.name} = n and ${items.hiddenAt} is null and ${items.signalLevel} is distinct from 'high')`,
+  );
+  return cards.filter(([n]) => !gone.some((g) => g.name === n)).map(([name, title, icon, ownerName]) => ({ name, title, icon, ownerName }));
 }
 
 const countsOf = (db: Db) =>
@@ -438,7 +441,7 @@ export async function makerSkills(owner: string, exclude: string) {
   cacheLife("days");
   const db = await getDb();
   return db
-    .select(CARD)
+    .select({ name: items.name, type: items.type, title: items.title, description: items.description, icon: items.icon }) // all the list shows: whole cards were twice as much
     .from(items)
     .where(and(where({ q: "", type: "skill", run: "", cat: "", sort: "popular", all: false, by: owner }), ne(items.name, exclude)))
     .orderBy(...ORDER.popular)
@@ -469,8 +472,8 @@ const { iconHash, iconCheckedAt, ownerAvatar, categorySource, hiddenAt, listScor
 // back by itself when it is published again.
 export const getItem = cache(async (name: string) => {
   const db = await getDb();
-  const [row] = await db.select(ITEM).from(items).where(and(eq(items.name, name), isNull(items.hiddenAt), ne(items.status, "deleted")));
-  return row;
+  const [found] = await db.select({ row: packed(ITEM) }).from(items).where(and(eq(items.name, name), isNull(items.hiddenAt), ne(items.status, "deleted")));
+  return found?.row;
 });
 
 // What a README badge says. Asked for as often as whole pages, so it reads a tenth of what they do.

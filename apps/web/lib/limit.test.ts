@@ -18,6 +18,14 @@ test("a copier that spreads its reading over one network's addresses is still on
   assert.equal(tooManyPages(CHROME, "document", "2001:db8:1:2::"), false);
 });
 
+test("a copier with a whole provider's network behind it is one reader too, and people who follow a link are not", () => {
+  for (let i = 0; i < 60; i++) assert.equal(tooManyPages(CHROME, "document", `7.7.${i}.1`, true), false);
+  assert.equal(tooManyPages(CHROME, "document", "7.7.200.1", true), true);
+  assert.equal(tooManyPages(CHROME, "document", "7.7.200.1"), false); // came from a page that links here
+  assert.equal(tooManyPages(CHROME, "document", "7.8.1.1", true), false);
+  for (let i = 0; i < 90; i++) assert.equal(tooManyPages(CHROME, "document", "2001:db8:7:7::", true), false); // an IPv6 home counts by itself
+});
+
 test("programs under a browser's name share one count whatever address they use", () => {
   for (let i = 0; i < 100; i++) assert.equal(tooManyPages(CHROME, null, `10.0.0.${i}`), false);
   assert.equal(tooManyPages(CHROME, null, "10.0.1.1"), true);

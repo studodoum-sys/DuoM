@@ -6,6 +6,12 @@
 // shortcut: hand-picked list; replace with maker registration (v0.3) plus a GitHub code search for SKILL.md.
 import type { SkillSource } from "./skills";
 
+// "2/4": the second of four parts, for the import on Vercel. One call may take 300 seconds, and all of them together took longer from 2026-12-25 on.
+export function partOf<T>(list: T[], part: string | null) {
+  const [, i, n] = (/^(\d+)\/(\d+)$/.exec(part ?? "") ?? []).map(Number);
+  return i && i <= n ? { list: list.filter((_, k) => k % n === i - 1), last: i === n } : { list, last: true };
+}
+
 export const SKILL_SOURCES: SkillSource[] = [
   { repo: "anthropics/skills" },
   { repo: "openai/skills" },

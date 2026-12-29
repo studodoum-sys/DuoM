@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { gzipSync } from "node:zlib";
 import { allowed, licenseFromField, licenseFromText } from "./license.ts";
 import { RULES } from "./rules.ts";
-import { SKILL_SOURCES } from "./skill-sources.ts";
+import { partOf, SKILL_SOURCES } from "./skill-sources.ts";
 import { STACKS } from "./stacks.ts";
 import { frontmatter, scanSkill } from "./skill-scan.ts";
 import { untar } from "./tar.ts";
@@ -89,4 +89,11 @@ test("stacks: members exist as rules or come from an imported repo, and ids are 
       if (m.startsWith("rule/")) assert.ok(rules.has(m), `${s.id}: ${m}`);
       if (m.startsWith("skill/")) assert.ok(repos.has(m.split("/").slice(1, 3).join("/")), `${s.id}: ${m}`);
     }
+});
+
+test("the skill import in parts takes every repository once", () => {
+  const all = ["1/4", "2/4", "3/4", "4/4"].map((p) => partOf(SKILL_SOURCES, p));
+  assert.deepEqual(all.flatMap((p) => p.list).map((s) => s.repo).sort(), SKILL_SOURCES.map((s) => s.repo).sort());
+  assert.deepEqual(all.map((p) => p.last), [false, false, false, true]);
+  for (const none of [null, "", "0/4", "5/4", "x"]) assert.deepEqual(partOf(SKILL_SOURCES, none), { list: SKILL_SOURCES, last: true });
 });
