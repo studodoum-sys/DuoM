@@ -113,7 +113,7 @@ const BODY: Record<"en" | "ko", ReactNode> = {
         <li>Makers&apos; advisories: every published advisory for an npm or PyPI package in 351 GitHub repositories of MCP servers listed on DuoM, read through GitHub&apos;s API on December 30, 2026. These are the repositories where we know of at least one. There may be more.</li>
         <li>On the public list: OSV has it under its GitHub number, its CVE number or another number that names it. OSV {a(OSV_DOCS, "takes in")} the GitHub Advisory Database.</li>
         <li>Second check: we took 91 of the missing ones and asked GitHub&apos;s own list. It had none of them.</li>
-        <li>GitHub did not stop reviewing. Since the end of July its list gained 2,342 npm and PyPI advisories that began on a maker&apos;s page, from all kinds of projects.</li>
+        <li>GitHub did not stop reviewing. Since the end of July its list gained 2,342 npm and PyPI advisories that began on a maker&apos;s page, from all kinds of projects. It {a("https://github.blog/security/supply-chain-security/inside-the-advisory-database-and-what-happens-when-vulnerability-volume-breaks-records/", "wrote in June")} that more arrives than it can review and that a part takes several weeks. We cannot tell how much of the gap comes from that.</li>
         <li>Time to arrive: for advisories from February to April, half were listed within about two days. For June it was 64 days and for July 74, counting only the ones that arrived. GitHub&apos;s documentation says it reviews every published advisory and that this {a(REPO_DOCS, "can take up to 72 hours")}.</li>
         <li>A few repositories publish many advisories: the largest has 35 of the 373 in November.</li>
         <li>We name no projects here. Makers who publish an advisory did the right thing.</li>
@@ -168,7 +168,7 @@ const BODY: Record<"en" | "ko", ReactNode> = {
         <li>만든 곳이 알린 문제: DuoM에 있는 MCP 서버의 GitHub 저장소 351곳에서, npm·PyPI 패키지에 대해 공개한 보안 권고를 전부 읽었어요. 2026년 12월 30일에 GitHub API로 읽었어요. 351곳은 권고가 하나 이상 있다고 확인된 저장소라서, 실제로는 더 있을 수 있어요.</li>
         <li>목록에 있음: OSV에 GitHub 번호, CVE 번호, 또는 같은 문제를 가리키는 다른 번호로 있는 경우예요. OSV는 GitHub 권고 데이터베이스를 {a(OSV_DOCS, "가져다 써요")}.</li>
         <li>두 번째 확인: 없다고 나온 것 중 91건을 골라 GitHub의 목록에도 물어봤어요. 한 건도 없었어요.</li>
-        <li>GitHub가 검토를 멈춘 건 아니에요. 7월 말부터 여러 프로젝트에서 만든 곳이 알린 npm·PyPI 문제 2,342건이 GitHub 목록에 올랐어요.</li>
+        <li>GitHub가 검토를 멈춘 건 아니에요. 7월 말부터 여러 프로젝트에서 만든 곳이 알린 npm·PyPI 문제 2,342건이 GitHub 목록에 올랐어요. 다만 GitHub는 {a("https://github.blog/security/supply-chain-security/inside-the-advisory-database-and-what-happens-when-vulnerability-volume-breaks-records/", "6월에 쓴 글")}에서 검토할 수 있는 양보다 더 많이 들어오고, 일부는 몇 주가 걸린다고 했어요. 이번 차이 중 얼마가 그 때문인지는 알 수 없어요.</li>
         <li>올라오는 데 걸린 시간: 2~4월에 알린 문제는 절반이 이틀쯤 안에 올랐어요. 올라온 것만 세면 6월은 64일, 7월은 74일이에요. GitHub 문서에는 공개된 권고를 모두 검토하고, {a(REPO_DOCS, "최대 72시간 걸릴 수 있다")}고 적혀 있어요.</li>
         <li>몇몇 저장소는 한 번에 많이 알려요. 11월 373건 중 가장 많은 곳이 35건이에요.</li>
         <li>프로젝트 이름은 적지 않았어요. 문제를 알린 건 잘한 일이에요.</li>
