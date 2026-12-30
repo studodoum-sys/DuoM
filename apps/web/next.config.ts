@@ -29,7 +29,9 @@ const nextConfig: NextConfig = {
   // Addresses people type or cut short: a list exists for both, the page itself does not.
   async redirects() {
     const old = { source: "/ko/guides/mcp-recommendations", destination: "/ko/start", permanent: true };
-    return [old, ...["", "/:lang(ko|ja|zh)"].flatMap((lang) => [
+    // Said at the end of our Korean videos (lib/videos.ts), so it leads to the Korean page in every language.
+    const video = { source: "/v", destination: "/ko/v", permanent: false };
+    return [old, video, ...["", "/:lang(ko|ja|zh)"].flatMap((lang) => [
       { source: `${lang}/servers`, destination: `${lang || "/"}?type=mcp`, permanent: false },
       { source: `${lang}/research`, destination: `${lang}/research/mcp-registry-versions`, permanent: false },
     ])];

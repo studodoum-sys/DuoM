@@ -111,7 +111,8 @@ const BODY: Record<"en" | "ko", ReactNode> = {
         <li>Check by hand: of 42 random findings, 40 matched the source and 2 were in compressed code we could not judge. A text search through 180 packages reported as not doing something found no miss.</li>
       </ul>
       <p className="pt-4">
-        DuoM makes the tool used here. Questions or corrections: studio.mcp.duom@gmail.com. Another study: {to("/research/mcp-registry-versions", "How current are MCP Registry entries?")}
+        DuoM makes the tool used here. Questions or corrections: studio.mcp.duom@gmail.com. Another study: {to("/research/mcp-registry-versions", "How current are MCP Registry entries?")}{" "}
+        {to("/research/mcp-security-advisories", "Most new MCP security advisories are missing from the public list")}
       </p>
     </>
   ),
@@ -167,7 +168,8 @@ const BODY: Record<"en" | "ko", ReactNode> = {
         <li>직접 확인: 무작위로 고른 42건 중 40건은 원본 코드와 맞았고, 2건은 압축된 코드라 판단하지 못했어요. 하지 않는다고 나온 패키지 180개는 글자 검색으로 다시 찾아봤고, 놓친 건 없었어요.</li>
       </ul>
       <p className="pt-4">
-        이 조사에 쓴 도구는 DuoM이 만들어요. 질문이나 정정: studio.mcp.duom@gmail.com. 다른 조사: {to("/ko/research/mcp-registry-versions", "MCP 레지스트리 항목은 얼마나 최신일까?")}
+        이 조사에 쓴 도구는 DuoM이 만들어요. 질문이나 정정: studio.mcp.duom@gmail.com. 다른 조사: {to("/ko/research/mcp-registry-versions", "MCP 레지스트리 항목은 얼마나 최신일까?")}{" "}
+        {to("/ko/research/mcp-security-advisories", "새 MCP 보안 문제, 대부분 공개 목록에 없어요")}
       </p>
     </>
   ),

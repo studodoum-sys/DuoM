@@ -48,6 +48,29 @@ export async function PicksPage({ type, goals, copy: c, children }: { type: "mcp
   );
 }
 
+export function PickRow({ card, why, needs, t }: { card: Awaited<ReturnType<typeof startCards>>[number]; why: string; needs?: string; t: Awaited<ReturnType<typeof getT>> }) {
+  return (
+    <li className="relative flex gap-4 py-5">
+      <ServerIcon icon={card.icon} name={card.name} title={card.title} size={44} />
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+          <h3 className="flex flex-wrap items-center gap-x-2 text-[16px] font-semibold leading-snug">
+            <Link href={itemPath(card.name, card.type)} className="after:absolute after:inset-0 hover:underline">
+              {card.title}
+            </Link>
+            {card.featured && <Official t={t} className="text-[13px]" />}
+          </h3>
+          <span className="text-[13px]">
+            <SignalBadge count={card.signalCount} level={card.signalLevel} type={card.type} kinds={card.kinds} codeRead={card.codeRead} />
+          </span>
+        </div>
+        <p className="mt-1 text-pretty text-[15px] leading-relaxed">{why}</p>
+        {needs && <p className="mt-1.5 text-pretty text-[13px] text-muted">{needs}</p>}
+      </div>
+    </li>
+  );
+}
+
 async function Goals({ type, goals, needs: label }: { type: "mcp" | "skill"; goals: Goal[]; needs: string }) {
   await connection(); // DB rows hold Date objects: render at request time
   const [cards, t, lang] = await Promise.all([startCards(type), getT(), getLang()]);
@@ -56,28 +79,7 @@ async function Goals({ type, goals, needs: label }: { type: "mcp" | "skill"; goa
       <h2 className="text-[20px] font-semibold tracking-[-0.01em]">{g.title[lang]}</h2>
       <ul className="mt-3 divide-y divide-line">
         {g.picks.map(({ name, why, needs, card }) => (
-          <li key={name} className="relative flex gap-4 py-5">
-            <ServerIcon icon={card.icon} name={name} title={card.title} size={44} />
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-                <h3 className="flex flex-wrap items-center gap-x-2 text-[16px] font-semibold leading-snug">
-                  <Link href={itemPath(name, type)} className="after:absolute after:inset-0 hover:underline">
-                    {card.title}
-                  </Link>
-                  {card.featured && <Official t={t} className="text-[13px]" />}
-                </h3>
-                <span className="text-[13px]">
-                  <SignalBadge count={card.signalCount} level={card.signalLevel} type={type} kinds={card.kinds} codeRead={card.codeRead} />
-                </span>
-              </div>
-              <p className="mt-1 text-pretty text-[15px] leading-relaxed">{why[lang]}</p>
-              {needs && (
-                <p className="mt-1.5 text-pretty text-[13px] text-muted">
-                  {label}: {needs[lang]}
-                </p>
-              )}
-            </div>
-          </li>
+          <PickRow key={name} card={card} why={why[lang]} needs={needs && `${label}: ${needs[lang]}`} t={t} />
         ))}
       </ul>
     </section>

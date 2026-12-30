@@ -34,6 +34,7 @@ import { claudeApp } from "./claude-app";
 import { CONNECTOR_GOALS } from "./connector-start";
 import { GOALS } from "./start";
 import { SKILL_GOALS } from "./skill-start";
+import { TOOLS } from "./videos";
 
 export const PAGE_SIZE = 30;
 
@@ -407,6 +408,13 @@ export async function startCards(type: "mcp" | "skill") {
   cacheTag(CATALOG_TAG);
   cacheLife("days");
   return (await cardsOf(await getDb(), (type === "mcp" ? [...GOALS, ...CONNECTOR_GOALS] : SKILL_GOALS).flatMap((g) => g.picks.map((p) => p.name)))).filter((c) => c.type === type);
+}
+
+export async function videoCards() {
+  "use cache";
+  cacheTag(CATALOG_TAG);
+  cacheLife("days");
+  return cardsOf(await getDb(), Object.keys(TOOLS));
 }
 
 async function pickedChecked(db: Db): Promise<Lists["checked"]> {
