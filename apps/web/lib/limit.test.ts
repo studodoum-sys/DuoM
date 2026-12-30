@@ -38,8 +38,15 @@ test("each named crawler has its own count; search engines and assistants that l
   for (let i = 0; i < 100; i++) assert.equal(tooManyPages(some, null, `10.1.0.${i}`), false);
   assert.equal(tooManyPages(some, null, "10.1.1.1"), true);
   assert.equal(tooManyPages("Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)", null, "10.1.1.1"), false);
-  for (const ua of ["Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)", "Mozilla/5.0 (compatible; Yeti/1.1; +https://naver.me/spd)", "Mozilla/5.0 (compatible; ClaudeBot/1.0; +claudebot@anthropic.com)", "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)", "Mozilla/5.0 (compatible; YandexBot/3.0; +http://yandex.com/bots)", "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot", "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; PerplexityBot/1.0; +https://perplexity.ai/perplexitybot)"])
+  for (const ua of ["Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)", "Mozilla/5.0 (compatible; Yeti/1.1; +https://naver.me/spd)", "Mozilla/5.0 (compatible; ClaudeBot/1.0; +claudebot@anthropic.com)", "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)", "Mozilla/5.0 (compatible; YandexBot/3.0; +http://yandex.com/bots)", "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot"])
     for (let i = 0; i < 150; i++) assert.equal(tooManyPages(ua, null, "10.1.2.1"), false);
+});
+
+test("PerplexityBot reads 300 pages an hour whatever address it uses; the reader that opens a page for a person's question has no limit", () => {
+  const bot = "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; PerplexityBot/1.0; +https://perplexity.ai/perplexitybot)";
+  for (let i = 0; i < 300; i++) assert.equal(tooManyPages(bot, null, `10.2.0.${i % 8}`), false);
+  assert.equal(tooManyPages(bot, null, "10.2.0.9"), true);
+  for (let i = 0; i < 400; i++) assert.equal(tooManyPages("Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Perplexity-User/1.0; +https://perplexity.ai/perplexity-user)", null, "10.2.0.9"), false);
 });
 
 test("a program that changes its name every time is still one address", () => {

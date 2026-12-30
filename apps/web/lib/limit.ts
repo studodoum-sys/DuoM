@@ -40,7 +40,11 @@ const PAGES_PER_HOUR = 100;
 // networks read 900 an hour from 500 addresses. Whoever comes by a link, from a search or another site, is not counted here.
 const DIRECT_PER_HOUR = 60;
 const WELCOME = /googlebot|googleother|google-|bingbot|yandexbot|yeti|daum|duckduckbot|applebot|claude|oai-searchbot|chatgpt-user|perplexity/i;
+// Welcome too, but on 2026-12-30 it read 22,000 server pages a day, more than a third of all, and the free database may send
+// 5 GB a month. This is still 7,200 a day. Perplexity-User, which opens a page for someone's question, has no limit.
+const PERPLEXITY_PER_HOUR = 300;
 export function tooManyPages(ua: string, dest: string | null, ip: string, direct = false) {
+  if (/perplexitybot/i.test(ua)) return !hit("pages:perplexitybot", PERPLEXITY_PER_HOUR, 3_600_000);
   if (WELCOME.test(ua)) return false;
   // A crawler or script that says its name: one count per name, whatever addresses it uses (link previews keep their own).
   const named = /compatible;|bot|crawl|spider|\+https?:/i.test(ua) || !ua.startsWith("Mozilla/");
