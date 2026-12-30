@@ -577,4 +577,121 @@ const law: Guide = {
   ),
 };
 
-export const CONNECT: Guide[] = [law, notion, hwp, figma, obsidian, blender];
+// Read on 2026-12-30: PlayMCP's list of 611 servers and their tools, Kakao's own help for Claude, cs.kakao.com (saving a chat, Hearts) and
+// developers.kakao.com (sending to friends). PlayMCP was not signed in to. The chat summary was tried in Claude Code with a made-up chat file.
+const PLAY = (id: number, text: string) => out(`https://playmcp.kakao.com/mcp/${id}`, text);
+const kakao: Guide = {
+  slug: "claude-kakaotalk",
+  title: "클로드에 카카오톡 연결하는 법: 보내기, 읽기, 대화 분석",
+  description: "클로드에 카카오톡을 연결하는 방법이에요. 카카오 공식 PlayMCP로 되는 것과 안 되는 것, 카톡 대화를 파일로 저장해 분석하는 방법을 적었어요.",
+  updated: "2026년 12월 30일",
+  servers: ["com.kakao/playmcp", "io.github.seunggabi/agent-kakao"],
+  body: (
+    <>
+      <p>
+        카카오의 공식 연결은 PlayMCP예요. 나에게 카톡 보내기는 되지만, 친구에게 보내거나 대화를 읽는 도구는 PlayMCP 목록 611개에서 못 찾았어요. 대화 분석은 연결 없이 파일로 할 수 있어요.
+      </p>
+      <Table
+        head={["하고 싶은 일", "방법"]}
+        rows={[
+          ["나에게 카톡 보내기", "PlayMCP의 카카오톡 나챗방"],
+          ["일정, 친구 생일 보기", "PlayMCP의 톡캘린더"],
+          ["장소, 길 찾기", "PlayMCP의 카카오맵"],
+          ["선물 고르기", "PlayMCP의 카카오톡 선물하기"],
+          ["대화 요약, 분석", "대화를 파일로 저장해서 올리기"],
+          ["친구에게 보내기, 대화 바로 읽기", "공식 도구를 못 찾았어요"],
+        ]}
+      />
+
+      <h2>클로드 앱에서 연결하기</h2>
+      <p>PlayMCP는 PC 웹에서 준비해요. 만 14세부터 쓸 수 있어요.</p>
+      <ol>
+        <li>{out("https://playmcp.kakao.com", "PlayMCP")}에 카카오 계정으로 로그인해요.</li>
+        <li>
+          {PLAY(1, "카카오톡 나챗방")}을 열고 <strong>도구함에 추가</strong>를 눌러요. {PLAY(2, "톡캘린더")}, {PLAY(3, "카카오맵")}, {PLAY(5, "선물하기")}도 필요하면 담아요.
+        </li>
+        <li>
+          {out("https://claude.ai/directory/34269403-d1cc-468f-8c0d-4bd01e8042c8", "클로드에서 PlayMCP 커넥터 열기")}를 누르고 <strong>연결</strong>을 눌러요.
+        </li>
+        <li>PlayMCP에서 쓴 카카오 계정으로 로그인하고 동의해요.</li>
+      </ol>
+
+      <h2>Claude Code에서 연결하기</h2>
+      <Block>claude mcp add --scope user --transport http playmcp https://playmcp.kakao.com/mcp</Block>
+      <p>
+        Claude Code를 새로 열고 <code>/mcp</code>에서 playmcp를 골라 로그인해요. 도구함은 위와 같이 먼저 채워요.
+      </p>
+
+      <h2>이렇게 말해 보세요</h2>
+      <Say
+        lines={[
+          "이 대화를 세 줄로 줄여서 내 카톡으로 보내 줘.",
+          "이번 달에 생일인 친구를 톡캘린더에서 알려 줘.",
+          "금요일 저녁 7시에 치과 예약을 톡캘린더에 넣어 줘.",
+        ]}
+      />
+
+      <h2>카톡 대화 분석하기</h2>
+      <p>대화를 텍스트 파일로 저장해서 클로드 대화창에 올리면 돼요. MCP는 필요 없어요.</p>
+      <ul>
+        <li>
+          Windows: 채팅방 <strong>메뉴(≡) &gt; 대화 내용 &gt; 대화 내보내기</strong>
+        </li>
+        <li>
+          Mac: 채팅방 <strong>메뉴(≡) &gt; 채팅방 설정 &gt; 대화 내용 관리 &gt; 대화 내용 저장</strong>
+        </li>
+        <li>
+          휴대폰: 채팅방 <strong>메뉴(≡) &gt; 설정 &gt; 대화내용 내보내기</strong>
+        </li>
+      </ul>
+      <p>파일을 올리고 이렇게 물어보세요.</p>
+      <Say lines={["이 대화에서 정해진 것, 아직 안 정한 것, 누가 무엇을 하기로 했는지 표로 정리해 줘."]} />
+      <p>
+        2026년 12월 30일에 여행 계획을 짜는 대화를 지어내 Claude Code에 물어봤어요. 장소, 날짜, 회비, 맡은 일을 맞게 정리했고, 렌터카는 아직 안 정했다고 답했어요.
+      </p>
+      <p>
+        클로드에 올리지 않는 방법도 있어요. 카카오톡에 하츠(Hearts)가 있으면 &quot;지민이랑 최근 대화 분석해줘&quot;처럼 말하면 돼요({out("https://cs.kakao.com/helps_html/1073213586", "카카오 고객센터")}).
+      </p>
+
+      <h2>친구에게 보내기가 안 되는 이유</h2>
+      <p>
+        카카오는 같은 서비스에 로그인한 친구끼리만 메시지를 보내게 해요. 앱을 만든 사람이 카카오의 심사도 받아야 해요({out("https://developers.kakao.com/docs/latest/ko/kakaotalk-message/common", "카카오디벨로퍼스 안내")}). 그래서 클로드가 쓴 글은 나에게 보낸 다음, 카카오톡에서 친구에게 직접 전달하는 것이 가장 간단해요.
+      </p>
+
+      <h2>비공식 서버를 쓰기 전에</h2>
+      <p>
+        컴퓨터의 카카오톡 창을 대신 움직여 대화를 읽고 보내는 서버도 있어요. {server("io.github.seunggabi/agent-kakao", "agent-kakao")}가 그중 하나예요. 카카오가 만든 것이 아니고, 만든 사람도 &quot;자동화로 계정 이용이 제한될 수 있습니다&quot;라고 적어 두었어요.
+      </p>
+      <p>꼭 써야 한다면 보내기는 끄고, 읽을 채팅방만 정해서 쓰세요.</p>
+
+      <h2>연결이 안 될 때</h2>
+      <Fails
+        rows={[
+          ["카카오톡 도구가 안 보여요", "PlayMCP 도구함에 담았는지 보세요. 담은 도구만 클로드에 나와요."],
+          ["로그인했는데 도구함이 비어 있어요", "PlayMCP와 클로드에서 같은 카카오 계정으로 로그인했는지 보세요."],
+          [
+            "연결했는데 쓰지를 않아요",
+            <>
+              대화창의 <strong>+</strong> &gt; <strong>커넥터</strong>에서 PlayMCP를 켜고, 질문에 &quot;PlayMCP에서&quot;라고 넣어 보세요.
+            </>,
+          ],
+          COMPANY,
+        ]}
+      />
+
+      <h2>알아 둘 것</h2>
+      <ul>
+        <li>카톡 대화에는 다른 사람의 말이 있어요. 올리기 전에 물어보고, 이름과 연락처는 지우세요.</li>
+        <li>PlayMCP에는 카카오가 아닌 곳이 만든 도구도 많아요. 담기 전에 만든 곳을 보세요.</li>
+        <li>
+          연결을 끊으려면 PlayMCP <strong>설정 &gt; 연결된 서비스</strong>에서 클로드를 지워요.
+        </li>
+      </ul>
+      <p>
+        {server("com.kakao/playmcp", "PlayMCP의 DuoM 페이지")}도 볼 수 있어요. 네이버와 다른 서비스는 {to("/ko/guides/korea-mcp", "한국 서비스 공식 서버 안내")}에 있어요.
+      </p>
+    </>
+  ),
+};
+
+export const CONNECT: Guide[] = [law, kakao, notion, hwp, figma, obsidian, blender];

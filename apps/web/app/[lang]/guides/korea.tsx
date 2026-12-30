@@ -20,7 +20,6 @@ export const korea: Guide = {
   updated: "2026년 12월 30일",
   servers: [
     "kr.or.hrdkorea/mcp",
-    "com.kakao/playmcp",
     "com.worksmobile/mcp",
     "com.cafe24/catalog-mcp",
     "io.github.mrshinds/naver-mcp",
@@ -90,7 +89,7 @@ export const korea: Guide = {
       </ol>
       <Block label="Claude Code">claude mcp add --transport http playmcp https://playmcp.kakao.com/mcp</Block>
       <p>
-        PlayMCP에는 다른 회사와 개인이 만든 도구도 있어요. 담기 전에 만든 곳을 보세요. 친구와 나눈 카카오톡 대화를 읽어 주는 공식 서버는 못 찾았어요.
+        PlayMCP에는 다른 회사와 개인이 만든 도구도 있어요. 담기 전에 만든 곳을 보세요. 카톡 대화 분석과 친구에게 보내기는 {to("/ko/guides/claude-kakaotalk", "카카오톡 연결하는 법")}에 적었어요.
       </p>
 
       <h2>법령과 공공 정보</h2>
