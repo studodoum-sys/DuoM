@@ -19,7 +19,6 @@ export const korea: Guide = {
   description: "네이버, 카카오, 법령, 자격증, 증권, 쇼핑몰, 한글 문서에 공식 MCP 서버가 있는지 회사 안내에서 확인했어요. 공식이 없으면 DuoM 보안 검증을 통과한 서버를 적었어요.",
   updated: "2026년 12월 30일",
   servers: [
-    "kr.go.law/lawmcp",
     "kr.or.hrdkorea/mcp",
     "com.kakao/playmcp",
     "com.worksmobile/mcp",
@@ -97,7 +96,7 @@ export const korea: Guide = {
       <h2>법령과 공공 정보</h2>
       <h3>법령, 판례, 조례</h3>
       <p>
-        법제처가 2026년 11월에 직접 열었어요. 가입도 인증키도 필요 없어요. 클로드 앱에서는 {out("https://open.law.go.kr/LSO/mcp/mcpConnectGuide.do", "법제처 안내")}를 따라 하세요.
+        법제처가 2026년 11월에 직접 열었어요. 가입도 인증키도 필요 없어요. 클로드 앱, ChatGPT, 제미나이에서는 {to("/ko/guides/claude-law", "법령 MCP 연결하는 법")}을 보세요.
       </p>
       <Block label="Claude Code">claude mcp add --transport http law https://www.law.go.kr/lawmcp</Block>
       <h3>국가자격시험, 해외 취업</h3>

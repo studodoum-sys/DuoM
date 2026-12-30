@@ -466,4 +466,115 @@ const blender: Guide = {
   ),
 };
 
-export const CONNECT: Guide[] = [notion, hwp, figma, obsidian, blender];
+// Read on 2026-12-30 at open.law.go.kr (mcpConnectGuide.do, mcpRelease.do) and in the README of korean-law-mcp. The three questions were asked in
+// Claude Code (Haiku 5.5) and the wrong addresses tried there that day; the steps in the apps are the ministry's.
+const LAW = "https://www.law.go.kr/lawmcp";
+const law: Guide = {
+  slug: "claude-law",
+  title: "클로드에 법령 MCP 연결하는 법: 법제처 공식 서버",
+  description: "클로드에 법제처 공식 법령 MCP를 연결하는 방법이에요. 인증키는 필요 없어요. ChatGPT와 제미나이에서 다른 점, 연결 오류 해결법, 직접 물어본 결과도 적었어요.",
+  updated: "2026년 12월 30일",
+  servers: ["kr.go.law/lawmcp", "io.github.chrisryugj/korean-law-mcp"],
+  body: (
+    <>
+      <p>
+        법제처가 2026년 11월에 공식 법령 MCP를 열었어요. 연결하면 클로드가 법령, 판례, 조례를 국가법령정보센터에서 찾아 원문과 출처로 답해요. 회원가입과 인증키는 필요 없어요.
+      </p>
+      <Block label="커넥터 주소">{LAW}</Block>
+
+      <h2>클로드 앱에서 연결하기</h2>
+      <ol>
+        <li>
+          {out(`https://claude.ai/customize/connectors?${new URLSearchParams({ modal: "add-custom-connector", connectorName: "법령", connectorUrl: LAW })}`, "클로드에서 추가 화면 열기")}를 눌러요. 이름과 주소가 채워져 있어요.
+        </li>
+        <li>
+          <strong>계속</strong>을 눌러요. &quot;서버를 확인할 수 없습니다&quot;가 나오면, 주소가 위와 같은지 보고 <strong>그래도 계속</strong>을 눌러요. 로그인 방식을 자동으로 못 찾았다는 뜻이에요.
+        </li>
+        <li>
+          인증에서 <strong>로그인 없음</strong>을 고르고 <strong>추가</strong>를 눌러요. 처음에는 &quot;지금 로그인&quot;이 골라져 있어요.
+        </li>
+        <li>
+          새 대화를 열고, 대화창의 <strong>+</strong> &gt; <strong>커넥터</strong>에서 켜요.
+        </li>
+      </ol>
+      <p>무료 요금제에서는 이렇게 직접 추가하는 커넥터를 하나만 쓸 수 있어요.</p>
+
+      <h2>Claude Code에서 연결하기</h2>
+      <Block>{`claude mcp add --scope user --transport http law-mcp ${LAW}`}</Block>
+      <p>
+        Claude Code를 새로 열고 <code>/mcp</code>에서 연결됐는지 보세요.
+      </p>
+
+      <h2>ChatGPT와 제미나이</h2>
+      <p>주소는 같아요. 화면 그림은 {out("https://open.law.go.kr/LSO/mcp/mcpConnectGuide.do", "법제처 연결 안내")}에 있어요.</p>
+      <ul>
+        <li>
+          ChatGPT: <strong>플러그인 &gt; 추가 &gt; 사용자 지정 MCP 서버 추가</strong>. 인증을 OAuth에서 <strong>인증 없음</strong>으로 꼭 바꾸세요.
+        </li>
+        <li>
+          제미나이 데스크톱 앱: <strong>맞춤설정 &gt; 커넥터 &gt; + 맞춤</strong>. 추가설정은 비워 두세요.
+        </li>
+      </ul>
+
+      <h2>직접 물어봤어요</h2>
+      <p>2026년 12월 30일에 Claude Code에서 물어본 결과예요. 가장 작은 모델인 Haiku로 했어요.</p>
+      <ul>
+        <li>
+          &quot;임금명세서를 안 주면 과태료가 얼마야?&quot;
+          <br />
+          1차 30만원, 2차 50만원, 3차 이상 100만원. 근로기준법 시행령 별표 7을 찾아 답했고, 법제처 안내의 금액과 같았어요.
+        </li>
+        <li>
+          &quot;이 문장의 법 조항이 맞는지 확인해줘: 부당해고를 당하면 근로기준법 제28조에 따라 해고일부터 90일 이내에 노동위원회에 구제신청을 할 수 있다.&quot;
+          <br />
+          틀린 곳을 찾았어요. 원문은 90일이 아니라 &quot;3개월 이내&quot;예요.
+        </li>
+      </ul>
+      <p>금액을 물을 때는 &quot;별표까지 찾아줘&quot;라고 하세요. 과태료 금액은 보통 별표에 있어요.</p>
+
+      <h2>연결이 안 될 때</h2>
+      <Fails
+        rows={[
+          [
+            "MCP endpoint not found 오류",
+            <>
+              주소가 틀렸어요. <code>https</code>로 시작하고 <code>lawmcp</code>는 모두 소문자여야 해요. <code>http</code>나 <code>LawMcp</code>로 넣으면 이 오류가 나왔어요.
+            </>,
+          ],
+          ["로그인하라고 나와요", "인증을 잘못 골랐어요. 커넥터를 지우고 다시 추가하면서 로그인 없음을 고르세요."],
+          ["주소를 브라우저로 열면 화면이 안 나와요", "정상이에요. 사람이 보는 페이지가 아니라 AI가 쓰는 주소예요."],
+          [
+            "연결했는데 인터넷 검색만 해요",
+            <>
+              대화창의 <strong>+</strong> &gt; <strong>커넥터</strong>에서 켜져 있는지 보고, 질문 앞에 &quot;법령 도구 활용해서&quot;를 붙이세요.
+            </>,
+          ],
+          COMPANY,
+          [
+            "예전부터 쓰던 법령 MCP가 안 돼요",
+            <>
+              주소에 <code>korean-law-mcp.fly.dev</code>가 있으면 2026년 11월 17일에 끝난 주소예요. 만든 사람이 {out("https://github.com/chrisryugj/korean-law-mcp", "새 주소")}를 안내하고 있어요.
+            </>,
+          ],
+        ]}
+      />
+
+      <h2>korean-law-mcp와 다른 점</h2>
+      <p>
+        {server("io.github.chrisryugj/korean-law-mcp", "korean-law-mcp")}는 법제처보다 먼저 나온, 개인이 만든 서버예요. 법제처의 공개 자료를 쓰고 조약까지 찾아 줘요. 인증키 없이도 되지만 여러 사람이 한도를 나눠 써요. 질문은 법제처가 아니라 만든 사람의 서버로 가요.
+      </p>
+
+      <h2>알아 둘 것</h2>
+      <ul>
+        <li>찾는 말이 법제처 서버로 가요. 이름, 연락처, 사건 상대방 같은 개인정보는 빼고 물어보세요.</li>
+        <li>막 바뀐 법은 늦게 나올 수 있어요. 중요한 내용은 답에 붙은 law.go.kr 링크로 원문을 확인하세요.</li>
+        <li>답은 법률 상담이 아니에요. 내 사건은 전문가에게 물어보세요.</li>
+      </ul>
+      <p>
+        {server("kr.go.law/lawmcp", "법제처 서버의 DuoM 페이지")}도 볼 수 있어요. 네이버, 카카오, 자격증은 {to("/ko/guides/korea-mcp", "한국 서비스 공식 서버 안내")}에 있어요.
+      </p>
+    </>
+  ),
+};
+
+export const CONNECT: Guide[] = [law, notion, hwp, figma, obsidian, blender];
