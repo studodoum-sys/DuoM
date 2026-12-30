@@ -101,6 +101,11 @@ test("official company servers", async () => {
   assert.equal(vendorOf("io.github.PagerDuty/pagerduty-mcp"), "PagerDuty", "namespace match ignores case");
   assert.equal(derive({ name: "app.vercel.someone/x", version: "1" }).featured, false, "a vercel.app subdomain is not Vercel");
   for (const s of VENDOR_SERVERS) assert.ok(vendorOf(s.name), s.name);
+  // The five of /ko/guides/korea-mcp.
+  for (const [name, category] of [["kr.go.law/lawmcp", "search"], ["kr.or.hrdkorea/mcp", "search"], ["com.kakao/playmcp", "productivity"], ["com.worksmobile/mcp", "productivity"], ["com.cafe24/catalog-mcp", "payments"]]) {
+    const s = VENDOR_SERVERS.find((v) => v.name === name);
+    assert.equal(classifyServer(name, s?.title ?? "", s?.description ?? ""), category, name);
+  }
 });
 
 test("humanize: acronyms and product names from a skill slug", () => {

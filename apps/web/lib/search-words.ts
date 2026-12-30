@@ -55,6 +55,8 @@ export const FIRST: [asked: string, names: string[]][] = [
   ["음악 만들기|작곡|make music|music production|作曲|音乐制作", ["io.github.ahujasid/ableton-mcp"]],
   ["웹사이트 만들기|홈페이지 만들기|앱 만들기|make a website|website builder|app builder", ["dev.lovable/mcp"]],
   ["자동화|업무 자동화|automation|workflow automation|業務自動化|自动化", ["io.github.czlonkowski/n8n-mcp", "com.zapier/mcp"]],
+  ["법령|법률|법제처|판례|조례|한국 법령|국가법령정보센터|korean law", ["kr.go.law/lawmcp"]],
+  ["자격증|자격증 시험|국가자격증|기사 시험", ["kr.or.hrdkorea/mcp"]],
 ];
 
 export type SearchWord = { text: string; english?: string };

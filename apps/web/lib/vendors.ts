@@ -66,6 +66,11 @@ export const OFFICIAL: Record<string, string> = {
   "com.plaid": "Plaid",
   "com.roblox": "Roblox",
   "org.blender": "Blender",
+  "kr.go.law": "Korea Ministry of Government Legislation",
+  "kr.or.hrdkorea": "HRD Korea",
+  "com.kakao": "Kakao",
+  "com.worksmobile": "NAVER WORKS",
+  "com.cafe24": "Cafe24",
 };
 
 export const vendorOf = (name: string) => OFFICIAL[name.split("/")[0].toLowerCase()];
@@ -99,6 +104,15 @@ export const VENDOR_SERVERS: ServerJson[] = [
     repository: { url: "https://github.com/Shopify/dev-mcp"},
     packages: [{ registryType: "npm", identifier: "@shopify/dev-mcp", version: "1.19.3", transport: { type: "stdio" } }],
   },
+  // Korean services, each called once on 2026-12-30 (app/[lang]/guides/korea.tsx).
+  {
+    ...remote("kr.go.law/lawmcp", "Korean Law", "The official MCP server of Korea's Ministry of Government Legislation (법제처): search Korean laws, court decisions and local ordinances, and check citations. No sign-in.", "https://www.law.go.kr/lawmcp", "https://open.law.go.kr/LSO/mcp/mcpConnectGuide.do"),
+    icons: [{ src: "https://www.moleg.go.kr/image/favicon.ico" }], // the ministry's own site; law.go.kr has none
+  },
+  remote("kr.or.hrdkorea/mcp", "HRD Korea Q-Net", "The official MCP server of HRD Korea (한국산업인력공단): look up Korea's national qualification exams (dates, fees, pass rates, venues) and openings abroad. No sign-in.", "https://openapi.hrdkorea.or.kr/mcp", "https://openapi.hrdkorea.or.kr/mcp.html"),
+  remote("com.kakao/playmcp", "Kakao PlayMCP", "Kakao's official MCP server: use the tools you picked on PlayMCP, such as messages to your own KakaoTalk chat and your Talk Calendar, with Kakao sign-in. Some of its tools come from other makers.", "https://playmcp.kakao.com/mcp", "https://playmcp.kakao.com"),
+  remote("com.worksmobile/mcp", "NAVER WORKS", "The official MCP server of NAVER WORKS: find and use your company's mail, calendar, drive and tasks, with NAVER WORKS sign-in. An administrator has to turn it on first.", "https://mcp.worksmobile.com/mcp", "https://naver.worksmobile.com/blog/works-mcp/"),
+  remote("com.cafe24/catalog-mcp", "Cafe24 Catalog", "Cafe24's official MCP server: search the products of all shops built with Cafe24. It does not manage your own shop's inventory or orders. No sign-in.", "https://mcp-catalog.cafe24.com/api/mcp", "https://developers.cafe24.com/app/front/mcpserver"),
   {
     // From Blender's own releases page (projects.blender.org/lab/blender_mcp); people often take "MCP for Blender" for it.
     // shortcut: no lookup of new releases, the last was in September 2026; ask their releases API here when they get frequent.

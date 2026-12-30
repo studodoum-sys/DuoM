@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { GROUPS } from "./content";
 
 const TITLE = "MCP 안내";
-const DESCRIPTION = "클로드에 노션, 한글 파일, 피그마, 옵시디언, 블렌더를 연결하는 법과 MCP 서버 설치, 설치 전 보안 확인을 정리했어요.";
+const DESCRIPTION = "네이버, 카카오 같은 한국 서비스의 공식 서버, 클로드에 노션과 한글 파일을 연결하는 법, 설치 전 보안 확인을 정리했어요.";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/guides">) {
   if ((await params).lang !== "ko") return {};

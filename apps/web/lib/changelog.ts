@@ -13,6 +13,45 @@ export type Entry = { id: string; date: string; areas: Area[]; image?: string; d
 
 export const CHANGELOG: Entry[] = [
   {
+    id: "korean-servers",
+    date: "2026-12-30",
+    areas: ["website", "docs"],
+    doc: {
+      en: {
+        title: "Official servers of five Korean services",
+        summary: "Korean Law, HRD Korea, Kakao PlayMCP, NAVER WORKS and Cafe24 are in the catalog now.",
+        changes: ["The five were missing because their makers did not publish them to the MCP Registry.","A new guide in Korean says which Korean services have an official server and which do not."],
+        steps: [{ text: "Search for the service, for example “Kakao” or “Korean Law”." }],
+        why: "People look for Naver, Kakao or Korean law and find servers by strangers first. The official one should come first where there is one.",
+        links: [["/ko/guides/korea-mcp","Guide (in Korean)"]],
+      },
+      ko: {
+        title: "한국 서비스 공식 서버 5곳을 넣었어요",
+        summary: "법제처, 한국산업인력공단, 카카오 PlayMCP, 네이버웍스, 카페24를 이제 DuoM에서 찾을 수 있어요.",
+        changes: ["다섯 곳은 MCP 레지스트리에 올라와 있지 않아서 그동안 빠져 있었어요.","어떤 한국 서비스에 공식 서버가 있고 없는지 정리한 안내도 생겼어요."],
+        steps: [{ text: "“법령”이나 “카카오”로 검색해 보세요." }],
+        why: "네이버, 카카오, 법령을 찾으면 다른 사람이 만든 서버가 먼저 나왔어요. 공식 서버가 있으면 그것부터 보여야 해요.",
+        links: [["/ko/guides/korea-mcp","네이버, 카카오 MCP 안내"]],
+      },
+      ja: {
+        title: "韓国サービスの公式サーバーを5つ追加しました",
+        summary: "韓国法令、HRD Korea、Kakao PlayMCP、NAVER WORKS、Cafe24がDuoMで見つかります。",
+        changes: ["作者がMCP Registryに登録していなかったため、これまで載っていませんでした。","公式サーバーがある韓国サービスとないサービスをまとめたガイド（韓国語）もできました。"],
+        steps: [{ text: "「Kakao」や「Korean Law」のように、サービス名で検索してください。" }],
+        why: "公式サーバーがあるなら、それが最初に見えるべきだからです。",
+        links: [["/ko/guides/korea-mcp","ガイド（韓国語）"]],
+      },
+      zh: {
+        title: "新增五个韩国服务的官方服务器",
+        summary: "现在可以在DuoM找到韩国法令、HRD Korea、Kakao PlayMCP、NAVER WORKS和Cafe24。",
+        changes: ["作者没有把它们发布到MCP Registry，所以之前没有收录。","还有一篇新指南（韩语），说明哪些韩国服务有官方服务器，哪些没有。"],
+        steps: [{ text: "搜索服务名称，例如“Kakao”或“Korean Law”。" }],
+        why: "如果有官方服务器，就应该先看到它。",
+        links: [["/ko/guides/korea-mcp","指南（韩语）"]],
+      },
+    },
+  },
+  {
     id: "security-check",
     date: "2026-12-29",
     areas: ["website", "safety"],

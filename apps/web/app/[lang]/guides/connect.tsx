@@ -467,5 +467,3 @@ const blender: Guide = {
 };
 
 export const CONNECT: Guide[] = [notion, hwp, figma, obsidian, blender];
-// The guide a server's page points to.
-export const guideFor = (server: string) => CONNECT.find((g) => g.servers?.includes(server));

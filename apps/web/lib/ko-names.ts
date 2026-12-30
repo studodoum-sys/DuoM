@@ -5,7 +5,7 @@ import { nameText, wordPattern } from "./topics.ts";
 const NAMES: [ko: string, words: string, not?: string][] = [
   ["피그마", "figma"], ["노션", "notion"], ["옵시디언", "obsidian"], ["블렌더", "blender"], ["깃허브", "github"], ["깃랩", "gitlab"],
   ["슬랙", "slack"], ["지라", "jira"], ["컨플루언스", "confluence"], ["디스코드", "discord"], ["텔레그램", "telegram"],
-  ["카카오톡", "kakao ?talk"], ["카카오", "kakao", "kakao ?talk"], ["네이버", "naver"], ["토스", "toss|tossinvest|toss ?payments", "coin"], ["쿠팡", "coupang"], ["한글", "hwpx?"],
+  ["카카오톡", "kakao ?talk"], ["카카오", "kakao", "kakao ?talk"], ["네이버웍스", "naver ?works"], ["네이버", "naver", "naver ?works"], ["법령", "korean? law"], ["토스", "toss|tossinvest|toss ?payments", "coin"], ["쿠팡", "coupang"], ["한글", "hwpx?"],
   ["구글 드라이브", "google ?drive|gdrive"], ["구글 시트", "google ?sheets?|gsheets?"], ["구글 캘린더", "google ?calendar|gcal"], ["지메일", "gmail"],
   ["유튜브", "youtube"], ["인스타그램", "instagram"], ["링크드인", "linkedin"], ["스포티파이", "spotify"], ["메타 광고", "(meta|facebook) ?ads?"],
   ["엑셀", "excel|xlsx"], ["파워포인트", "powerpoint|pptx"], ["아웃룩", "outlook"], ["팀즈", "(microsoft|ms) ?teams"],

@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { CONNECTOR_GOALS } from "./connector-start.ts";
 import { FIRST, firstPicks, likePatterns, saysNothing, searchPhrase, searchWords, TITLE_LEAD } from "./search-words.ts";
 import { GOALS } from "./start.ts";
+import { VENDOR_SERVERS } from "./vendors.ts";
 
 test("Korean, Japanese and Chinese words also mean their English name", () => {
   assert.equal(searchPhrase("노션"), "notion");
@@ -72,7 +73,9 @@ test("a broad search starts with the servers picked by hand", () => {
   assert.deepEqual(firstPicks("홈페이지 만들기"), ["dev.lovable/mcp"]);
   assert.deepEqual(firstPicks("노션"), []);
   assert.deepEqual(firstPicks("브라우저 테스트"), []);
-  // Only servers whose maker's own page was read for /start or /connectors.
-  const read = new Set([...GOALS, ...CONNECTOR_GOALS].flatMap((g) => g.picks.map((p) => p.name)));
+  assert.deepEqual(firstPicks("법령 mcp 연결"), ["kr.go.law/lawmcp"]); // strangers' law servers came before the ministry's own
+  assert.deepEqual(firstPicks("자격증"), ["kr.or.hrdkorea/mcp"]);
+  // Only servers whose maker's own page was read, for /start, /connectors or lib/vendors.ts.
+  const read = new Set([...[...GOALS, ...CONNECTOR_GOALS].flatMap((g) => g.picks.map((p) => p.name)), ...VENDOR_SERVERS.map((s) => s.name)]);
   for (const [asked, names] of FIRST) for (const n of names) assert.ok(read.has(n), `${asked}: ${n}`);
 });

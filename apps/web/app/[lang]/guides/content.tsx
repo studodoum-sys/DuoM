@@ -3,6 +3,7 @@
 // format come from lib/install-config.ts; Antigravity against https://antigravity.google/docs/mcp and its agy 1.5.29 on 2026-12-26. The recommendation numbers are a snapshot of the catalog on that date.
 import { NPX, Block } from "../docs/parts";
 import { CONNECT } from "./connect";
+import { korea } from "./korea";
 import { Table, to, type Guide } from "./parts";
 
 const UPDATED = "2026년 12월 12일";
@@ -307,7 +308,11 @@ const security: Guide = {
 };
 
 export const GROUPS: { title: string; guides: Guide[] }[] = [
+  { title: "한국 서비스", guides: [korea] },
   { title: "클로드에 연결하기", guides: CONNECT },
   { title: "도구별 설치와 보안", guides: [claudeCode, cursor, antigravity, security] },
 ];
 export const GUIDES = GROUPS.flatMap((g) => g.guides);
+
+// The guide a server's page points to.
+export const guideFor = (server: string) => GUIDES.find((g) => g.servers?.includes(server));

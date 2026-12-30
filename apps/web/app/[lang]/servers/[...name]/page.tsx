@@ -29,7 +29,7 @@ import { Crumbs } from "@/app/crumbs";
 import { topicLabel, topicsOf } from "@/lib/topics";
 import { SignalsPanel } from "@/app/signals-panel";
 import { safetyAnswer } from "@/lib/safety-answer";
-import { guideFor } from "../../guides/connect";
+import { guideFor } from "../../guides/content";
 import { officialFor } from "@/lib/known-servers";
 import { koName } from "@/lib/ko-names";
 import { vendorOf } from "@/lib/vendors";

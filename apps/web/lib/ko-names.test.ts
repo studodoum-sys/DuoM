@@ -8,6 +8,8 @@ test("a server gets the Korean name people search with", () => {
   assert.equal(koName("io.github.ahujasid/blender-mcp", "MCP for Blender"), "블렌더");
   assert.equal(koName("io.github.x/aftereffects-mcp-imt", "AE bridge"), "애프터이펙트");
   assert.equal(koName("io.github.x/kakaotalk", "KakaoTalk"), "카카오톡"); // not 카카오
+  assert.equal(koName("com.worksmobile/mcp", "NAVER WORKS"), "네이버웍스"); // not 네이버
+  assert.equal(koName("kr.go.law/lawmcp", "Korean Law"), "법령");
   assert.equal(koName("io.github.figma-fan/notes", "Notes"), undefined); // the maker's name is not the product
   assert.equal(koName("io.github.x/unity-catalog", "Unity Catalog"), undefined);
   assert.equal(koName("io.github.x/Unity-MCP", "MCP for Unity, Unreal and Godot"), "유니티"); // several: the one in its name
