@@ -206,8 +206,195 @@ npx remotion skills add`}</Block>
 
       <h2>What we did not test</h2>
       <p>We did not upload these videos to Instagram, edit a real phone recording, or use a Mac. Don&apos;t use other people&apos;s clips or music without permission.</p>
+      <p>For pictures to swipe instead of a video, see {to("/guides/claude-carousel", "how to make a carousel with Claude")}.</p>
     </>
   ),
 };
 
-export const EN_GUIDES: Guide[] = [reels];
+// Slides side by side, to swipe like on a phone.
+const Slides = ({ src, alt, width }: { src: string; alt: string; width: number }) => (
+  <div className="overflow-x-auto" role="region" aria-label={alt} tabIndex={0}>
+    {/* eslint-disable-next-line @next/next/no-img-element -- one small local picture */}
+    <img src={src} alt={alt} width={width} height={600} loading="lazy" className="h-90 w-auto max-w-none" />
+  </div>
+);
+
+// Tried on 2026-12-31 with Claude Code 2.1.358 on Windows: both slide prompts and the skill once each, the text prompt three times with and without its
+// rules. Read that day: linkedin.com/help/linkedin/answer/a518909, support.claude.com 14604416, Meta's content publishing page, the skill and its script.
+const carousel: Guide = {
+  slug: "claude-carousel",
+  title: "How to make a carousel with Claude: Instagram and LinkedIn prompts",
+  description: "Prompts that make a seamless Instagram carousel and turn a post into a LinkedIn PDF, with the slides we got. Plus sizes, a skill we tried, and how to keep Claude from inventing numbers.",
+  updated: "December 31, 2026",
+  body: (
+    <>
+      <p>Swipe or scroll the picture below sideways. Claude Code drew it from one prompt as a single long scene, then cut it into six Instagram slides that join at every edge.</p>
+      <Slides src="/shots/carousel-pack.webp" alt="Six slides about packing a weekend bag, drawn as one long bench" width={2880} />
+      <Table
+        head={["You want", "Use", "Plan"]}
+        rows={[
+          ["The text for each slide", "Claude chat", "Free"],
+          ["Slides without installing anything", "Claude Design", "Free"],
+          ["Finished PNG and PDF files from one prompt", "Claude Code", "Paid"],
+        ]}
+      />
+
+      <h2>Make a seamless Instagram carousel</h2>
+      <p>Open Claude Code in an empty folder and paste this. The first picture line does the work: one wide picture first, slides second.</p>
+      <Block label="Seamless carousel prompt">{`Make a seamless Instagram carousel with 6 slides: one long picture that keeps going when I swipe.
+
+Words, one line per slide:
+1. Pack a weekend into one backpack
+2. Lay everything out first
+3. Pick one color family
+4. Roll, don't fold
+5. Heavy things close to your back
+6. Save this for Friday
+
+Picture:
+- Draw one picture of 6480x1350 pixels first, then cut it into 6 slides of 1080x1350.
+- It is one long wooden bench by a window. On the left an open, empty canvas backpack. On the right the same backpack, packed and closed. The things for the trip lie in between, in the order of the words.
+- One long strap runs along the whole bench, and at every cut at least one object lies half on one slide and half on the next.
+- No flat icons and no emoji. Draw real light from the window, soft shadows, folds in the cloth, canvas, leather and wood.
+- Sand, navy and one rust color only.
+
+Words on the picture:
+- One font in two weights. The first slide has the largest letters. Nothing smaller than 48 pixels.
+- Keep words at least 100 pixels away from every edge and cut, and never on top of an object.
+- Don't add words, numbers or logos I didn't give you.
+
+Save slide-1.png to slide-6.png, and carousel.pdf with one slide per page for LinkedIn. Then put the six slides side by side and look at them yourself: do the lines meet at every cut, does each slide work alone, can you read it at the size of a phone? Fix what is wrong, three times.`}</Block>
+      <p>
+        One run on Windows with the Opus model, 28 minutes, on December 31, 2026. In its first draft the title ran into the backpack and the colors were too bright. Claude looked at its own slides and fixed both. At all five cuts the picture runs on without a jump.
+      </p>
+      <p>
+        Claude built the scene in 3D and drew it with the computer&apos;s graphics card. A laptop without one may need longer. The run takes a lot of your usage limit, so ask for &quot;one small picture of the whole scene first&quot; and settle the look before the rest.
+      </p>
+
+      <h2>Use it for your own topic</h2>
+      <p>Pick a scene that is long by nature, then put your points along it.</p>
+      <Table
+        head={["Topic", "The long scene", "What crosses the cuts"]}
+        rows={[
+          ["Packing a bag", "A wooden bench", "The strap and the clothes"],
+          ["Your first 5K", "A road from the front door to the finish", "The road and its shadows"],
+          ["Making pasta from scratch", "A kitchen counter from flour to plate", "The dough as it gets longer"],
+        ]}
+      />
+      <p>We only made the first one. A carousel can hold up to {out("https://developers.facebook.com/documentation/instagram-platform/content-publishing", "20 pictures or videos")}, but six slides already make a picture 6480 pixels wide.</p>
+
+      <h2>Turn a post into a LinkedIn carousel</h2>
+      <p>A LinkedIn carousel is a document post: you upload one PDF and people swipe its pages. This prompt draws the numbers as well as writing them.</p>
+      <Slides src="/shots/carousel-bakery.webp" alt="Seven slides about a bakery, with one drawn loaf for every loaf in the text" width={3480} />
+      <Block label="LinkedIn carousel prompt">{`Make a LinkedIn carousel with 7 slides from the post below. Save it as carousel.pdf, 1080x1350 pixels per page, and as slide-1.png to slide-7.png.
+
+Text:
+- Slide 1 is a headline under 8 words that says what changed. Slides 2 to 6 have one idea each: a headline under 6 words and one sentence under 20 words. Slide 7 is the one thing to remember.
+- Use only facts and numbers from the post, and copy every number exactly. Don't add reasons, results or advice that the post doesn't have.
+
+Design:
+- Loaves of bread are the chart. When a slide has a number of loaves, draw exactly that many, so people can see the difference before they read it.
+- Cream background, dark brown letters, one crust color. One font in two weights. Nothing smaller than 44 pixels, and at least 90 pixels free at every edge.
+- No emoji, no arrows that say swipe, no logo.
+
+When it's done, open the slides, count the loaves you drew, and check every number against the post. Fix what is wrong, then tell me what you fixed.
+
+The post:
+[paste your post here]`}</Block>
+      <p>Swap the loaves for the thing your post counts: cups, seats, parcels, hours.</p>
+      <p>
+        The bakery is an example we made up. The Opus model needed under 3 minutes. We counted every loaf on the slides, from 140 down to 5, and all of them were right. Claude also told us that our post was unclear: 22 orders came &quot;in the first week&quot;, but 85 came &quot;a day&quot;. Read what it says at the end before you post.
+      </p>
+      <p>
+        To post it, choose <strong>Start a post</strong>, <strong>More</strong>, <strong>Add a document</strong> and pick the PDF. LinkedIn takes {out("https://www.linkedin.com/help/linkedin/answer/a518909/", "up to 100 MB and 300 pages")}. You can&apos;t change the file after you post it.
+      </p>
+
+      <h2>Keep Claude from adding things you never said</h2>
+      <p>Only want the text? This works in the Claude chat on the free plan.</p>
+      <Block label="Slide text prompt">{`Turn the post below into the text for a LinkedIn carousel with 7 slides.
+Slide 1 is a headline under 8 words that says what changed. Slides 2 to 6 have one idea each: a headline under 6 words and one sentence under 20 words. Slide 7 is the one thing to remember.
+Use only facts and numbers from the post, and copy every number exactly. Don't add reasons, results or advice that the post doesn't have.
+Under the slides, list each number you used and the sentence it comes from.
+
+[paste your post here]`}</Block>
+      <p>We gave Claude Haiku the same bakery post six times, three with these rules and three with only &quot;Turn this post into a LinkedIn carousel with 7 slides&quot;.</p>
+      <Table
+        head={["Our post said", "Without the rules"]}
+        rows={[
+          ["31 loaves were left at closing time", "\"threw away 31\""],
+          ["The early shift starts at 4:30 instead of 3:45", "\"45 minutes of sleep back for the team\""],
+          ["Orders went from 22 to 85", "\"Regulars took time to change their habits\""],
+        ]}
+      />
+      <p>No draft changed a number. The made-up parts were the reasons around the numbers, in all three plain drafts and in none of the three with rules.</p>
+
+      <h2>Do you need a carousel skill?</h2>
+      <p>
+        Not for the prompts above. A skill helps when you post every week and want the caption too. We tried {out("https://github.com/social-media-skills/instagram-carousel-skill", "instagram-carousel-skill")}, which is free and made these in about a minute with the Sonnet model.
+      </p>
+      <Slides src="/shots/carousel-rent.webp" alt="Eight text slides with five checks before renting a first apartment" width={3980} />
+      <Block label="Prompt for the slides above">{`/instagram-carousel-skill Make an Instagram carousel about what to ask before you rent an apartment. Don't connect anything and don't post it, just give me the slides, the caption and the alt text.
+
+Account: Second Key, @secondkey.home, for people renting their first apartment. Goal: saved.
+The tips, use only these:
+1. Visit once in the evening, not only at noon
+2. Run the shower and the kitchen tap at the same time
+3. Ask what the last winter heating bill was
+4. Take photos of every scratch before you move in
+5. Ask who fixes things, and how fast
+Visuals: none, text only. No avatar. Brand color: #1F5C4D.
+Must not say: anything about law or deposits.
+Pick the best cover yourself. Don't ask me questions, finish it in one go and put it in the folder carousel.`}</Block>
+      <p>It also wrote the caption, the alt text and nine other covers. It makes text slides in a few fixed styles, so it won&apos;t draw a scene like the bench.</p>
+      <Block label="Install the skill">{`npx skills add social-media-skills/instagram-carousel-skill
+pip install pillow`}</Block>
+      <p>
+        It needs Python, and it draws the slides on your own computer. Posting goes through WoopSocial, a service from the same team, only if you connect it. Our prompt told it not to, and it didn&apos;t. A skill runs with your permissions, so look at who made it before you install one.
+      </p>
+
+      <h2>Make a carousel in Claude Design</h2>
+      <ol>
+        <li>In a new chat, open <strong>Output</strong> and choose <strong>Design</strong>.</li>
+        <li>Paste one of the prompts above and leave out the lines about saving files.</li>
+        <li>Click a slide to change its words, or leave a comment on it.</li>
+        <li>
+          Choose <strong>Share</strong>, then <strong>Export</strong>, and pick PNG for Instagram or PDF for LinkedIn.
+        </li>
+      </ol>
+      <p>
+        These steps come from {out("https://support.claude.com/en/articles/14604416-get-started-with-claude-design", "Anthropic's guide")}. We have not tried a carousel there, so check that the PNG comes out as one file per slide.
+      </p>
+
+      <h2>Carousel sizes</h2>
+      <Table
+        head={["", "Instagram", "LinkedIn"]}
+        rows={[
+          ["Slide size", "1080 x 1350", "1080 x 1350"],
+          ["File", "PNG or JPG, one per slide", "One PDF"],
+          ["Most slides", "20", "300"],
+          ["Keep free", "35 pixels left and right on slide 1", "Nothing extra"],
+        ]}
+      />
+      <p>Make every slide the same size. Instagram uses the first slide&apos;s shape for the whole post, and LinkedIn asks for pages of one size. Your profile grid cuts a little off both sides of slide 1, so keep words away from the edges.</p>
+
+      <h2>When something goes wrong</h2>
+      <Table
+        head={["What you see", "What to say"]}
+        rows={[
+          ["A line jumps between two slides", "\"Slides 3 and 4 don't meet. Cut them from the same big picture again, don't draw them one by one.\""],
+          ["A word is cut in half", "\"Keep every word at least 100 pixels from the cuts.\""],
+          ["Slides look like a template", "Name one real thing to draw and one place where it stands."],
+          ["Letters are too small on a phone", "\"Shrink a slide to 360 pixels wide, look at it, and enlarge what you can't read.\""],
+          ["A drawn number is wrong", "\"Count the loaves on slide 4 in the finished picture.\""],
+        ]}
+      />
+
+      <h2>What we did not test</h2>
+      <p>
+        We did not post these slides on Instagram or LinkedIn, and we did not use a Mac. For a moving version, see {to("/guides/claude-reels", "how to make reels with Claude")}.
+      </p>
+    </>
+  ),
+};
+
+export const EN_GUIDES: Guide[] = [carousel, reels];
