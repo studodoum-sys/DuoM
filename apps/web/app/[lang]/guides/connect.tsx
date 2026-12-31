@@ -1046,6 +1046,25 @@ const youtube: Guide = {
   ),
 };
 
+// The add-in for Excel, PowerPoint and Word is one product, so its errors are the same.
+const ADDIN = (app: "엑셀" | "파워포인트"): [string, ReactNode][] => [
+  [
+    "이 추가 기능을 사용할 권한이 없다고 나와요",
+    <>
+      회사 계정이면 관리자가 막아 둔 것일 수 있어요. 개인 계정에서도 2026년 6월에 같은 오류가 있었고, {app}에서 로그아웃하고 설치한 다음 다시 로그인하라는 답이 있어요({out("https://learn.microsoft.com/en-us/answers/questions/5907996/claude-plugin", "Microsoft 질문 게시판")}). 그래도 안 되면 웹 {app}에서 해 보세요.
+    </>,
+  ],
+  [`${app}에 Claude가 안 보여요`, `설치할 때와 ${app}에 로그인한 Microsoft 계정이 같은지 보세요. ${app} 창을 모두 닫았다가 다시 여세요.`],
+  ["로그인했는데 쓸 수 없어요", "무료 요금제면 추가 기능은 안 돼요. 대화창에 파일을 올리세요."],
+  [
+    "지난 대화가 사라졌어요",
+    <>
+      2026년 9월과 10월의 Windows용 Microsoft 365 업데이트 뒤에 생긴 문제예요. {out("https://claude.com/docs/office-agents/data-storage#chat-history-and-skills-missing-after-a-microsoft-365-update-on-windows", "클로드의 해결 안내")}를 보세요.
+    </>,
+  ],
+  ["회사에서 설치가 안 돼요", "Microsoft 365 관리자가 Office 스토어를 허용하거나 직접 배포해야 해요."],
+];
+
 // Read on 2026-12-31 at support.claude.com (Claude for Excel, creating and uploading files, Claude Sheets), Microsoft Q&A 5907996
 // and the README of excel-mcp-server 2.6.6 (not run here). The sums were tried with made-up rows in Claude Code: Haiku three times, Sonnet once.
 const excel: Guide = {
@@ -1119,25 +1138,7 @@ const excel: Guide = {
       </p>
 
       <h2>추가 기능 오류가 날 때</h2>
-      <Fails
-        rows={[
-          [
-            "이 추가 기능을 사용할 권한이 없다고 나와요",
-            <>
-              회사 계정이면 관리자가 막아 둔 것일 수 있어요. 개인 계정에서도 2026년 6월에 같은 오류가 있었고, 엑셀에서 로그아웃하고 설치한 다음 다시 로그인하라는 답이 있어요({out("https://learn.microsoft.com/en-us/answers/questions/5907996/claude-plugin", "Microsoft 질문 게시판")}). 그래도 안 되면 웹 엑셀에서 해 보세요.
-            </>,
-          ],
-          ["엑셀에 Claude가 안 보여요", "설치할 때와 엑셀에 로그인한 Microsoft 계정이 같은지 보세요. 엑셀을 완전히 닫았다가 다시 여세요."],
-          ["로그인했는데 쓸 수 없어요", "무료 요금제면 추가 기능은 안 돼요. 대화창에 파일을 올리세요."],
-          [
-            "지난 대화가 사라졌어요",
-            <>
-              2026년 9월과 10월의 Windows용 Microsoft 365 업데이트 뒤에 생긴 문제예요. {out("https://claude.com/docs/office-agents/data-storage#chat-history-and-skills-missing-after-a-microsoft-365-update-on-windows", "클로드의 해결 안내")}를 보세요.
-            </>,
-          ],
-          ["회사에서 설치가 안 돼요", "Microsoft 365 관리자가 Office 스토어를 허용하거나 직접 배포해야 해요."],
-        ]}
-      />
+      <Fails rows={ADDIN("엑셀")} />
 
       <h2>파일을 올릴 때 안 되면</h2>
       <Fails
@@ -1235,7 +1236,7 @@ const canva: Guide = {
 
       <h2>캔바 없이 PPT만 필요하면</h2>
       <p>
-        클로드는 연결 없이도 PPT 파일을 만들어요. &quot;PPT 파일로 만들어 줘&quot;라고 하면 내려받을 수 있어요. 디자인을 캔바에서 계속 고칠 생각이 없다면 이쪽이 간단해요.
+        클로드는 연결 없이도 PPT 파일을 만들어요. &quot;PPT 파일로 만들어 줘&quot;라고 하면 내려받을 수 있어요. 디자인을 캔바에서 계속 고칠 생각이 없다면 이쪽이 간단해요. 자세한 방법은 {to("/ko/guides/claude-ppt", "클로드로 PPT 만들기")}에 있어요.
       </p>
 
       <h2>Claude Code에서 연결하기</h2>
@@ -1278,4 +1279,118 @@ const canva: Guide = {
   ),
 };
 
-export const CONNECT: Guide[] = [law, google, excel, canva, youtube, kakao, naver, notion, hwp, figma, obsidian, blender];
+// Read on 2026-12-31 at support.claude.com (creating files, artifacts, skills, Google Workspace) and claude.com/docs (PowerPoint, Cowork).
+// Tried that day in Claude Code with Haiku: the plain request three times, the one with rules three times, and one .pptx file with pptxgenjs.
+// The file's text and font were read from the file; there was no PowerPoint to look at the slides.
+const ppt: Guide = {
+  slug: "claude-ppt",
+  title: "클로드로 PPT 만들기: 무료로 하는 법과 바로 쓰는 프롬프트",
+  description: "클로드로 PPT 파일을 무료로 만드는 방법과 복사해서 쓰는 프롬프트예요. 파워포인트 추가 기능 설치와 오류 해결도 적었어요.",
+  updated: "2026년 12월 31일",
+  body: (
+    <>
+      <p>
+        무료 요금제에서도 PPT를 만들 수 있어요. 대화창에 &quot;PPT 파일로 만들어 줘&quot;라고 적으면 내려받는 파일이 나와요. 설치할 것은 없어요.
+      </p>
+      <Table
+        head={["하고 싶은 일", "방법", "요금제"]}
+        rows={[
+          ["PPT 파일 받기", "\"PPT 파일로 만들어 줘\"라고 하기", "무료부터"],
+          ["클로드에서 고치고 바로 발표하기", "Claude Slides", "무료부터"],
+          ["이미 있는 PPT나 회사 양식 고치기", "파워포인트 추가 기능", "Pro부터"],
+          ["구글 슬라이드 고치기", "Claude for Google Workspace", "Pro부터"],
+          ["캔바에서 디자인하기", to("/ko/guides/claude-canva", "캔바 연결"), "무료부터"],
+        ]}
+      />
+
+      <h2>복사해서 쓰는 프롬프트</h2>
+      <Block>{`[주제]로 발표 자료 8장을 PPT 파일로 만들어 줘.
+듣는 사람은 [아파트 주민]이고 발표 시간은 5분이야.
+한 장에 글은 세 줄까지, 한 줄은 25자까지만 넣어 줘.
+제목은 그 장에서 할 말을 한 문장으로 적어 줘.
+글꼴은 맑은 고딕, 화면 비율은 16:9로 해 줘.
+내가 주지 않은 숫자나 통계는 넣지 말고, 필요한 곳에 [확인 필요]라고 적어 줘.`}</Block>
+      <p>[ ] 안을 내 내용으로 바꾸세요. 이미 쓴 글이나 자료가 있으면 파일로 같이 올리세요.</p>
+
+      <h2>마지막 줄을 꼭 넣어야 하는 이유</h2>
+      <p>
+        2026년 12월 31일에 &quot;우리 동네 분리수거&quot; 발표 자료를 여섯 번 부탁해 봤어요. 그냥 부탁한 세 번 중 한 번은 클로드가 알 수 없는 우리 동네 배출 시간을 &quot;오후 8시 ~ 다음 날 오전 7시&quot;라고 적었어요. 마지막 줄을 넣은 세 번은 모두 요일, 시간, 장소를 [확인 필요]로 비워 뒀어요.
+      </p>
+      <p>발표하기 전에 [확인 필요]를 찾아 직접 채우세요.</p>
+
+      <h2>클로드 화면에서 만들고 발표하기</h2>
+      <ol>
+        <li>
+          클로드에서 <strong>Artifacts</strong> 탭을 열고 <strong>Slides</strong>를 눌러요. 대화창에서 &quot;슬라이드로 만들어 줘&quot;라고 해도 돼요.
+        </li>
+        <li>만들 내용을 적어요. 나온 슬라이드는 직접 고치거나 말로 고칠 수 있어요.</li>
+        <li>
+          <strong>Share &gt; Export</strong>에서 PowerPoint나 PDF로 내보내요({out("https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them", "클로드 고객센터")}).
+        </li>
+      </ol>
+      <p>Claude Design은 화면 시안이나 한 장짜리 그림을 만드는 기능이에요. 발표 자료는 Slides를 쓰세요.</p>
+
+      <h2>파워포인트에 추가 기능 설치하기</h2>
+      <p>Pro, Max, Team, Enterprise 요금제에서 돼요. 회사 양식의 글꼴과 색을 읽고 그대로 맞춰 줘요.</p>
+      <ol>
+        <li>
+          {out("https://marketplace.microsoft.com/en-us/product/office/WA200010725?tab=Overview", "Microsoft의 Claude for Microsoft 365 페이지")}를 열고 <strong>Get it now</strong>를 눌러요.
+        </li>
+        <li>
+          파워포인트를 열고 추가 기능에서 Claude를 켜요. Windows는 <strong>홈 &gt; 추가 기능</strong>, Mac은 <strong>도구 &gt; 추가 기능</strong>이에요.
+        </li>
+        <li>클로드 계정으로 로그인해요.</li>
+      </ol>
+      <p>
+        웹 파워포인트, Microsoft 365를 구독하는 Windows, Mac(16.46 이상)에서 돼요({out("https://claude.com/docs/office-agents/powerpoint", "클로드 설명서")}).
+      </p>
+
+      <h2>이렇게 고쳐 보세요</h2>
+      <Say
+        lines={[
+          "3번 장에 글이 너무 많아. 두 장으로 나눠 줘.",
+          "제목만 이어 읽어도 이야기가 되게 고쳐 줘.",
+          "이 표를 막대그래프로 바꿔 줘. 숫자는 그대로 둬.",
+          "발표할 때 읽을 말을 슬라이드 노트에 적어 줘. 한 장에 30초 분량으로.",
+        ]}
+      />
+      <p>처음부터 다시 만들라고 하기보다 몇 번 장을 어떻게 고칠지 말하는 편이 빨라요.</p>
+
+      <h2>추가 기능 오류가 날 때</h2>
+      <Fails rows={ADDIN("파워포인트")} />
+
+      <h2>PPT 파일이 이상할 때</h2>
+      <Fails
+        rows={[
+          [
+            "파일을 안 만들고 글만 써요",
+            <>
+              <strong>설정(Settings) &gt; Capabilities</strong>에서 <strong>Code execution and file creation</strong>을 켜고 &quot;내려받을 PPT 파일로&quot;라고 말하세요. 새 화면에서는 이름이 <strong>Create and edit files</strong>예요.
+            </>,
+          ],
+          ["글꼴이 바뀌거나 줄이 밀려요", "발표할 컴퓨터에 없는 글꼴이면 다른 글꼴로 바뀌어요. 맑은 고딕처럼 그 컴퓨터에 있는 글꼴로 바꿔 달라고 하세요."],
+          ["글자가 상자 밖으로 나와요", "그 장 번호를 말하고 글을 줄여 달라고 하세요. 화면을 캡처해서 보여 주면 더 잘 고쳐요."],
+          ["디자인이 밋밋해요", "마음에 드는 PPT나 회사 양식을 올리고 \"이 양식으로 만들어 줘\"라고 하세요."],
+          ["만들다가 멈춰요", "장수를 줄이세요. 네 장씩 나눠 만들고 합쳐 달라고 해도 돼요."],
+        ]}
+      />
+
+      <h2>PPT 스킬을 따로 설치해야 하나요?</h2>
+      <p>
+        처음에는 필요 없어요. Anthropic이 만든 PPT 스킬이 클로드에 이미 들어 있고, 무료 요금제에서도 저절로 쓰여요({out("https://support.claude.com/en/articles/12512176-what-are-skills", "클로드 고객센터")}). 다른 사람이 만든 스킬은 내 컴퓨터에서 무엇을 하는지 보고 고르세요. {to("/ko/?type=skill&q=pptx", "DuoM에서 찾은 PPT 스킬")}에서 위험 신호를 볼 수 있어요.
+      </p>
+
+      <h2>알아 둘 것</h2>
+      <ul>
+        <li>숫자, 날짜, 사람 이름은 원래 자료와 하나씩 맞춰 보세요.</li>
+        <li>발표할 컴퓨터에서 파일을 미리 열어 보세요. PowerPoint로 옮기면 모양이 달라질 수 있어요.</li>
+        <li>파일도 하나 만들어 봤어요. 여덟 장이었고, 한 장에 글 세 줄과 맑은 고딕을 모두 지켰어요. PowerPoint가 없는 컴퓨터라 디자인은 보지 못했어요.</li>
+      </ul>
+      <p>
+        표와 숫자는 {to("/ko/guides/claude-excel", "클로드로 엑셀 다루는 법")}을 보세요.
+      </p>
+    </>
+  ),
+};
+
+export const CONNECT: Guide[] = [law, google, ppt, excel, canva, youtube, kakao, naver, notion, hwp, figma, obsidian, blender];

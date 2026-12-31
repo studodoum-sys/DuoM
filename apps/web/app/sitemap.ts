@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { CATALOG_TAG, itemPath, sitemapRows } from "@/lib/catalog";
 import { LOCALES, localePath } from "@/lib/i18n/config";
 import { pageChanged } from "@/lib/in-search";
+import { koreanDay } from "@/lib/indexnow";
 import { SITE } from "@/lib/site";
 import { GUIDES } from "@/app/[lang]/guides/content";
 import { ERROR_GUIDES } from "@/app/[lang]/errors/content";
@@ -30,7 +31,8 @@ async function pages(): Promise<MetadataRoute.Sitemap> {
       return LOCALES.map((l) => ({ url: SITE + localePath(p, l), alternates: { languages } }));
     }),
     // Korean-only pages: no other languages to list.
-    ...["", ...GUIDES.map((g) => `/${g.slug}`)].map((p) => ({ url: `${SITE}/ko/guides${p}` })),
+    { url: `${SITE}/ko/guides` },
+    ...GUIDES.map((g) => ({ url: `${SITE}/ko/guides/${g.slug}`, lastModified: koreanDay(g.updated) })),
     { url: `${SITE}/ko/v` },
     ...rows.map((r) => ({ url: SITE + itemPath(r.name, r.type), lastModified: r.type === "mcp" || r.type === "skill" ? pageChanged(r.updated) : r.updated })),
   ];
