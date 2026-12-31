@@ -20,7 +20,8 @@ export const out = (href: string, text: string) => (
 
 export function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
   return (
-    <table>
+    // The page lets every line break anywhere, which made a narrow column one letter wide ("무 / 료").
+    <table className="wrap-break-word [&_a]:wrap-anywhere [&_code]:wrap-anywhere">
       <thead>
         <tr>
           {head.map((h) => (

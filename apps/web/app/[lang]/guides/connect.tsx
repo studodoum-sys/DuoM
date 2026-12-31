@@ -1412,7 +1412,7 @@ const instagram: Guide = {
         rows={[
           ["내 계정 분석", "인사이트 화면 캡처나 숫자를 대화창에 넣기", "필요 없어요"],
           ["카드뉴스 글, 캡션, 릴스 대본", "대화창에서 부탁하기", "필요 없어요"],
-          ["카드뉴스 그림", to("/ko/guides/claude-canva", "캔바 연결"), "캔바"],
+          ["카드뉴스 그림", to("/ko/guides/claude-card-news", "클로드로 카드뉴스 만들기"), "필요 없어요"],
           ["예약 업로드", "예약 서비스 연결", "Buffer나 Metricool"],
           ["광고 관리", out("https://www.facebook.com/business/news/meta-ads-ai-connectors", "Meta 광고 AI 커넥터(베타)"), "광고 계정"],
         ]}
@@ -1527,4 +1527,108 @@ const instagram: Guide = {
   ),
 };
 
-export const CONNECT: Guide[] = [law, google, ppt, excel, canva, instagram, youtube, kakao, naver, notion, hwp, figma, obsidian, blender];
+// Read on 2026-12-31 at support.claude.com (Claude Design: plans, export; files and artifacts), canva.dev, developers.facebook.com (content publishing),
+// and Instagram's help on photo sizes in search excerpts. Tried that day in Claude Code: the text five times plain and three times with rules (Haiku),
+// and whole sets of six cards with Sonnet and Haiku; the picture in the guide is the Sonnet set, not retouched. Claude Design was only read about.
+const cards: Guide = {
+  slug: "claude-card-news",
+  title: "클로드로 카드뉴스 만들기: 프롬프트부터 그림 저장까지",
+  description: "클로드로 인스타그램 카드뉴스를 무료로 만드는 방법과 복사해서 쓰는 프롬프트예요. Claude Code로 6장을 한 번에 저장한 결과와 스킬로 자동화하는 법도 있어요.",
+  updated: "2026년 12월 31일",
+  body: (
+    <>
+      <p>
+        무료 요금제에서도 카드뉴스를 만들고 PNG 그림으로 저장할 수 있어요. 아래 그림은 이 글의 프롬프트로 Claude Code가 만든 것이고, 손으로 고치지 않았어요.
+      </p>
+      {/* eslint-disable-next-line @next/next/no-img-element -- one small local picture */}
+      <img src="/shots/card-news.webp" alt="클로드가 만든 커피 원두 보관법 카드뉴스 6장" width={1470} height={1215} className="h-auto w-full" />
+      <Table
+        head={["방법", "이럴 때 좋아요", "비용"]}
+        rows={[
+          ["Claude Design", "설치 없이 만들고 화면에서 바로 고치기", "무료"],
+          [to("/ko/guides/claude-canva", "캔바 연결"), "캔바 사진과 템플릿으로 계속 고치기", "무료"],
+          ["Claude Code", "여러 장을 한 번에 저장하고 자주 만들기", "유료"],
+          [to("/ko/guides/claude-figma", "피그마 연결"), "이미 피그마로 디자인하고 있을 때", "무료"],
+        ]}
+      />
+
+      <h2>글부터 정하기</h2>
+      <Block>{`"[집에서 원두 신선하게 보관하는 법]"으로 인스타그램 카드뉴스 6장 글을 써 줘.
+보는 사람은 [집에서 커피를 처음 내리는 사람]이야.
+1장은 15자 안팎의 제목만, 2~5장은 한 장에 한 가지씩 제목 한 줄과 설명 두 줄까지, 6장은 저장해 둘 요약으로 해 줘.
+내가 주지 않은 숫자나 통계는 넣지 말고, 필요한 곳에 [확인 필요]라고 적어 줘.`}</Block>
+      <p>
+        마지막 줄이 중요해요. 2026년 12월 31일에 같은 주제로 시험했더니, 이 규칙 없이 받은 답 네 개는 모두 &quot;2~4주 안에 마시기&quot;처럼 내가 주지 않은 기간을 적었어요. 규칙을 넣은 세 번은 모두 [확인 필요]로 비워 뒀어요.
+      </p>
+
+      <h2>Claude Design으로 만들기</h2>
+      <ol>
+        <li>
+          클로드 대화창에서 <strong>Output &gt; Design</strong>을 골라요. 그냥 &quot;디자인으로 만들어 줘&quot;라고 해도 돼요.
+        </li>
+        <li>정한 글을 붙여 넣고 아래 디자인 규칙을 같이 적어요.</li>
+        <li>고칠 곳은 화면에서 직접 바꾸거나 말로 부탁해요.</li>
+        <li>
+          <strong>Share &gt; Export</strong>에서 <strong>PNG</strong>를 골라 저장해요({out("https://support.claude.com/en/articles/14604416-get-started-with-claude-design", "클로드 고객센터")}).
+        </li>
+      </ol>
+      <Block label="디자인 규칙">{`이 글로 카드뉴스 6장을 디자인해 줘. 한 장을 아트보드 하나로 만들어 줘.
+한 장은 1080×1350 픽셀, 네 변의 여백은 100픽셀 이상으로 해 줘.
+색은 배경, 글자, 강조색 세 가지만, 가장 작은 글자도 40픽셀 이상으로 해 줘.
+1~5장에는 내용에 맞는 단순한 그림을 하나씩 넣고, 이모지는 쓰지 마.`}</Block>
+
+      <h2>Claude Code로 6장을 한 번에 저장하기</h2>
+      <p>빈 폴더에서 Claude Code를 열고 아래 내용을 붙여 넣어요. 위 그림을 만든 프롬프트 그대로예요.</p>
+      <Block>{`"집에서 원두 신선하게 보관하는 법"으로 인스타그램 카드뉴스 6장을 만들어 줘.
+보는 사람은 집에서 커피를 처음 내리는 사람이야.
+
+글: 1장은 15자 안팎의 제목만, 2~5장은 한 장에 한 가지씩 제목 한 줄과 설명 두 줄까지, 6장은 저장해 둘 요약으로 해 줘.
+내가 주지 않은 숫자나 통계는 넣지 말고, 필요한 곳에 [확인 필요]라고 적어 줘.
+
+디자인: 한 장은 1080×1350 픽셀, 네 변의 여백은 100픽셀 이상으로 해 줘.
+색은 배경, 글자, 강조색 세 가지만, 글꼴은 맑은 고딕, 가장 작은 글자도 40픽셀 이상으로 해 줘.
+1~5장에는 내용에 맞는 단순한 그림을 하나씩 넣고, 이모지는 쓰지 마.
+
+cards.html 파일 하나에 6장을 만들고, 이 컴퓨터에 있는 Chrome이나 Edge로 한 장씩 card-1.png부터 card-6.png까지 저장해 줘.
+저장한 그림을 직접 열어 보고, 글자가 잘리거나 여백이 좁거나 설명이 두 줄을 넘은 장은 고쳐서 다시 저장해 줘.`}</Block>
+      <p>
+        2026년 12월 31일에 Windows에서 Sonnet과 Haiku로 한 번씩 만들었고, 각각 5분쯤 걸렸어요. 두 번 모두 1080×1350 그림 6장이 나왔고, 글자가 잘린 장은 없었어요. Haiku는 &quot;냉장고는 냄새와 습기에 약해요&quot;처럼 어색한 문장이 하나 있었어요. 올리기 전에 글을 한 번 읽어 보세요.
+      </p>
+      <p>Mac에는 맑은 고딕이 없어요. &quot;Apple SD 산돌고딕 Neo&quot;로 바꿔 적으세요.</p>
+
+      <h2>스킬로 저장해서 자동화하기</h2>
+      <p>한 번 정한 규칙을 스킬로 저장하면 다음부터는 주제만 말하면 돼요. Claude Code에 이렇게 적고, 위 프롬프트에서 &quot;글:&quot;부터 끝까지 이어 붙이세요.</p>
+      <Block>{`아래 규칙을 이 폴더의 .claude/skills/card-news/SKILL.md 에 스킬로 저장해 줘.
+앞으로 카드뉴스를 만들어 달라고 하면 이 규칙대로 해 줘.`}</Block>
+      <p>파일을 저장해도 되는지 물으면 허용하고, 그 폴더에서 새 대화를 열어 주제만 말해요.</p>
+      <Say lines={["텀블러 냄새 없애는 법으로 카드뉴스 만들어 줘."]} />
+      <p>
+        이 한 줄로도 규칙대로 6장이 나왔어요. 올리는 일까지 예약하려면 {to("/ko/guides/claude-instagram", "클로드 인스타그램 안내")}를 보세요.
+      </p>
+
+      <h2>잘 안 될 때</h2>
+      <Fails
+        rows={[
+          ["글자가 잘리거나 겹쳐요", "\"저장한 그림을 직접 열어 보고 잘린 장을 고쳐 줘\"라고 하세요. 장 번호를 말하면 더 빨라요."],
+          ["설명이 길어요", "\"설명은 한 장에 두 줄, 한 줄은 20자까지\"처럼 줄 수와 글자 수를 같이 적으세요."],
+          ["장마다 색과 글꼴이 달라요", "색 세 가지와 글꼴 이름을 먼저 정하고, 모든 장에 똑같이 쓰라고 하세요."],
+          ["인스타그램에서 잘려요", "여러 장을 올리면 첫 장의 비율로 모두 잘려요. 모든 장을 1080×1350으로 맞추세요."],
+          ["너무 밋밋해요", "마음에 드는 디자인을 캡처해 올리고 배치와 여백만 참고해 달라고 하세요. 남의 그림과 글을 그대로 쓰지는 마세요."],
+          ["Claude Code가 저장을 못 해요", "Chrome이나 Edge가 설치돼 있어야 해요. 없으면 Claude Design이나 캔바를 쓰세요."],
+        ]}
+      />
+
+      <h2>알아 둘 것</h2>
+      <ul>
+        <li>올리기 전에 [확인 필요]를 찾아 직접 채우세요. 그림으로 저장한 뒤에는 글자를 고칠 수 없어서 다시 저장해야 해요.</li>
+        <li>한 게시물에 20장까지 올릴 수 있어요.</li>
+        <li>Claude Design과 피그마는 설명서를 읽고 적었고, 직접 만들어 보지는 않았어요.</li>
+      </ul>
+      <p>
+        발표 자료는 {to("/ko/guides/claude-ppt", "클로드로 PPT 만들기")}에 있어요.
+      </p>
+    </>
+  ),
+};
+
+export const CONNECT: Guide[] = [law, google, ppt, excel, canva, cards, instagram, youtube, kakao, naver, notion, hwp, figma, obsidian, blender];
