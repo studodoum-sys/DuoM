@@ -1442,7 +1442,7 @@ const instagram: Guide = {
 첫 3초에는 완성된 모습을 보여 줘.
 휴대폰 하나로 찍을 수 있는 장면만 넣어 줘.`}</Block>
       <p>
-        [ ] 안을 내 내용으로 바꾸세요. 그림까지 만들려면 캔바를 연결한 뒤 &quot;이 내용으로 캔바에 카드뉴스를 만들어 줘&quot;라고 하세요.
+        [ ] 안을 내 내용으로 바꾸세요. 그림까지 만들려면 캔바를 연결한 뒤 &quot;이 내용으로 캔바에 카드뉴스를 만들어 줘&quot;라고 하세요. 영상 파일까지 만드는 방법은 {to("/ko/guides/claude-reels", "클로드로 릴스 만들기")}에 있어요.
       </p>
 
       <h2>예약 업로드 연결하기</h2>
@@ -1772,4 +1772,182 @@ const stock: Guide = {
   ),
 };
 
-export const CONNECT: Guide[] = [law, google, ppt, excel, stock, canva, cards, instagram, youtube, kakao, naver, notion, hwp, figma, obsidian, blender];
+// Read on 2026-12-31: support.claude.com (upload files, Claude Design export), remotion.dev (Claude Code page, licence), capcut.com/tools/capcut-x-codex,
+// Meta's reels ad guide (safe area), about.instagram.com/features/reels (3 minutes), creators.instagram.com on AI labels (2026-12-02).
+// Tried that day: the script prompt with and without the rules, three times each (Haiku); the video prompt once with Opus (20 minutes; a shorter prompt with Sonnet looked flat), the editing prompt once with Sonnet, all on Windows. The clip for the
+// editing test was made by computer, with a computer voice. The same prompt was run in a Remotion project (Opus); its last render was started by hand. CapCut was not tried and nothing was uploaded.
+const reels: Guide = {
+  slug: "claude-reels",
+  title: "클로드로 릴스 만들기: 대본, 영상 편집, 자막 프롬프트",
+  description: "클로드로 인스타그램 릴스 대본을 쓰고 Claude Code로 세로 영상을 만드는 프롬프트예요. 찍은 영상을 세로로 자르고 자막을 넣은 결과와 캡컷 연결 여부도 있어요.",
+  updated: "2026년 12월 31일",
+  body: (
+    <>
+      <p>
+        대본은 클로드 무료 요금제로 쓸 수 있어요. 영상 파일까지 만들려면 Claude Code가 필요해요. 아래는 이 글의 프롬프트로 만든 15초 영상의 다섯 장면이에요. 사진이나 영상 소스 없이 Claude Code가 전부 그렸고, 손으로 고치지 않았어요.
+      </p>
+      {/* eslint-disable-next-line @next/next/no-img-element -- one small local picture */}
+      <img src="/shots/reel.webp" alt="클로드가 만든 드립커피 릴스의 다섯 장면" width={1848} height={640} className="h-auto w-full" />
+      <Table
+        head={["하고 싶은 일", "방법", "비용"]}
+        rows={[
+          ["대본 쓰기", "클로드 대화창", "무료"],
+          ["그림이 움직이는 영상", "Claude Code", "유료"],
+          ["찍은 영상 자르고 자막 넣기", "Claude Code", "유료"],
+          ["움직임이 많은 영상", "Claude Code와 Remotion", "유료"],
+        ]}
+      />
+      <p>
+        대화창에 올릴 수 있는 {out("https://support.claude.com/en/articles/8241126-upload-files-to-claude", "파일 목록")}에는 영상이 없어요. 사람이나 풍경이 진짜처럼 나오는 영상도 클로드가 직접 만들지는 못해요.
+      </p>
+
+      <h2>릴스 대본 쓰기</h2>
+      <Block label="릴스 대본 프롬프트">{`[집에서 내린 드립커피가 쓸 때 고치는 법]으로 30초 릴스 대본을 써 줘.
+보는 사람은 [커피를 집에서 처음 내리는 사람]이야.
+초, 화면, 말, 자막을 표로 나눠 줘.
+말은 다 합쳐서 공백을 빼고 150자를 넘기지 말고, 자막은 한 번에 15자 안으로 써 줘.
+첫 3초에는 문제를 보여 줘.
+휴대폰 하나로 집에서 찍을 수 있는 장면만 넣어 줘.
+내가 주지 않은 숫자나 효과는 쓰지 말고, 필요한 곳에 [확인 필요]라고 적어 줘.`}</Block>
+      <p>
+        마지막 줄을 꼭 넣으세요. 2026년 12월 31일에 &quot;30초 릴스 대본 써 줘&quot;라고만 세 번 물었더니, 물 온도가 85~90도, 90~93도, 80~85도로 매번 달랐어요. 위 프롬프트로 받은 세 번은 온도를 지어내지 않았어요.
+      </p>
+      <p>
+        그래도 내용은 직접 확인해야 해요. 세 번 중 한 번은 원두를 더 곱게 갈라는, 주제와 반대되는 말이 섞였어요.
+      </p>
+
+      <h2>영상 만들기</h2>
+      <p>빈 폴더에서 Claude Code를 열고 붙여 넣어요. 아래 영상을 만든 프롬프트 그대로예요.</p>
+      <Block label="영상 만들기 프롬프트">{`인스타그램 릴스에 올릴 15초 세로 영상을 만들어 줘. 1080x1920, 초당 30장, MP4(H.264).
+
+주제: 집에서 드립커피가 쓸 때 고칠 것 3가지
+1. 물 온도를 조금 낮추기
+2. 원두를 조금 더 굵게 갈기
+3. 추출을 더 빨리 끝내기
+
+화면:
+- 처음부터 끝까지 드리퍼와 유리 서버 하나가 주인공이야. 장면이 바뀌어도 사라지지 말고, 다가가거나 움직이면서 다음 장면으로 이어지게 해 줘.
+- 1번은 주전자에서 나는 김이 줄어드는 모습, 2번은 고운 가루가 굵은 알갱이로 바뀌는 모습, 3번은 커피가 빠르게 떨어져 서버가 차오르는 모습으로 보여 줘.
+- 납작한 아이콘 말고 빛, 그림자, 유리의 반사, 커피의 농도까지 그려 줘.
+- 배경은 아침 햇빛이 드는 부엌 느낌으로 한 가지 색 계열만 써 줘.
+
+움직임:
+- 첫 0.5초 안에 커피 방울이 떨어지면서 시작해 줘. 멈춘 화면이 1초를 넘지 않게 해 줘.
+- 모든 움직임은 천천히 시작해서 부드럽게 멈추게 해 줘. 튀거나 흔들리는 효과는 쓰지 마.
+
+글자:
+- 글꼴은 Pretendard, 굵기는 두 가지만. 한 화면에 두 줄까지, 가장 큰 글자는 화면 너비의 80%까지 키워 줘.
+- 위 14%, 아래 35%, 양옆 6%에는 넣지 마. 인스타그램 버튼에 가려져.
+- 내가 주지 않은 숫자나 문장은 넣지 마.
+
+다 만들면 0.5초마다 한 장씩 뽑아서 직접 보고, 어색한 그림, 겹친 글자, 멈춰 있는 구간을 찾아 고쳐 줘. 이걸 세 번 반복한 뒤 reel.mp4로 저장해 줘.`}</Block>
+      <video src="/shots/reel-coffee.mp4" poster="/shots/reel-coffee.webp" width={480} height={854} controls muted playsInline preload="none" className="h-auto w-70 max-w-full" aria-label="클로드가 만든 드립커피 릴스, 15초, 소리 없음" />
+      <p>
+        2026년 12월 31일에 Windows에서 Opus로 한 번 만들었고 20분 걸렸어요. 소리는 없어요. 음악은 인스타그램에서 올릴 때 넣으세요.
+      </p>
+      <p>
+        필요한 프로그램을 설치해도 되는지 물으면 이름을 보고 허용하세요. 이 시험에서는 그 폴더 안에만 설치했어요.
+      </p>
+
+      <h2>퀄리티를 높이는 다섯 줄</h2>
+      <p>
+        처음에는 내용과 크기만 적었어요. 2분 만에 나왔지만 단색 배경에 글자와 납작한 아이콘뿐이었어요. 위 프롬프트에는 다섯 가지를 더 적었어요.
+      </p>
+      <Table
+        head={["더 적은 것", "내 주제에 맞게 바꾸기"]}
+        rows={[
+          ["끝까지 나오는 주인공 하나", "\"[운동화 한 켤레]가 처음부터 끝까지 나오게 해 줘\""],
+          ["장면마다 무엇이 변하는지", "\"1번은 [흙이 털려 나가는] 모습으로 보여 줘\""],
+          ["빛과 재질", "\"빛, 그림자, [천의 결]까지 그려 줘\""],
+          ["움직이는 방식", "\"멈춘 화면이 1초를 넘지 않게, 부드럽게 멈추게 해 줘\""],
+          ["보고 고치는 횟수", "\"0.5초마다 뽑아서 직접 보고 고치기를 세 번 해 줘\""],
+        ]}
+      />
+      <p>
+        두 번의 차이에는 모델도 있어요. 처음 것은 Sonnet, 위 영상은 Opus로 만들었어요. 오래 걸리는 만큼 사용량도 많이 쓰니, 먼저 &quot;장면 네 개를 그림으로만 보여 줘&quot;라고 해서 느낌을 고른 뒤 영상으로 만드세요.
+      </p>
+
+      <h2>찍은 영상 편집하고 자막 넣기</h2>
+      <p>
+        새 폴더에 영상을 <code>talk.mp4</code>로, 말한 내용을 <code>script.txt</code>로 넣고 그 폴더에서 Claude Code를 열어요.
+      </p>
+      <Block label="영상 편집 프롬프트">{`이 폴더의 talk.mp4는 내가 휴대폰을 눕혀서 찍은 영상이고, script.txt는 내가 말한 대본이야.
+인스타그램 릴스로 편집해서 reel.mp4로 저장해 줘. talk.mp4는 고치지 마.
+
+1. 1080x1920 세로로 잘라 줘. 먼저 화면을 몇 장 뽑아 보고 말하는 사람이 가운데에 오게 해 줘.
+2. 말이 없는 구간이 0.6초보다 길면 0.3초만 남기고 잘라 줘. 말의 앞뒤가 잘리면 안 돼.
+3. script.txt로 한국어 자막을 넣어 줘. 한 번에 한 줄, 15자 안팎으로 나누고 말하는 시간에 맞춰 줘.
+4. 자막은 위 14%, 아래 35%, 양옆 6%에 들어가지 않게 해 줘.
+
+다 만들면 자막마다 그림을 한 장씩 뽑아서 직접 보고, 잘리거나 얼굴을 가리면 고쳐 줘.`}</Block>
+      <p>
+        21초짜리 시험 영상이 13초로 줄었어요. 오른쪽에 치우쳐 있던 사람이 가운데로 왔고, 자막 여덟 줄이 모두 맞는 자리에 들어갔어요. 소리를 재 보니 말이 잘린 곳은 없었어요.
+      </p>
+      <p>
+        이 시험 영상은 컴퓨터로 만든 그림과 목소리예요. 진짜 영상은 뒤에서 나는 소리 때문에 말 없는 구간을 놓칠 수 있어요. 문장 중간에서 자막이 바뀌는 때는 어림한 것이니, 올리기 전에 끝까지 한 번 재생해 보세요.
+      </p>
+
+      <h2>Remotion으로 만들기</h2>
+      <p>
+        Remotion은 움직이는 화면을 코드로 만드는 도구예요. Claude Code가 쓰는 법을 배우는 {out("https://www.remotion.dev/docs/ai/claude-code", "공식 스킬")}이 있어요. 개인과 직원 3명 이하 회사는 무료이고, 더 큰 회사는 {out("https://www.remotion.dev/docs/license/pricing", "유료 라이선스")}가 필요해요.
+      </p>
+      <Block label="터미널">{`npx create-video@latest --yes --blank my-video
+cd my-video
+npx remotion skills add
+npm run dev`}</Block>
+      <p>
+        마지막 줄이 미리 보기를 열어요. 그대로 두고 새 터미널로 <code>my-video</code> 폴더에서 <code>claude</code>를 실행한 뒤 만들 영상을 말하세요.
+      </p>
+      <p>
+        위 영상과 같은 프롬프트로 만들어 보니 비슷한 품질의 영상이 나왔어요. 다 만든 뒤 영상을 다시 저장하는 데 1분쯤 걸려서, 문구를 여러 번 바꿀 영상에 좋아요.
+      </p>
+
+      <h2>캡컷과 연결할 수 있나요?</h2>
+      <p>
+        2026년 12월 31일 기준으로 캡컷의 {out("https://www.capcut.com/tools/capcut-x-codex", "공식 플러그인")}은 ChatGPT용이에요. 클로드용 공식 연결은 찾지 못했어요. 클로드로 대본과 영상을 만든 뒤 캡컷에서 불러와 마무리하세요.
+      </p>
+      <p>
+        검색에 나오는 캡컷 MCP는 개인이 만든 거예요. 캡컷의 작업 파일을 직접 바꾸는 것이 있으니, 쓰기 전에 원본을 복사해 두고 {to("/ko/check", "보안 검사")}를 해 보세요.
+      </p>
+
+      <h2>올리기 전에</h2>
+      <ul>
+        <li>
+          <strong>글자 자리:</strong> 위 14%, 아래 35%, 양옆 6%는 비워요. 메타가 {out("https://www.facebook.com/business/ads-guide/update/video/instagram-reels", "릴스 광고 안내")}에서 권하는 자리예요.
+        </li>
+        <li>
+          <strong>길이:</strong> {out("https://about.instagram.com/features/reels", "3분이 넘는 릴스")}는 나를 모르는 사람에게 추천되지 않아요.
+        </li>
+        <li>
+          <strong>AI 표시:</strong> 진짜처럼 보이는 AI 영상, 사진, 소리에는 AI 레이블을 붙여야 해요. 2026년 12월 2일부터 {out("https://creators.instagram.com/blog/evolving-our-approach-to-labeling-ai-generated-content", "레이블이 없으면 추천에서 빠져요")}. 만화나 애니메이션처럼 그린 티가 나는 것은 붙이지 않아도 돼요.
+        </li>
+        <li>
+          <strong>커버:</strong> 9:16 그림에서 가운데 정사각형만 피드에 보일 수 있어요. 제목을 가운데에 두세요.
+        </li>
+      </ul>
+
+      <h2>잘 안 될 때</h2>
+      <Fails
+        rows={[
+          ["글자가 잘리거나 버튼에 가려요", "\"장면마다 그림을 뽑아 직접 보고 고쳐 줘\"라고 하고, 몇 초에서 잘리는지 알려 주세요."],
+          ["한글이 네모로 나와요", "글꼴 이름을 적으세요. Windows는 맑은 고딕, Mac은 Apple SD 산돌고딕 Neo가 있어요."],
+          ["자막이 말보다 빠르거나 늦어요", "\"3번째 자막을 0.5초 늦춰 줘\"처럼 번호와 초를 말하세요."],
+          ["말 없는 구간이 안 잘려요", "뒤에서 나는 소리가 커서예요. \"소리 크기 기준을 올려서 다시 찾아 줘\"라고 하세요."],
+          ["대본이 30초보다 길어요", "소리 내어 읽고 시간을 잰 뒤 \"40초가 나왔어. 30초로 줄여 줘\"라고 하세요."],
+          ["인스타그램에 올라가지 않아요", "\"MP4, H.264, AAC, 초당 30장으로 다시 저장해 줘\"라고 하세요."],
+        ]}
+      />
+
+      <h2>알아 둘 것</h2>
+      <ul>
+        <li>캡컷은 설명서를 읽고 적었고, 만든 영상을 인스타그램에 올려 보지는 않았어요.</li>
+        <li>다른 사람의 영상과 음악을 받아서 쓰지 마세요. 허락이 필요해요.</li>
+      </ul>
+      <p>
+        사진으로 올리려면 {to("/ko/guides/claude-card-news", "클로드로 카드뉴스 만들기")}, 예약하고 성과를 보려면 {to("/ko/guides/claude-instagram", "클로드 인스타그램 안내")}를 보세요.
+      </p>
+    </>
+  ),
+};
+
+export const CONNECT: Guide[] = [law, google, ppt, excel, stock, canva, cards, reels, instagram, youtube, kakao, naver, notion, hwp, figma, obsidian, blender];
