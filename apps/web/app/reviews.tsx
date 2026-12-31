@@ -11,6 +11,7 @@ import { deleteReply } from "./review-actions";
 import { betaIsPublic, betaUser } from "@/lib/beta";
 import { lastBeta } from "@/lib/beta-places";
 import { makerPrefix } from "@/lib/maker";
+import { reviewerIsPublic, reviewers } from "@/lib/reviewer";
 import { isAdmin } from "@/lib/permissions";
 import { NameMark } from "./name-mark";
 import { Avatar, ReplyBox, ReportReview, ReviewForm, ReviewPrompt, Stars } from "./review-form";
@@ -37,7 +38,9 @@ export async function Reviews({ item }: { item: string }) {
         .where(and(inArray(reviewReplies.reviewId, rows.map((r) => r.id)), isNull(reviewReplies.hiddenAt)))
         .orderBy(asc(reviewReplies.createdAt))
     : [];
-  const last = rows.length ? await lastBeta() : undefined;
+  const [last, many] = rows.length
+    ? await Promise.all([lastBeta(), reviewerIsPublic() ? reviewers(db, [...new Set([...rows, ...replies].map((r) => r.userId))]) : undefined])
+    : [];
   const avg = rows.length ? rows.reduce((a, r) => a + r.rating, 0) / rows.length : 0;
   const me = session?.user.id;
   const mine = me && rows.find((r) => r.userId === me);
@@ -52,10 +55,17 @@ export async function Reviews({ item }: { item: string }) {
   // Who someone is here, as quiet text after the name: you, the review's author (in replies), the item's maker.
   const tags = (p: { userId: string; login: string | null }, authorId?: string) =>
     [isMaker(p.login) && t.reviews.maker, authorId && p.userId === authorId && t.reviews.author, p.userId === me && t.reviews.you].filter(Boolean) as string[];
-  const Who = ({ n, by, list, at, small }: { n: string | null; by: { joined: Date; role: string }; list: string[]; at: Date; small?: boolean }) => (
+  const Who = ({ n, by, list, at, small }: { n: string | null; by: { userId: string; joined: Date; role: string }; list: string[]; at: Date; small?: boolean }) => (
     <span className={`flex min-w-0 flex-wrap items-baseline gap-x-1.5 ${small ? "text-[13px]" : "text-[14px]"}`}>
       <span className="font-medium">{name(n)}</span>
-      {isAdmin(by) ? <NameMark admin label={t.nav.adminHint} /> : betaIsPublic() && betaUser(by.joined, last) && <NameMark label={t.nav.betaUserHint} />}
+      {isAdmin(by) ? (
+        <NameMark kind="admin" label={t.nav.adminHint} />
+      ) : (
+        <>
+          {betaIsPublic() && betaUser(by.joined, last) && <NameMark kind="beta" label={t.nav.betaUserHint} />}
+          {many?.has(by.userId) && <NameMark kind="reviewer" label={t.nav.reviewerHint} />}
+        </>
+      )}
       {list.map((x) => (
         <span key={x} className={`flex items-center gap-0.5 text-[12px] ${x === t.reviews.maker ? "font-medium text-fg" : "text-muted"}`}>
           {x === t.reviews.maker && (

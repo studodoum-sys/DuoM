@@ -14,10 +14,11 @@ import { Avatar } from "@/app/profile-menu";
 import { Split } from "@/app/split";
 import { ThemePicker } from "@/app/theme";
 import { act, Row } from "./row";
-import { DefaultTool, DeleteAccount, EditRow, NameForm, NewsRow, PasswordForm, SessionsRow } from "./settings-forms";
+import { DefaultTool, DeleteAccount, EditRow, NameForm, NewsRow, PasswordForm, PictureRow, SessionsRow } from "./settings-forms";
 import { Icon } from "@/app/material-icon";
 import { RemoveWatch } from "@/app/watch-button";
 import { getItems } from "@/lib/catalog";
+import { picturesOpen } from "@/lib/picture-rules";
 import { watchEnabled, watchedNames } from "@/app/watch-actions";
 
 export async function generateMetadata() {
@@ -150,6 +151,7 @@ async function Body({ t }: { t: T }) {
       }
     >
       <Group id="profile" title={t.settings.nav.profile}>
+        <PictureRow image={u.image} open={picturesOpen()} />
         <EditRow label={t.settings.displayName} value={u.name || t.reviews.anonymous} hint={t.settings.displayNameHint}>
           <NameForm name={u.name} />
         </EditRow>

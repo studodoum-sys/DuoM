@@ -10,6 +10,7 @@ import { getSession } from "@/lib/auth";
 import { revalidateCatalog } from "@/lib/catalog";
 import { refreshCodeSignals } from "@/lib/code-scan";
 import { isAdmin } from "@/lib/permissions";
+import { setPicture } from "@/lib/picture";
 
 // Hide an item now (from a report), or bring it back. Hidden items leave lists, pages and the API; sync keeps the flag.
 export async function setHidden(f: FormData) {
@@ -49,6 +50,13 @@ const adminOnly = async () => {
   return session!.user;
 };
 const refreshAdmin = () => revalidatePath("/[lang]/admin", "layout");
+
+// Take down a picture someone uploaded; their first letter shows instead.
+export async function dropUserPicture(f: FormData) {
+  await adminOnly();
+  await setPicture(String(f.get("id") ?? ""), null);
+  refreshAdmin();
+}
 
 // Hide a review (with the reason the writer is told), or show it again.
 export async function setReviewHidden(f: FormData) {

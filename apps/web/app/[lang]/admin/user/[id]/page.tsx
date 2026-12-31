@@ -6,11 +6,12 @@ import { Suspense } from "react";
 import { getAccountsDb } from "@/db/client";
 import { apiKeys, reviewReplies, reviews, suspensions, user } from "@/db/schema";
 import { getSession } from "@/lib/auth";
-import { ago } from "@/lib/format";
+import { ago, avatarUrl } from "@/lib/format";
 import { fmt } from "@/lib/i18n/config";
 import { getLang, getT } from "@/lib/i18n/server";
 import { isAdmin } from "@/lib/permissions";
-import { liftSuspension, suspendUser } from "../../actions";
+import { Avatar } from "@/app/profile-menu";
+import { dropUserPicture, liftSuspension, suspendUser } from "../../actions";
 import { ReviewHideForm } from "../../review-hide-form";
 
 export async function generateMetadata() {
@@ -54,6 +55,13 @@ async function UserDetail({ id: pending }: { id: Promise<string> }) {
           {u.email} · {t.admin.roles[u.role as keyof typeof t.admin.roles] ?? u.role} · {fmt(t.admin.joined, { when: ago(u.createdAt, lang) })} · {fmt(t.admin.activeKeys, { n: keys })}
           {bans.some(active) && <span className="ml-2 rounded-full border border-sev-high/50 px-2 text-[12px] text-sev-high">{t.admin.suspended}</span>}
         </p>
+        {avatarUrl(u.image) && (
+          <form action={dropUserPicture} className="flex items-center gap-3 pt-2">
+            <input type="hidden" name="id" value={u.id} />
+            <Avatar name={u.name || u.email} image={u.image} size={48} />
+            <button className="press btn btn-sm btn-soft">{t.admin.dropPicture}</button>
+          </form>
+        )}
       </header>
 
       <section className="space-y-3">

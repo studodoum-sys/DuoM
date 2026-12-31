@@ -21,6 +21,8 @@ import { NoticeBell } from "@/app/notice-bell";
 import { ProfileMenu } from "@/app/profile-menu";
 import { betaUser } from "@/lib/beta";
 import { lastBeta } from "@/lib/beta-places";
+import { getAccountsDb } from "@/db/client";
+import { reviewers } from "@/lib/reviewer";
 import { BundleTray } from "@/app/bundle-tray";
 import { BundleHint } from "@/app/bundle-hint";
 import { ThemeToggle } from "@/app/theme";
@@ -201,14 +203,15 @@ async function Account() {
     );
   const u = session.user;
   // The header must not fail over a dot or a mark.
-  const [times, beta] = await Promise.all([
+  const [times, beta, reviewer] = await Promise.all([
     noticeEvents(u.id).then((es) => es.map((e) => e.at.getTime()), () => []),
     lastBeta().then((last) => betaUser(new Date(u.createdAt), last), () => false),
+    getAccountsDb().then((db) => reviewers(db, [u.id])).then((s) => s.has(u.id), () => false),
   ]);
   return (
     <div className="flex items-center gap-2">
       <NoticeBell times={times} />
-      <ProfileMenu name={u.name} email={u.email} image={u.image} admin={isAdmin(u)} maker={isMaker(u)} beta={beta} />
+      <ProfileMenu name={u.name} email={u.email} image={u.image} admin={isAdmin(u)} maker={isMaker(u)} beta={beta} reviewer={reviewer} />
     </div>
   );
 }

@@ -18,7 +18,7 @@ const to = (href: string, text: string) => (
 // Each <h2> becomes an entry in the section list on the left (app/legal.tsx).
 const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
   ko: {
-    updated: "2026년 12월 28일",
+    updated: "2026년 12월 31일",
     body: (
       <>
         <h2>1. 목적과 적용 범위</h2>
@@ -59,6 +59,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
         <ul>
           <li>시행일: 2026년 12월 5일</li>
           <li>2027년 1월 6일: 베타가 끝난 뒤에도 API 키를 무료로 쓰는 사람을 13번에 추가 (2026년 12월 28일 공지)</li>
+          <li>2027년 1월 8일: 직접 올린 프로필 사진에 관한 내용을 11번과 16번에 추가 (2026년 12월 31일 공지)</li>
           <li>
             약관을 바꾸면 시행 7일 전까지 이 페이지와 사이트 공지로 알려요. 이용자에게 불리한 변경은 30일 전까지 알리고, 계정이 있으면 가능한 경우 이메일로도
             알려요.
@@ -147,7 +148,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           <li>API를 쓰지 않고 사이트를 대량으로 긁어 가는 것, 또는 DuoM의 목록을 그대로 복제해 같은 서비스처럼 내놓는 것.</li>
           <li>DuoM을 통해 악성코드를 퍼뜨리거나, 남의 계정이나 시스템에 허락 없이 접근하는 것.</li>
           <li>제작자나 DuoM 운영자를 사칭하거나, 남의 작품을 내 것처럼 내세우는 것.</li>
-          <li>권리가 없는 이미지를 아이콘으로 올리는 것, 또는 남을 해치거나 불법적인 내용을 올리는 것.</li>
+          <li>권리가 없는 이미지를 아이콘이나 프로필 사진으로 올리는 것, 또는 남을 해치거나 불법적인 내용을 올리는 것.</li>
           <li>거짓 신고를 되풀이하거나, 신고 기능으로 남을 괴롭히는 것.</li>
           <li>보안 취약점을 찾았다면 공개하기 전에 {to("/report", "신고 페이지")}로 먼저 알려 주세요.</li>
         </ul>
@@ -203,8 +204,8 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           <li>DuoM이 만든 콘텐츠(사이트 디자인, 로고, 문서, 규칙 템플릿, 스택, 위험 신호 설명)의 권리는 운영자에게 있어요.</li>
           <li>DuoM의 이름과 로고는 운영자의 것이며, 허락 없이 DuoM과 관련된 것처럼 보이게 쓰면 안 돼요.</li>
           <li>
-            내가 보낸 콘텐츠(올린 아이콘, 신고 내용): 권리는 나에게 있어요. DuoM이 서비스를 운영하는 데 필요한 범위(아이콘 표시, 크기 변환, 신고 처리)에서 무상으로
-            쓸 수 있게 허락하는 거예요. 아이콘을 되돌리거나 탈퇴하면 이 허락도 끝나요(이미 처리된 신고 기록은 제외).
+            내가 보낸 콘텐츠(올린 아이콘과 프로필 사진, 신고 내용): 권리는 나에게 있어요. DuoM이 서비스를 운영하는 데 필요한 범위(아이콘과 프로필 사진 표시, 크기 변환, 신고 처리)에서 무상으로
+            쓸 수 있게 허락하는 거예요. 아이콘을 되돌리거나 사진을 지우거나 탈퇴하면 이 허락도 끝나요(이미 처리된 신고 기록은 제외).
           </li>
         </ul>
 
@@ -241,7 +242,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
     ),
   },
   en: {
-    updated: "December 28, 2026",
+    updated: "December 31, 2026",
     body: (
       <>
         <h2>1. Purpose and scope</h2>
@@ -283,6 +284,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
         <ul>
           <li>Effective date: December 5, 2026</li>
           <li>January 6, 2027: section 13 says who keeps using API keys for free after the beta (announced December 28, 2026)</li>
+          <li>January 8, 2027: sections 11 and 16 cover profile pictures you upload (announced December 31, 2026)</li>
           <li>
             When we change these terms we announce it on this page and on the site at least 7 days before the change takes effect, or 30 days for changes that
             work against you, and by email where we can if you have an account.
@@ -375,7 +377,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           <li>Scrape the site in bulk instead of using the API, or copy DuoM&apos;s list wholesale to run as the same service.</li>
           <li>Use DuoM to spread malware, or access others&apos; accounts or systems without permission.</li>
           <li>Impersonate a maker or the DuoM operator, or pass off someone else&apos;s work as yours.</li>
-          <li>Upload an icon you have no right to use, or anything harmful or illegal.</li>
+          <li>Upload an icon or profile picture you have no right to use, or anything harmful or illegal.</li>
           <li>File false reports repeatedly or use reports to harass others.</li>
           <li>If you find a security hole, please {to("/report", "tell us")} before making it public.</li>
         </ul>
@@ -434,8 +436,8 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           <li>Content DuoM makes (site design, logo, docs, rule templates, stacks, risk signal texts) belongs to the operator.</li>
           <li>The DuoM name and logo belong to the operator; don&apos;t use them to suggest a connection with DuoM without permission.</li>
           <li>
-            What you send (icons you upload, report text) stays yours. You let DuoM use it free of charge as far as running the service needs (showing and
-            resizing icons, handling reports). This ends when you reset the icon or delete your account, except for reports already handled.
+            What you send (icons and profile pictures you upload, report text) stays yours. You let DuoM use it free of charge as far as running the service needs (showing and
+            resizing icons and pictures, handling reports). This ends when you reset the icon, delete the picture or delete your account, except for reports already handled.
           </li>
         </ul>
 

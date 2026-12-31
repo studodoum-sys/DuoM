@@ -42,12 +42,21 @@ function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
 // PIPC guideline's section order. Review it whenever a field, cookie or service is added.
 const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
   ko: {
-    updated: "2026년 12월 28일",
+    updated: "2026년 12월 31일",
     body: (
       <>
         <p>
           DuoM은 개인정보 보호법에 따라 이용자의 개인정보를 보호하고 관련 고충을 처리하기 위해 이 처리방침을 둬요.
           둘러보기, 검색, 설치에는 계정이 필요 없어요. 광고 추적기는 쓰지 않아요. 방문 통계는 쿠키를 쓰지 않는 Cloudflare Web Analytics로 봐요.
+        </p>
+
+        <h2>2027년 1월 8일부터 추가되는 내용</h2>
+        <p>2026년 12월 31일에 알렸어요.</p>
+        <p>
+          글이 있는 후기를 50개 이상 쓴 사람은 후기와 답글의 이름 옆에 뱃지가 함께 보여요. 뱃지를 붙이려고 후기 수를 세지만 그 수를 따로 저장하지는 않아요.
+        </p>
+        <p>
+          설정에서 프로필 사진을 직접 올릴 수 있어요(선택). 올린 사진은 작은 정사각형으로 다시 그려서 저장하고, 원본과 촬영 위치 같은 사진 속 정보는 저장하지 않아요. 바꾸거나 지우거나 탈퇴하면 전에 올린 사진은 지워요.
         </p>
 
         <h2>2027년 1월 6일부터 추가되는 내용</h2>
@@ -117,7 +126,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           rows={[
             ["회원 가입과 로그인", "본인 확인, 로그인 유지, 다른 기기의 로그인 확인과 로그아웃"],
             ["API 키", "키 발급과 확인, 키별 요청 한도 적용"],
-            ["후기와 답글", "항목 페이지에 이름, 프로필 사진과 함께 공개. 먼저 가입한 50명이면 베타 유저 마크도 함께 공개 (1월 6일부터)"],
+            ["후기와 답글", "항목 페이지에 이름, 프로필 사진과 함께 공개. 먼저 가입한 50명이면 베타 유저 마크도 함께 공개 (1월 6일부터). 후기를 50개 이상 썼으면 뱃지도 함께 공개 (1월 8일부터)"],
             ["MCP 서버 등록과 제작자 답변", "본인 저장소 확인(GitHub 아이디), 서버 페이지에 공개"],
             ["설정 검사", "설정에 있는 MCP 서버의 위험 신호와 알려진 취약점 찾기"],
             ["제품 소식 메일", "동의한 사람에게만 소식 안내"],
@@ -126,6 +135,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
             ["신고와 삭제 요청", "신고 내용 확인, 처리 결과 회신, 위험 항목 숨김"],
             ["제작자 대기 명단", "제작자 계정이 열릴 때 안내"],
             ["아이콘 업로드", "본인 서버 확인(GitHub 아이디), 아이콘 표시"],
+            ["프로필 사진 올리기 (1월 8일부터)", "후기와 답글의 이름 옆에 공개, 내 계정 메뉴와 설정에 표시"],
             ["이용 통계", "접속 기록으로 방문자 수와 유입 사이트별 인원 집계, 설치 정보 복사·검사 시작·결과 표시 횟수를 하루 단위로 집계 (1월 4일부터)"],
             ["서비스 보호", "요청 한도 적용, 스팸과 남용 방지, 장애와 공격 확인"],
           ]}
@@ -143,6 +153,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
             ["신고 양식", "이메일, 사유, 항목, 내용", "이메일·사유·내용 필수, 항목 선택"],
             ["제작자 대기 명단", "이메일, 하는 일 소개", "이메일 필수, 소개 선택"],
             ["아이콘 업로드", "올린 이미지", "선택"],
+            ["프로필 사진 올리기 (1월 8일부터)", "올린 사진을 줄인 이미지", "선택"],
             ["후기와 답글 쓰기", "별점, 내용, 쓴 날짜 (이름과 프로필 사진이 함께 공개돼요)", "후기는 별점 필수, 내용 선택. 답글은 내용 필수"],
             ["서버 지켜보기 (12월 26일부터)", "지켜보는 서버 이름, 메일 언어, 마지막으로 알린 상태와 날짜. 설정에 고정된 버전 (1월 2일부터)", "선택"],
             ["제작자 알림 메일 (1월 3일부터)", "이메일, GitHub 아이디, 알린 서버 이름과 버전과 취약점, 그만 받기 여부. 알린 취약점의 등급 (1월 6일부터)", "GitHub를 연결한 제작자만. 언제든 그만 받을 수 있어요"],
@@ -171,6 +182,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
             ["신고", "처리가 끝날 때까지. 삭제를 요청하면 알림 메일 사본과 함께 바로 지워요"],
             ["제작자 대기 명단", "제작자 계정이 열려 안내를 보낼 때까지, 또는 삭제를 요청할 때까지"],
             ["올린 아이콘", "아이콘을 되돌리거나 항목이 사라질 때까지"],
+            ["올린 프로필 사진", "바꾸거나 지우거나 탈퇴할 때까지"],
             ["지켜보는 서버", "설정에서 빼거나, 메일의 '메일 그만 받기'를 누르거나, 탈퇴할 때까지"],
             ["제작자 알림 기록", "탈퇴할 때까지"],
           ]}
@@ -185,7 +197,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
             ["Supabase, Inc.", "계정 데이터베이스 운영", "미국 (서버: 일본)", "계정, 로그인 세션, API 키 해시, 후기와 답글, 신고, 대기 명단, 이용 제한"],
             ["Supabase, Inc.", "카탈로그 데이터베이스 운영", "미국 (서버: 싱가포르)", "등록한 MCP 서버 정보(GitHub 아이디 포함), 제작자 답변"],
             ["Vercel Inc.", "CLI용 API와 이전 주소(duo-m.vercel.app) 운영", "미국 (서버: 싱가포르)", "접속 기록, 설정 검사 항목. 이전 주소로 로그인하면 2번 항목 전부"],
-            ["Cloudflare, Inc.", "도메인 연결(DNS), 방문 통계(Web Analytics), 가입할 때 사람 확인(Turnstile), 아이콘 보관", "미국", "IP 주소, 브라우저 정보, 방문 통계 항목, 올린 아이콘"],
+            ["Cloudflare, Inc.", "도메인 연결(DNS), 방문 통계(Web Analytics), 가입할 때 사람 확인(Turnstile), 아이콘과 프로필 사진 보관", "미국", "IP 주소, 브라우저 정보, 방문 통계 항목, 올린 아이콘, 올린 프로필 사진 (1월 8일부터)"],
             ["Google LLC", "Google 로그인 (이 방식을 고를 때만)", "미국", "Google 로그인 과정에서 이용자가 Google에 직접 제공하는 정보"],
             ["GitHub, Inc.", "GitHub 로그인 (이 방식을 고를 때만)", "미국", "GitHub 로그인 과정에서 이용자가 GitHub에 직접 제공하는 정보"],
             ["Resend", "메일 발송 (이메일 확인 코드, 비밀번호 재설정 코드, 지켜보기 메일과 제작자 알림 메일, 운영자에게 가는 신고·대기 명단 알림)", "미국", "이메일 주소, 메일 내용"],
@@ -197,7 +209,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
         </p>
         <p>
           DuoM은 GitHub, npm, PyPI에서 공개 저장소 정보와 다운로드 수를 가져오고, 설정 검사에서는 패키지 이름을 npm과 PyPI에(최신 버전, 지원 종료 여부), 패키지 이름과 버전을 취약점 데이터베이스 OSV(api.osv.dev, Google 운영)에 물어요. 이때 이용자의 IP 주소나 계정 정보는 보내지 않아요.
-          후기에 보이는 프로필 사진은 Google이나 GitHub 서버에서 바로 불러오기 때문에, 그 페이지를 열면 해당 회사가 IP 주소와 브라우저 정보를 받을 수 있어요.
+          후기에 보이는 프로필 사진은 DuoM에 직접 올린 것이 아니면 Google이나 GitHub 서버에서 바로 불러오기 때문에, 그 페이지를 열면 해당 회사가 IP 주소와 브라우저 정보를 받을 수 있어요.
         </p>
 
         <h2>5. 제3자 제공</h2>
@@ -205,7 +217,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
 
         <h2>6. 이용자의 권리와 행사 방법</h2>
         <ul>
-          <li>열람·정정: {to("/account", "설정")}에서 이름을 바꾸고 로그인 기록을 볼 수 있어요.</li>
+          <li>열람·정정: {to("/account", "설정")}에서 이름과 프로필 사진을 바꾸고 로그인 기록을 볼 수 있어요.</li>
           <li>삭제(탈퇴): {to("/account", "설정")}에서 직접 계정을 삭제할 수 있어요.</li>
           <li>제품 소식 메일 동의 철회: {to("/account", "설정")}에서 바로 끌 수 있어요.</li>
           <li>지켜보기 메일 그만 받기: {to("/account", "설정")}에서 서버를 빼거나, 메일 아래의 &quot;메일 그만 받기&quot;로 모두 끌 수 있어요.</li>
@@ -288,6 +300,8 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           <li>2027년 1월 5일: 지켜보는 서버의 연결 주소가 바뀌었을 때의 메일 추가, 주소로만 연결하는 서버도 지켜보기 (2026년 12월 28일 공지)</li>
           <li>2027년 1월 6일: 제작자에게 알린 취약점의 등급 저장, 등급이 높음으로 올라갔을 때의 메일 추가 (2026년 12월 28일 공지)</li>
           <li>2027년 1월 6일: 후기와 답글에 먼저 가입한 50명인지 표시 추가 (2026년 12월 28일 공지)</li>
+          <li>2027년 1월 8일: 후기와 답글에 후기를 50개 이상 쓴 사람인지 표시 추가 (2026년 12월 31일 공지)</li>
+          <li>2027년 1월 8일: 프로필 사진 올리기(선택) 추가 (2026년 12월 31일 공지)</li>
           <li>2026년 12월 26일: 서버 지켜보기(선택)와 지켜보기 메일 추가 (12월 19일 공지)</li>
           <li>바꿀 때는 시행 7일 전까지 이 페이지에 알려요. 중요한 변경은 30일 전까지 알려요.</li>
         </ul>
@@ -295,12 +309,21 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
     ),
   },
   en: {
-    updated: "December 28, 2026",
+    updated: "December 31, 2026",
     body: (
       <>
         <p>
           DuoM keeps this policy to protect your personal data and handle complaints about it, following Korea&apos;s
           Personal Information Protection Act. Browsing, searching and installing need no account. We use no ad trackers. We use Cloudflare Web Analytics for visit statistics. It sets no cookies.
+        </p>
+
+        <h2>What we add from January 8, 2027</h2>
+        <p>Announced December 31, 2026.</p>
+        <p>
+          Reviews and replies by people who wrote 50 or more reviews with text show a badge next to the name. We count your reviews to show it, and do not store the number.
+        </p>
+        <p>
+          You can upload your own profile picture in Settings (optional). We redraw it as a small square and store only that, not the original or what the camera wrote into it, such as where it was taken. When you change or delete it, or delete your account, we delete the picture you uploaded before.
         </p>
 
         <h2>What we add from January 6, 2027</h2>
@@ -371,7 +394,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           rows={[
             ["Accounts and sign-in", "Knowing it's you, keeping you signed in, showing and ending your other sessions"],
             ["API keys", "Issuing and checking keys, per-key rate limits"],
-            ["Reviews and replies", "Shown publicly on the item's page with your name and profile picture, and a beta user mark if you are one of the first 50 people who signed up (from January 6)"],
+            ["Reviews and replies", "Shown publicly on the item's page with your name and profile picture, and a beta user mark if you are one of the first 50 people who signed up (from January 6), and a badge if you wrote 50 or more reviews (from January 8)"],
             ["Adding MCP servers, maker answers", "Checking the repository is yours (GitHub username), showing them on the server's page"],
             ["Config checks", "Finding risk signals and known vulnerabilities in the MCP servers you set up"],
             ["Product news emails", "Sent only to people who opted in"],
@@ -380,6 +403,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
             ["Reports and takedowns", "Reviewing reports, replying, hiding dangerous items"],
             ["Maker waitlist", "Telling you when maker accounts open"],
             ["Icon uploads", "Checking the server is yours (GitHub username), showing the icon"],
+            ["Profile picture uploads (from January 8)", "Shown publicly next to your name on reviews and replies, and to you in your account menu and Settings"],
             ["Usage statistics", "Total visitors and visitors by referring site from access logs, and daily totals for install instructions copied, checks started and results shown (from January 4)"],
             ["Protecting the service", "Rate limits, spam and abuse prevention, looking into outages and attacks"],
           ]}
@@ -405,6 +429,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
             ["Visiting the site (visit statistics)", "Page address, where you came from, browser type, country, page load speed. Collected without cookies and not kept in a form that identifies a person", "Collected automatically"],
             ["Maker waitlist", "Email, what you make", "Email required, note optional"],
             ["Icon upload", "The image", "Optional"],
+            ["Profile picture upload (from January 8)", "A smaller version of the picture you upload", "Optional"],
           ]}
         />
         <p>
@@ -426,6 +451,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
             ["Reports", "Until handled; deleted at once if you ask, with the copy in our mailbox"],
             ["Maker waitlist", "Until maker accounts open and we tell you, or until you ask us to delete it"],
             ["Uploaded icons", "Until you reset the icon or the item is gone"],
+            ["Uploaded profile pictures", "Until you change or delete it, or delete your account"],
             ["Watched servers", "Until you remove them in Settings, press 'Stop these emails' in an email, or delete your account"],
             ["Record of maker emails", "Until you delete your account"],
           ]}
@@ -440,7 +466,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
             ["Supabase, Inc.", "Running the account database", "USA (servers: Japan)", "Accounts, sessions, API key hashes, reviews and replies, reports, waitlist, suspensions"],
             ["Supabase, Inc.", "Running the catalog database", "USA (servers: Singapore)", "MCP servers you added (with your GitHub username), maker answers"],
             ["Vercel Inc.", "Running the API for the CLI and the old address (duo-m.vercel.app)", "USA (servers: Singapore)", "Access logs, config check data. Everything in section 2 if you sign in at the old address"],
-            ["Cloudflare, Inc.", "Domain name service (DNS), visit statistics (Web Analytics), the human check at sign-up (Turnstile), storing icons", "USA", "IP address, browser, visit statistics, uploaded icons"],
+            ["Cloudflare, Inc.", "Domain name service (DNS), visit statistics (Web Analytics), the human check at sign-up (Turnstile), storing icons and profile pictures", "USA", "IP address, browser, visit statistics, uploaded icons, uploaded profile pictures (from January 8)"],
             ["Google LLC", "Google sign-in (only if you choose it)", "USA", "What you give Google directly while signing in"],
             ["GitHub, Inc.", "GitHub sign-in (only if you choose it)", "USA", "What you give GitHub directly while signing in"],
             ["Resend", "Sending email (email check code, password reset code, watch and maker emails, report and waitlist notices to the operator)", "USA", "Email address, the email's content"],
@@ -452,7 +478,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
         </p>
         <p>
           DuoM fetches public repository data and download counts from GitHub, npm and PyPI, and config checks ask npm and PyPI about package names (newest version, whether it is still supported) and the OSV vulnerability database (api.osv.dev, run by Google) about package names and versions. We don&apos;t send your IP address or account data there.
-          Profile pictures next to reviews load straight from Google or GitHub, so opening such a page can give that company your IP address and browser.
+          Profile pictures next to reviews load straight from Google or GitHub unless they were uploaded to DuoM, so opening such a page can give that company your IP address and browser.
         </p>
 
         <h2>5. Sharing with third parties</h2>
@@ -460,7 +486,7 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
 
         <h2>6. Your rights</h2>
         <ul>
-          <li>See and correct: change your name and see your sessions in {to("/account", "Settings")}.</li>
+          <li>See and correct: change your name and profile picture and see your sessions in {to("/account", "Settings")}.</li>
           <li>Delete: delete your account yourself in {to("/account", "Settings")}.</li>
           <li>Stop product news emails: turn them off in {to("/account", "Settings")}.</li>
           <li>Stop watch emails: remove servers in {to("/account", "Settings")}, or stop them all with &quot;Stop these emails&quot; at the bottom of an email.</li>
@@ -543,6 +569,8 @@ const BODY: Record<"en" | "ko", { updated: string; body: ReactNode }> = {
           <li>January 5, 2027: added an email when the address of a watched server changes, and watching servers that connect by address only (announced December 28, 2026)</li>
           <li>January 6, 2027: added storing how a vulnerability was rated when we told its maker, and an email when it is rated high later (announced December 28, 2026)</li>
           <li>January 6, 2027: reviews and replies show whether you are one of the first 50 people who signed up (announced December 28, 2026)</li>
+          <li>January 8, 2027: reviews and replies show whether you wrote 50 or more reviews (announced December 31, 2026)</li>
+          <li>January 8, 2027: added uploading a profile picture (optional) (announced December 31, 2026)</li>
           <li>December 26, 2026: added watching servers (optional) and watch emails (announced December 19)</li>
           <li>We announce changes on this page at least 7 days before they take effect, 30 days for significant ones.</li>
         </ul>

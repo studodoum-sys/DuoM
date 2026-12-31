@@ -14,6 +14,8 @@ import { fmt } from "./i18n/config";
 import { getDict } from "./i18n";
 import { codeMailHtml, knownMail, mailConfigured, mailLang, sendMail } from "./mail";
 import { makerPrefix } from "./maker";
+import { dropPicture, keepPicture } from "./picture";
+import { keepSettings } from "./picture-rules";
 import { dropUnfinished } from "./unfinished.ts";
 
 export const githubConfigured = () => !!(process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET);
@@ -38,16 +40,16 @@ function create() {
     socialProviders: {
       // Google: callback <BETTER_AUTH_URL>/api/auth/callback/google (Google Cloud Console → OAuth client, type Web application).
       // Only providers with keys are registered, so an unset one is simply absent instead of a broken button.
-      // Profile picture kept current on every sign-in (the user hook below keeps the name and email set on DuoM).
-      // mapProfileToUser changes nothing: it is the one place that knows the address before its account is looked up.
-      ...(googleConfigured() && { google: { clientId: process.env.GOOGLE_CLIENT_ID!, clientSecret: process.env.GOOGLE_CLIENT_SECRET!, overrideUserInfoOnSignIn: true, mapProfileToUser: async (p) => (await startOver(p.email), {}) } }),
+      // Profile picture kept current on every sign-in, unless one was set on DuoM (the user hook below keeps the name and email).
+      // mapProfileToUser is the one place that knows the address before its account is looked up.
+      ...(googleConfigured() && { google: { clientId: process.env.GOOGLE_CLIENT_ID!, clientSecret: process.env.GOOGLE_CLIENT_SECRET!, overrideUserInfoOnSignIn: true, mapProfileToUser: async (p) => (await startOver(p.email), keepPicture("google", p.sub, p.email)) } }),
       ...(githubConfigured() && { github: {
         clientId: process.env.GITHUB_CLIENT_ID ?? "",
         clientSecret: process.env.GITHUB_CLIENT_SECRET ?? "",
         // Picture kept current on every sign-in. The login is not taken from here: better-auth drops profile values for
         // input: false fields, and githubLogin must stay one users cannot set. The session hook below looks it up.
         overrideUserInfoOnSignIn: true,
-        mapProfileToUser: async (p) => (await startOver(p.email), {}),
+        mapProfileToUser: async (p) => (await startOver(p.email), keepPicture("github", String(p.id), p.email)),
       } }),
     },
     session: { expiresIn: 30 * 24 * 3600 },
@@ -56,7 +58,10 @@ function create() {
     user: {
       // Self-serve from Settings. Needs the password, or for Google/GitHub-only users a sign-in within the last day.
       // Deleting the account takes its maker marks and answers off the servers (lib/maker.ts).
-      deleteUser: { enabled: true, afterDelete: async (u) => setMaker((u as { githubLogin?: string | null }).githubLogin, false).catch((e) => console.error("maker unmark failed", e)) },
+      deleteUser: { enabled: true, afterDelete: async (u) => {
+        await dropPicture(u.image);
+        await setMaker((u as { githubLogin?: string | null }).githubLogin, false).catch((e) => console.error("maker unmark failed", e));
+      } },
       additionalFields: {
         role: { type: "string", defaultValue: "user", input: false },
         githubLogin: { type: "string", required: false, input: false },
@@ -94,11 +99,7 @@ function create() {
         update: {
           // Sign-in with Google/GitHub refreshes the picture only: a name changed in Settings, and the
           // sign-in email, stay as they are.
-          before: async (data, ctx) => {
-            if (!ctx?.path?.startsWith("/callback")) return;
-            const { name: _name, email: _email, ...rest } = data;
-            return { data: rest };
-          },
+          before: async (data, ctx) => ({ data: keepSettings(ctx?.path, data) }),
         },
       },
       account: {

@@ -27,7 +27,7 @@ const ICONS = { add: "add", mine: "visibility", settings: "settings", key: "key"
 const Icon = ({ name }: { name: keyof typeof ICONS }) => <MIcon name={ICONS[name]} size={18} />;
 
 // The account button in the header: the user's picture, opening a menu with settings, keys, theme and sign out.
-export function ProfileMenu({ name, email, image, admin, maker = false, beta = false }: { name: string; email: string; image?: string | null; admin: boolean; maker?: boolean; beta?: boolean }) {
+export function ProfileMenu({ name, email, image, admin, maker = false, beta = false, reviewer = false }: { name: string; email: string; image?: string | null; admin: boolean; maker?: boolean; beta?: boolean; reviewer?: boolean }) {
   const { open, setOpen, box } = useMenu();
   const router = useRouter();
   const { t } = useI18n();
@@ -55,7 +55,9 @@ export function ProfileMenu({ name, email, image, admin, maker = false, beta = f
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 text-[14px] font-medium">
                 <span className="truncate">{name || email}</span>
-                {admin ? <NameMark admin label={t.nav.adminHint} /> : beta && <NameMark label={t.nav.betaUserHint} />}
+                {admin && <NameMark kind="admin" label={t.nav.adminHint} />}
+                {beta && !admin && <NameMark kind="beta" label={t.nav.betaUserHint} />}
+                {reviewer && !admin && <NameMark kind="reviewer" label={t.nav.reviewerHint} />}
                 {maker && <span className="shrink-0 text-[12px] font-normal text-muted">{t.menu.maker}</span>}
               </div>
               {name && <p className="truncate text-[12px] text-muted">{email}</p>}

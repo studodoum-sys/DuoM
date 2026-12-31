@@ -52,7 +52,7 @@ export async function putFile(name: string, body: Uint8Array, contentType: strin
   await db.insert(files).values({ name, type: contentType, body }).onConflictDoUpdate({ target: files.name, set: { type: contentType, body } });
 }
 
-async function deleteFile(name: string) {
+export async function deleteFile(name: string) {
   if (r2) {
     const res = await r2.fetch(r2Url(name), { method: "DELETE", signal: AbortSignal.timeout(5000) });
     if (!res.ok && res.status !== 404) throw new Error(`R2 delete ${name}: ${res.status}`);

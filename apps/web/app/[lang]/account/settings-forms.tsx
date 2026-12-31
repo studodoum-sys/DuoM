@@ -9,6 +9,8 @@ import { setClient, useClient } from "@/app/client-pref";
 import { authClient } from "@/lib/auth-client";
 import { CLIENTS } from "@/lib/install-config";
 import { fmt } from "@/lib/i18n/config";
+import { avatarUrl } from "@/lib/format";
+import { removePicture, savePicture } from "./picture-actions";
 import { act, Row } from "./row";
 
 const input = "h-10 w-full rounded-field border border-line bg-bg px-3 text-[14px] text-fg placeholder:text-muted focus:border-fg/50 focus:outline-none disabled:opacity-60";
@@ -58,6 +60,68 @@ export function EditRow({ label, value, hint, open: openLabel, danger = false, c
     >
       {value && <p className="truncate">{value}</p>}
     </Row>
+  );
+}
+
+// A phone photo is larger than a request may be, so the browser cuts out the middle square and sends that.
+async function middle(file: File) {
+  const img = await createImageBitmap(file);
+  const from = Math.min(img.width, img.height);
+  const c = document.createElement("canvas");
+  c.width = c.height = Math.min(from, 512);
+  const g = c.getContext("2d");
+  if (!g) return file;
+  g.imageSmoothingQuality = "high";
+  g.drawImage(img, (img.width - from) / 2, (img.height - from) / 2, from, from, 0, 0, c.width, c.height);
+  return new Promise<Blob>((done) => c.toBlob((b) => done(b ?? file), "image/webp", 0.9));
+}
+
+export function PictureRow({ image, open }: { image?: string | null; open: boolean }) {
+  const { t } = useI18n();
+  const { busy, run, line } = useSubmit();
+  const send = (fn: () => Promise<{ error?: string }>, failed: string) =>
+    run(async () => {
+      const { error } = await fn().catch(() => ({ error: failed }));
+      return { error: error ? { message: error } : null };
+    }, t.common.saved);
+  const has = !!avatarUrl(image);
+  return (
+    <Row
+      label={t.settings.picture}
+      hint={open ? t.settings.pictureHint : t.settings.pictureSoon}
+      below={line && <div className="pt-2">{line}</div>}
+      action={
+        <span className="flex gap-4">
+          {open && (
+            <label className={`${act} cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-offset-4 ${busy ? "opacity-50" : ""}`}>
+              {t.signIn.change}
+              <input
+                type="file"
+                aria-label={`${t.settings.picture}: ${t.signIn.change}`}
+                accept="image/png,image/jpeg,image/webp"
+                disabled={busy}
+                className="sr-only"
+                onChange={(e) => {
+                  const file = e.currentTarget.files?.[0];
+                  e.currentTarget.value = ""; // so the same file can be picked again
+                  if (!file) return;
+                  void send(async () => {
+                    const f = new FormData();
+                    f.set("file", new File([await middle(file)], "picture"));
+                    return savePicture(f);
+                  }, t.icon.badType);
+                }}
+              />
+            </label>
+          )}
+          {has && (
+            <button type="button" aria-label={`${t.settings.picture}: ${t.reviews.remove}`} disabled={busy} onClick={() => void send(removePicture, t.common.failed)} className={act}>
+              {t.reviews.remove}
+            </button>
+          )}
+        </span>
+      }
+    />
   );
 }
 

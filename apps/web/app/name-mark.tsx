@@ -10,19 +10,22 @@ const keepInside = (e: HTMLSpanElement | null) => {
   e.style.marginLeft = `${Math.max(12 - left, Math.min(0, document.documentElement.clientWidth - 12 - right))}px`;
 };
 
-// After a name: a quiet round check for a beta user, like a verified channel, a bright shield for DuoM's own admins.
+const ICONS = { beta: "checkCircle", reviewer: "stars", admin: "shieldCheck" } as const;
+
+// After a name: a quiet round check for a beta user, like a verified channel, a round star for someone who wrote many reviews,
+// a bright shield for DuoM's own admins.
 // "Official" servers have the seal. A press, or the mouse over it, says what it means.
-export function NameMark({ admin = false, label }: { admin?: boolean; label: string }) {
+export function NameMark({ kind, label }: { kind: keyof typeof ICONS; label: string }) {
   const { open, setOpen, box } = useMenu();
   return (
     <div
       ref={box}
-      className={`relative flex shrink-0 self-center ${admin ? "text-fg" : "text-muted"}`}
+      className={`relative flex shrink-0 self-center ${kind === "admin" ? "text-fg" : "text-muted"}`}
       onPointerEnter={(e) => e.pointerType === "mouse" && setOpen(true)}
       onPointerLeave={(e) => e.pointerType === "mouse" && setOpen(false)}
     >
       <button type="button" aria-label={label} onClick={() => setOpen(true)} className="-m-1.5 p-1.5 transition-colors hover:text-fg">
-        <Icon name={admin ? "shieldCheck" : "checkCircle"} size={15} />
+        <Icon name={ICONS[kind]} size={15} />
       </button>
       {open && (
         <span
