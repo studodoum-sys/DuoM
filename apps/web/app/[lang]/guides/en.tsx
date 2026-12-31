@@ -397,4 +397,161 @@ pip install pillow`}</Block>
   ),
 };
 
-export const EN_GUIDES: Guide[] = [carousel, reels];
+// A screenshot with small numbers: full width on a computer, scrolled sideways on a phone.
+const Sheet = ({ src, alt }: { src: string; alt: string }) => (
+  <div className="overflow-x-auto" role="region" aria-label={alt} tabIndex={0}>
+    {/* eslint-disable-next-line @next/next/no-img-element -- one small local picture */}
+    <img src={src} alt={alt} width={1415} height={590} className="h-auto w-full min-w-160" />
+  </div>
+);
+
+// Tried on 2026-12-31 with Claude Code 2.1.358 on Windows and files made for this: the dashboard prompt once with Opus (all numbers compared with an answer
+// key, then recalculated in LibreOffice with another walker and one more booking), the mistake prompt and a one-line prompt three times each with Haiku.
+// Read that day: support.claude.com 12650343, 12111783 and 12512180, claude.com/docs/office-agents/data-storage, Microsoft Q&A 5907996, the README of anthropics/skills.
+const excel: Guide = {
+  slug: "claude-excel",
+  title: "How to use Claude in Excel: dashboard prompt, add-in and fixes",
+  description: "A prompt that turns a messy list into an Excel dashboard with live formulas, and one that finds mistakes in a spreadsheet. Plus how to install the Claude add-in and what to do when it doesn't show up.",
+  updated: "January 1, 2027",
+  body: (
+    <>
+      <p>Claude Code built this dashboard from one prompt and a messy list of 263 dog walks. The numbers and charts are live formulas, so they change when you choose a walker or add a booking.</p>
+      <Sheet src="/shots/excel-dashboard.webp" alt="Excel dashboard for a dog walking business: total sales $6,584, sales by month, sales by walker and the dogs with the most walks" />
+      <Table
+        head={["You want", "Use", "Plan"]}
+        rows={[
+          ["A new or cleaned Excel file", "Claude chat, with your file attached", "Free"],
+          ["Help inside a workbook you have open", "The Claude add-in for Excel", "Paid"],
+          ["A big job that checks its own work", "Claude Code", "Paid"],
+        ]}
+      />
+
+      <h2>Make an Excel dashboard with Claude</h2>
+      <p>Put your list in an empty folder, open Claude Code there and paste this.</p>
+      <Block label="Dashboard prompt">{`walks.xlsx is the booking list of my dog walking business for 2026. Build a dashboard from it and save it as walks-dashboard.xlsx. Don't change walks.xlsx.
+
+Clean first:
+- Keep the original list on its own sheet and put the cleaned list on a second sheet.
+- Fix prices and dates saved as text, spaces and capitals in the walkers' names, and rows with the same booking number twice.
+- Don't guess. If a row isn't clear, leave it as it is and list it.
+- List every change on a sheet called Changes: booking number, column, before, after.
+
+Dashboard:
+- At the top: total sales, number of walks, average price, amount not paid yet.
+- Then sales by month as a column chart, sales by walker as a bar chart, and a table of the dogs with the most walks.
+- One dropdown to choose a walker or "All". Every number and both charts follow it.
+- Every number is a formula that reads the cleaned sheet. Never type a result into a cell. If I add a row next week, the dashboard must count it.
+- It fits on one screen without scrolling. White background, dark text, one green. No 3D charts, no gridlines, no rainbow colors.
+
+When it's done, check it: add up the prices in another way and compare with the dashboard, choose one walker and check again, and look for cells with an error. Then tell me the total, what you changed, and what you weren't sure about.`}</Block>
+      <p>For your own list, change three things: the first line that says what the file is, the four numbers at the top, and the column in the dropdown.</p>
+
+      <h2>What we got, and how we checked it</h2>
+      <p>We made up the business and hid 18 problems in the list, so we knew the right answers before Claude started.</p>
+      <Table
+        head={["Hidden in the list", "Found and fixed"]}
+        rows={[
+          ["Prices saved as text", "7 of 7"],
+          ["Dates saved as text", "4 of 4"],
+          ["Walker names with spaces or odd capitals", "4 of 4"],
+          ["The same booking twice", "3 of 3"],
+        ]}
+      />
+      <p>Total sales, the average price, unpaid walks and every month matched our own count. Then we chose Marcus in the dropdown, and all of it followed.</p>
+      <Sheet src="/shots/excel-dashboard-marcus.webp" alt="The same dashboard with Marcus chosen: total sales $1,902, 75 walks, and both charts showing only Marcus" />
+      <p>We also added one booking of $36, and the total went from $6,584 to $6,620. New bookings go on the cleaned sheet, right under the last row, not on the original one.</p>
+      <p>
+        It took one run of about 10 minutes with the Opus model on Windows, with Python and openpyxl ready in the folder. One small flaw is left: the walker chart keeps empty space for walkers you might add later.
+      </p>
+
+      <h2>Find mistakes in a spreadsheet</h2>
+      <p>Use it before you send a budget or trust a file someone sent you. It asks for a list and changes nothing.</p>
+      <Block label="Mistake finder prompt">{`fair.xlsx is the budget for our street fair. Check it for mistakes before we use it. Don't change the file.
+
+1. Read every formula on every sheet, not only the results.
+2. Compare each formula with the ones above and below it. Tell me where one is different.
+3. Look for numbers typed where a formula belongs, numbers typed inside a formula that already stand on another sheet, numbers saved as text, totals that leave out a row, and formulas that point to the wrong cell.
+4. Work out the final result again yourself from the raw numbers.
+
+Give me a table: sheet and cell, what is there now, what it should be, and how much the final result changes. Put sure mistakes first. Then list what you only find odd, and ask me about it.`}</Block>
+      <p>
+        We put seven mistakes in the budget of a street fair we made up: a typed number instead of a formula, a total that leaves out a row, tax that was subtracted, and four more. We asked Claude Haiku six times, three times with this prompt and three times with only &quot;Check fair.xlsx for mistakes.&quot;
+      </p>
+      <Table
+        head={["", "One line", "The prompt above"]}
+        rows={[
+          ["Mistakes found", "7 of 7, all three times", "7 of 7, all three times"],
+          ["Says what each mistake costs", "For some", "For all of them"],
+          ["Counted them right", "Once. The others said 8 and 9", "All three times"],
+        ]}
+      />
+      <p>So the short version finds them too. The longer one tells you which ones matter: the fair would have $945.40 left over, not the $1,115.60 the file showed.</p>
+
+      <h2>Install Claude in Excel</h2>
+      <p>The add-in needs a Pro, Max, Team or Enterprise plan. On the free plan, attach the file in the Claude chat.</p>
+      <ol>
+        <li>
+          Open {out("https://marketplace.microsoft.com/en-us/product/office/WA200010725?tab=Overview", "Claude for Excel in Microsoft's store")} and choose <strong>Get it now</strong>.
+        </li>
+        <li>Open Excel and choose <strong>Home</strong>, then <strong>Add-ins</strong>. On a Mac it is <strong>Tools</strong>, then <strong>Add-ins</strong>.</li>
+        <li>Open Claude and sign in with your Claude account.</li>
+      </ol>
+      <Table
+        head={["Where", "Works with"]}
+        rows={[
+          ["Windows", "Microsoft 365, version 16.0.13127.20296 or newer"],
+          ["Mac", "Excel 16.46 or newer, macOS 13.3 or newer"],
+          ["Browser", "Excel on the web"],
+          ["Does not work", "Excel 2016 and 2019 bought once, iPad, Android"],
+        ]}
+      />
+      <p>The list comes from {out("https://claude.com/docs/office-agents/excel", "Anthropic's page")}. The add-in can&apos;t run macros or make data tables.</p>
+
+      <h2>Claude add-in not showing or not working</h2>
+      <Table
+        head={["What you see", "What to do"]}
+        rows={[
+          ["Claude is not in Excel after you installed it", "Check that Excel and the store use the same Microsoft account. Close every Excel window and open it again."],
+          [
+            "\"You don't have permission to use this add-in\"",
+            <>
+              On a work account, your admin may block add-ins. One answer on {out("https://learn.microsoft.com/en-us/answers/questions/5907996/claude-plugin", "Microsoft's forum")} says to sign out of Excel, install it, then sign in again.
+            </>,
+          ],
+          ["You signed in, but can't use it", "The free plan doesn't include the add-in."],
+          [
+            "Old chats or skills are gone",
+            <>
+              This happened after the September and October 2026 updates of Microsoft 365 on Windows. Follow {out("https://claude.com/docs/office-agents/data-storage#chat-history-and-skills-missing-after-a-microsoft-365-update-on-windows", "Anthropic's steps")}.
+            </>,
+          ],
+          ["You can't install it at work", "A Microsoft 365 admin has to allow the Office store or send the add-in to you."],
+        ]}
+      />
+      <p>If none of this helps, try Excel on the web, or attach the file in the Claude chat.</p>
+
+      <h2>Do you need an Excel skill?</h2>
+      <p>
+        Not in the Claude chat. Anthropic&apos;s own Excel skill is {out("https://support.claude.com/en/articles/12512180-use-skills-in-claude", "built in")}, also on the free plan, and Claude uses it by itself. If it only answers with text, turn on <strong>Code execution and file creation</strong> under <strong>Settings</strong>, <strong>Capabilities</strong>. In the new layout it is called <strong>Create and edit files</strong>.
+      </p>
+      <p>For Claude Code, you can add the same skill from {out("https://github.com/anthropics/skills", "Anthropic's repository")}. We did not need it for the dashboard.</p>
+      <Block label="In Claude Code">{`/plugin marketplace add anthropics/skills
+/plugin install document-skills@anthropic-agent-skills`}</Block>
+
+      <h2>Before you trust the numbers</h2>
+      <ul>
+        <li>Work on a copy of your file.</li>
+        <li>Click a total. If you see a number and no formula, say &quot;Use a formula here, don&apos;t type the result.&quot;</li>
+        <li>Add up one column yourself and compare it.</li>
+        <li>Only open files you trust. Hidden text in a workbook can give Claude instructions.</li>
+      </ul>
+
+      <h2>What we did not test</h2>
+      <p>
+        We looked at the dashboard in LibreOffice, not in Microsoft Excel. We did not run the add-in, the Claude chat or a Mac, so those steps come from the official pages. The dashboard prompt ran once. If you want to post your chart, see {to("/guides/claude-carousel", "how to make a carousel with Claude")}.
+      </p>
+    </>
+  ),
+};
+
+export const EN_GUIDES: Guide[] = [excel, carousel, reels];
