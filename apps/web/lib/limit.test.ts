@@ -49,6 +49,22 @@ test("PerplexityBot reads 300 pages an hour whatever address it uses; the reader
   for (let i = 0; i < 400; i++) assert.equal(tooManyPages("Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Perplexity-User/1.0; +https://perplexity.ai/perplexity-user)", null, "10.2.0.9"), false);
 });
 
+test("the five crawlers that read the most get 20 pages an hour each, and link previews of the same companies keep their own count", () => {
+  const five = [
+    "Mozilla/5.0 (compatible; ElevenlabsCrawler/1.0; +https://elevenlabs.io/docs/bots)",
+    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 (compatible; meta-webindexer/1.1 (+https://developers.facebook.com/docs/sharing/webmasters/crawler))",
+    "Mozilla/5.0 (compatible; Reflectionbot/1.0)",
+    "Mozilla/5.0 (compatible; KeenableBot/1.0)",
+    "Mozilla/5.0 (compatible; RiverBot/1.0)",
+  ];
+  for (const ua of five) {
+    for (let i = 0; i < 20; i++) assert.equal(tooManyPages(ua, null, `10.4.${i}.1`), false);
+    assert.equal(tooManyPages(ua, null, "10.4.200.1"), true);
+    assert.equal(tooManyPages(ua.replace("/1.", "/2."), "document", "10.4.201.1"), true); // a new version is the same robot
+  }
+  for (let i = 0; i < 50; i++) assert.equal(tooManyPages("facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)", null, "10.5.0.1"), false);
+});
+
 test("a program that changes its name every time is still one address", () => {
   for (let i = 0; i < 100; i++) assert.equal(tooManyPages(`bot-${i}`, null, "10.3.0.1"), false);
   assert.equal(tooManyPages("bot-new", null, "10.3.0.1"), true);
