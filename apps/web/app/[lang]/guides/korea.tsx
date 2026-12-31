@@ -112,7 +112,9 @@ export const korea: Guide = {
       </ul>
 
       <h2>증권과 코인</h2>
-      <p>주문까지 되는 서버가 많아요. 모의투자나 조회만 되는 키로 먼저 써 보세요.</p>
+      <p>
+        주문까지 되는 서버가 많아요. 모의투자나 조회만 되는 키로 먼저 써 보세요. 연결 방법은 {to("/ko/guides/claude-stock", "클로드 주식 분석 안내")}에 있어요.
+      </p>
       <ul>
         <li>{out("https://github.com/koreainvestment/open-trading-api/tree/main/MCP", "한국투자증권")} 공식: 시세, 잔고, 주문.</li>
         <li>{out("https://github.com/Kiwoom-Securities/Kiwoom-REST-API", "키움증권")} 공식: 시세와 계좌. 모의투자가 기본이고, 주문은 따로 켜야 해요.</li>

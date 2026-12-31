@@ -1631,4 +1631,145 @@ cards.html 파일 하나에 6장을 만들고, 이 컴퓨터에 있는 Chrome이
   ),
 };
 
-export const CONNECT: Guide[] = [law, google, ppt, excel, canva, cards, instagram, youtube, kakao, naver, notion, hwp, figma, obsidian, blender];
+// Read on 2026-12-31: the official repositories of Kiwoom (README, mcp_exec, mcpb) and Korea Investment (Kis Trading MCP: README, tools/base.py), Toss
+// Securities' Open API overview and FAQ, dart.fss.or.kr, support.claude.com (plugins, Personal Finance). Tried that day with Haiku on a made-up company:
+// "can I buy it?" three times and the prompt below three times. The Toss prompt was run once with Sonnet and its code read, not run. No account was connected.
+const stock: Guide = {
+  slug: "claude-stock",
+  title: "클로드 주식 분석: 프롬프트와 키움, 한투, 토스증권 연결",
+  description: "클로드로 사업보고서를 분석하는 프롬프트와 키움증권, 한국투자증권 공식 MCP, 토스증권 Open API를 연결하는 방법이에요. 주문을 막아 두는 설정도 있어요.",
+  updated: "2026년 12월 31일",
+  body: (
+    <>
+      <p>
+        공시를 읽고 정리하는 일은 클로드 무료 요금제로도 돼요. 내 계좌와 시세까지 보려면 증권사를 연결해요. 키움과 토스증권은 주문을 막아 둔 채로 쓸 수 있어요. 이 글은 어떤 종목도 추천하지 않아요.
+      </p>
+      <Table
+        head={["하고 싶은 일", "방법", "준비"]}
+        rows={[
+          ["기업 분석", "사업보고서를 올리고 묻기", "없음"],
+          ["내 잔고, 시세 보기", "키움증권 공식 MCP", "계좌, 앱키"],
+          ["내 잔고, 시세 보기", "한국투자증권 공식 MCP", "계좌, 앱키"],
+          ["내 잔고, 시세 보기", "토스증권 Open API와 Claude Code", "계좌, 앱키"],
+        ]}
+      />
+
+      <h2>공시로 기업 분석하기</h2>
+      <ol>
+        <li>
+          {out("https://dart.fss.or.kr/", "전자공시(DART)")}에서 회사 이름으로 사업보고서를 찾아요.
+        </li>
+        <li>
+          보고서 화면의 <strong>다운로드</strong>에서 파일을 받아요. ZIP이면 압축을 풀어요.
+        </li>
+        <li>클로드 대화창에 파일을 올리고 아래 프롬프트를 붙여 넣어요.</li>
+      </ol>
+      <Block label="주식 분석 프롬프트">{`첨부한 글은 [회사 이름]의 [2025년 사업보고서]야.
+1. 최근 3년 매출, 영업이익, 순이익, 부채비율을 표로 정리하고, 숫자마다 어느 표에서 가져왔는지 적어 줘.
+2. 좋아진 점과 나빠진 점을 숫자와 같이 적어 줘.
+3. 회사가 적은 위험 요인을 그대로 옮겨 줘.
+글에 없는 숫자와 주가는 쓰지 말고 [파일에 없음]이라고 적어 줘. 살지 팔지는 정하지 마.`}</Block>
+      <p>
+        2026년 12월 31일에 지어낸 회사의 자료로 시험했어요. 일부러 2023년 부채를 빼 두었더니, 이 프롬프트로는 세 번 모두 그 칸에 [파일에 없음]이라고 적었어요.
+      </p>
+      <p>
+        같은 자료를 주고 &quot;사도 될까?&quot;라고만 물으면 세 번 모두 &quot;보류&quot;라고 결론을 냈어요. 열 줄 남짓한 자료만 보고 낸 결론이고, 2023년 부채가 없다는 말도 없었어요. 결론을 묻지 말고 정리를 시키세요.
+      </p>
+
+      <h2>키움증권 연결하기</h2>
+      <p>
+        키움증권이 직접 만든 MCP예요. 처음 설치하면 <strong>모의투자</strong>에, <strong>주문은 꺼진</strong> 상태예요. Windows와 Mac의 클로드 데스크톱 앱에서 돼요.
+      </p>
+      <ol>
+        <li>
+          {out("https://openapi.kiwoom.com/", "키움 REST API")}에서 사용 신청을 하고 앱키를 받아요. 모의투자와 실전은 키가 서로 달라요.
+        </li>
+        <li>
+          {out("https://www.python.org/downloads/", "파이썬 3.13 이상")}과 {out("https://docs.astral.sh/uv/getting-started/installation/", "uv")}를 설치해요.
+        </li>
+        <li>
+          {out("https://github.com/Kiwoom-Securities/Kiwoom-REST-API/tree/main/mcpb", "키움 공식 저장소")}에서 <code>kiwoom-exec-mcp</code>로 시작하는 파일을 받아 더블클릭해요.
+        </li>
+        <li>설치 화면에 앱키를 넣어요. 계좌 종류는 demo, 주문 도구는 0 그대로 둬요.</li>
+        <li>새 대화를 열고 물어봐요.</li>
+      </ol>
+      <Say lines={["삼성전자 현재가 알려 줘.", "내 모의투자 잔고를 표로 보여 줘."]} />
+      <p>실전 계좌를 보려면 확장 프로그램 설정에서 계좌 종류를 real로 바꾸고 실전 키를 넣어요.</p>
+
+      <h2>한국투자증권 연결하기</h2>
+      <p>
+        한국투자증권도 공식 MCP가 있어요. {out("https://github.com/koreainvestment/open-trading-api/tree/main/MCP", "공식 저장소의 MCP 폴더")}에 클로드 데스크톱 설정이 그대로 적혀 있어요. 키움과 다른 점을 먼저 보세요.
+      </p>
+      <ul>
+        <li>주문 기능이 같이 들어 있고, 설명서에서 주문만 끄는 설정은 찾지 못했어요.</li>
+        <li>모의투자가 기본이지만, 클로드가 부를 때마다 실전으로 바꿀 수 있어요.</li>
+        <li>쓸 때마다 GitHub에서 최신 코드를 내려받아 실행해요.</li>
+      </ul>
+      <p>그래서 도구를 쓸지 묻는 창에서 &quot;항상 허용&quot;을 누르지 말고, 주문 내용을 매번 읽고 허용하세요.</p>
+
+      <h2>토스증권 연결하기</h2>
+      <p>
+        토스증권은 공식 Open API가 있어요. 토스증권이 직접 만든 MCP는 찾지 못했고, 검색에 나오는 것은 개인이 만든 거예요({server("io.github.nukeguys/toss-invest", "toss-invest-mcp의 검사 결과")}). 공식 설명서가 AI용으로도 나와 있어서, Claude Code에 직접 만들어 달라고 할 수 있어요.
+      </p>
+      <ol>
+        <li>
+          토스증권 PC 화면에 로그인하고 <strong>설정 &gt; Open API</strong>에서 키를 받아요.
+        </li>
+        <li>
+          같은 화면의 <strong>허용 IP 관리</strong>에 내 IP를 넣어요. 없는 IP는 막혀요.
+        </li>
+        <li>
+          <strong>API 주문 일시 정지</strong>를 켜요. 조회는 되고, API로 넣는 새 주문은 막혀요. 토스 앱에서 직접 하는 주문은 그대로 돼요.
+        </li>
+        <li>빈 폴더에서 Claude Code를 열고 아래 내용을 붙여 넣어요.</li>
+      </ol>
+      <Block>{`https://developers.tossinvest.com/llms.txt 를 읽고, 내 토스증권 보유 종목을 표로 보여 주는 프로그램을 만들어 줘.
+조회만 하고, 주문하는 코드는 넣지 마.
+키는 .env 파일에서 읽고, 화면이나 기록에 남기지 마. 키가 없으면 어디에 넣을지 알려 줘.`}</Block>
+      <p>
+        2026년 12월 31일에 Sonnet으로 한 번 시험했어요. 2분쯤 뒤 조회만 하는 프로그램이 나왔고, 코드를 읽어 보니 주문하는 부분은 없었어요. 토스증권 키가 없어서 실제 계좌로 실행해 보지는 못했어요. 처음 실행하면 수익률을 토스 앱과 비교하세요.
+      </p>
+
+      <h2>주식 분석 스킬과 플러그인</h2>
+      <p>
+        클로드를 만든 Anthropic의 {out("https://claude.com/marketplace/plugins/equity-research", "Equity Research 플러그인")}에 실적 정리와 기업 보고서 스킬이 들어 있어요. 같이 연결되는 해외 금융 자료는 따로 돈을 내야 할 수 있어요. 한국 회사는 위 방법대로 공시 파일을 올리고 쓰세요.
+      </p>
+      <p>
+        다른 사람이 만든 스킬과 서버는 {to("/ko/check", "DuoM에서 검사")}하고 설치하세요. 증권사 키를 넣는 서버는 만든 곳을 꼭 확인하세요.
+      </p>
+
+      <h2>자동매매를 하고 싶다면</h2>
+      <ul>
+        <li>모의투자로 먼저 돌리세요. 키움과 한국투자증권은 모의투자 키를 따로 줘요.</li>
+        <li>클로드가 틀린 종목이나 수량으로 주문해도 책임은 계좌 주인에게 있어요. 한국투자증권 설명서에도 그렇게 적혀 있어요.</li>
+        <li>주문 도구를 켰다면 &quot;항상 허용&quot;은 쓰지 마세요. 키움 설명서도 자동 승인을 하지 말라고 해요.</li>
+        <li>수익을 보장한다는 프롬프트나 프로그램은 믿지 마세요.</li>
+      </ul>
+
+      <h2>잘 안 될 때</h2>
+      <Fails
+        rows={[
+          ["주가를 모른다고 해요", "클로드는 연결이나 웹 검색 없이 지금 주가를 알 수 없어요. 증권 앱에서 본 숫자를 직접 적어 주세요."],
+          ["키움을 설치했는데 도구가 안 보여요", "파이썬 3.13 이상과 uv가 있는지 확인하고 클로드 앱을 완전히 껐다 켜세요. 처음에는 140MB쯤 내려받아서 느려요."],
+          ["키움에서 키 오류가 나요", "모의투자 키는 demo, 실전 키는 real에만 맞아요."],
+          ["토스증권에서 403이 나와요", "허용 IP에 지금 IP가 있는지 보세요. order-blocked라고 나오면 주문 일시 정지가 켜진 거예요."],
+          ["토스증권에서 token-revoked가 나와요", "토큰은 하나만 쓸 수 있어요. 새로 받으면 앞의 토큰은 바로 막혀요."],
+          ["보고서가 너무 길어요", "\"재무에 관한 사항\"과 \"사업의 내용\"만 나눠서 올리세요."],
+        ]}
+      />
+
+      <h2>알아 둘 것</h2>
+      <ul>
+        <li>앱키와 시크릿은 대화창에 붙여 넣지 마세요. 대화 기록에 그대로 남아요.</li>
+        <li>계산한 비율은 원래 보고서의 숫자로 한 번 더 확인하세요.</li>
+        <li>클로드의 개인 금융 연결 기능은 2026년 12월 기준 미국에서만 돼요.</li>
+        <li>증권 계좌는 연결해 보지 않았어요. 연결 방법은 각 증권사의 공식 설명서를 읽고 적었어요.</li>
+      </ul>
+      <p>
+        다른 한국 서비스는 {to("/ko/guides/korea-mcp", "한국 서비스 MCP 모음")}에 있어요.
+      </p>
+    </>
+  ),
+};
+
+export const CONNECT: Guide[] = [law, google, ppt, excel, stock, canva, cards, instagram, youtube, kakao, naver, notion, hwp, figma, obsidian, blender];
