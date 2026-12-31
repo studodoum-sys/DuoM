@@ -694,4 +694,137 @@ const kakao: Guide = {
   ),
 };
 
-export const CONNECT: Guide[] = [law, kakao, notion, hwp, figma, obsidian, blender];
+// Read on 2026-12-31: robots.txt of 13 Naver addresses, support.claude.com/en/articles/8896518 (Anthropic's robots), help.naver.com (IMAP, application
+// passwords), developers.naver.com notice 33400, newspim.com/news/view/20200413000737 (the blog writing API) and the README of naver-mcp 0.8.0.
+// Three Naver pages were tried in Claude Code that day. naver-mcp was not connected to a real account.
+const MCPB = "https://github.com/mrshinds/naver-mcp/releases/download/v0.8.0/naver-mcp-0.8.0.mcpb";
+const naver: Guide = {
+  slug: "claude-naver",
+  title: "클로드에 네이버 연결하는 법: 블로그가 안 읽히는 이유, 메일, 캘린더",
+  description: "클로드가 네이버 블로그, 카페, 뉴스를 못 읽는 이유와 대신 할 수 있는 방법이에요. 네이버 메일과 캘린더를 클로드에 연결하는 순서도 적었어요.",
+  updated: "2026년 12월 31일",
+  servers: ["io.github.mrshinds/naver-mcp", "com.worksmobile/mcp"],
+  body: (
+    <>
+      <p>
+        블로그, 카페, 뉴스는 네이버가 AI의 접근을 막아 두어서 클로드가 주소만으로는 못 읽어요. 메일과 캘린더는 연결할 수 있어요.
+      </p>
+      <Table
+        head={["하고 싶은 일", "방법"]}
+        rows={[
+          ["블로그, 카페, 뉴스 읽기", "주소로는 안 돼요. 글을 복사해서 붙여넣기"],
+          ["네이버 메일 찾기, 답장 쓰기", "naver-mcp (개인이 만든 서버)"],
+          ["네이버 캘린더 보기, 일정 넣기", "naver-mcp (개인이 만든 서버)"],
+          ["회사 네이버웍스", "네이버웍스 공식 서버"],
+          ["블로그에 자동으로 글 올리기", "공식 방법을 못 찾았어요"],
+        ]}
+      />
+
+      <h2>블로그가 안 읽히는 이유</h2>
+      <p>
+        사이트는 어떤 로봇이 들어와도 되는지 robots.txt라는 파일에 적어 두어요. {out("https://blog.naver.com/robots.txt", "네이버 블로그의 파일")}은 클로드의 로봇(ClaudeBot, Claude-SearchBot)과 ChatGPT, 퍼플렉시티의 로봇을 모두 막아요. AI가 학습하거나 답을 찾으려고 들어오는 것을 금지한다는 문장도 있어요.
+      </p>
+      <p>
+        카페, 뉴스, 지식iN, 지도, 스마트스토어도 같아요. 클로드의 로봇은 이 파일을 지켜요({out("https://support.claude.com/en/articles/8896518", "Anthropic 안내")}).
+      </p>
+      <p>
+        2026년 12월 31일에 Claude Code에서 네이버 블로그, 모바일 블로그, 뉴스를 하나씩 열어 봤어요. 셋 다 &quot;unable to fetch&quot;(가져올 수 없음)라고 나왔어요. 클로드가 고장 난 것도, 내 설정이 틀린 것도 아니에요.
+      </p>
+
+      <h2>블로그 글을 읽히는 방법</h2>
+      <ol>
+        <li>네이버에서 글을 열고 필요한 부분을 복사해요.</li>
+        <li>클로드 대화창에 붙여넣고, 무엇을 원하는지 적어요.</li>
+      </ol>
+      <Say
+        lines={[
+          "이 글을 세 줄로 줄이고, 광고로 보이는 문장이 있으면 알려 줘.",
+          "내가 쓴 블로그 글이야. 말투는 그대로 두고 맞춤법만 고쳐 줘.",
+        ]}
+      />
+      <p>주소만 주면 클로드가 글을 못 읽고 제목으로 짐작해 답할 수 있어요. 글을 붙여넣었는지 꼭 확인하세요.</p>
+
+      <h2>메일과 캘린더 연결 준비</h2>
+      <p>
+        {server("io.github.mrshinds/naver-mcp", "naver-mcp")}는 개인 개발자가 만든 무료 서버예요. 네이버가 만든 것이 아니에요. 네이버가 메일 앱에 열어 둔 방식으로 연결하고, 내 컴퓨터에서 실행돼요.
+      </p>
+      <ol>
+        <li>
+          PC 네이버 메일에서 <strong>환경설정 &gt; POP3/IMAP 설정 &gt; IMAP/SMTP 설정</strong>을 열고 <strong>사용함</strong>으로 바꿔요({out("https://help.naver.com/service/30029/bookmark/21344?lang=ko", "네이버 고객센터")}). 캘린더만 쓰면 건너뛰어요.
+        </li>
+        <li>
+          <strong>네이버ID &gt; 보안설정 &gt; 2단계 인증 &gt; 관리</strong>를 열어요. 2단계 인증이 꺼져 있으면 먼저 켜요.
+        </li>
+        <li>
+          <strong>애플리케이션 비밀번호 관리</strong>에서 종류를 고르거나 이름을 적고 <strong>생성하기</strong>를 눌러요. 비밀번호는 한 번만 보여 주니 바로 옮겨 적어요({out("https://help.naver.com/service/5640/contents/8584?lang=ko", "네이버 고객센터")}).
+        </li>
+      </ol>
+      <p>네이버 로그인 비밀번호는 넣지 마세요. 새로 만든 비밀번호는 언제든 따로 지울 수 있어요.</p>
+
+      <h2>클로드 앱에서 연결하기</h2>
+      <p>컴퓨터에 설치한 클로드 앱이 필요해요.</p>
+      <ol>
+        <li>{out(MCPB, "naver-mcp 0.8.0 설치 파일")}을 받아 두 번 눌러요.</li>
+        <li>
+          클로드 앱이 열리면 <strong>설치</strong>를 눌러요.
+        </li>
+        <li>네이버 아이디와 위에서 만든 애플리케이션 비밀번호를 넣어요. 지도 칸은 비워 둬도 돼요.</li>
+        <li>새 대화에서 &quot;연결 점검해 줘&quot;라고 말해요.</li>
+      </ol>
+
+      <h2>Claude Code에서 연결하기</h2>
+      <Block>npx naver-mcp@0.8.0 setup</Block>
+      <p>Node.js 20 이상이 필요해요. 묻는 대로 넣으면 Claude Code에 등록돼요. 비밀번호는 화면에 나오지 않아요.</p>
+
+      <h2>이렇게 말해 보세요</h2>
+      <Say
+        lines={[
+          "이번 주에 온 메일 중에서 답장해야 할 것만 골라 줘.",
+          "이 메일에 정중하게 거절하는 답장을 써서 임시저장해 줘.",
+          "금요일 저녁 7시에 치과 예약을 네이버 캘린더에 넣어 줘.",
+        ]}
+      />
+      <p>메일 보내기, 메일 정리, 일정 삭제는 처음에 꺼져 있어요. 답장은 임시저장까지만 맡기고, 보내기는 직접 누르는 것이 안전해요.</p>
+
+      <h2>회사에서 네이버웍스를 써요</h2>
+      <p>
+        네이버웍스는 공식 서버가 있어요. 메일, 캘린더, 드라이브, 할 일을 찾고 쓸 수 있어요. 회사 관리자가 먼저 켜야 해요({out("https://naver.worksmobile.com/blog/works-mcp/", "네이버웍스 안내")}).
+      </p>
+      <Block label="Claude Code">claude mcp add --scope user --transport http naverworks https://mcp.worksmobile.com/mcp</Block>
+
+      <h2>블로그 자동 글쓰기가 안 되는 이유</h2>
+      <p>
+        네이버는 프로그램으로 블로그에 글을 올리는 기능(글쓰기 API)을 2020년 5월 6일에 끝냈어요. 광고 글이 많다는 이유였어요({out("https://newspim.com/news/view/20200413000737", "뉴스핌")}). 지금 공식으로 되는 방법은 못 찾았어요.
+      </p>
+      <p>글은 클로드와 함께 쓰고, 올리기는 네이버 블로그에서 직접 하세요. 네이버 아이디와 비밀번호를 달라는 자동화 프로그램은 쓰지 마세요.</p>
+
+      <h2>연결이 안 될 때</h2>
+      <Fails
+        rows={[
+          ["메일 로그인이 안 돼요", "네이버 비밀번호가 아니라 애플리케이션 비밀번호를 넣었는지 보세요."],
+          ["캘린더는 되는데 메일만 안 돼요", "네이버 메일에서 IMAP/SMTP 사용이 켜져 있는지 보세요."],
+          ["잘 되다가 갑자기 안 돼요", "2단계 인증을 끄면 애플리케이션 비밀번호도 모두 지워져요. 다시 켜고 새로 만드세요."],
+          ["오래된 메일이 안 나와요", "편지함마다 최근 1,000통까지만 나와요. 그 전 메일은 네이버 메일에서 찾으세요."],
+          ["휴대폰에서 안 돼요", "서버를 설치한 컴퓨터에서 클로드 앱이 켜져 있어야 해요."],
+        ]}
+      />
+
+      <h2>알아 둘 것</h2>
+      <ul>
+        <li>메일을 물어보면 그 메일 내용이 클로드로 가요. 다른 사람의 개인정보가 있는 메일은 조심하세요.</li>
+        <li>naver-mcp는 네이버 계정에 실제로 연결해 보지 않았어요. 순서는 만든 사람과 네이버 고객센터의 안내를 따랐어요.</li>
+        <li>
+          DuoM이 코드를 읽은 버전은 0.8.0이에요. 12월 31일에 0.8.1이 나왔지만 아직 읽지 않아서 0.8.0을 적었어요.
+        </li>
+        <li>
+          네이버 검색 결과를 가져오는 서버는 {to("/ko/guides/korea-mcp", "네이버 약관 이야기")}를 먼저 보세요.
+        </li>
+      </ul>
+      <p>
+        카카오톡은 {to("/ko/guides/claude-kakaotalk", "카카오톡 연결하는 법")}에 있어요.
+      </p>
+    </>
+  ),
+};
+
+export const CONNECT: Guide[] = [law, kakao, naver, notion, hwp, figma, obsidian, blender];

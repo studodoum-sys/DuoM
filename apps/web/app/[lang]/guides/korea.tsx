@@ -17,12 +17,10 @@ export const korea: Guide = {
   slug: "korea-mcp",
   title: "네이버, 카카오 MCP: 공식 서버가 있는 곳과 없는 곳",
   description: "네이버, 카카오, 법령, 자격증, 증권, 쇼핑몰, 한글 문서에 공식 MCP 서버가 있는지 회사 안내에서 확인했어요. 공식이 없으면 DuoM 보안 검증을 통과한 서버를 적었어요.",
-  updated: "2026년 12월 30일",
+  updated: "2026년 12월 31일",
   servers: [
     "kr.or.hrdkorea/mcp",
-    "com.worksmobile/mcp",
     "com.cafe24/catalog-mcp",
-    "io.github.mrshinds/naver-mcp",
     "io.github.java-jaydev/naver-mybox-mcp",
     "io.github.sjk4425/ncloud",
     "io.github.groove79/mcp-naver-commerce",
@@ -66,11 +64,13 @@ export const korea: Guide = {
       <h3>개인 메일, 마이박스</h3>
       <p>네이버가 아니라 개인 개발자가 만든 서버예요.</p>
       <ul>
-        {passed("io.github.mrshinds/naver-mcp", "naver-mcp", "0.8.0", "메일, 캘린더, 지도. 6개 조건 중 5개를 통과했어요. 나온 지 7일이 안 됐어요.")}
+        {passed("io.github.mrshinds/naver-mcp", "naver-mcp", "0.8.0", "메일, 캘린더, 지도. 통과했어요. 12월 31일에 나온 0.8.1은 아직 읽지 않았어요.")}
         {passed("io.github.java-jaydev/naver-mybox-mcp", "naver-mybox-mcp", "0.1.0", "마이박스 파일. 통과했어요.")}
         {passed("io.github.sjk4425/ncloud", "ncloud-mcp-server", "3.5.0", "네이버 클라우드 관리. 통과했어요.")}
       </ul>
-      <p>메일을 연결할 때는 네이버 비밀번호를 넣지 말고, 네이버에서 애플리케이션 비밀번호를 만들어 넣으세요.</p>
+      <p>
+        메일을 연결하는 순서와 블로그가 안 읽히는 이유는 {to("/ko/guides/claude-naver", "네이버 연결하는 법")}에 적었어요.
+      </p>
       <h3>네이버 검색은 약관부터 보세요</h3>
       <p>
         네이버 검색 API의 약관은 2026년 9월 7일부터 &quot;데이터를 AI에 입력하거나 학습, 개선, 평가 및 노출 등에 활용하는 행위&quot;를 금지해요({out("https://developers.naver.com/notice/article/33400", "네이버 공지")}). 이 API로 검색 결과를 가져오는 MCP 서버가 많아요. 써도 되는지는 키를 받은 사람이 네이버에 물어보는 것이 정확해요.
