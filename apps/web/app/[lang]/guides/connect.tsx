@@ -1046,4 +1046,146 @@ const youtube: Guide = {
   ),
 };
 
-export const CONNECT: Guide[] = [law, google, youtube, kakao, naver, notion, hwp, figma, obsidian, blender];
+// Read on 2026-12-31 at support.claude.com (Claude for Excel, creating and uploading files, Claude Sheets), Microsoft Q&A 5907996
+// and the README of excel-mcp-server 2.6.6 (not run here). The sums were tried with made-up rows in Claude Code: Haiku three times, Sonnet once.
+const excel: Guide = {
+  slug: "claude-excel",
+  title: "클로드로 엑셀 다루는 법: 파일 올리기, 추가 기능 설치, 오류 해결",
+  description: "클로드에 엑셀 파일을 올려 정리하는 방법과 엑셀 안에 클로드 추가 기능을 설치하는 방법이에요. 추가 기능 오류가 날 때 볼 것도 적었어요.",
+  updated: "2026년 12월 31일",
+  servers: ["io.github.haris-musa/excel-mcp-server"],
+  body: (
+    <>
+      <p>
+        무료 요금제라면 클로드 대화창에 엑셀 파일을 올리세요. 유료 요금제라면 엑셀 안에서 바로 쓰는 추가 기능도 설치할 수 있어요.
+      </p>
+      <Table
+        head={["하고 싶은 일", "방법", "요금제"]}
+        rows={[
+          ["파일 정리, 새 엑셀 만들기", "대화창에 파일 올리기", "무료부터"],
+          ["엑셀을 열어 둔 채로 고치기", "엑셀 추가 기능", "Pro부터"],
+          ["내 컴퓨터 폴더의 파일을 바로 고치기", "엑셀 MCP 서버", "무료부터"],
+        ]}
+      />
+
+      <h2>파일을 올려서 쓰기</h2>
+      <ol>
+        <li>
+          대화창의 <strong>+</strong>를 누르고 엑셀 파일(<code>.xlsx</code>)을 골라요. 대화창에 끌어다 놓아도 돼요.
+        </li>
+        <li>무엇을 원하는지 적어요. 열 이름을 같이 적으면 덜 헷갈려요.</li>
+        <li>&quot;엑셀 파일로 만들어 줘&quot;라고 하면 수식이 든 파일을 내려받을 수 있어요.</li>
+      </ol>
+      <p>
+        파일 하나는 500MB, 한 대화에는 20개까지예요({out("https://support.claude.com/en/articles/8241126-upload-files-to-claude", "클로드 고객센터")}). 회사 계정은 더 작을 수 있어요. 휴대폰 앱에서도 돼요.
+      </p>
+
+      <h2>엑셀에 추가 기능 설치하기</h2>
+      <p>Pro, Max, Team, Enterprise 요금제에서 돼요. 무료 요금제에서는 안 돼요.</p>
+      <ol>
+        <li>
+          {out("https://marketplace.microsoft.com/en-us/product/office/WA200010725?tab=Overview", "Microsoft의 Claude for Microsoft 365 페이지")}를 열고 <strong>Get it now</strong>를 눌러요.
+        </li>
+        <li>
+          엑셀을 열고 추가 기능에서 Claude를 켜요. Windows는 <strong>홈 &gt; 추가 기능</strong>, Mac은 <strong>도구 &gt; 추가 기능</strong>이에요.
+        </li>
+        <li>옆에 열린 창에서 클로드 계정으로 로그인해요.</li>
+      </ol>
+      <Table
+        head={["엑셀", "추가 기능"]}
+        rows={[
+          ["웹 엑셀", "돼요"],
+          ["Windows, Microsoft 365 구독", "돼요. 빌드 16.0.13127.20296 이상"],
+          ["Mac", "돼요. 엑셀 16.46 이상, macOS 13.3 이상"],
+          ["한 번 사서 쓰는 엑셀 2016, 2019", "안 돼요. 웹 엑셀을 쓰세요."],
+          ["iPad, 안드로이드", "안 돼요"],
+        ]}
+      />
+      <p>
+        매크로(VBA)와 가상 분석의 데이터 표는 다루지 못해요({out("https://support.claude.com/en/articles/12650343-use-claude-for-excel", "클로드 고객센터")}).
+      </p>
+
+      <h2>이렇게 말해 보세요</h2>
+      <Say
+        lines={[
+          "월별, 분류별 합계를 표로 만들어 줘. 같은 줄이 두 번 들어간 것은 빼고 따로 알려 줘.",
+          "숫자로 적지 말고 수식으로 넣어 줘. 나중에 금액을 고치면 합계도 바뀌어야 해.",
+          "D열에 글자로 저장된 금액이 있으면 숫자로 바꾸고, 바꾼 칸을 알려 줘.",
+          "요약 시트에 #REF! 오류가 나는 이유를 찾아 줘. 고치기 전에 먼저 설명해 줘.",
+        ]}
+      />
+      <p>
+        2026년 12월 31일에 지어낸 가계부 61줄을 Claude Code에 붙여넣고 첫 번째 문장처럼 네 번 부탁했어요. &quot;72,700원&quot;처럼 글자로 된 금액, 겹친 줄, 빈 금액을 섞었는데 네 번 모두 합계가 맞았어요. 줄이 많은 파일은 틀릴 수 있으니 전체 합계는 엑셀에서 한 번 더 확인하세요.
+      </p>
+
+      <h2>추가 기능 오류가 날 때</h2>
+      <Fails
+        rows={[
+          [
+            "이 추가 기능을 사용할 권한이 없다고 나와요",
+            <>
+              회사 계정이면 관리자가 막아 둔 것일 수 있어요. 개인 계정에서도 2026년 6월에 같은 오류가 있었고, 엑셀에서 로그아웃하고 설치한 다음 다시 로그인하라는 답이 있어요({out("https://learn.microsoft.com/en-us/answers/questions/5907996/claude-plugin", "Microsoft 질문 게시판")}). 그래도 안 되면 웹 엑셀에서 해 보세요.
+            </>,
+          ],
+          ["엑셀에 Claude가 안 보여요", "설치할 때와 엑셀에 로그인한 Microsoft 계정이 같은지 보세요. 엑셀을 완전히 닫았다가 다시 여세요."],
+          ["로그인했는데 쓸 수 없어요", "무료 요금제면 추가 기능은 안 돼요. 대화창에 파일을 올리세요."],
+          [
+            "지난 대화가 사라졌어요",
+            <>
+              2026년 9월과 10월의 Windows용 Microsoft 365 업데이트 뒤에 생긴 문제예요. {out("https://claude.com/docs/office-agents/data-storage#chat-history-and-skills-missing-after-a-microsoft-365-update-on-windows", "클로드의 해결 안내")}를 보세요.
+            </>,
+          ],
+          ["회사에서 설치가 안 돼요", "Microsoft 365 관리자가 Office 스토어를 허용하거나 직접 배포해야 해요."],
+        ]}
+      />
+
+      <h2>파일을 올릴 때 안 되면</h2>
+      <Fails
+        rows={[
+          [
+            "엑셀 파일이 안 올라가요",
+            <>
+              <strong>설정(Settings) &gt; Capabilities</strong>에서 <strong>Code execution and file creation</strong>을 켜세요. 새 화면에서는 이름이 <strong>Create and edit files</strong>예요.
+            </>,
+          ],
+          ["옛날 .xls 파일이에요", "엑셀에서 다른 이름으로 저장을 누르고 .xlsx로 바꿔서 올리세요."],
+          ["합계가 너무 적게 나와요", "금액이 글자로 저장된 칸은 엑셀의 SUM이 빼고 더해요. 숫자로 바꿔 달라고 하세요."],
+          ["표 안의 그림을 못 읽어요", "엑셀 파일에서는 글자만 읽어요. 그림은 캡처해서 따로 올리세요."],
+        ]}
+      />
+
+      <h2>엑셀 MCP 서버로 연결하기</h2>
+      <p>
+        파일을 올리고 내려받는 일이 번거로울 만큼 자주 쓸 때만 필요해요. {server("io.github.haris-musa/excel-mcp-server", "excel-mcp-server")}는 엑셀이 없어도 내 컴퓨터의 파일을 읽고 고쳐요. 만든 곳은 Microsoft나 Anthropic이 아니에요.
+      </p>
+      <Uv />
+      <Desktop
+        config={`{
+  "mcpServers": {
+    "excel": {
+      "command": "uvx",
+      "args": ["excel-mcp-server", "stdio", "--allow-dir", "C:/Users/내이름/Documents/클로드엑셀"]
+    }
+  }
+}`}
+      >
+        <p>
+          <code>--allow-dir</code> 뒤에는 클로드에게 보여 줄 폴더 하나만 적으세요. 이 부분을 빼면 컴퓨터의 모든 엑셀 파일을 열 수 있어요. 이 서버는 설명서를 읽고 적었고, 직접 돌려 보지는 않았어요.
+        </p>
+        <Fails rows={[NO_UVX]} />
+      </Desktop>
+
+      <h2>알아 둘 것</h2>
+      <ul>
+        <li>원본은 복사해 두고, 복사본으로 하세요.</li>
+        <li>남이 보낸 엑셀 파일은 조심하세요. 숨은 글로 클로드에게 다른 일을 시킬 수 있다고 Anthropic도 경고해요. 클로드가 확인을 물으면 읽고 누르세요.</li>
+        <li>주민등록번호, 계좌번호, 고객 연락처가 든 열은 지우고 올리세요. 회사 파일은 회사 규칙을 먼저 확인하세요.</li>
+      </ul>
+      <p>
+        구글 시트를 쓴다면 {to("/ko/guides/claude-google", "클로드에 구글 드라이브 연결하는 법")}, 한글 파일은 {to("/ko/guides/claude-hwp", "클로드로 한글 파일 읽는 법")}을 보세요.
+      </p>
+    </>
+  ),
+};
+
+export const CONNECT: Guide[] = [law, google, excel, youtube, kakao, naver, notion, hwp, figma, obsidian, blender];
