@@ -345,7 +345,7 @@ export const ja: Dict = {
     compare: "バージョン比較",
     changelog: "変更履歴",
     contact: "お問い合わせ",
-    guides: "ガイド（韓国語）",
+    guides: "Claudeガイド（英語）",
     tagline: "DuoM: インストール前にチェックする、エージェント用の MCP サーバー、スキル、ルール",
     docs: "ドキュメント",
     makers: "作者の方へ",

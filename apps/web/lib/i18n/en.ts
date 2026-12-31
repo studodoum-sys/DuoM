@@ -345,7 +345,7 @@ export const en = {
     compare: "Compare versions",
     changelog: "Changelog",
     contact: "Contact",
-    guides: "Guides (Korean)",
+    guides: "Claude guides",
     tagline: "DuoM: MCP servers, skills and rules for your agent, checked before install",
     docs: "Docs",
     makers: "For makers",

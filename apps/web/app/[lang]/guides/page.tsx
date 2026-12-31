@@ -1,30 +1,48 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { langAlternates } from "@/lib/i18n/config";
+import { getLang } from "@/lib/i18n/server";
+import { OG_IMAGE } from "@/lib/site";
+import { ERROR_GUIDES } from "../errors/content";
 import { GROUPS } from "./content";
+import { EN_GUIDES } from "./en";
 
-const TITLE = "MCP 안내";
-const DESCRIPTION = "네이버, 카카오 같은 한국 서비스의 공식 서버, 클로드에 노션과 한글 파일을 연결하는 법, 설치 전 보안 확인을 정리했어요.";
+type Row = { href: string; title: string; description: string };
+const KO = {
+  title: "MCP 안내",
+  description: "네이버, 카카오 같은 한국 서비스의 공식 서버, 클로드에 노션과 한글 파일을 연결하는 법, 설치 전 보안 확인을 정리했어요.",
+  groups: GROUPS.map((g) => ({ title: g.title, rows: g.guides.map((x): Row => ({ href: `/ko/guides/${x.slug}`, title: x.title, description: x.description })) })),
+};
+// Japanese and Chinese readers get the English guides.
+const EN: typeof KO = {
+  title: "Claude guides",
+  description: "Things to make with Claude, with the exact prompts and what came out when we tried them, and fixes for connections that fail.",
+  groups: [
+    { title: "Make something with Claude", rows: EN_GUIDES.map((x) => ({ href: `/guides/${x.slug}`, title: x.title, description: x.description })) },
+    { title: "Fix a connection", rows: ERROR_GUIDES.map((x) => ({ href: `/errors/${x.slug}`, title: x.en.title, description: x.en.description })) },
+  ],
+};
 
-export async function generateMetadata({ params }: PageProps<"/[lang]/guides">) {
-  if ((await params).lang !== "ko") return {};
-  return { title: TITLE, description: DESCRIPTION, alternates: { canonical: "/ko/guides" } };
+export async function generateMetadata() {
+  const lang = await getLang();
+  const { title, description } = lang === "ko" ? KO : EN;
+  return { title, description, alternates: langAlternates("/guides", lang), openGraph: { title, description, images: [OG_IMAGE] } };
 }
 
-export default async function GuidesPage({ params }: PageProps<"/[lang]/guides">) {
-  if ((await params).lang !== "ko") notFound();
+export default async function GuidesPage() {
+  const list = (await getLang()) === "ko" ? KO : EN;
   return (
     <div className="max-w-3xl space-y-8 pt-2 sm:pt-6">
       <header className="space-y-2">
-        <h1 className="page-title">{TITLE}</h1>
-        <p className="text-muted">{DESCRIPTION}</p>
+        <h1 className="page-title">{list.title}</h1>
+        <p className="text-muted">{list.description}</p>
       </header>
-      {GROUPS.map((group) => (
+      {list.groups.map((group) => (
         <section key={group.title}>
           <h2 className="mb-2 text-[20px] font-semibold">{group.title}</h2>
           <ul className="divide-y divide-line">
-            {group.guides.map((g) => (
-              <li key={g.slug}>
-                <Link href={`/ko/guides/${g.slug}`} className="group block space-y-1 py-4">
+            {group.rows.map((g) => (
+              <li key={g.href}>
+                <Link href={g.href} className="group block space-y-1 py-4">
                   <span className="block font-semibold underline-offset-4 group-hover:underline">{g.title}</span>
                   <span className="block text-pretty text-[14px] text-muted">{g.description}</span>
                 </Link>

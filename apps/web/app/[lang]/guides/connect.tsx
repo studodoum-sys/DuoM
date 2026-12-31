@@ -1784,7 +1784,7 @@ const reels: Guide = {
   body: (
     <>
       <p>
-        대본은 클로드 무료 요금제로 쓸 수 있어요. 영상 파일까지 만들려면 Claude Code가 필요해요. 아래는 이 글의 프롬프트로 만든 15초 영상의 다섯 장면이에요. 사진이나 영상 소스 없이 Claude Code가 전부 그렸고, 손으로 고치지 않았어요.
+        대본은 클로드 무료 요금제로 쓸 수 있어요. 영상 파일은 Claude Code로 만들거나, 대화창에 HyperFrames 커넥터를 연결해서 만들어요. 아래는 이 글의 프롬프트로 만든 15초 영상의 다섯 장면이에요. 사진이나 영상 소스 없이 Claude Code가 전부 그렸고, 손으로 고치지 않았어요.
       </p>
       {/* eslint-disable-next-line @next/next/no-img-element -- one small local picture */}
       <img src="/shots/reel.webp" alt="클로드가 만든 드립커피 릴스의 다섯 장면" width={1848} height={640} className="h-auto w-full" />
@@ -1795,10 +1795,11 @@ const reels: Guide = {
           ["그림이 움직이는 영상", "Claude Code", "유료"],
           ["찍은 영상 자르고 자막 넣기", "Claude Code", "유료"],
           ["움직임이 많은 영상", "Claude Code와 Remotion", "유료"],
+          ["설치 없이 대화창에서 영상 만들기", "HyperFrames 커넥터", "무료 크레딧 한 번, 그 뒤 유료"],
         ]}
       />
       <p>
-        대화창에 올릴 수 있는 {out("https://support.claude.com/en/articles/8241126-upload-files-to-claude", "파일 목록")}에는 영상이 없어요. 사람이나 풍경이 진짜처럼 나오는 영상도 클로드가 직접 만들지는 못해요.
+        대화창에 올릴 수 있는 {out("https://support.claude.com/en/articles/8241126-upload-files-to-claude", "파일 목록")}에는 영상이 없어요. 사람이나 풍경이 진짜처럼 나오는 영상도 클로드 혼자서는 만들지 못해요.
       </p>
 
       <h2>릴스 대본 쓰기</h2>
@@ -1900,6 +1901,14 @@ npm run dev`}</Block>
       </p>
       <p>
         위 영상과 같은 프롬프트로 만들어 보니 비슷한 품질의 영상이 나왔어요. 다 만든 뒤 영상을 다시 저장하는 데 1분쯤 걸려서, 문구를 여러 번 바꿀 영상에 좋아요.
+      </p>
+
+      <h2>설치 없이 대화창에서 만들기</h2>
+      <p>
+        HyperFrames는 헤이젠(HeyGen)이 만든 커넥터이고 클로드의 공식 목록에 있어요. {out("https://claude.ai/directory/275b944b-60a0-4f0d-9e55-0c0e5927a5c7", "클로드에서 HyperFrames 커넥터 열기")}를 누르고 헤이젠 계정으로 로그인한 뒤, &quot;HyperFrames로 만들어 줘&quot;라고 말하면 돼요. 다 되면 &quot;MP4 받을 주소를 줘&quot;라고 하세요.
+      </p>
+      <p>
+        영상은 내 컴퓨터가 아니라 헤이젠 서버에서 만들어져요. 무료 계정은 크레딧을 처음 한 번만 줘요. 이 방법은 {out("https://hyperframes.heygen.com/guides/mcp", "설명서")}만 읽었고 직접 만들어 보지는 않았어요.
       </p>
 
       <h2>캡컷과 연결할 수 있나요?</h2>

@@ -4,9 +4,10 @@ import { connection } from "next/server";
 import { CATALOG_TAG, itemPath, sitemapRows } from "@/lib/catalog";
 import { LOCALES, localePath } from "@/lib/i18n/config";
 import { pageChanged } from "@/lib/in-search";
-import { koreanDay } from "@/lib/indexnow";
+import { guideDay } from "@/lib/indexnow";
 import { SITE } from "@/lib/site";
 import { GUIDES } from "@/app/[lang]/guides/content";
+import { EN_GUIDES } from "@/app/[lang]/guides/en";
 import { ERROR_GUIDES } from "@/app/[lang]/errors/content";
 import { CHANGELOG } from "@/lib/changelog";
 import { TOPICS } from "@/lib/topics";
@@ -30,9 +31,11 @@ async function pages(): Promise<MetadataRoute.Sitemap> {
       const languages = Object.fromEntries(LOCALES.map((l) => [l, SITE + localePath(p, l)]));
       return LOCALES.map((l) => ({ url: SITE + localePath(p, l), alternates: { languages } }));
     }),
-    // Korean-only pages: no other languages to list.
+    // Guides are written in Korean and English; a page's <head> names the other language where there is one.
     { url: `${SITE}/ko/guides` },
-    ...GUIDES.map((g) => ({ url: `${SITE}/ko/guides/${g.slug}`, lastModified: koreanDay(g.updated) })),
+    { url: `${SITE}/guides` },
+    ...GUIDES.map((g) => ({ url: `${SITE}/ko/guides/${g.slug}`, lastModified: guideDay(g.updated) })),
+    ...EN_GUIDES.map((g) => ({ url: `${SITE}/guides/${g.slug}`, lastModified: guideDay(g.updated) })),
     { url: `${SITE}/ko/v` },
     ...rows.map((r) => ({ url: SITE + itemPath(r.name, r.type), lastModified: r.type === "mcp" || r.type === "skill" ? pageChanged(r.updated) : r.updated })),
   ];
