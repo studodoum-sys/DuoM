@@ -827,4 +827,128 @@ const naver: Guide = {
   ),
 };
 
-export const CONNECT: Guide[] = [law, kakao, naver, notion, hwp, figma, obsidian, blender];
+// Read on 2026-12-31: support.claude.com/en and /ko/articles/10166901 (Google Workspace connectors), claude.com/connectors (the six links),
+// code.claude.com/docs/en/mcp (claude.ai connectors) and Google's reference for search_files (folders). Claude Code listed Gmail and Google Drive as
+// connected that day; the errors and the steps in the Claude app come from the help pages and were not tried.
+const DIR = (id: string, text: string) => out(`https://claude.ai/directory/${id}`, text);
+const google: Guide = {
+  slug: "claude-google",
+  title: "클로드에 구글 드라이브, 캘린더 연결하는 법과 연결 오류 해결",
+  description: "클로드에 구글 드라이브, 캘린더, 지메일, 시트를 연결하는 방법이에요. 되는 것과 안 되는 것, 연결 오류가 날 때 순서대로 할 일을 적었어요.",
+  updated: "2026년 12월 31일",
+  body: (
+    <>
+      <p>
+        구글 드라이브, 캘린더, 지메일은 클로드에 공식 커넥터가 있어요. 설치할 것은 없고, 구글 로그인만 하면 돼요. 무료 요금제에서도 쓸 수 있어요.
+      </p>
+      <Table
+        head={["하고 싶은 일", "켤 커넥터"]}
+        rows={[
+          ["드라이브 파일 찾기, 읽기, 올리기", DIR("b89f7865-a755-4f86-8062-c3bd651740ce", "Google Drive")],
+          ["일정 보기, 넣기, 바꾸기", DIR("2a838eaa-f7b4-4bc2-bd47-c326f3c813c5", "Google Calendar")],
+          ["메일 찾기, 답장 쓰기", DIR("2701e52f-b826-4aaf-8b25-11f2a97c98b0", "Gmail")],
+          ["시트 만들기, 고치기", DIR("2002bd7b-2b05-4653-bb9e-401718270906", "Google Sheets")],
+          ["문서 만들기, 고치기", DIR("7259add7-b6de-4783-a026-dd470c6db680", "Google Docs")],
+          ["슬라이드 만들기, 고치기", DIR("71b27aee-cf68-4f99-8c3f-d1dab203c202", "Google Slides")],
+        ]}
+      />
+
+      <h2>연결하기</h2>
+      <ol>
+        <li>위 표에서 쓸 커넥터를 눌러요.</li>
+        <li>
+          클로드 화면에서 <strong>연결</strong>을 눌러요.
+        </li>
+        <li>구글 계정을 고르고, 보여 주는 권한을 읽은 다음 허용해요.</li>
+        <li>
+          새 대화에서 <strong>+</strong> &gt; <strong>커넥터</strong>를 열고 켜져 있는지 확인해요.
+        </li>
+      </ol>
+      <p>드라이브와 시트는 서로 다른 커넥터예요. 시트를 고치려면 시트 커넥터도 켜야 해요.</p>
+
+      <h2>이렇게 말해 보세요</h2>
+      <Say
+        lines={[
+          "구글 드라이브의 '2027 계획' 폴더에서 예산이 적힌 파일을 찾아 줘.",
+          "이번 주 구글 캘린더를 보고 두 시간 비는 때를 알려 줘.",
+          "금요일 저녁 7시에 치과 예약을 구글 캘린더에 넣어 줘.",
+          "이 표를 구글 시트로 만들어 줘.",
+        ]}
+      />
+      <p>&quot;구글 시트로&quot;, &quot;구글 문서로&quot;라고 말하세요. 그냥 &quot;문서로&quot;라고 하면 내려받는 파일을 만들어요.</p>
+
+      <h2>연결 오류가 날 때</h2>
+      <p>&quot;Google Drive 계정으로 다시 연결해야 할 수 있습니다&quot;가 나오면 연결을 끊고 다시 해요.</p>
+      <ol>
+        <li>
+          {out("https://claude.ai/customize/connectors", "클로드의 커넥터 화면")}에서 구글 커넥터를 눌러요.
+        </li>
+        <li>
+          <strong>연결 해제</strong>를 누르고, 확인 창에서 한 번 더 눌러요.
+        </li>
+        <li>대화에서 드라이브나 캘린더를 다시 물어보고, 구글 로그인을 해요.</li>
+      </ol>
+      <p>그래도 안 되면 구글 쪽 연결도 지워요.</p>
+      <ol>
+        <li>{out("https://myaccount.google.com/connections", "구글 계정의 연결 화면")}에서 Claude를 찾아요.</li>
+        <li>
+          <strong>모든 연결 삭제</strong>를 누르고 처음부터 다시 연결해요.
+        </li>
+      </ol>
+      <p>구글 계정으로 클로드에 로그인한다면 로그인용 Claude 항목이 따로 있어요. 그것은 지우지 마세요.</p>
+
+      <h2>회사나 학교 계정에서 막힐 때</h2>
+      <p>
+        &quot;Google Drive 연결을 완료하지 못했습니다&quot;, &quot;액세스 차단됨&quot;, <code>access_not_configured</code>가 나오면 구글 계정 관리자가 막아 둔 것일 수 있어요. 내가 다시 연결해도 안 풀려요. 관리자에게 이 순서를 보내세요.
+      </p>
+      <ol>
+        <li>{out("https://admin.google.com", "구글 관리 콘솔")}을 열어요.</li>
+        <li>
+          <strong>보안 &gt; 액세스 및 데이터 제어 &gt; API 제어 &gt; 타사 앱 액세스 관리</strong>로 가요.
+        </li>
+        <li>
+          앱 추가에서 Claude를 찾아 <strong>신뢰할 수 있음</strong>으로 바꿔요. 15분쯤 뒤에 다시 연결해요.
+        </li>
+      </ol>
+      <p>클로드 계정이 Team이나 Enterprise라면 클로드 관리자도 커넥터를 켜야 해요.</p>
+
+      <h2>연결했는데 안 되는 것</h2>
+      <Fails
+        rows={[
+          ["드라이브 정리를 못 해요", "클로드는 자기가 만든 파일만 옮기고, 지우고, 공유할 수 있어요. 원래 있던 파일은 드라이브에서 직접 옮기세요."],
+          ["문서 안의 그림을 못 봐요", "드라이브 문서에서는 글자만 읽어요. 그림이 중요하면 그림을 대화창에 따로 올리세요."],
+          ["고친 내용이 안 보여요", "대화에 붙인 문서는 그때의 복사본이에요. 다시 붙이거나 \"드라이브에서 지금 내용을 읽어 줘\"라고 하세요."],
+          ["메일 첨부 파일을 못 열어요", "약 12MB가 넘으면 못 열어요. 내려받아서 대화창에 올리세요."],
+          ["슬라이드에 차트를 못 넣어요", "아직 안 되는 기능이에요."],
+          [
+            "연결했는데 쓰지를 않아요",
+            <>
+              대화창의 <strong>+</strong> &gt; <strong>커넥터</strong>에서 켜고, 질문에 &quot;구글 드라이브에서&quot;라고 넣어 보세요.
+            </>,
+          ],
+        ]}
+      />
+
+      <h2>Claude Code에서 쓰기</h2>
+      <p>
+        클로드 앱에서 연결한 구글 커넥터는 같은 계정으로 로그인한 Claude Code에도 나와요. <code>/mcp</code>를 열면 이름 앞에 claude.ai가 붙어 있어요. 따로 설치할 필요는 없어요.
+      </p>
+      <p>
+        2026년 12월 31일에 확인했을 때 <code>claude.ai Gmail</code>과 <code>claude.ai Google Drive</code>가 연결됨으로 나왔어요.
+      </p>
+
+      <h2>알아 둘 것</h2>
+      <ul>
+        <li>클로드가 보내기, 지우기, 공유를 하기 전에는 보통 허락을 물어봐요. 자동(Auto) 모드에서는 안 물어볼 수 있어요. 메일을 연결했다면 직접 확인하는 모드로 쓰세요.</li>
+        <li>클로드가 읽은 메일과 파일 내용은 그 대화에 함께 저장돼요. 대화를 지우면 같이 지워져요.</li>
+        <li>Anthropic은 커넥터로 가져온 데이터를 학습에 쓰지 않는다고 안내해요. 다만 학습을 허용해 두었다면, 직접 붙여넣은 내용과 클로드의 답은 쓰일 수 있어요.</li>
+        <li>메일과 파일 안에 클로드를 속이는 글이 숨어 있을 수 있어요. 모르는 사람이 보낸 것을 읽힐 때는 무엇을 하려는지 보고 허락하세요.</li>
+      </ul>
+      <p>
+        여기 적은 내용은 {out("https://support.claude.com/ko/articles/10166901", "Anthropic의 구글 커넥터 안내")}에서 확인했어요. 오류를 하나씩 일으켜 보지는 않았어요. 다른 연결은 {to("/ko/connectors", "클로드 커넥터 추천")}에 있어요.
+      </p>
+    </>
+  ),
+};
+
+export const CONNECT: Guide[] = [law, google, kakao, naver, notion, hwp, figma, obsidian, blender];

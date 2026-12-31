@@ -37,7 +37,11 @@ export default async function ConnectorsPage() {
             </p>
             <p>
               {c.google}{" "}
-              <a href={GOOGLE_HELP} target="_blank" rel="noopener noreferrer" className={link}>{c.googleLink}</a>
+              {lang === "ko" ? (
+                <Link href="/guides/claude-google" className={link}>{c.googleLink}</Link>
+              ) : (
+                <a href={GOOGLE_HELP} target="_blank" rel="noopener noreferrer" className={link}>{c.googleLink}</a>
+              )}
             </p>
           </section>
           <section className="space-y-3">
