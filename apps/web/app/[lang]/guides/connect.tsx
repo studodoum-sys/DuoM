@@ -951,4 +951,99 @@ const google: Guide = {
   ),
 };
 
-export const CONNECT: Guide[] = [law, google, kakao, naver, notion, hwp, figma, obsidian, blender];
+// Read on 2026-12-31: support.google.com/youtube/answer/15930243 (transcripts) and 14110396 (Ask YouTube, South Korea and Korean are on its lists),
+// YouTube's terms for Korea, support.claude.com/en/articles/8241126 (file types). In Claude Code (Haiku 5.5) that day: a link to a video gave the title only,
+// and a made-up five-minute transcript was summarized with every time and amount right. No transcript server was tried.
+const youtube: Guide = {
+  slug: "claude-youtube",
+  title: "클로드로 유튜브 영상 요약하는 법: 링크만으로는 안 되는 이유",
+  description: "클로드에 유튜브 링크를 넣으면 왜 요약이 안 되는지 직접 확인했어요. 스크립트를 복사해 요약하는 방법과 바로 쓸 수 있는 요청 문장을 적었어요.",
+  updated: "2026년 12월 31일",
+  body: (
+    <>
+      <p>
+        링크만 넣으면 클로드는 영상을 보지도 듣지도 못해요. 영상의 스크립트를 복사해서 붙여넣으면 요약할 수 있어요. 설치할 것은 없어요.
+      </p>
+      <Table
+        head={["하고 싶은 일", "방법"]}
+        rows={[
+          ["영상 요약, 정리", "스크립트를 복사해서 클로드에 붙여넣기"],
+          ["보면서 바로 물어보기", "유튜브의 질문하기 버튼"],
+          ["화면에 나온 것 물어보기", "그 장면을 캡처해서 클로드에 올리기"],
+          ["영상 파일을 통째로 올리기", "클로드의 지원 파일 목록에 영상은 없어요"],
+        ]}
+      />
+
+      <h2>링크만으로 안 되는 이유</h2>
+      <p>
+        2026년 12월 31일에 Claude Code에 유튜브 링크를 주고 요약해 달라고 했어요. 클로드가 읽은 것은 제목뿐이었어요. 설명과 자막은 받지 못했고, 짐작한 요약은 하지 않겠다고 답했어요.
+      </p>
+      <p>
+        링크만 줬는데 그럴듯한 요약이 나오면 제목을 보고 지어낸 것일 수 있어요. &quot;영상의 말을 실제로 읽었어?&quot;라고 물어보세요.
+      </p>
+
+      <h2>스크립트로 요약하기</h2>
+      <ol>
+        <li>
+          컴퓨터에서 유튜브 영상을 열고, 아래 설명에서 <strong>더보기</strong>를 눌러요.
+        </li>
+        <li>
+          <strong>스크립트 표시</strong>를 눌러요({out("https://support.google.com/youtube/answer/15930243?hl=ko", "유튜브 고객센터")}).
+        </li>
+        <li>나온 글을 처음부터 끝까지 선택해서 복사해요. 시간 숫자도 함께 복사하세요.</li>
+        <li>클로드 대화창에 붙여넣고, 아래 문장 중 하나를 적어요.</li>
+      </ol>
+
+      <h2>이렇게 말해 보세요</h2>
+      <Say
+        lines={[
+          "이 영상을 세 줄로 요약해 줘. 스크립트에 없는 말은 넣지 마.",
+          "따라 할 순서를 시간과 함께 표로 정리해 줘.",
+          "이 강의에서 시험에 나올 만한 내용을 문제 다섯 개로 만들어 줘. 답 옆에 시간을 적어 줘.",
+          "영어 영상이야. 한국어로 요약하고, 중요한 말은 원문도 같이 보여 줘.",
+        ]}
+      />
+      <p>
+        시간을 같이 적어 달라고 하면 영상에서 바로 확인할 수 있어요. 빵 만드는 영상의 스크립트를 지어내 물어봤더니, 재료의 양과 시간 열 곳을 모두 맞게 정리했어요.
+      </p>
+
+      <h2>보면서 바로 물어보기</h2>
+      <p>
+        유튜브에도 AI가 있어요. 영상 아래의 <strong>질문하기</strong>를 누르고 &quot;이 동영상을 요약해 줘&quot;라고 하면 돼요. 한국어와 한국에서 쓸 수 있고, 로그인한 만 13세 이상만 쓸 수 있어요. 버튼이 없는 영상도 있어요({out("https://support.google.com/youtube/answer/14110396?hl=ko", "유튜브 고객센터")}).
+      </p>
+      <p>짧게 확인할 때는 이 버튼이 빠르고, 여러 영상을 비교하거나 글로 다시 쓸 때는 클로드가 편해요.</p>
+
+      <h2>유튜브 요약 MCP와 스킬을 쓰기 전에</h2>
+      <p>
+        링크만 주면 자막을 자동으로 가져오는 MCP 서버와 스킬이 많아요. 그런데 유튜브 약관은 허락 없이 &quot;자동화된 수단(로봇, 봇넷 또는 스크래퍼 등)을 사용해 서비스에 액세스하면 안 됩니다&quot;라고 적고 있어요({out("https://www.youtube.com/static?template=terms&hl=ko&gl=KR", "유튜브 약관")}). 영상을 내려받는 것도 허락이 필요해요.
+      </p>
+      <p>그래서 이 글에서는 특정 서버를 권하지 않아요. 써 보려면 이 세 가지를 먼저 보세요.</p>
+      <ul>
+        <li>자막을 유튜브의 공식 API로 가져오는지, 화면을 긁어 오는지</li>
+        <li>내 유튜브 계정의 로그인이나 쿠키를 달라고 하는지. 달라고 하면 쓰지 마세요.</li>
+        <li>{to("/ko/?type=mcp&q=youtube", "DuoM에서 찾은 유튜브 서버")}의 위험 신호</li>
+      </ul>
+
+      <h2>안 될 때</h2>
+      <Fails
+        rows={[
+          ["스크립트 표시가 없어요", "자막이 있는 영상만 나와요. 유튜브의 질문하기 버튼이 있는지 보세요."],
+          ["요약이 엉뚱해요", "자동으로 만든 자막은 이름과 숫자가 틀릴 때가 많아요. 중요한 숫자는 적힌 시간으로 가서 확인하세요."],
+          ["너무 길어서 안 들어가요", "스크립트를 메모장에 붙여 TXT 파일로 저장하고, 그 파일을 올리세요."],
+          ["그래프나 화면 설명이 빠져요", "스크립트에는 말만 있어요. 그 장면을 캡처해서 같이 올리세요."],
+        ]}
+      />
+
+      <h2>알아 둘 것</h2>
+      <ul>
+        <li>요약은 혼자 볼 때 쓰세요. 남의 영상 내용을 그대로 블로그나 영상으로 올리면 저작권 문제가 될 수 있어요.</li>
+        <li>한 번만 볼 영상이라면 MCP를 설치할 필요가 없어요. 붙여넣기가 가장 간단해요.</li>
+      </ul>
+      <p>
+        파일을 읽히는 방법은 {to("/ko/guides/claude-hwp", "클로드로 한글 파일 읽는 법")}, 구글 연결은 {to("/ko/guides/claude-google", "구글 드라이브, 캘린더 연결하는 법")}에 있어요.
+      </p>
+    </>
+  ),
+};
+
+export const CONNECT: Guide[] = [law, google, youtube, kakao, naver, notion, hwp, figma, obsidian, blender];
