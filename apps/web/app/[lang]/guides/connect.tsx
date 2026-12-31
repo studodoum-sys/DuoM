@@ -1393,4 +1393,138 @@ const ppt: Guide = {
   ),
 };
 
-export const CONNECT: Guide[] = [law, google, ppt, excel, canva, youtube, kakao, naver, notion, hwp, figma, obsidian, blender];
+// Read on 2026-12-31 at developers.facebook.com (Instagram platform overview, content publishing, automated data collection), Meta's news page on
+// its ads connectors, buffer.com/mcp and pricing, developers.buffer.com (Claude), help.metricool.com (MCP FAQ) and metricool.com/pricing.
+// Instagram's own help and terms, and Buffer's help on account types, only in search excerpts: those pages refuse automated reads.
+// The insight numbers were made up and pasted into Claude Code with Haiku, three times plain and three times with rules. No account was connected.
+const instagram: Guide = {
+  slug: "claude-instagram",
+  title: "클로드 인스타그램 연동 방법: 계정 분석, 카드뉴스, 예약 업로드",
+  description: "클로드로 인스타그램 계정을 분석하고 카드뉴스와 릴스 대본을 만들고 예약 업로드까지 하는 방법이에요. 무료 한도와 계정이 제한될 수 있는 일도 적었어요.",
+  updated: "2026년 12월 31일",
+  body: (
+    <>
+      <p>
+        클로드의 커넥터 목록에 인스타그램은 없어요. 분석과 글쓰기는 연결 없이 되고, 예약 업로드는 Buffer나 Metricool 같은 예약 서비스를 연결하면 돼요.
+      </p>
+      <Table
+        head={["하고 싶은 일", "방법", "연결"]}
+        rows={[
+          ["내 계정 분석", "인사이트 화면 캡처나 숫자를 대화창에 넣기", "필요 없어요"],
+          ["카드뉴스 글, 캡션, 릴스 대본", "대화창에서 부탁하기", "필요 없어요"],
+          ["카드뉴스 그림", to("/ko/guides/claude-canva", "캔바 연결"), "캔바"],
+          ["예약 업로드", "예약 서비스 연결", "Buffer나 Metricool"],
+          ["광고 관리", out("https://www.facebook.com/business/news/meta-ads-ai-connectors", "Meta 광고 AI 커넥터(베타)"), "광고 계정"],
+        ]}
+      />
+
+      <h2>내 계정 분석하기</h2>
+      <p>인스타그램 앱에서 게시물의 인사이트를 열고 화면을 캡처해 클로드에 올려요. 캡처는 숫자를 잘못 읽을 수 있으니, 중요한 숫자는 표로 옮겨 적으세요.</p>
+      <Block>{`내 인스타그램 게시물 인사이트야. 형식별로 비교하고 다음 주에 올릴 것을 골라 줘.
+표에 있는 숫자로만 말하고, 계산한 값은 식을 같이 적어 줘.
+표로 알 수 없는 것(올릴 시간, 업계 평균, 팔로워 반응)은 짐작하지 말고 [확인 필요]라고 적어 줘.
+
+게시물 | 형식 | 올린 요일과 시간 | 도달 | 좋아요 | 댓글 | 저장 | 공유
+[내 숫자를 여기에 붙여 넣기]`}</Block>
+      <p>
+        2026년 12월 31일에 지어낸 게시물 6개로 여섯 번 시험했어요. 표에는 올린 시간이 없었어요. 그냥 부탁한 세 번은 모두 &quot;저녁 7시 반&quot; 같은 시간을 추천했고, 일반적인 추천이라는 말은 따로 덧붙였어요. 위 규칙을 넣은 세 번은 모두 시간을 [확인 필요]로 비워 뒀어요.
+      </p>
+      <p>게시물 몇 개로는 우연인지 알기 어려워요. 한 달 치를 모아서 넣으세요.</p>
+
+      <h2>카드뉴스와 릴스 대본 만들기</h2>
+      <Block label="카드뉴스">{`[원두 고르는 법]으로 인스타그램 카드뉴스 7장의 글을 써 줘.
+보는 사람은 [집에서 커피를 처음 내리는 사람]이야.
+첫 장은 15자 안팎의 제목만, 2~6장은 한 장에 한 가지씩 두 줄까지, 마지막 장은 저장할 만한 요약으로 해 줘.
+내가 주지 않은 숫자나 통계는 넣지 말고, 필요한 곳에 [확인 필요]라고 적어 줘.
+캡션도 세 줄로 써 줘.`}</Block>
+      <Block label="릴스 대본">{`[라떼아트 하트 만들기]로 30초 릴스 대본을 써 줘.
+초, 화면, 말, 자막을 표로 나눠 줘.
+첫 3초에는 완성된 모습을 보여 줘.
+휴대폰 하나로 찍을 수 있는 장면만 넣어 줘.`}</Block>
+      <p>
+        [ ] 안을 내 내용으로 바꾸세요. 그림까지 만들려면 캔바를 연결한 뒤 &quot;이 내용으로 캔바에 카드뉴스를 만들어 줘&quot;라고 하세요.
+      </p>
+
+      <h2>예약 업로드 연결하기</h2>
+      <p>두 서비스 모두 인스타그램 게시물을 예약할 수 있고, 무료 요금제에서도 클로드에 연결돼요.</p>
+      <Table
+        head={["무료 요금제", "Buffer", "Metricool"]}
+        rows={[
+          ["연결할 수 있는 계정", "채널 3개", "브랜드 1개"],
+          ["예약", "채널마다 10개까지", "한 달에 20개까지"],
+          ["성과 보기", "최근 31일", "최근 30일"],
+        ]}
+      />
+      <p>
+        2026년 12월 31일 기준이에요. 지금 한도는 {out("https://buffer.com/pricing", "Buffer 요금제")}와 {out("https://metricool.com/pricing/", "Metricool 요금제")}에서 확인하세요.
+      </p>
+      <ol>
+        <li>
+          인스타그램이 개인 계정이면 앱의 <strong>설정 &gt; 계정 유형 및 도구</strong>에서 프로페셔널 계정(크리에이터나 비즈니스)으로 바꿔요.
+        </li>
+        <li>Buffer나 Metricool에 가입하고 거기에 인스타그램을 연결해요.</li>
+        <li>
+          클로드에서 {out("https://claude.ai/directory/9e536e6c-e8bf-42be-bea4-ef8e02c4d848", "Buffer 커넥터")}나 {out("https://claude.ai/directory/70ba6d62-7e98-4ef4-9073-d161d900a95f", "Metricool 커넥터")}를 열고 <strong>연결(Connect)</strong>을 눌러 로그인해요.
+        </li>
+        <li>
+          새 대화에서 <strong>+</strong> &gt; <strong>Connectors</strong>를 열어 스위치가 켜져 있는지 확인해요.
+        </li>
+      </ol>
+      <p>
+        <strong>비공개 계정은 주의하세요.</strong> 프로페셔널 계정으로 바꾸면 공개 계정이 되고, 기다리던 팔로우 요청이 모두 자동으로 수락돼요({out("https://help.instagram.com/502981923235522", "인스타그램 도움말")}).
+      </p>
+      <Say
+        lines={[
+          "Buffer에 연결된 채널을 보여 줘.",
+          "이 사진과 캡션을 Buffer에 초안으로 저장해 줘. 예약은 내가 확인한 다음에 해 줘.",
+          "이번 주에 예약된 인스타그램 게시물을 날짜순으로 보여 줘.",
+        ]}
+      />
+      <p>Claude Code는 터미널에 이 한 줄을 넣고, 새로 열어 <code>/mcp</code>에서 로그인해요.</p>
+      <Block>claude mcp add --transport http buffer https://mcp.buffer.com/mcp</Block>
+
+      <h2>계정이 제한될 수 있는 일</h2>
+      <p>
+        인스타그램 약관은 허락 없이 자동으로 접속하거나 정보를 모으는 일을 금지해요. 로그인한 상태에서 해도 마찬가지예요({out("https://help.instagram.com/581066165581870", "인스타그램 이용 약관")}).
+      </p>
+      <ul>
+        <li>인스타그램 비밀번호를 직접 적으라는 MCP나 앱은 쓰지 마세요. 공식 방법은 인스타그램이나 페이스북의 로그인 화면이 열려요.</li>
+        <li>내 브라우저의 로그인을 빌려 움직이는 MCP로 좋아요, 팔로우, DM을 자동으로 보내지 마세요.</li>
+        <li>다른 사람의 계정, 게시물, 댓글을 긁어 오게 하지 마세요.</li>
+      </ul>
+      <p>
+        이미 제한됐다면 {out("https://help.instagram.com/740480200552298/", "인스타그램의 제한 안내")}를 보고, 연결한 앱을 끊고 비밀번호를 바꾸세요.
+      </p>
+
+      <h2>연동이 안 될 때</h2>
+      <Fails
+        rows={[
+          ["자동으로 안 올라가고 알림만 와요", "Buffer에서 개인 계정은 알림을 받고 직접 올려야 해요. 프로페셔널 계정으로 바꾸고 다시 연결하세요."],
+          [
+            "연결했는데 쓰지를 않아요",
+            <>
+              새 대화를 열고 <strong>+</strong> &gt; <strong>Connectors</strong>에서 켜세요. 질문에 &quot;Buffer에서&quot;처럼 서비스 이름을 넣으세요.
+            </>,
+          ],
+          ["Buffer에 사진이 안 올라가요", "2026년 12월 9일 전에 연결했다면 연결을 해제하고 다시 연결하세요. 시크릿 대화에서는 안 돼요."],
+          ["더 예약할 수 없다고 해요", "무료 한도를 다 쓴 거예요. 올라간 뒤에 다시 예약하거나 직접 올리세요."],
+          ["카드뉴스가 잘려요", "여러 장을 올리면 모든 장이 첫 장의 비율로 잘려요. 모든 장을 같은 크기로 만드세요."],
+          ["댓글과 DM에 답하지 못해요", "Metricool 커넥터는 메시지와 댓글을 다루지 않아요. 인스타그램 앱에서 답하세요."],
+          COMPANY,
+        ]}
+      />
+
+      <h2>알아 둘 것</h2>
+      <ul>
+        <li>올린 글은 바로 공개돼요. 처음에는 초안으로 저장하고, 내가 본 다음 예약하세요.</li>
+        <li>인사이트 캡처에 다른 사람의 이름이나 DM이 보이면 가리고 올리세요.</li>
+        <li>이 글은 Meta, Buffer, Metricool의 설명을 읽고 적었어요. 직접 해 본 것은 분석 시험이고, 계정을 연결해 올려 보지는 않았어요.</li>
+      </ul>
+      <p>
+        발표 자료가 필요하면 {to("/ko/guides/claude-ppt", "클로드로 PPT 만들기")}, 영상 요약은 {to("/ko/guides/claude-youtube", "클로드 유튜브 안내")}를 보세요. 연결할 MCP의 위험 신호는 {to("/ko/check", "DuoM 검사")}에서 볼 수 있어요.
+      </p>
+    </>
+  ),
+};
+
+export const CONNECT: Guide[] = [law, google, ppt, excel, canva, instagram, youtube, kakao, naver, notion, hwp, figma, obsidian, blender];
