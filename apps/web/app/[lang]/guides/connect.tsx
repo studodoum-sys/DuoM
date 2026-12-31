@@ -19,11 +19,11 @@ const Listed = ({ id, name, ko }: { id: string; name: string; ko: string }) => (
         <strong>연결(Connect)</strong>을 누르고 {ko}에 로그인한 다음 허용해요.
       </li>
       <li>
-        새 대화를 열고, 대화창의 <strong>+</strong> &gt; <strong>Connectors</strong>에서 {name}이 켜져 있는지 확인해요.
+        새 대화를 열고, 대화창의 <strong>+</strong> &gt; <strong>Connectors</strong>에서 {name} 스위치가 켜져 있는지 확인해요.
       </li>
     </ol>
     <p>
-      직접 찾으려면 대화창의 <strong>+</strong> &gt; <strong>Connectors</strong> &gt; <strong>Manage connectors</strong>에서 <strong>+</strong>를 누르고 {name}을 검색하세요.
+      직접 찾으려면 대화창의 <strong>+</strong> &gt; <strong>Connectors</strong> &gt; <strong>Manage connectors</strong>에서 <strong>+</strong>를 누르고 {name} 이름으로 검색하세요.
     </p>
   </>
 );
@@ -1188,4 +1188,94 @@ const excel: Guide = {
   ),
 };
 
-export const CONNECT: Guide[] = [law, google, excel, youtube, kakao, naver, notion, hwp, figma, obsidian, blender];
+// Read on 2026-12-31 at canva.dev/docs/apps/mcp (tools and plans, access, troubleshooting, design edit) and in search excerpts of canva.com/help,
+// whose pages refuse automated reads. Claude Code was only taken as far as "Needs authentication": there was no Canva account to sign in with.
+const canva: Guide = {
+  slug: "claude-canva",
+  title: "클로드 캔바 연동 방법: PPT, 카드뉴스 만들기와 연동 안 될 때",
+  description: "클로드에 캔바를 연결해 PPT와 카드뉴스를 만드는 방법이에요. 무료로 되는 것, 바로 쓸 수 있는 요청 문장, 연동이 안 될 때 볼 것을 적었어요.",
+  updated: "2026년 12월 31일",
+  servers: ["com.canva.mcp/mcp"],
+  body: (
+    <>
+      <p>
+        캔바를 연결하면 클로드에게 말로 부탁해서 PPT, 카드뉴스, 포스터를 만들 수 있어요. 결과는 내 캔바에 저장되고, 캔바에서 이어서 고칠 수 있어요. 클로드와 캔바 모두 무료 요금제에서 돼요.
+      </p>
+
+      <h2>클로드 앱에서 연결하기</h2>
+      <Listed id="eb9240f2-e1c1-43c1-828f-0fda40c22e4c" name="Canva" ko="캔바" />
+
+      <h2>무료로 되는 것</h2>
+      <Table
+        head={["하고 싶은 일", "캔바 요금제"]}
+        rows={[
+          ["새 디자인 만들기, 내 디자인 찾기와 고치기", "무료"],
+          ["PDF, PNG, JPG, PPTX로 내보내기", "무료"],
+          ["이미지 만들기, 배경 지우기", "무료"],
+          ["다른 크기로 바꾸기", "Pro부터"],
+          ["브랜드 키트, 브랜드 템플릿, 자동 채우기", "Pro부터"],
+        ]}
+      />
+      <p>
+        디자인과 이미지를 만들면 캔바의 AI 사용량이 줄어요. 무료로 내보내면 화질은 기본이고, 유료 요소가 들어 있으면 내보내기가 안 될 수 있어요({out("https://www.canva.dev/docs/apps/mcp/tools/", "캔바의 기능별 요금제")}).
+      </p>
+
+      <h2>이렇게 말해 보세요</h2>
+      <Say
+        lines={[
+          "캔바로 발표 자료 8장을 만들어 줘. 주제는 우리 동네 분리수거이고, 한 장에 글은 세 줄까지만 넣어 줘.",
+          "캔바로 인스타그램 카드뉴스를 만들어 줘. 첫 장은 제목만, 다음 다섯 장은 한 장에 한 가지씩 넣어 줘.",
+          "캔바에서 '여름 할인' 포스터를 찾아서 날짜를 8월 15일로 바꿔 줘. 저장하기 전에 먼저 보여 줘.",
+          "방금 만든 디자인을 PPTX로 내보내 줘.",
+        ]}
+      />
+      <p>
+        장수, 한 장에 들어갈 글의 양, 색을 같이 적으세요. 글이 길면 클로드와 내용을 먼저 정하고, 그다음에 &quot;이 내용으로 캔바에 만들어 줘&quot;라고 하는 편이 고칠 것이 적어요.
+      </p>
+
+      <h2>캔바 없이 PPT만 필요하면</h2>
+      <p>
+        클로드는 연결 없이도 PPT 파일을 만들어요. &quot;PPT 파일로 만들어 줘&quot;라고 하면 내려받을 수 있어요. 디자인을 캔바에서 계속 고칠 생각이 없다면 이쪽이 간단해요.
+      </p>
+
+      <h2>Claude Code에서 연결하기</h2>
+      <Block>claude mcp add --transport http canva https://mcp.canva.com/mcp</Block>
+      <p>
+        Claude Code를 새로 열고 <code>/mcp</code>에서 canva를 골라 로그인해요. 2026년 12월 31일에 로그인하라는 안내가 나오는 것까지 확인했고, 로그인은 해 보지 않았어요.
+      </p>
+
+      <h2>연동이 안 될 때</h2>
+      <Fails
+        rows={[
+          [
+            "연결했는데 캔바를 쓰지 않아요",
+            <>
+              새 대화를 열고 <strong>+</strong> &gt; <strong>Connectors</strong>에서 Canva를 켜세요. 질문에 &quot;캔바로&quot;라고 넣으세요.
+            </>,
+          ],
+          [
+            "되다가 갑자기 안 돼요",
+            <>
+              {out("https://claude.ai/customize/connectors", "클로드의 커넥터 화면")}에서 Canva 연결을 해제하고 다시 연결하세요.
+            </>,
+          ],
+          ["내 디자인을 못 찾아요", "다른 캔바 계정으로 로그인했을 수 있어요. 연결을 해제하고, 디자인이 있는 계정으로 다시 로그인하세요."],
+          ["크기 바꾸기나 브랜드 키트가 안 돼요", "캔바 Pro부터 되는 기능이에요. 무료라면 원하는 크기를 말하고 새로 만들어 달라고 하세요."],
+          ["내보내기가 안 돼요", "유료 사진이나 글꼴이 들어 있는지 캔바에서 열어 보고, 무료 요소로 바꾸세요."],
+          ["만드는 데 오래 걸려요", "디자인을 새로 만드는 일은 1분 가까이 걸릴 수 있어요. 실패하면 장수를 줄여 보세요."],
+          ["학교나 회사 캔바예요", "캔바 관리자가 AI 커넥터를 켜야 해요. 회사 클로드 계정은 클로드 관리자도 커넥터를 켜야 해요."],
+        ]}
+      />
+
+      <h2>알아 둘 것</h2>
+      <ul>
+        <li>연결하면 클로드가 내 캔바 디자인을 찾고 고칠 수 있어요. 중요한 디자인은 복사본을 만들고, 그 복사본을 고쳐 달라고 하세요.</li>
+        <li>한글이 깨지거나 줄이 어색한 곳은 캔바에서 열어 확인하세요.</li>
+        <li>이 글은 캔바의 설명서를 읽고 적었고, 캔바에 로그인해서 만들어 보지는 않았어요.</li>
+      </ul>
+      <More name="com.canva.mcp/mcp" title="캔바 커넥터" />
+    </>
+  ),
+};
+
+export const CONNECT: Guide[] = [law, google, excel, canva, youtube, kakao, naver, notion, hwp, figma, obsidian, blender];
