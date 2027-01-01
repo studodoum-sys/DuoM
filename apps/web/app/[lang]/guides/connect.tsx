@@ -87,7 +87,7 @@ const notion: Guide = {
   slug: "claude-notion",
   title: "클로드에 노션 연결하는 법, 연결이 안 될 때 볼 것",
   description: "클로드 앱과 Claude Code에 노션을 연결하는 방법이에요. 설치 없이 로그인만 하면 되고, 연결이 안 될 때 볼 것도 정리했어요.",
-  updated: UPDATED,
+  updated: "2027년 1월 1일",
   servers: ["com.notion/mcp"],
   body: (
     <>
@@ -104,6 +104,12 @@ const notion: Guide = {
       <p>
         Claude Code를 새로 열고 <code>/mcp</code>에서 notion을 골라 로그인해요. 모든 프로젝트에서 쓰려면 <code>add</code> 뒤에 <code>--scope user</code>를 넣으세요.
       </p>
+      <h3>워크스페이스가 두 개라면</h3>
+      <p>같은 주소를 다른 이름으로 한 번 더 추가하고, 로그인할 때 다른 워크스페이스를 골라요.</p>
+      <Block>claude mcp add --transport http notion-work https://mcp.notion.com/mcp</Block>
+      <p>
+        허용 화면에는 늘 첫 번째 워크스페이스가 골라져 있었어요. 꼭 직접 바꾸세요. 이렇게 하니 한 대화에서 두 곳을 모두 읽고 썼어요. 클로드 앱은 아직 한 곳만 연결돼요.
+      </p>
 
       <h2>이렇게 말해 보세요</h2>
       <Say
@@ -118,6 +124,7 @@ const notion: Guide = {
       <Fails
         rows={[
           OFF("Notion"),
+          ["\"연결 중\"에서 안 끝나요", "노션 앱이 로그인 화면을 가져갔을 수 있어요. 노션 설정에서 링크를 앱으로 여는 것을 끄고, 브라우저에서 다시 연결하세요."],
           ["페이지를 못 찾아요", "클로드는 내 노션 계정이 볼 수 있는 페이지만 봐요. 다른 워크스페이스로 로그인하지 않았는지 확인하세요."],
           ["게스트로 초대받은 노션이에요", "게스트는 연결할 수 없어요. 그 워크스페이스의 멤버여야 해요."],
           COMPANY,

@@ -1121,4 +1121,158 @@ claude mcp add blender blender-mcp`}</Block>
   ),
 };
 
-export const EN_GUIDES: Guide[] = [blender, obsidian, ppt, excel, carousel, reels];
+// Tried on 2027-01-01 with Claude Code 2.1.358 on Windows and two empty free Notion workspaces of our own: the sign-in, all three prompts once each (Opus),
+// two workspaces at once (Sonnet), the install of Notion's plugin, and which tools the free plan refuses (notion-get-tool-access and a real query). We added up
+// the shopping list and the house costs ourselves. Read that day: developers.notion.com/guides/mcp, notion.com/pricing, the READMEs of notion-mcp-server and
+// claude-code-notion-plugin, claude-ai-mcp issues 178, 182, 777, 850, 1269 and 1310, and claude-code issue 27302.
+const notion: Guide = {
+  slug: "claude-notion",
+  servers: ["com.notion/mcp"],
+  title: "How to connect Claude to Notion: setup, prompts and two workspaces",
+  description: "Connect Claude to Notion on the free plan, then copy the prompts we ran: a planner filled for a week and a messy page turned into a database. Plus how to use two workspaces, and what to do when it won't connect.",
+  updated: "January 1, 2027",
+  body: (
+    <>
+      <p>
+        Once they are connected, Claude can read your Notion pages, write new ones and build databases. It made this planner from one prompt in two and a half minutes, on Notion&apos;s free plan.
+      </p>
+      <Slides src="/shots/notion-week.webp" alt="A Notion board with seven columns, Monday to Sunday, each with a breakfast, a lunch and a dinner" width={1870} />
+
+      <h2>Connect in the Claude app</h2>
+      <ol>
+        <li>Open {out("https://claude.ai/directory/69f3a300-cc60-48c4-b237-dfac56530dbf", "Notion in Claude's list of connectors")} and press Connect.</li>
+        <li>Sign in to Notion and choose the workspace.</li>
+        <li>Press Continue. In a new chat, ask &quot;Which Notion workspace are you connected to?&quot;</li>
+      </ol>
+      <p>Notion made this connector itself. It works on the free plans of both.</p>
+
+      <h2>Connect in Claude Code</h2>
+      <Block label="Terminal">{`claude mcp add --transport http --scope user notion https://mcp.notion.com/mcp
+claude mcp login notion`}</Block>
+      <p>The second line opens Notion in your browser, where you choose the workspace. Inside Claude Code, <code>/mcp</code> does the same. Without <code>--scope user</code>, Notion is there only in the folder you are in.</p>
+      <p>
+        Notion also has {out("https://github.com/makenotion/claude-code-notion-plugin", "a plugin")} with the same connection, 13 skills and 10 commands such as <code>/Notion:create-page</code>. You don&apos;t need it for anything on this page.
+      </p>
+
+      <h2>Build a planner that is already filled in</h2>
+      <p>Change what is in [brackets]. The last paragraph makes Claude check its own work, so keep it.</p>
+      <Block label="Planner prompt">{`Build a [weekly meal planner] in Notion, in a new private page called "[Meal planner]".
+
+Make two databases on that page:
+- [Recipes: name, type (Breakfast, Lunch, Dinner), minutes, diet (Vegetarian, Vegan, Everything), ingredients, and a link to the meals it is planned for.]
+- [Week: one entry per meal. The name of the entry is the name of the dish. Add the day (Mon to Sun), the date, the meal (Breakfast, Lunch, Dinner), a link to the recipe and a checkbox "Cooked".]
+
+Fill them with real content:
+- [12 recipes for 2 people, each 30 minutes or less. Write the amounts and the steps on the recipe's page.]
+- [A plan for the 7 days from Monday, January 4, 2027. No dinner twice in the week, and at least 3 vegetarian dinners.]
+
+Show them like this:
+- [At the top, a board of the week with one column per day, Monday first, and breakfast, lunch and dinner in that order. A card shows the dish, the meal and "Cooked", nothing else.]
+- [Below it, the recipes as a gallery, and a table with only those of 15 minutes or less.]
+- [At the bottom, a shopping list for the whole week as checkboxes, sorted by part of the shop, with the amounts added up.]
+
+Before you say it is done, read the page and both databases again. Check that [every meal links to a recipe, that all 7 days are complete, and that every ingredient is on the shopping list in the right amount]. Fix what is wrong, then tell me in a short list what you fixed.`}</Block>
+      {/* eslint-disable-next-line @next/next/no-img-element -- one small local picture */}
+      <img src="/shots/notion-shopping.webp" alt="Part of the shopping list: dairy, cans, and pasta and grains, each line with a checkbox and an amount" width={533} height={819} loading="lazy" className="h-auto w-full max-w-90" />
+      <p>
+        We added up the recipes ourselves. All 55 lines of the shopping list were right. It is a plain list, though, so it doesn&apos;t change when you swap a meal. Ask Claude to write it again.
+      </p>
+      <p>
+        Say what a card should show. In our first try we didn&apos;t, and Notion cut off the names of the dishes. Claude can&apos;t see the page on your screen, so it doesn&apos;t notice.
+      </p>
+
+      <h3>Is one line enough?</h3>
+      <Block label="Short prompt">{`Create a meal planner template in Notion.`}</Block>
+      {/* eslint-disable-next-line @next/next/no-img-element -- one small local picture */}
+      <img src="/shots/notion-short.webp" alt="The result of the one-line prompt: a planner with instructions on top and empty tables for each day" width={1245} height={725} loading="lazy" className="h-auto w-full max-w-140" />
+      <p>It is if you want an empty template. Claude made three linked tables and a note on how to use them, in about a minute. Write the long prompt when you want it filled in.</p>
+
+      <h2>Turn a messy page into a database</h2>
+      <p>We wrote a page of notes the way people do, with a job that is in there twice and some names missing.</p>
+      {/* eslint-disable-next-line @next/next/no-img-element -- one small local picture */}
+      <img src="/shots/notion-notes.webp" alt="A Notion page called House notes 2026 with 18 untidy lines about repairs, dates and prices" width={1110} height={820} loading="lazy" className="h-auto w-full max-w-140" />
+      <Block label="Clean-up prompt">{`Turn my Notion page "[House notes 2026]" into a database called "[House log 2026]", in a new private page next to it.
+
+One entry per [job], with these fields: [what was done, date, room or part of the house, who did it, cost in dollars, and status (Done or To do)].
+
+- Every line of the page ends up in the database. If two lines are about the same [job], make one entry and say so.
+- Do not guess. If something is missing or unclear, leave the field empty and put your question in a field called "Ask me".
+- Add three views: [the open jobs, all jobs by month, and the cost per person who did the work].
+- Do not change the original page.
+
+Then read the database again and compare it with the page, line by line. Give me the number of lines, the number of entries, [the total cost for the year] and your questions.`}</Block>
+      {/* eslint-disable-next-line @next/next/no-img-element -- one small local picture */}
+      <img src="/shots/notion-log.webp" alt="The same notes as a database, grouped by month, with date, room, person and cost in columns" width={1260} height={870} loading="lazy" className="h-auto w-full" />
+      <Table
+        head={["In the notes", "What Claude did"]}
+        rows={[
+          ["18 lines", "17 entries. The gutter was in there twice, and it was counted once"],
+          ["\"mar 8 new smoke alarm battery\"", "Left the person empty and asked who did it"],
+          ["Costs written as $140, 18 dollars and 6.50", "$1,188.50 for the year, the same as our own sum"],
+          ["Three jobs marked TO DO", "A view of their own"],
+        ]}
+      />
+      <p>It took a minute and a half and ended with eight questions. Keep the line &quot;Do not guess&quot;. A made-up name or price is hard to spot later.</p>
+
+      <h2>Use two Notion workspaces</h2>
+      <p>One connection belongs to one workspace. In Claude Code, add Notion a second time under another name.</p>
+      <Block label="Terminal">{`claude mcp add --transport http --scope user notion-work https://mcp.notion.com/mcp
+claude mcp login notion-work`}</Block>
+      {/* eslint-disable-next-line @next/next/no-img-element -- one small local picture */}
+      <img src="/shots/notion-workspace.webp" alt="Notion's permission page with the list of workspaces open" width={700} height={960} loading="lazy" className="h-auto w-full max-w-90" />
+      <p>
+        Open the list on this page and choose the other workspace. Notion picked the first one for us every time. After that, one chat could read a to-do list in one workspace and copy it to the other.
+      </p>
+      <p>
+        The Claude app refuses a second connection with the same address. Google&apos;s connectors can hold several accounts, but {out("https://github.com/anthropics/claude-code/issues/27302", "Notion's can't yet")}. To switch, disconnect, connect again and choose the other workspace.
+      </p>
+
+      <h2>What the free Notion plan leaves out</h2>
+      <p>Pages, databases, views and search all worked for us. We asked Notion which tools it holds back.</p>
+      <Table
+        head={["You want to", "On the free plan"]}
+        rows={[
+          ["Ask one question across two databases at once", "Needs Business. Claude reads them one after the other instead"],
+          ["Ask many questions about a database", "An hourly limit, shared by everyone in the workspace"],
+          ["Sort a search, or filter it by editor or date", "Needs Business"],
+          ["Search Slack or Google Drive through Notion", "Needs a paid plan"],
+        ]}
+      />
+      <p>When the hourly limit is used up, the message says when it ends. Opening a saved view doesn&apos;t count, so ask Claude to use the view.</p>
+
+      <h2>When it doesn&apos;t connect</h2>
+      <Table
+        head={["What you see", "What to do"]}
+        rows={[
+          ["\"Connecting…\" never ends", "The Notion desktop app may be catching the sign-in page. Turn off opening links in the desktop app in Notion's settings, then connect again in the browser"],
+          ["\"Invalid authorization request\" or \"Internal Server Error\"", "Disconnect, then connect again. In 2026 both came from faults at Notion that were fixed"],
+          ["\"Needs authentication\" in Claude Code", "Run claude mcp login notion"],
+          ["Claude can't find a page", "You are in another workspace, or your account can't open that page"],
+          ["You are a guest in the workspace", "Guests can't connect. Ask to become a member"],
+          ["\"Disabled by admin\"", "A Notion admin has to allow Claude"],
+          ["It can't write pages in voice mode", "Type instead. Voice mode has fewer Notion tools"],
+          ["A message about rate limits", "Ask for fewer things at a time"],
+        ]}
+      />
+      <p>
+        A guide that tells you to create a Notion token is about the old <code>notion-mcp-server</code>. Notion {out("https://github.com/makenotion/notion-mcp-server", "no longer looks after it")}.
+      </p>
+      <p>For any other message, {to("/errors", "paste it here")} and you get the fix.</p>
+
+      <h2>Before you connect</h2>
+      <ul>
+        <li>Claude can open and change everything your Notion account can. Keep &quot;Allow once&quot; for changes until you know how it works.</li>
+        <li>The free plan keeps {out("https://www.notion.com/pricing", "old versions of a page for 7 days")}. Work in a copy when a page matters.</li>
+        <li>Text on a page can contain hidden orders for an AI. Be careful with pages that strangers can edit.</li>
+        <li>In a shared workspace, ask for &quot;a private page&quot;, as our prompts do.</li>
+      </ul>
+
+      <h2>What we did not test</h2>
+      <p>
+        The recipes and the house are made up. We used Claude Code on Windows with the Opus model and ran each prompt once. We didn&apos;t test a Mac, two different Notion accounts or a team workspace. The steps for the Claude app and the table of messages come from Notion&apos;s and Anthropic&apos;s own answers. We installed the plugin but didn&apos;t use its commands.
+      </p>
+    </>
+  ),
+};
+
+export const EN_GUIDES: Guide[] = [notion, blender, obsidian, ppt, excel, carousel, reels];
