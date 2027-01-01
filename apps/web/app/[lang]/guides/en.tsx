@@ -918,4 +918,207 @@ claude plugin install obsidian@obsidian-skills`}</Block>
   ),
 };
 
-export const EN_GUIDES: Guide[] = [obsidian, ppt, excel, carousel, reels];
+// Tried on 2027-01-01 with Claude Code 2.1.358 and Blender 5.3 on Windows, with a Blender and settings of our own: the lighthouse prompt with MCP for
+// Blender 2.7.1 and with Blender's server (source of September 29, 2026), the one-line prompt, the loop, the holder (measured again with trimesh and sliced
+// with OrcaSlicer 2.5.5) and the Roblox export. Both add-ons in one Blender reproduced "Incomplete JSON response". Read that day: both READMEs,
+// claude.com's Blender tutorial, GHSA-4h8q-hh2j-755w, and Roblox's pages on meshes and the importer.
+const blender: Guide = {
+  slug: "claude-blender",
+  servers: ["io.github.ahujasid/mcp-for-blender"],
+  title: "How to connect Claude to Blender: MCP setup, prompts and official vs community",
+  description: "Connect Claude to Blender in a few minutes, then copy the prompts we ran: a lighthouse scene, a looping animation and a part for a 3D printer. Plus the official server next to the community one, and the fix when nothing answers.",
+  updated: "January 1, 2027",
+  body: (
+    <>
+      <p>
+        With a small add-on, Claude can build in the Blender you have open, look at the result and fix it. This scene took one prompt and five and a half minutes. There are no downloaded models in it and no edits by hand.
+      </p>
+      {/* eslint-disable-next-line @next/next/no-img-element -- one small local picture */}
+      <img src="/shots/blender-lighthouse.webp" alt="A low poly lighthouse on a rocky island at dusk, with a cottage, a stone path, a jetty and a rowing boat" width={1200} height={900} className="h-auto w-full" />
+
+      <h2>Which Blender MCP server?</h2>
+      <p>There are two, and their names are easy to mix up. We gave both the same long prompt.</p>
+      <Table
+        head={["Compare", "Official, by Blender", "MCP for Blender, by the community"]}
+        rows={[
+          ["Blender version", "5.1 or newer", "3.0 or newer"],
+          ["Setup in the Claude app", "From the connector list", "One command"],
+          ["Setup in Claude Code", "Install first, then connect", "One command"],
+          ["Our lighthouse", "5 min 56 s", "5 min 21 s"],
+          ["Only here", "Blender's own manual for Claude to search", "Free model libraries, paid AI models"],
+        ]}
+      />
+      {/* eslint-disable-next-line @next/next/no-img-element -- one small local picture */}
+      <img src="/shots/blender-official.webp" alt="The same prompt with Blender's official server: a very similar lighthouse island" width={1200} height={900} loading="lazy" className="h-auto w-full max-w-140" />
+      <p>
+        This is the official one&apos;s lighthouse. The results were equally good, so choose by setup. Take the official server for the Claude desktop app with Blender 5.1 or newer. Take {to("/servers/io.github.ahujasid/mcp-for-blender", "MCP for Blender")} for Claude Code or an older Blender. Both are free. Install only one of them.
+      </p>
+
+      <h2>Connect the official server in the Claude app</h2>
+      <p>This works on the free plan too. Claude has to be the desktop app, on the same computer as Blender.</p>
+      <ol>
+        <li>In the app&apos;s list of connectors, search for Blender and add it.</li>
+        <li>Open {out("https://www.blender.org/lab/mcp-server/", "Blender's MCP page")} next to Blender. Drag the install link into the Blender window and allow the new source.</li>
+        <li>Drag the same link in once more. This time it installs the add-on.</li>
+      </ol>
+      <p>The steps are from {out("https://academy.claude.com/tutorials/using-the-blender-connector-in-claude", "Anthropic's tutorial")}. It says Blender 4.2 is enough, but the add-on itself asks for 5.1.</p>
+
+      <h2>Connect MCP for Blender</h2>
+      <p>First install uv, the tool that starts it. Then open a new terminal window for the next step.</p>
+      <Block label="Windows">{`winget install --id=astral-sh.uv -e`}</Block>
+      <Block label="Mac">{`brew install uv`}</Block>
+      <h3>Claude desktop app</h3>
+      <Block label="Terminal">{`uvx mcp-for-blender setup`}</Block>
+      <p>It asks which apps to connect and puts the add-on into Blender. Afterwards, quit the Claude app completely and open it again. On Windows, quit it from the icon next to the clock.</p>
+      <h3>Claude Code</h3>
+      <Block label="Terminal">{`uvx mcp-for-blender install-addon
+claude mcp add blender uvx mcp-for-blender`}</Block>
+      <p>In Blender, open Edit, Preferences, Add-ons and turn on <strong>MCP for Blender</strong>.</p>
+      <h3>See if it&apos;s on</h3>
+      <p>In the 3D view, press N and open the MCP for Blender tab. It should say &quot;Connected&quot;.</p>
+      {/* eslint-disable-next-line @next/next/no-img-element -- one small local picture */}
+      <img src="/shots/blender-panel.webp" alt="Blender with the MCP for Blender tab open. It says Connected on localhost:9876" width={1145} height={727} loading="lazy" className="h-auto w-full" />
+      <p>You can leave all the boxes below it empty. We did.</p>
+
+      <h2>Build a scene from a prompt</h2>
+      <p>Save your work and open a new file first. Claude changes whatever is open.</p>
+      <Block label="Scene prompt">{`Build a small diorama in Blender: [a lighthouse on a rocky island at dusk].
+
+Style: low poly with flat shading, like a handmade paper model. At most 8 colors. No textures, no downloaded models.
+
+What is in it:
+- A round island of stepped rock, about 10 m across, with some grass on top and a pebble beach on one side.
+- A white lighthouse with two red bands, 8 m tall: door, three small windows, a gallery with a railing, a glass lamp room and a red roof.
+- A keeper's cottage with a chimney and lit windows, and a path of stepping stones from its door to the lighthouse door.
+- A wooden jetty on the beach side, with a rowing boat tied to it.
+- Sea around the island, cut off as a clean round disc with a visible edge, and a few rocks with white foam.
+
+Light: dusk. A cool, dim sky, one low warm sun from the side, warm light from the windows, and two visible beams from the lamp.
+
+Camera: a little above, the whole diorama in the frame with some room around it, and a plain dark blue background.
+
+How to work:
+1. Start from an empty scene. Work in real meters. Give every object a clear name and put it in a collection: Island, Lighthouse, Cottage, Jetty, Sea, Lights.
+2. Build one part at a time and look at it before you start the next one.
+3. Before you say it is done, look from the front, the side, the back and close up, and fix what is wrong. Nothing may float, sink in or stick through something else. The doors stand on the ground. The path really joins the two doors. The boat sits in the water and not in the jetty.
+4. Render 1600 x 1200 with EEVEE to lighthouse.png and save the file as lighthouse.blend, both in [my Documents folder].
+
+At the end, tell me in a short list what you fixed after looking, and the number of objects, faces and materials.`}</Block>
+      <p>
+        Point 3 does the most work. After looking, Claude cut back boat seats that stuck out through the hull, moved the cottage away from the edge and laid the path again. It reported 55 objects and 7,893 faces. We counted them with a script of our own and got the same numbers.
+      </p>
+
+      <h3>Is one line enough?</h3>
+      <Block label="Short prompt">{`Create a low poly lighthouse on a small island in Blender.`}</Block>
+      {/* eslint-disable-next-line @next/next/no-img-element -- one small local picture */}
+      <img src="/shots/blender-one-line.webp" alt="The result of the one-line prompt: a daytime lighthouse with pine trees, clouds and a yellow boat" width={1200} height={900} loading="lazy" className="h-auto w-full max-w-140" />
+      <p>
+        Yes, if you don&apos;t mind what you get. Claude chose the daylight, the trees and the clouds, and the sizes too: this tower is 9 m tall, with three and a half times as many faces. Write the long prompt when you already have a picture in your head.
+      </p>
+
+      <h2>Make it move</h2>
+      <p>Movement that ends where it started can play forever. We asked for that in the prompt, and for a check.</p>
+      <Block label="Animation prompt">{`Open [lighthouse.blend] and make it move. One loop of 5 seconds at 24 frames per second that repeats without a jump.
+
+- [The lamp of the lighthouse turns once around in the loop, at a steady speed.]
+- [The boat rocks gently on the water and stays tied to the jetty.]
+- Nothing else moves, and the camera stands still.
+
+Look at a strip of frames before you render. Then compare the position of everything that moves in the first frame with the frame after the last one: they must be the same.
+
+Render 960 x 720 with EEVEE as PNG frames into a folder called frames, and save the file as [lighthouse-loop.blend]. Do not change the scene file you started from.`}</Block>
+      <video src="/shots/blender-loop.mp4" poster="/shots/blender-loop.webp" width={960} height={720} controls loop muted playsInline preload="none" className="h-auto w-full max-w-140" aria-label="The lighthouse lamp turning once around while the boat rocks, 5 seconds, no sound" />
+      <p>
+        This took about 12 minutes, most of it rendering the 120 pictures. We compared them: the step from the last one back to the first is as small as any other. Claude leaves you single pictures. We joined them into a video with ffmpeg.
+      </p>
+
+      <h2>Design a part for a 3D printer</h2>
+      <p>A part has to fit, so looking isn&apos;t enough. This prompt makes Claude measure the finished file.</p>
+      <Block label="3D print prompt">{`Design a [headphone holder] in Blender that [clips onto a desk], ready for a 3D printer.
+
+Measurements:
+- It slides onto the edge of a desk top that is 25.0 mm thick. Leave 0.4 mm of play.
+- It reaches 50 mm onto the desk, above and below, and is 40 mm wide.
+- Under the desk is a hook for a headband up to 45 mm wide, with a lip of 12 mm at the end so the headband cannot slide off.
+- Every wall is at least 5 mm thick. Inside corners have a radius of at least 3 mm so they do not crack. Outside edges get a 1 mm chamfer.
+
+Printing:
+- It lies on its side on the print bed and needs no supports.
+- It is one closed body. 1 unit in the STL file is 1 mm.
+
+Save holder.blend and holder.stl in [my Documents folder].
+
+Before you say it is done, load the STL file you wrote into an empty scene and measure that, not the model you built. Give me a table with what I asked for and what you measured: the gap for the desk at three places, the reach, the width, the room for the headband, the lip, the thinnest wall, open or broken edges, the number of separate bodies and the steepest overhang. If a row does not match, fix the model and measure again.`}</Block>
+      {/* eslint-disable-next-line @next/next/no-img-element -- one small local picture */}
+      <img src="/shots/blender-holder.webp" alt="The orange holder on the edge of a desk, with headphones hanging from it" width={1200} height={900} loading="lazy" className="h-auto w-full max-w-140" />
+      <p>It took under three minutes. We then measured the STL file ourselves, without Claude. The desk and the headphones in the picture are ours, the holder is the STL.</p>
+      <Table
+        head={["Check", "Asked for", "We measured"]}
+        rows={[
+          ["Gap for the desk", "25.4 mm", "25.4 mm"],
+          ["Width", "40 mm", "40.0 mm"],
+          ["Thinnest wall", "5 mm or more", "8.0 mm"],
+          ["Closed, in one piece", "Yes", "Yes"],
+          ["Steepest overhang", "No supports", "45°"],
+        ]}
+      />
+      <p>We also loaded it into a slicer, OrcaSlicer, with the settings for a Bambu Lab A1: 59 minutes, 39 g of PLA, no supports. We haven&apos;t printed it. Print a thin slice of the clamp first and try it on your desk.</p>
+
+      <h2>Take a model into Roblox Studio</h2>
+      <p>
+        Roblox takes at most {out("https://create.roblox.com/docs/art/modeling/specifications", "20,000 triangles per mesh")}, with no open holes. Put that in the prompt.
+      </p>
+      <Block label="Roblox prompt">{`Open [lighthouse.blend] and export it for Roblox Studio as [lighthouse.fbx].
+
+- Leave out [the sea, the light beams,] the lights and the camera.
+- Every mesh is closed, has no faces with more than 4 corners and stays under 20,000 triangles.
+- Apply all modifiers and transforms. Keep my object names.
+- Don't change the file you opened.
+
+Then import the FBX into an empty scene and check those points there. Tell me what you had to fix.`}</Block>
+      <p>
+        Under two minutes. Claude split 170 faces that had too many corners. Our own check of the file found 39 closed meshes, the largest with 4,800 triangles. In Studio, choose File, Import. We didn&apos;t open it in Studio, so look at the colors and the size in the preview.
+      </p>
+
+      <h2>When it doesn&apos;t connect</h2>
+      <Table
+        head={["What you see", "What to do"]}
+        rows={[
+          ["It says connected, but every request hangs or ends in \"Incomplete JSON response received\"", "You have both add-ons. They use the same port. Turn one off in Blender's preferences and restart Blender"],
+          ["\"Could not connect to Blender\"", "Open Blender, press N and start the server in the add-on's tab"],
+          ["No MCP for Blender tab", "Turn the add-on on in the preferences. After a big Blender update, run the install-addon line again"],
+          ["spawn uvx ENOENT", "Install uv, then quit Claude completely and open it again"],
+          ["Official server: \"timed out after 30000ms\" in Claude Code", "Install it first, as below"],
+          ["OS error 4551 on Windows", "Smart App Control blocked it. The maker has another way to start it, under \"Install without uv\""],
+          ["Two Claude apps are open", "Connect only one of them to Blender at a time"],
+          ["A long request times out", "Ask for one part at a time"],
+        ]}
+      />
+      <p>
+        The first one is easy to miss. We put both add-ons into one Blender. The official one took the port, so the other didn&apos;t start. The first request then hung for 79 seconds and failed.
+      </p>
+      <p>For any other message, {to("/errors", "paste it here")} and you get the fix.</p>
+      <h3>The official server in Claude Code</h3>
+      <p>It brings Blender&apos;s whole manual along, so the first install took more than two minutes here. Claude Code stops waiting after 30 seconds. You also need Git.</p>
+      <Block label="Terminal">{`uv tool install "git+https://projects.blender.org/lab/blender_mcp.git#subdirectory=mcp"
+claude mcp add blender blender-mcp`}</Block>
+      <p>Don&apos;t shorten the first line to <code>blender-mcp</code>. Under that name, uv finds the community server.</p>
+
+      <h2>Before you connect</h2>
+      <ul>
+        <li>Both servers let Claude run any code inside Blender, and that code can reach your files. Save first, and keep a copy of work you care about.</li>
+        <li>Be careful with .blend files and prompts from strangers while Claude is connected.</li>
+        <li>An old setup of blender-mcp may still be on a version before 1.6.5, which has {out("https://github.com/advisories/GHSA-4h8q-hh2j-755w", "a known security problem")}. <code>uvx mcp-for-blender@latest update</code> brings it up to date.</li>
+        <li>MCP for Blender counts which tools are used, without your name. Your prompts and pictures are sent only if you allow it.</li>
+        <li>The boxes for AI models lead to paid services. Everything on this page works without them.</li>
+      </ul>
+
+      <h2>What we did not test</h2>
+      <p>
+        We used Claude Code on Windows with the Opus model and ran each prompt once. We didn&apos;t test a Mac, the Claude desktop app, or the <code>setup</code> command, which comes from the maker&apos;s instructions. An older or slower graphics card takes longer to render; ours is a GTX 1660 SUPER.
+      </p>
+    </>
+  ),
+};
+
+export const EN_GUIDES: Guide[] = [blender, obsidian, ppt, excel, carousel, reels];

@@ -385,7 +385,7 @@ const blender: Guide = {
   slug: "claude-blender",
   title: "클로드에 블렌더 연결하는 법 (블렌더 MCP)",
   description: "말로 부탁하면 클로드가 블렌더에서 3D를 만들어요. 설치 한 줄로 연결하는 방법과 연결이 안 될 때 볼 것이에요.",
-  updated: UPDATED,
+  updated: "2027년 1월 1일",
   servers: ["io.github.ahujasid/mcp-for-blender"],
   body: (
     <>
@@ -448,6 +448,10 @@ const blender: Guide = {
         rows={[
           NO_UVX,
           ["블렌더에 연결하지 못했다고 나와요", "블렌더가 열려 있고 애드온의 서버가 켜져 있는지 보세요. 첫 번째 부탁만 실패하고 그다음부터 되기도 해요."],
+          [
+            "연결됐다는데 대답이 없거나 Incomplete JSON response가 나와요",
+            "블렌더 공식 애드온도 설치돼 있는지 보세요. 둘이 같은 포트를 써서 하나만 켜져요. 블렌더 설정에서 하나를 끄고 블렌더를 다시 여세요.",
+          ],
           ["시간 초과(timeout)가 나와요", "한 번에 하나씩 작게 나눠서 부탁하세요."],
           ["클로드 앱과 Cursor에 둘 다 연결했어요", "한 번에 하나만 켜세요."],
           ["Windows에서 4551 오류가 나와요", "Windows의 스마트 앱 컨트롤이 막은 거예요. 만든 사람의 안내에 다른 설치 방법이 있어요."],
