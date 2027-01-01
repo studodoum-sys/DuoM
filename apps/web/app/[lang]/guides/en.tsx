@@ -1293,7 +1293,7 @@ const github: Guide = {
         head={["You want to", "Connect", "Plan"]}
         rows={[
           ["Ask about code in a chat", "The GitHub integration", "Free"],
-          ["Read and write issues and pull requests in a chat", "GitHub's own server, as a custom connector", "Free"],
+          ["Read and write issues and pull requests in a chat", "GitHub's own server, as a custom connector", "Free (one custom connector)"],
           ["Change code, commit and push", <>Claude Code with <code>gh</code></>, "Paid"],
           ["Mention @claude on GitHub", "The Claude GitHub App", "Paid, or an API key"],
         ]}
@@ -1301,18 +1301,18 @@ const github: Guide = {
 
       <h2>Add a repository to a chat</h2>
       <ol>
-        <li>Open {out("https://claude.ai/customize/connectors/integration-github", "the GitHub integration")} and press Connect.</li>
+        <li>Open {out("https://claude.ai/customize/connectors/integration-github", "the GitHub integration")} and press Connect or Add.</li>
         <li>In a chat, press +, then &quot;Add from GitHub&quot;. This line is only there once you are connected.</li>
-        <li>Choose the repository or paste its address, and send your question.</li>
+        <li>Choose the repository or paste its address, press &quot;Add repository&quot;, and send your question.</li>
       </ol>
-      <p>In a project, press + next to the project&apos;s knowledge and choose GitHub. This only works in a project you haven&apos;t shared. Press &quot;Sync now&quot; after you change the code, because Claude keeps the old copy until then.</p>
+      <p>In a project, press + next to the project&apos;s knowledge, choose GitHub, pick the files and press &quot;Add files&quot;. This only works in a project you haven&apos;t shared. Press &quot;Sync now&quot; after you change the code, because Claude keeps the old copy until then.</p>
 
       <h3>Private repositories</h3>
       <p>
         {out("https://github.com/apps/claude", "Install the Claude app on GitHub")} and choose which repositories it may open. If a company owns the repository, its admin gets your request by email.
       </p>
       <p>
-        If the company uses single sign-on, open {out("https://github.com/settings/applications", "your applications on GitHub")}, choose Claude and press Grant next to the company&apos;s name. Connecting again doesn&apos;t help here.
+        If the company uses single sign-on, open {out("https://github.com/settings/applications", "your applications on GitHub")}, choose Claude and press Grant next to the company&apos;s name. If the button says Request, an admin of the company has to say yes first. Connecting again doesn&apos;t help here.
       </p>
 
       <h2>&quot;Connected&quot;, but Claude can&apos;t see your issues</h2>
@@ -1321,13 +1321,15 @@ const github: Guide = {
       </p>
       <ol>
         <li>Open {out("https://claude.ai/customize/connectors", "Connectors")}, press Add and choose the custom connector.</li>
-        <li>Paste the address below, press Add, then Connect, and sign in to GitHub.</li>
+        <li>Paste the address below and press Continue.</li>
+        <li>If Claude may read but not write, add a request header now: the name is <code>X-MCP-Readonly</code>, the value is <code>true</code>.</li>
+        <li>Press Add, then Connect, and sign in to GitHub.</li>
         <li>{out("https://github.com/apps/claude-github-mcp-connector", "Install the connector's app on GitHub")} and choose your repositories. Claude doesn&apos;t ask for this step yet. Without it, your repositories can answer 404.</li>
         <li>Start a new chat.</li>
       </ol>
       <Block label="Address">{`https://api.githubcopilot.com/mcp/`}</Block>
       <p>
-        To let Claude read but not write, add a request header named <code>X-MCP-Readonly</code> with the value <code>true</code> in the same window. This connector can&apos;t create repositories, see test results or change workflow files. {out("https://github.com/anthropics/claude-ai-mcp/issues/403", "Anthropic keeps a list of what is missing")}.
+        On a Team or Enterprise plan, an owner has to add it. This connector can&apos;t create repositories, see test results or change workflow files. {out("https://github.com/anthropics/claude-ai-mcp/issues/403", "Anthropic keeps a list of what is missing")}.
       </p>
 
       <h2>Connect Claude Code</h2>
@@ -1347,10 +1349,10 @@ gh auth login`}</Block>
           ["Sort 25 issues", "138 seconds, 771,000 tokens", "139 seconds, 1,609,000 tokens"],
         ]}
       />
-      <p>Tokens are the text Claude had to read. The answers were almost the same, but with <code>gh</code> it found a few open pull requests that the other run missed. The server makes sense where you can&apos;t install <code>gh</code>, or when Claude must not be able to write anything:</p>
+      <p>Tokens are the text Claude had to read. The answers were almost the same, but with <code>gh</code> it found a few open pull requests that the other run missed. The server makes sense where you can&apos;t install <code>gh</code>, or when you want a connection that only reads:</p>
       <Block label="Terminal">{`claude mcp add --transport http --scope user github https://api.githubcopilot.com/mcp/readonly --header "Authorization: Bearer YOUR_TOKEN"`}</Block>
       <p>
-        Make the token {out("https://github.com/settings/personal-access-tokens/new", "on GitHub")} for only the repositories you need, with an end date. It is saved as plain text in Claude Code&apos;s settings. With <code>/readonly</code> at the end, the server gave us 28 tools and none of them can change anything. Without it, there are 47, and 19 can.
+        Make the token {out("https://github.com/settings/personal-access-tokens/new", "on GitHub")} for only the repositories you need, with an end date. For the prompts below it needs to read Contents, Issues and Pull requests. The command saves it as plain text in Claude Code&apos;s settings for all your projects, and your terminal may keep it in its history. With <code>/readonly</code> at the end, the server gave us 28 tools and none of them can change anything. Without it, there are 47, and 19 can.
       </p>
 
       <h2>Write release notes</h2>
@@ -1425,7 +1427,7 @@ Save it as review.md. Do not change the code, and do not commit anything.`}</Blo
 
       <h2>Let Claude answer on GitHub</h2>
       <p>
-        Type <code>/install-github-app</code> in Claude Code. It adds two workflows: one answers when you write @claude in a comment, the other reviews each pull request. You need to be an admin of the repository, and nothing runs until you merge the pull request it prepares.
+        Type <code>/install-github-app</code> in Claude Code. Choose &quot;Set up GitHub Actions workflows&quot; and keep what you want: one workflow answers when you write @claude in a comment, the other reviews pull requests, but skips drafts and trivial ones. You need to be an admin of the repository, and nothing runs until you merge the pull request it prepares.
       </p>
       <p>
         {out("https://code.claude.com/docs/en/code-review", "Code Review")} is a separate product for Team and Enterprise plans, and each review costs extra.
@@ -1436,11 +1438,11 @@ Save it as review.md. Do not change the code, and do not commit anything.`}</Blo
         head={["What you see", "What to do"]}
         rows={[
           ["\"Claude cannot access that resource\"", "The repository is private. Install the Claude app on GitHub for it"],
-          ["\"Incompatible auth server: does not support dynamic client registration\"", "Claude Code can't sign in to this server in the browser. Add the token to the command, as above"],
-          ["\"Server rejected the configured Authorization header (HTTP 401)\"", "The token is wrong or has ended. Make a new one"],
+          ["\"Incompatible auth server: does not support dynamic client registration\"", "Claude Code can't sign in to this server in the browser. Remove it as in the next line, then add it with the token, as above"],
+          ["\"Server rejected the configured Authorization header (HTTP 401)\"", <>The token is wrong or has ended. Run <code>claude mcp remove github</code>, then add the server again with a new one</>],
           ["\"Authorization header is badly formatted\"", "The word Bearer or the token is missing"],
           ["404 on a repository that exists", "The app or the token may not open it. Add it on GitHub"],
-          ["\"403 Resource not accessible by integration\"", "You may read but not write there. Check the app's repositories and permissions on GitHub"],
+          ["\"403 Resource not accessible by integration\"", "The app has no permission for this, sometimes not even to read. Check its repositories and permissions on GitHub"],
           ["No repositories in Claude Code on the web", <>Install {out("https://github.com/apps/claude", "the Claude app")} on the account that owns them</>],
           ["Claude says gh isn't signed in", "Run gh auth login, then gh auth status"],
         ]}
@@ -1449,8 +1451,8 @@ Save it as review.md. Do not change the code, and do not commit anything.`}</Blo
 
       <h2>Before you connect</h2>
       <ul>
-        <li>With <code>gh</code>, Claude can do everything your GitHub account can. Read a command before you allow it, most of all one with merge, delete or push in it.</li>
-        <li>Anyone can write an issue in a public repository, also one with hidden orders for an AI. Our prompts tell Claude to ignore them, but that is no guarantee. For work with strangers&apos; text, use the read-only server instead of <code>gh</code>.</li>
+        <li>With <code>gh</code>, Claude works as you, in every repository you can write to. Read a command before you allow it, most of all one with merge, delete or push in it.</li>
+        <li>Anyone can write an issue in a public repository, also one with hidden orders for an AI. Our prompts tell Claude to ignore them, but that is no guarantee. For work with strangers&apos; text, use the read-only server and say no to <code>gh</code> and <code>git push</code>. Read-only limits that one connection, not the other things Claude can run.</li>
         <li>Protect your main branch on GitHub, so that nothing gets in without a pull request.</li>
         <li>Never paste a token into a chat.</li>
       </ul>
