@@ -154,8 +154,8 @@ const notion: Guide = {
 const hwp: Guide = {
   slug: "claude-hwp",
   title: "클로드로 한글 파일(HWP) 읽는 법",
-  description: "클로드가 hwp, hwpx 파일을 읽게 하는 두 가지 방법이에요. 한 번만이면 PDF로, 자주면 무료 도구 kordoc을 연결해요. 직접 해 본 결과도 적었어요.",
-  updated: UPDATED,
+  description: "클로드가 hwp, hwpx 파일을 읽게 하는 세 가지 방법이에요. PDF로 올리거나, Claude Code에 그대로 주거나, 무료 도구 kordoc을 연결해요. 직접 해 본 결과도 적었어요.",
+  updated: "2027년 1월 1일",
   servers: ["io.github.chrisryugj/kordoc"],
   body: (
     <>
@@ -168,6 +168,15 @@ const hwp: Guide = {
       <p>
         한글에서 <strong>파일 &gt; PDF로 저장하기</strong>로 저장하고, 그 PDF를 클로드 대화창에 올리세요. 설치할 것이 없어요.
       </p>
+
+      <h2>Claude Code를 쓴다면: 그냥 물어보기</h2>
+      <p>
+        한글 파일이 있는 폴더에서 Claude Code를 열고 물어보세요. 명령을 실행해도 되는지 물으면 내용을 보고 허용해요. 허용하지 않으면 파일 앞부분만 읽어요.
+      </p>
+      <p>
+        2027년 1월 1일에 위 안내문으로 시험했어요. 허용한 두 번은 맨 아래 할인까지 읽고 금액을 맞혔고, 막아 둔 열한 번은 한 번도 못 맞혔어요. 끝까지 읽었는지는 이렇게 물어보면 알 수 있어요.
+      </p>
+      <Say lines={["안내문.hwp의 맨 마지막 항목 두 개를 글자 그대로 옮겨 줘. 끝까지 못 읽었으면 못 읽었다고 말해 줘."]} />
 
       <h2>자주 읽는다면: kordoc 연결하기</h2>
       <p>
@@ -226,6 +235,7 @@ const hwp: Guide = {
               <code>command</code>가 <code>{`"npx"`}</code>로 되어 있으면 위처럼 <code>{`"cmd"`}</code>로 바꾸세요.
             </>,
           ],
+          ["처음 연결할 때 시간이 초과돼요", "kordoc을 처음 내려받느라 늦게 켜진 거예요. 잠시 뒤 Claude Code나 클로드 앱을 다시 여세요."],
           ["파일을 못 읽었다고 해요", "암호가 걸렸거나 배포용으로 잠근 문서인지 확인하세요."],
           ["스캔한 문서가 오래 걸려요", "글자를 알아보는 파일(약 18MB)을 처음 한 번 내려받아서 그래요."],
         ]}
