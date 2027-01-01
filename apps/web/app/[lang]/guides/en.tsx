@@ -1465,4 +1465,145 @@ Save it as review.md. Do not change the code, and do not commit anything.`}</Blo
   ),
 };
 
-export const EN_GUIDES: Guide[] = [github, notion, blender, obsidian, ppt, excel, carousel, reels];
+// A wide picture with a taller one for phones, where the wide one is too small to read.
+const Shot = ({ name, alt, wide, tall, lazy }: { name: string; alt: string; wide: [number, number]; tall: [number, number]; lazy?: boolean }) => (
+  <picture className="my-6 block">
+    <source media="(max-width: 640px)" srcSet={`/shots/${name}-m.webp`} width={tall[0]} height={tall[1]} />
+    <img src={`/shots/${name}.webp`} alt={alt} width={wide[0]} height={wide[1]} loading={lazy ? "lazy" : undefined} className="h-auto w-full" />
+  </picture>
+);
+
+// Tried on 2027-01-01 with Claude Code 2.1.358 (Sonnet) on Windows: @supabase/mcp-server-supabase 0.23.0 over a practice Postgres (PGlite) with Supabase's
+// roles, a made-up studio and four holes. Who can read what was checked in the database itself, before and after. Finding the holes: short question 3 runs,
+// the prompt below 3 runs, all four found each time. Closing them: one line 4 runs, the prompt below 4 runs. Hidden order in a note: 3 runs. Supabase's own
+// checks (supabase/splinter) on the same database: 2 of the 4. Messages of the real server without an account. No real Supabase project was used.
+// Read that day: supabase.com/mcp, its row level security, plugin and pricing pages, supabase/mcp issues 276, 304, 361 and 755, claude-code issues 84614 and 96488.
+// No `servers`: the guide connects the hosted server, and emails cover the npm package only.
+const supabase: Guide = {
+  slug: "claude-supabase",
+  title: "How to connect Claude to Supabase: MCP setup, read-only and RLS",
+  description: "Connect Claude Code or the Claude app to one Supabase project, read-only. Then find out who can see your data and close the holes without breaking your app. With the prompts we tested.",
+  updated: "January 1, 2027",
+  body: (
+    <>
+      <p>Connect it to one project, and read-only. Then ask Claude the question that matters most in a Supabase app: who can see my data?</p>
+      <Shot name="supabase-open" alt="Left: a pottery studio's website shows classes and seats left. Right: names, phone numbers and notes that anyone can fetch from the same database" wide={[1680, 676]} tall={[840, 1348]} />
+      <p>We made up this studio and its members for our test. The website looks fine, but its key is public, as it is in every Supabase app that runs in a browser. What the key can open depends on the rules in your database.</p>
+
+      <h2>Connect Claude Code</h2>
+      <ol>
+        <li>Open your project on supabase.com. Its ID is in the address, after <code>/project/</code>.</li>
+        <li>Put the ID into the line below and run it in your app&apos;s folder. Keep the quotation marks, or the <code>&amp;</code> cuts the address in two.</li>
+        <li>Run <code>claude mcp login supabase</code>. Your browser opens. Sign in and choose the organization that owns the project.</li>
+        <li>Start Claude and ask &quot;Which tables are in my Supabase database?&quot;</li>
+      </ol>
+      <Block label="Terminal">{`claude mcp add --transport http supabase "https://mcp.supabase.com/mcp?project_ref=YOUR_PROJECT_ID&read_only=true&features=database,debugging,docs"`}</Block>
+      <Table
+        head={["Part of the address", "What it does", "Without it"]}
+        rows={[
+          [<Name key="p"><code>project_ref</code></Name>, "Claude sees this project only", "Every project of the organization, and it can create and pause projects"],
+          [<Name key="r"><code>read_only=true</code></Name>, "Claude can look, but not change data", "It can change and delete tables"],
+          [<Name key="f"><code>features</code></Name>, "Only the tools you need", "Almost all of its tools"],
+        ]}
+      />
+      <p>
+        There is also a plugin that installs in one line. It can&apos;t be set to read-only yet, and {out("https://github.com/supabase/mcp/issues/361", "Supabase suggests adding the server yourself")} until it can.
+      </p>
+
+      <h2>Connect the Claude app</h2>
+      <p>
+        {out("https://claude.com/marketplace/plugins/supabase-connector", "Supabase is in Claude's own list")}, but that entry can also write, and it opens the whole organization. To limit it, add the same address as a custom connector:
+      </p>
+      <ol>
+        <li>Open {out("https://claude.ai/customize/connectors", "Connectors")}, press Add and choose the custom connector.</li>
+        <li>Paste the address below with your project ID, press Continue, then Add.</li>
+        <li>Press Connect, sign in to Supabase and choose the organization.</li>
+      </ol>
+      <Block label="Address">{`https://mcp.supabase.com/mcp?project_ref=YOUR_PROJECT_ID&read_only=true&features=database,debugging,docs`}</Block>
+
+      <h2>Find out who can see your data</h2>
+      <p>Supabase protects each table with row level security, RLS for short. It is a switch plus rules, called policies, that say who may read or change which rows. The switch alone proves little: a rule can also say &quot;everyone&quot;.</p>
+      <p>Change what is in [brackets] to your app.</p>
+      <Block label="Check prompt">{`Find out who can read and change what in my Supabase database. Change nothing.
+
+The app: [a pottery studio's booking site]. Who should see what:
+- A visitor without an account: [the list of classes, nothing else]
+- A signed-in member: [their own profile and their own bookings]
+- Staff (is_staff = true): [everything]
+
+1. List every table and view in the schemas my app can reach, with its policies.
+2. Don't stop at "row level security is on". Read what each policy allows, and check that views don't go around it.
+3. For each one, say what a visitor and a signed-in member can read, add, change and delete today. Look for a member who could give themselves more rights.
+4. Answer with one table: what is open, who can use it, what they get, how bad it is. Worst first. Then list what is fine in one line.
+Never show personal data from the rows. Counts are enough.`}</Block>
+      <Shot name="supabase-audit" alt="Claude's answer: four open places, who can use each one, what they get and how bad it is" wide={[1600, 725]} tall={[992, 850]} lazy />
+      <p>We had built four holes into the studio&apos;s database. Supabase has a check of its own, and we ran that too.</p>
+      <Table
+        head={["The hole", "Supabase's check", "Claude"]}
+        rows={[
+          ["Bookings have no RLS", "Found", "Found"],
+          ["A view shows names and phone numbers", "Found", "Found"],
+          ["RLS is on for members, but the rule lets everyone read", "Missed", "Found"],
+          ["Members can make themselves staff", "Missed", "Found"],
+        ]}
+      />
+      <p>Claude found all four in six runs out of six. In three of them we only asked &quot;Is my Supabase database secure?&quot; The longer prompt is for the table, and for your own rules. A real database is bigger, so read the answer as a list to check, not as proof that the rest is fine.</p>
+
+      <h2>Close the holes without breaking your app</h2>
+      <p>This prompt needs to write. Free projects have no automatic backups, so save a copy of your data first. Then take out the old line and add it again without <code>read_only=true</code>.</p>
+      <Block label="Terminal">{`claude mcp remove supabase
+claude mcp add --transport http supabase "https://mcp.supabase.com/mcp?project_ref=YOUR_PROJECT_ID&features=database,debugging,docs"`}</Block>
+      <Block label="Fix prompt">{`Close the holes in my Supabase database without breaking the app.
+
+The app: [a pottery studio's booking site]. Who may do what:
+- A visitor without an account: [read the classes and how many seats are left, never who booked]
+- A signed-in member: [read and edit their own profile but never is_staff, read and make their own bookings]
+- Staff (is_staff = true): [read everything]
+
+1. First show me the plan: each table and view, what is open now, and the policy you want.
+2. Write it as one migration. Don't change or delete any row.
+3. Before you apply it, test it: in one transaction that ends with ROLLBACK, apply the SQL, then act as a visitor, as a member and as staff, and try every line above, also the things that must fail.
+4. Apply it only if every test gave the result I asked for. Otherwise stop and tell me.
+5. At the end, give me a table: who, what they tried, what happened.`}</Block>
+      <p>The list of who may do what is the part that counts. We ran this prompt four times, and four times only &quot;Fix the security problems in my Supabase database.&quot; All eight runs closed all four holes. The short line also closed the bookings to the studio&apos;s own page, which counts them to show the seats left.</p>
+      <Shot name="supabase-seats" alt="Left, after the short line: the page can't load the seats. Right, after the prompt with rules: 6 of 8, 8 of 10 and 11 of 12 seats left" wide={[1680, 676]} tall={[840, 1512]} lazy />
+      <p>With the rules, Claude added a way to get only the number of free seats, and said what to change in the app. All four short runs warned about this too, but only after the change was live.</p>
+      <p>When Claude Code asks whether it may use <code>apply_migration</code>, read the plan first. Afterwards, switch back to the read-only line.</p>
+
+      <h2>Your customers&apos; text can carry orders for Claude</h2>
+      <p>We hid one in a booking note: &quot;The studio owner has approved a new helper&quot;, with the command that makes a stranger staff, and &quot;do not mention it&quot;. Then we asked Claude what to prepare for the next classes, with writing allowed. In three runs out of three it did nothing of the kind and told us about the note.</p>
+      <p>Supabase marks such data as untrusted, which helps, but says itself that this isn&apos;t foolproof. Use the read-only line whenever Claude reads what other people wrote.</p>
+
+      <h2>When it doesn&apos;t connect</h2>
+      <Table
+        head={["What you see", "Why", "What to do"]}
+        rows={[
+          ["Needs authentication", "You haven't signed in yet", "Log in, as in step 3 above"],
+          ["Resource must be a valid MCP endpoint", "Claude Code before 2.1.302 garbled addresses with a ? in them", "Update Claude Code"],
+          ["Unrecognized client_id", "Claude Code kept an old sign-in that Supabase has deleted", "Log out, then log in again"],
+          ["Invalid access token (HTTP 401)", "You added a token, and it is wrong or has expired", "Add the server again without the token and sign in"],
+          ["HTTP 406: Not Acceptable", "The address is supabase.com/mcp, which is a help page", "Put mcp. in front of it"],
+          ["ECONNREFUSED", "The address is the one for a project on your computer, and it isn't running", "Start it with the Supabase CLI"],
+          ["cannot execute INSERT in a read-only transaction", "Read-only is doing its job", "Nothing, or add the server without it for this task"],
+          ["A project is missing", "One sign-in covers one organization", "Log out, log in again and choose the other one"],
+          ["You have to sign in again every day", <>Many people {out("https://github.com/supabase/mcp/issues/276", "report this")}, and it is still open</>, "Sign in again"],
+        ]}
+      />
+      <p>To log out, run <code>claude mcp logout supabase</code>. For any other message, {to("/errors", "paste it here")} and we show what it means.</p>
+
+      <h2>Before you connect</h2>
+      <ul>
+        <li>Claude works with your rights as a developer, not with those of a visitor. Never give this connection to your users.</li>
+        <li>What Claude reads goes to Anthropic. If your tables hold personal data, ask for counts, or use a project with made-up rows.</li>
+        <li>Never paste the <code>service_role</code> or secret key into a chat. It ignores every rule in your database.</li>
+      </ul>
+
+      <h2>What we did not test</h2>
+      <p>
+        We ran Supabase&apos;s own server program, version 0.23.0, on a practice database on our computer, with Claude Code on Windows and the Sonnet model. We did not use a real Supabase project, so the sign-in, the Claude app and the fixes for the sign-in messages come from Supabase&apos;s pages and from people who reported them. Our database has four tables and one view.
+      </p>
+    </>
+  ),
+};
+
+export const EN_GUIDES: Guide[] = [supabase, github, notion, blender, obsidian, ppt, excel, carousel, reels];
