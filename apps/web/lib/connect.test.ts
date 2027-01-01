@@ -35,6 +35,13 @@ test("an error message is recognised by what it says, the exact one before the g
   is("npx.ps1 cannot be loaded because running scripts is disabled on this system.", "policy");
   is("error: unknown option '-y'", "dash");
   is("You are using Node.js 16. npm warn EBADENGINE Unsupported engine", "node");
+  // what two servers said on Node.js 12 and 16 (seen in Claude Code on 2027-01-01)
+  is("C:\\npmc\\_npx\\98\\node_modules\\playwright-core\\lib\\utilsBundle.js:1565\n  duplicates[keyRaw] = (duplicates?.[keyRaw] || 0) + 1;\n\nSyntaxError: Unexpected token '.'\n    at wrapSafe (internal/modules/cjs/loader.js:915:16)", "node");
+  is("SyntaxError: Unexpected token '??='", "node");
+  is("Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'fs' imported from C:\\npmc\\_npx\\a3\\node_modules\\@modelcontextprotocol\\server-filesystem\\dist\\index.js", "node");
+  is("SyntaxError: The requested module 'util' does not provide an export named 'getSystemErrorMessage'", "node");
+  is("SyntaxError: Unexpected token '.', \"...\" is not valid JSON", "stdout");
+  is("SyntaxError: Unexpected token . in JSON at position 4", "json");
   assert.equal(readError("hello there"), null);
 });
 

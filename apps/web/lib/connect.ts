@@ -30,7 +30,8 @@ const ERRORS: [ErrorId, RegExp, RegExp?][] = [
   ["noPackage", /\bE404\b|is not in this registry|not found in the package registry/i, new RegExp(`['"]${PKG}(?:@[^'"]*)?['"] is not in this|(?:Because |requirement:? \`?)${PKG}[^\n]* not found in the package`, "i")],
   ["program", /spawn (.+?) ENOENT|command not found: (\S+)|([\w.-]+): command not found(?!: )|['"‘]?([\w.-]+)['"’]? is not recognized as|'([\w.-]+)'[^\n]*(?:내부 또는 외부 명령)/i],
   ["refused", /ECONNREFUSED|connection refused/i],
-  ["node", /EBADENGINE|Unsupported engine|ERR_REQUIRE_ESM|does not provide an export named|(?:fetch|File|ReadableStream) is not defined/],
+  // An old Node.js stops at ?. ?? and ??= in the code, and takes Node's own fs for a package.
+  ["node", /EBADENGINE|Unsupported engine|ERR_REQUIRE_ESM|does not provide an export named|(?:fetch|File|ReadableStream) is not defined|SyntaxError: Unexpected token '[.?]\??=?'(?!,)|Cannot find package 'fs' imported/],
   ["half", /Cannot find (?:module|package) [\s\S]*[\\/]_npx[\\/]/],
   ["file", /Cannot find module ['"]([^'"]+)['"]|can't open file ['"]([^'"]+)['"]|No module named ['"]?([\w.]+)|MODULE_NOT_FOUND|no such file or directory/i],
   ["login", /\b40[13]\b|unauthori[sz]ed|forbidden|needs authentication|invalid_token/i],
