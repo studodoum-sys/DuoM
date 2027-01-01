@@ -11,6 +11,7 @@ const Name = ({ children }: { children: ReactNode }) => <span className="whitesp
 // Meta's ad guide for reels, about.instagram.com/features/reels, creators.instagram.com on AI labels.
 const reels: Guide = {
   slug: "claude-reels",
+  make: true,
   title: "How to make Instagram reels with Claude: prompts, editing and skills",
   description: "Prompts that write a reel script, make a finished vertical video and cut a clip you filmed, with the results we got. Plus which Claude skill to install, and whether CapCut connects.",
   updated: "December 31, 2026",
@@ -223,6 +224,7 @@ const Slides = ({ src, alt, width, wide }: { src: string; alt: string; width: nu
 // rules. Read that day: linkedin.com/help/linkedin/answer/a518909, support.claude.com 14604416, Meta's content publishing page, the skill and its script.
 const carousel: Guide = {
   slug: "claude-carousel",
+  make: true,
   title: "How to make a carousel with Claude: Instagram and LinkedIn prompts",
   description: "Prompts that make a seamless Instagram carousel and turn a post into a LinkedIn PDF, with the slides we got. Plus sizes, a skill we tried, and how to keep Claude from inventing numbers.",
   updated: "December 31, 2026",
@@ -410,6 +412,7 @@ const Sheet = ({ src, alt }: { src: string; alt: string }) => (
 // Read that day: support.claude.com 12650343, 12111783 and 12512180, claude.com/docs/office-agents/data-storage, Microsoft Q&A 5907996, the README of anthropics/skills.
 const excel: Guide = {
   slug: "claude-excel",
+  make: true,
   title: "How to use Claude in Excel: dashboard prompt, add-in and fixes",
   description: "A prompt that turns a messy list into an Excel dashboard with live formulas, and one that finds mistakes in a spreadsheet. Plus how to install the Claude add-in and what to do when it doesn't show up.",
   updated: "January 1, 2027",
@@ -559,6 +562,7 @@ Give me a table: sheet and cell, what is there now, what it should be, and how m
 // Read that day: claude.com/docs/office-agents/powerpoint and data-storage, support.claude.com 17153992, 12111783 and 12512180, the README of anthropics/skills.
 const ppt: Guide = {
   slug: "claude-ppt",
+  make: true,
   title: "How to make a PowerPoint with Claude: pitch deck prompt and add-in",
   description: "A prompt that turns notes into a pitch deck you can edit in PowerPoint, and one that fills your own template. With every slide we got, Claude Slides, and fixes for the add-in.",
   updated: "January 1, 2027",

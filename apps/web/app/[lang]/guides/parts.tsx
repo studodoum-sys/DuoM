@@ -3,8 +3,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { itemHref } from "@/lib/catalog-params";
 
-// `servers`: catalog names whose page links to this guide.
-export type Guide = { slug: string; title: string; description: string; updated: string; body: ReactNode; servers?: string[] };
+// `servers`: catalog names whose page links to this guide. `make`: about making something, no server gets connected.
+export type Guide = { slug: string; title: string; description: string; updated: string; body: ReactNode; servers?: string[]; make?: true };
 
 export const to = (href: string, text: string) => (
   <Link href={href} className="text-fg underline">

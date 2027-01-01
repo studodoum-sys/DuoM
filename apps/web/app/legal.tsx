@@ -8,7 +8,8 @@ const text = (n: ReactNode): string => (typeof n === "string" || typeof n === "n
 // Shared layout for the Terms and Privacy pages, laid out like the docs: section list on the left, text on the right.
 // The list is built from the body's <h2>s, which get ids here.
 // Korean and English are written out; Japanese and Chinese show the English text with a note until translated.
-export async function Legal({ title, updated, children }: { title: string; updated: string; path?: string; children: ReactNode }) {
+// after: what follows the text, in the same column and without its styles.
+export async function Legal({ title, updated, children, after }: { title: string; updated: string; path?: string; children: ReactNode; after?: ReactNode }) {
   const [t, lang] = await Promise.all([getT(), getLang()]);
   const toc: [string, string][] = [];
   const body = Children.map(isValidElement<{ children: ReactNode }>(children) ? children.props.children : children, (el) => {
@@ -32,6 +33,7 @@ export async function Legal({ title, updated, children }: { title: string; updat
         )}
         <div className="space-y-4 overflow-x-auto">{body}</div>
       </article>
+      {after}
     </div>
   );
 }

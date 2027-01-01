@@ -1284,6 +1284,7 @@ const canva: Guide = {
 // The file's text and font were read from the file; there was no PowerPoint to look at the slides.
 const ppt: Guide = {
   slug: "claude-ppt",
+  make: true,
   title: "클로드로 PPT 만들기: 무료로 하는 법과 바로 쓰는 프롬프트",
   description: "클로드로 PPT 파일을 무료로 만드는 방법과 복사해서 쓰는 프롬프트예요. 파워포인트 추가 기능 설치와 오류 해결도 적었어요.",
   updated: "2026년 12월 31일",
@@ -1399,6 +1400,7 @@ const ppt: Guide = {
 // The insight numbers were made up and pasted into Claude Code with Haiku, three times plain and three times with rules. No account was connected.
 const instagram: Guide = {
   slug: "claude-instagram",
+  make: true,
   title: "클로드 인스타그램 연동 방법: 계정 분석, 카드뉴스, 예약 업로드",
   description: "클로드로 인스타그램 계정을 분석하고 카드뉴스와 릴스 대본을 만들고 예약 업로드까지 하는 방법이에요. 무료 한도와 계정이 제한될 수 있는 일도 적었어요.",
   updated: "2026년 12월 31일",
@@ -1532,6 +1534,7 @@ const instagram: Guide = {
 // and whole sets of six cards with Sonnet and Haiku; the picture in the guide is the Sonnet set, not retouched. Claude Design was only read about.
 const cards: Guide = {
   slug: "claude-card-news",
+  make: true,
   title: "클로드로 카드뉴스 만들기: 프롬프트부터 그림 저장까지",
   description: "클로드로 인스타그램 카드뉴스를 무료로 만드는 방법과 복사해서 쓰는 프롬프트예요. Claude Code로 6장을 한 번에 저장한 결과와 스킬로 자동화하는 법도 있어요.",
   updated: "2026년 12월 31일",
@@ -1778,6 +1781,7 @@ const stock: Guide = {
 // editing test was made by computer, with a computer voice. The same prompt was run in a Remotion project (Opus); its last render was started by hand. CapCut was not tried and nothing was uploaded.
 const reels: Guide = {
   slug: "claude-reels",
+  make: true,
   title: "클로드로 릴스 만들기: 대본, 영상 편집, 자막 프롬프트",
   description: "클로드로 인스타그램 릴스 대본을 쓰고 Claude Code로 세로 영상을 만드는 프롬프트예요. 찍은 영상을 세로로 자르고 자막을 넣은 결과와 캡컷 연결 여부도 있어요.",
   updated: "2026년 12월 31일",
