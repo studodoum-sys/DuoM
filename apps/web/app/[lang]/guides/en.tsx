@@ -1600,7 +1600,7 @@ The app: [a pottery studio's booking site]. Who may do what:
 
       <h2>What we did not test</h2>
       <p>
-        We ran Supabase&apos;s own server program, version 0.23.0, on a practice database on our computer, with Claude Code on Windows and the Sonnet model. We did not use a real Supabase project, so the sign-in, the Claude app and the fixes for the sign-in messages come from Supabase&apos;s pages and from people who reported them. Our database has four tables and one view.
+        We ran Supabase&apos;s own server program, version 0.23.0, on a practice database on our computer, with Claude Code on Windows and the Sonnet model. We did not use a real Supabase project, so the sign-in, the Claude app and the fixes for the sign-in messages come from Supabase&apos;s pages and from people who reported them. Our database has four tables and one view. The studio&apos;s website is a drawing: we read the seats from the database as a visitor would, and drew what came back.
       </p>
     </>
   ),
