@@ -736,4 +736,186 @@ Read only the titles of this deck. Where does the story jump? Don't change anyth
   ),
 };
 
-export const EN_GUIDES: Guide[] = [ppt, excel, carousel, reels];
+// Tried on 2027-01-01 with Claude Code 2.1.358 on Windows and Obsidian 1.16.2 in a made-up vault: the second-brain prompt and a one-line prompt (Opus), filing
+// a new note (Sonnet), the Base (Opus with two of Obsidian's skills), and the plugin's own server 5.6.0 and mcp-obsidian 0.2.3 with the same question and the
+// same two edits. mcp-remote 0.19.1 was tried from a script, not from the Claude app. Read that day: the plugin's README and its four security advisories, the
+// READMEs of mcp-obsidian and obsidian-skills, Karpathy's LLM wiki note, obsidian.md/license, support.claude.com 13345190.
+const obsidian: Guide = {
+  slug: "claude-obsidian",
+  servers: ["io.github.MarkusPfundstein/mcp-obsidian"],
+  title: "How to connect Claude to Obsidian: second brain prompt, MCP setup and fixes",
+  description: "A prompt that turned 15 messy notes into a linked vault in two minutes, a sortable table made with Obsidian's own skills, and the MCP setup that worked after the one in the instructions failed.",
+  updated: "January 1, 2027",
+  body: (
+    <>
+      <p>
+        An Obsidian vault is a folder of text files, so Claude Code can work in it without a plugin or a server. We gave it 15 messy notes about a first year of keeping bees. Two minutes later they were a linked vault.
+      </p>
+      <div className="grid grid-cols-2 gap-2">
+        {/* eslint-disable-next-line @next/next/no-img-element -- one small local picture */}
+        <img src="/shots/obsidian-before.webp" alt="Obsidian's graph of our own notes: separate dots with no links" width={610} height={510} className="h-auto w-full" />
+        {/* eslint-disable-next-line @next/next/no-img-element -- one small local picture */}
+        <img src="/shots/obsidian-after.webp" alt="The same graph with the notes Claude wrote, all linked to each other" width={610} height={510} className="h-auto w-full" />
+      </div>
+      <p>Obsidian&apos;s own graph view, before and after. Grey notes are ours. Purple notes were written by Claude.</p>
+      <Table
+        head={["You want to", "Use", "Needs"]}
+        rows={[
+          ["Turn old notes into a second brain", "Claude Code, opened in your vault", "A paid plan"],
+          ["Ask about your notes in the Claude app", "An Obsidian MCP server", "One plugin, and Obsidian open"],
+          ["Ask from your phone", "Not with this setup", "The server runs on your computer only"],
+        ]}
+      />
+
+      <h2>Turn your notes into a second brain</h2>
+      <ol>
+        <li>Make a copy of your vault. This is your way back.</li>
+        <li>In the vault, make a folder called <code>raw</code> and move your old notes into it.</li>
+        <li>Open the vault folder in Claude Code. In the desktop app, choose it under the prompt box in the Code tab.</li>
+        <li>Paste the prompt, with your own topic in the brackets.</li>
+      </ol>
+      <Block label="Second brain prompt">{`This folder is my Obsidian vault. raw/ holds every note from [my first year of keeping bees]: messy, out of order, some pasted from texts. Turn it into a second brain I can use.
+
+Rules:
+- Never edit, move or delete anything in raw/.
+- Put new notes in wiki/. One note per thing: [each hive, each person, each job (mites, feeding, winter, harvest)]. Short, plain words.
+- Link notes with [[wikilinks]]. End every fact with a link to the raw note it came from.
+- If two notes disagree, don't choose. Put both versions, with their links, in wiki/Open questions.md.
+- Add nothing that isn't in my notes. If something is missing, say it's missing.
+- Home.md is my start page and fits on one screen: how things stand, what to do next, links to the rest.
+
+Write these rules into CLAUDE.md, with what to do when I add a new raw note, so the next session works the same way.
+
+Before you finish, check that every link opens a note and that raw/ is unchanged.`}</Block>
+      {/* eslint-disable-next-line @next/next/no-img-element -- one small local picture */}
+      <img src="/shots/obsidian-home.webp" alt="The start page Claude wrote: how the two hives stand, eight things to do next, and links to the rest" width={690} height={660} loading="lazy" className="h-auto w-full max-w-140" />
+      <p>
+        One run with the Opus model, 116 seconds. It wrote 15 notes with 232 links. We checked every link and all of them open a note. Our own 15 files were the same to the last byte.
+      </p>
+
+      <h3>It found where our notes were wrong</h3>
+      <p>We had hidden five mistakes in the notes. Claude put all five in the &quot;Open questions&quot; note, with both versions side by side.</p>
+      <Table
+        head={["One note says", "Another note says"]}
+        rows={[
+          ["Take the mite strips out after 30 days", "Leave them in for 42 to 56 days"],
+          ["Strips went in on August 14", "Strips were bought on August 20"],
+          ["31 lb of honey", "Almost 40 pounds of honey"],
+          ["A hive needs 60 lb of food for winter", "It needs 90 lb"],
+          ["The hive called Fern swarmed", "\"Maple since the swarm\""],
+        ]}
+      />
+      <p>It also found a sixth one that we hadn&apos;t noticed ourselves.</p>
+
+      <h3>Why the rules matter</h3>
+      <p>
+        We also tried one line: &quot;Turn these notes into a second brain in Obsidian.&quot; The notes looked fine, and Claude listed most of the disagreements. But it went with August 14 and 31 lb on its own, and it added a fact about queen colors that we never wrote down. It also left no CLAUDE.md, so the next session would not know any of this.
+      </p>
+      <p>
+        The three parts (raw notes, a wiki, and a file with the rules) come from {out("https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f", "Andrej Karpathy's LLM wiki note")}. His text describes the idea. The prompt above is our short version of it.
+      </p>
+
+      <h2>Add a new note the next day</h2>
+      <p>Write it as messy as you like, save it in <code>raw</code>, and send one line.</p>
+      <Block label="Every time after that">{`I added a new note to raw/. File it.`}</Block>
+      <p>
+        We used the smaller Sonnet model and a new session. In 89 seconds it updated the start page and ten notes. Finished jobs left the to-do list, and &quot;no mite count since treating&quot; went on it. CLAUDE.md was enough to keep to the rules.
+      </p>
+
+      <h2>Make a table with Obsidian&apos;s own skills</h2>
+      <p>
+        A Base is Obsidian&apos;s table of notes, which you can sort and filter. Obsidian publishes {out("https://github.com/obsidianmd/obsidian-skills", "free skills")} that teach Claude how to write one.
+      </p>
+      <Block label="Install the skills in Claude Code">{`claude plugin marketplace add obsidianmd/obsidian-skills
+claude plugin install obsidian@obsidian-skills`}</Block>
+      <Block label="Table prompt">{`Make an Obsidian Base called Hive log: one table with every time I opened a hive. Columns: date, hive, temperature, what I saw, what I did. Newest first. Follow the rules in CLAUDE.md, and leave a cell empty when my notes don't say.`}</Block>
+      <div className="overflow-x-auto" role="region" aria-label="The hive log in Obsidian" tabIndex={0}>
+        {/* eslint-disable-next-line @next/next/no-img-element -- one small local picture */}
+        <img src="/shots/obsidian-hive-log.webp" alt="A table in Obsidian with 18 visits to two hives, with empty cells where the notes say nothing" width={1196} height={610} loading="lazy" className="h-90 w-auto max-w-none sm:h-auto sm:w-full" />
+      </div>
+      <p>
+        It opened in Obsidian on the first try, with 18 visits taken from 16 loose notes. New visits don&apos;t show up by themselves. Claude said so at the end and offered to add that step to CLAUDE.md. Say yes.
+      </p>
+
+      <h2>Connect Claude to Obsidian with MCP</h2>
+      <p>You need this for the chat in the Claude desktop app, or if you want Claude to use Obsidian&apos;s search.</p>
+      <ol>
+        <li>In Obsidian, open Settings, Community plugins, Browse. Install and enable <strong>Local REST API with MCP</strong>.</li>
+        <li>Open its settings and turn on <strong>Enable non-encrypted (HTTP) server</strong>.</li>
+        <li>Copy the API key from the same page.</li>
+      </ol>
+      {/* eslint-disable-next-line @next/next/no-img-element -- one small local picture */}
+      <img src="/shots/obsidian-plugin.webp" alt="The plugin's settings: both servers listening, the API key, and the switch for the non-encrypted server" width={750} height={700} loading="lazy" className="h-auto w-full max-w-140" />
+      <p>
+        Use version 5.6.0 or newer. In older versions, someone with the key could {out("https://github.com/coddingtonbear/obsidian-local-rest-api/security/advisories/GHSA-h363-vqpq-479g", "reach files outside the vault")}.
+      </p>
+
+      <h3>Claude Code</h3>
+      <Block label="Terminal">{`claude mcp add --transport http obsidian http://127.0.0.1:27123/mcp/ --header "Authorization: Bearer YOUR_API_KEY"`}</Block>
+      <p>
+        The plugin&apos;s own instructions use the <code>https</code> address. Claude Code refused it in our test, because the plugin signs its own certificate. The address above is not encrypted, but 127.0.0.1 means your own computer, so the key doesn&apos;t travel over your network.
+      </p>
+
+      <h3>Claude desktop app</h3>
+      <p>Install {out("https://nodejs.org", "Node.js")}. In the app, open Settings, Developer, Edit Config, paste this and restart the app.</p>
+      <Block label="claude_desktop_config.json">{`{
+  "mcpServers": {
+    "obsidian": {
+      "command": "npx",
+      "args": ["-y", "mcp-remote@0.19.1", "http://127.0.0.1:27123/mcp/", "--header", "Authorization:\${AUTH}"],
+      "env": { "AUTH": "Bearer YOUR_API_KEY" }
+    }
+  }
+}`}</Block>
+      <p>If the file already has servers in it, add only the &quot;obsidian&quot; part.</p>
+
+      <h3>Ask it something</h3>
+      <Block label="First question">{`Look in my Obsidian vault. [How long were the mite strips in my hives, and how long should they have been in?] Say which notes you used.`}</Block>
+      <p>The answer took 13 seconds: up to 86 days, when the packet says 42 to 56. It named the notes it used, and we counted the days again. They were right.</p>
+
+      <h2>Which Obsidian MCP server?</h2>
+      <p>
+        Most older guides use {to("/servers/io.github.MarkusPfundstein/mcp-obsidian", "mcp-obsidian")}. It needs the same plugin. The plugin has had a server of its own since then, so we gave both the same jobs.
+      </p>
+      <Table
+        head={["Job", "Plugin's own server 5.6.0", "mcp-obsidian 0.2.3"]}
+        rows={[
+          ["Search and read", "Worked", "Worked"],
+          ["Add a line at the end", "Worked", "Worked"],
+          ["Add a line under a heading", "Worked", "Failed, error 40084"],
+          ["List recent changes", "Not offered", "Failed, error 40012"],
+          ["Delete a note", "Goes to the trash", "Goes to the trash"],
+        ]}
+      />
+      <p>If you already use mcp-obsidian for reading, you can keep it. For a new setup, take the plugin&apos;s own server.</p>
+
+      <h2>When it doesn&apos;t connect</h2>
+      <Table
+        head={["What you see", "What to do"]}
+        rows={[
+          ["SELF_SIGNED_CERT_IN_CHAIN", "Use the http address with port 27123, as above"],
+          ["ECONNREFUSED", "Open Obsidian, and turn on the HTTP server in the plugin"],
+          ["HTTP 401", "Copy the API key again. Keep the word Bearer and one space before it"],
+          ["Connected, but every request fails", "Open Obsidian. mcp-obsidian says \"Connected\" even when Obsidian is closed"],
+          ["Error 40084", "Switch to the plugin's own server"],
+          ["Only one of two vaults works", "Both use the same port. Change it in one vault's plugin settings"],
+        ]}
+      />
+      <p>For any other message, {to("/errors", "paste it here")} and you get the fix.</p>
+
+      <h2>Before you connect your vault</h2>
+      <ul>
+        <li>What Claude reads is sent to Anthropic. Keep passwords and private notes in another vault.</li>
+        <li>Both servers can change and delete notes. Choose &quot;Allow once&quot; for those, not &quot;Always allow&quot;.</li>
+        <li>The API key opens the whole vault. Don&apos;t put it in a note, a screenshot or a shared folder.</li>
+      </ul>
+
+      <h2>What we did not test</h2>
+      <p>
+        The bees and the notes are made up. We used Claude Code on Windows. We didn&apos;t test a Mac, the Claude desktop app, or a vault with thousands of notes. We ran the bridge in the desktop config on its own, and it listed the vault&apos;s tools. We copied two of Obsidian&apos;s seven skills by hand and didn&apos;t run the install commands. Obsidian is {out("https://obsidian.md/license", "free, also at work")}.
+      </p>
+    </>
+  ),
+};
+
+export const EN_GUIDES: Guide[] = [obsidian, ppt, excel, carousel, reels];

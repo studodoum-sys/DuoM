@@ -13,11 +13,13 @@ const KO = {
   groups: GROUPS.map((g) => ({ title: g.title, rows: g.guides.map((x): Row => ({ href: `/ko/guides/${x.slug}`, title: x.title, description: x.description })) })),
 };
 // Japanese and Chinese readers get the English guides.
+const enRows = (make: boolean) => EN_GUIDES.filter((x) => !!x.make === make).map((x): Row => ({ href: `/guides/${x.slug}`, title: x.title, description: x.description }));
 const EN: typeof KO = {
   title: "Claude guides",
-  description: "Things to make with Claude, with the exact prompts and what came out when we tried them, and fixes for connections that fail.",
+  description: "How to connect Claude to your apps and make things with it, with the exact prompts, what came out when we tried them, and fixes for connections that fail.",
   groups: [
-    { title: "Make something with Claude", rows: EN_GUIDES.map((x) => ({ href: `/guides/${x.slug}`, title: x.title, description: x.description })) },
+    { title: "Connect Claude to an app", rows: enRows(false) },
+    { title: "Make something with Claude", rows: enRows(true) },
     { title: "Fix a connection", rows: ERROR_GUIDES.map((x) => ({ href: `/errors/${x.slug}`, title: x.en.title, description: x.en.description })) },
   ],
 };

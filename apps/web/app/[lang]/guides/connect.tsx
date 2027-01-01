@@ -311,7 +311,7 @@ const obsidian: Guide = {
   slug: "claude-obsidian",
   title: "클로드에 옵시디언 연결하는 법",
   description: "클로드가 옵시디언 노트를 찾고, 읽고, 새로 쓰게 하는 방법이에요. 플러그인 켜기부터 연결이 안 될 때까지 순서대로 적었어요.",
-  updated: UPDATED,
+  updated: "2027년 1월 1일",
   servers: ["io.github.MarkusPfundstein/mcp-obsidian"],
   body: (
     <>
@@ -322,7 +322,7 @@ const obsidian: Guide = {
       <h2>1. 옵시디언에서 플러그인 켜기</h2>
       <ol>
         <li>
-          옵시디언 <strong>설정 &gt; 커뮤니티 플러그인(Community plugins)</strong>에서 <strong>Local REST API</strong>를 찾아 설치하고 켜요.
+          옵시디언 <strong>설정 &gt; 커뮤니티 플러그인(Community plugins)</strong>에서 <strong>Local REST API with MCP</strong>를 찾아 설치하고 켜요. 이미 쓰고 있다면 5.6.0 이상으로 올리세요. 그 아래 버전에는 키를 가진 쪽이 보관함 밖의 파일까지 건드릴 수 있는 {out("https://github.com/coddingtonbear/obsidian-local-rest-api/security/advisories/GHSA-h363-vqpq-479g", "보안 문제")}가 있어요.
         </li>
         <li>
           <strong>설정 &gt; Local REST API</strong>를 열고 API 키를 복사해요. 이 키가 있으면 내 노트를 모두 볼 수 있으니 다른 사람에게 보내지 마세요.
@@ -370,6 +370,7 @@ const obsidian: Guide = {
             "두 보관함이 같은 번호(27124)를 써서 하나만 켜져요. 하나를 닫거나, 한쪽 플러그인 설정에서 번호를 바꾸세요.",
           ],
           ["401이나 키 오류가 나와요", "플러그인 설정의 키를 다시 복사해서 넣고, 클로드를 껐다 켜세요."],
+          ["40084 오류가 나와요", "새 플러그인에서는 제목 아래에 줄을 넣는 기능이 실패해요. 노트 맨 끝에 넣어 달라고 하세요."],
         ]}
       />
 

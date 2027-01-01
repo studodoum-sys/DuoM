@@ -35,6 +35,8 @@ async function watchable(names: string[]) {
   "use cache";
   cacheTag(CATALOG_TAG);
   cacheLife("days");
+  // A build without DATABASE_URL would open the embedded database and stop in the middle of a write, which broke it on 2027-01-01.
+  if (process.env.NEXT_PHASE === "phase-production-build" && !process.env.DATABASE_URL) return [];
   const found = await getItems(names);
   return names.flatMap((n) => {
     const it = found.get(n);
@@ -49,7 +51,8 @@ export async function GuideEnd({ guide, list }: { guide: Guide; list: Guide[] })
   const [title, text, button] = guide.make ? t.skills : t.check;
   const same = list.filter((g) => !g.make === !guide.make);
   const at = same.indexOf(guide);
-  const next = [...same.slice(at + 1), ...same.slice(0, at)].slice(0, 3);
+  const other = list.filter((g) => !g.make !== !guide.make);
+  const next = [...same.slice(at + 1), ...same.slice(0, at), ...other].slice(0, 3);
   return (
     <div className="max-w-3xl lg:col-start-2">
       {servers.length ? (

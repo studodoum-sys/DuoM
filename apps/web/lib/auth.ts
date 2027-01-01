@@ -214,6 +214,6 @@ export async function getAuth() {
 }
 
 export async function getSession() {
-  const a = await getAuth();
-  return a.api.getSession({ headers: await headers() });
+  const h = await headers(); // first: a build stops here, before the database opens
+  return (await getAuth()).api.getSession({ headers: h });
 }
