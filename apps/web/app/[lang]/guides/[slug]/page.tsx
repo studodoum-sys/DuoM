@@ -1,6 +1,8 @@
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { OG_IMAGE } from "@/lib/site";
 import { Legal } from "@/app/legal";
+import { SignInBand } from "@/app/sign-in-band";
 import { langAlternates, localePath } from "@/lib/i18n/config";
 import { getLang } from "@/lib/i18n/server";
 import { GUIDES } from "../content";
@@ -28,11 +30,16 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/guides/[sl
 }
 
 export default async function GuidePage({ params }: PageProps<"/[lang]/guides/[slug]">) {
-  const { guide: g, list } = await find(params);
+  const [{ guide: g, list }, lang] = await Promise.all([find(params), getLang()]);
   if (!g) notFound();
   return (
-    <Legal title={g.title} updated={g.updated} after={<GuideEnd guide={g} list={list} />}>
-      {g.body}
-    </Legal>
+    <>
+      <Legal title={g.title} updated={g.updated} after={<GuideEnd guide={g} list={list} />}>
+        {g.body}
+      </Legal>
+      <Suspense fallback={null}>
+        <SignInBand next={localePath(`/guides/${g.slug}`, lang)} />
+      </Suspense>
+    </>
   );
 }
