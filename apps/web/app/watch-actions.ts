@@ -38,7 +38,8 @@ async function watchable(texts: string[]) {
   return rows.map(({ it, pkg, own, pinSaid }, i) => ({ itemName: it.name, version: own, sentKey: watchKey(own ? ids[i] : advisoryIds(it.codeSignals), own ?? pkg.version, newest[i]), pinSaid }));
 }
 
-export async function watchServers(names: string[], lang: string): Promise<{ added: number; n: number } | { error: "signIn" | "off" | "none" }> {
+// fromLink: nobody pressed the button here, an address named the servers. It may add a watch, not change the version of one.
+export async function watchServers(names: string[], lang: string, fromLink = false): Promise<{ added: number; n: number } | { error: "signIn" | "off" | "none" }> {
   if (!(await watchEnabled())) return { error: "off" };
   const session = await getSession();
   if (!session) return { error: "signIn" };
@@ -46,7 +47,7 @@ export async function watchServers(names: string[], lang: string): Promise<{ add
   if (!rows.length) return { error: "none" }; // a button must not say it watches when nothing was saved
   const l = (LOCALES as readonly string[]).includes(lang) ? lang : "en";
   const db = await getAccountsDb();
-  const put = (said: boolean) => rows.filter((r) => r.pinSaid === said).map(({ itemName, version, sentKey }) => ({ userId: session.user.id, lang: l, itemName, version, sentKey }));
+  const put = (replaces: boolean) => rows.filter((r) => (r.pinSaid && !fromLink) === replaces).map(({ itemName, version, sentKey }) => ({ userId: session.user.id, lang: l, itemName, version, sentKey }));
   const [named, configured] = [put(false), put(true)];
   if (named.length) await db.insert(watches).values(named).onConflictDoNothing();
   // Watched before, now with another version in the config: what is known starts again from that version.

@@ -36,7 +36,7 @@ export async function POST(req: Request) {
   const rows = await db
     .select({ userId: watches.userId, name: watches.itemName, version: watches.version, lang: watches.lang, sentKey: watches.sentKey, sentAt: watches.sentAt, createdAt: watches.createdAt, email: user.email, quietAt: user.quietMailedAt, quietOff: user.quietMailOff })
     .from(watches)
-    .innerJoin(user, eq(user.id, watches.userId));
+    .innerJoin(user, and(eq(user.id, watches.userId), eq(user.emailVerified, true)));
   const today = new Date();
   today.setUTCHours(0, 0, 0, 0);
   const items = await getItems([...new Set(rows.map((r) => r.name))]);

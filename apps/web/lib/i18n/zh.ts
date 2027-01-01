@@ -162,7 +162,7 @@ export const zh: Dict = {
       majorOwn: "{major} 版本已发布。你配置中的版本是 {installed}。",
       news: "{v} 版本新增的行为",
       newCan: "现在会：{can}",
-      newHosts: "新连接的地址：{list}",
+      newHosts: "代码中新增的地址：{list}",
       newRuns: "新运行的程序：{list}",
       compare: "查看变化",
       yours: "你的配置",

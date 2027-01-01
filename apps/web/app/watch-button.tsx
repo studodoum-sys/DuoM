@@ -8,6 +8,9 @@ import { unwatch, watchOffer, watchServers } from "@/app/watch-actions";
 import { fmt } from "@/lib/i18n/config";
 import { shortTitle } from "@/lib/watch";
 
+// The picks someone pressed the button for before signing in. Gone when they leave the site to sign in (GitHub): a version
+// stored earlier then stays until they press the button again.
+let asked = "";
 const signIn = (back: string) => `/sign-in?next=${encodeURIComponent(back)}`;
 
 const Started = ({ n, className }: { n: number; className?: string }) => {
@@ -57,6 +60,7 @@ export function WatchAll({ servers, leftOut, on }: { servers: { name: string; ti
               start(async () => {
                 const names = servers.map((s) => s.name);
                 const r = await watchServers(names, lang).catch(() => null);
+                if (r && "error" in r && r.error === "signIn") asked = names.join(",");
                 if (r && "error" in r && r.error === "signIn") return router.push(signIn(`/check?watch=${encodeURIComponent(names.join(","))}`));
                 setState(!r ? "failed" : "error" in r ? "none" : r.n);
               })
@@ -84,9 +88,10 @@ export function WatchFromUrl({ onDone }: { onDone: (names: string[], n: number) 
     const names = new URLSearchParams(location.search).get("watch")?.split(",").filter(Boolean) ?? [];
     if (!names.length || busy.current) return;
     busy.current = true;
-    void watchServers(names, lang).catch(() => null).then((r) => {
+    void watchServers(names, lang, names.join(",") !== asked).catch(() => null).then((r) => {
       busy.current = false;
       if (!r) return setState("failed");
+      asked = "";
       history.replaceState(null, "", location.pathname);
       setState("n" in r ? r.n : r.error === "none" ? "none" : null);
       if ("n" in r) onDone(names, r.n);

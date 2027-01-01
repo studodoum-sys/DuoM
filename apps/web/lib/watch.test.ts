@@ -22,6 +22,8 @@ test("a pinned version counts only for the package that is watched", () => {
   assert.equal(parsePick("@x/y@1.2.3"), null);
   assert.equal(pinnedVersion({ key: "pypi:mcp-server-x", version: "1.0.0" }, { type: "pypi", id: "MCP_server.x" }), "1.0.0");
   assert.equal(pinnedVersion({ key: "pypi:y", version: "1.0.0" }, { type: "npm", id: "y" }), null);
+  assert.equal(pinnedVersion({ key: "npm:a_b", version: "1.0.0" }, { type: "npm", id: "a-b" }), null, "two packages on npm");
+  assert.equal(pinnedVersion({ key: "npm:@a/b", version: "1.0.0" }, { type: "npm", id: "@a/b" }), "1.0.0");
   assert.equal(pinnedVersion(undefined, { type: "npm", id: "y" }), null);
 });
 
@@ -40,6 +42,12 @@ test("the nothing-new email waits 30 days after the last sign of life", () => {
   assert.equal(quietDue([{ createdAt: ago(90), sentAt: null }, { createdAt: ago(3), sentAt: null }], null, now), false, "just added another one");
   assert.equal(quietDue([{ createdAt: ago(90), sentAt: null }], ago(29), now), false);
   assert.equal(quietDue([{ createdAt: ago(90), sentAt: null }], ago(30), now), true);
+});
+
+test("no nothing-new email before the day the privacy policy names", () => {
+  const rows = [{ createdAt: new Date("2026-12-23T00:00:00Z"), sentAt: null }];
+  assert.equal(quietDue(rows, null, Date.parse("2027-01-24T14:59:59Z")), false);
+  assert.equal(quietDue(rows, null, Date.parse("2027-01-24T15:00:00Z")), true);
 });
 
 test("a second id of a known vulnerability is not news", () => {

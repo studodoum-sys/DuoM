@@ -44,10 +44,10 @@ export function parsePick(text: string): { name: string; pin?: { key: string; ve
   if (!m[2]) return { name: m[1] };
   return { name: m[1], pin: m[3] && VERSION.test(m[4]) ? { key: m[3], version: m[4] } : null };
 }
-// The pinned version, when it is of the package that is watched. PyPI reads a-b, a_b and A.b as one name.
+// The pinned version, when it is of the package that is watched. PyPI reads a-b, a_b and A.b as one name, npm does not.
 export function pinnedVersion(pin: { key: string; version: string } | null | undefined, pkg: { type: string; id: string }) {
-  const same = (s: string) => s.toLowerCase().replace(/[-_.]+/g, "-");
-  return pin && same(pin.key) === same(`${pkg.type}:${pkg.id}`) ? pin.version : null;
+  const name = (s: string) => (pkg.type === "pypi" ? s.toLowerCase().replace(/[-_.]+/g, "-") : s);
+  return pin && name(pin.key) === name(`${pkg.type}:${pkg.id}`) ? pin.version : null;
 }
 
 export function changes(oldKey: string, newKey: string): { advisories: string[]; major: number | null } {
@@ -82,11 +82,12 @@ export function watchFrom(next: string): string[] {
 }
 
 // After this many days without an email, one says that nothing new came up, so silence is not taken for a broken alert.
-// Starting to watch counts as hearing from DuoM, as does any email.
+// Starting to watch counts as hearing from DuoM, as does any email. The privacy policy announces these emails for QUIET_FROM.
 export const QUIET_DAYS = 30;
+const QUIET_FROM = Date.parse("2027-01-25T00:00:00+09:00");
 export function quietDue(rows: { createdAt: Date; sentAt: Date | null }[], mailedAt: Date | null, now = Date.now()): boolean {
   const last = Math.max(mailedAt?.getTime() ?? 0, ...rows.flatMap((r) => [r.createdAt.getTime(), r.sentAt?.getTime() ?? 0]));
-  return now - last >= QUIET_DAYS * 864e5;
+  return now >= QUIET_FROM && now - last >= QUIET_DAYS * 864e5;
 }
 
 // The subject names the server (the first one of several), so it says something in a full inbox.

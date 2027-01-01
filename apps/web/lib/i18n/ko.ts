@@ -162,7 +162,7 @@ export const ko: Dict = {
       majorOwn: "{major} 버전이 나왔어요. 설정에는 {installed} 버전이 적혀 있어요.",
       news: "{v} 버전에 새로 생긴 동작",
       newCan: "새로 하는 일: {can}",
-      newHosts: "새로 접속하는 주소: {list}",
+      newHosts: "코드에 새로 생긴 주소: {list}",
       newRuns: "새로 실행하는 프로그램: {list}",
       compare: "달라진 점 보기",
       yours: "내 설정",

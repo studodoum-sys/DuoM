@@ -162,7 +162,7 @@ export const en = {
       majorOwn: "Version {major} is out. Your config has {installed}.",
       news: "New in version {v}",
       newCan: "It now {can}.",
-      newHosts: "Connects to a new address: {list}",
+      newHosts: "New address in its code: {list}",
       newRuns: "Runs a new program: {list}",
       compare: "See what changed",
       yours: "your config",
