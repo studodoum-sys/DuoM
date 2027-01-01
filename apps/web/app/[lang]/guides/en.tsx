@@ -211,11 +211,11 @@ npx remotion skills add`}</Block>
   ),
 };
 
-// Slides side by side, to swipe like on a phone.
-const Slides = ({ src, alt, width }: { src: string; alt: string; width: number }) => (
+// Slides side by side, to swipe like on a phone. `wide`: 16:9 slides, small enough on a phone to see a whole one.
+const Slides = ({ src, alt, width, wide }: { src: string; alt: string; width: number; wide?: boolean }) => (
   <div className="overflow-x-auto" role="region" aria-label={alt} tabIndex={0}>
     {/* eslint-disable-next-line @next/next/no-img-element -- one small local picture */}
-    <img src={src} alt={alt} width={width} height={600} loading="lazy" className="h-90 w-auto max-w-none" />
+    <img src={src} alt={alt} width={width} height={wide ? 540 : 600} loading="lazy" className={`w-auto max-w-none ${wide ? "h-43 sm:h-90" : "h-90"}`} />
   </div>
 );
 
@@ -554,4 +554,182 @@ Give me a table: sheet and cell, what is there now, what it should be, and how m
   ),
 };
 
-export const EN_GUIDES: Guide[] = [excel, carousel, reels];
+// Tried on 2027-01-01 with Claude Code 2.1.358 on Windows and a made-up business: the pitch deck prompt and a one-line prompt once each with Opus, the template
+// prompt once with Sonnet. The files were read with python-pptx (placeholders, charts, text sizes, notes) and looked at in LibreOffice.
+// Read that day: claude.com/docs/office-agents/powerpoint and data-storage, support.claude.com 17153992, 12111783 and 12512180, the README of anthropics/skills.
+const ppt: Guide = {
+  slug: "claude-ppt",
+  title: "How to make a PowerPoint with Claude: pitch deck prompt and add-in",
+  description: "A prompt that turns notes into a pitch deck you can edit in PowerPoint, and one that fills your own template. With every slide we got, Claude Slides, and fixes for the add-in.",
+  updated: "January 1, 2027",
+  body: (
+    <>
+      <p>Claude Code made these eight slides from a short text file and one prompt. It drew the van and the bikes itself. The titles are real text and the charts are real PowerPoint charts, so you can change them.</p>
+      <Slides src="/shots/pitch-deck.webp" alt="Eight slides of a pitch deck for a bike repair van, in green, warm white and orange" width={7820} wide />
+      <Table
+        head={["You want", "Use", "Plan"]}
+        rows={[
+          ["Slides without installing anything", "Claude Slides", "Free"],
+          ["A PowerPoint file from your notes", "Claude chat, with your file attached", "Free"],
+          ["Help inside a deck you have open", "The Claude add-in for PowerPoint", "Paid"],
+          ["A deck that is checked slide by slide", "Claude Code", "Paid"],
+        ]}
+      />
+
+      <h2>Make a pitch deck with Claude</h2>
+      <p>Write down your facts first. They don&apos;t need to be in order. These are our notes, about a business we made up.</p>
+      <Block label="notes.txt">{`Dynamo Van. A van that fixes bikes where people work.
+We are two mechanics, Rosa and Tobias, in Portland, Oregon.
+Office staff who ride to work wait 9 days on average for a repair at a shop. We asked 6 shops in August.
+We park at an office for one day. People hand in the bike in the morning and get it back before 5 pm.
+We tried it for 4 months at 5 offices. Repairs per month: June 38, July 61, August 74, September 97.
+An average repair costs the rider $64. Parts are $19 of that. The van, fuel and insurance come to $1,450 a month.
+41 of the 270 repairs were for people who came back a second time.
+We had to turn down 3 offices in September because the van was full.
+We want $48,000: $31,000 for a second van, $9,000 for tools, $8,000 for three months of pay for a third mechanic.
+We are talking to a local small business fund. We have 10 minutes.`}</Block>
+      <p>Put your notes in an empty folder, open Claude Code there and paste this.</p>
+      <Block label="Pitch deck prompt">{`Make a pitch deck from notes.txt and save it as deck.pptx, 16:9.
+
+Story:
+- 8 slides. Each title is one full sentence that says the point of the slide. If I read only the titles, I get the whole story.
+- Under 25 words on a slide besides the title. Everything else I would say out loud goes into the speaker notes, about 60 seconds per slide.
+- Use only facts and numbers from my notes. You may calculate with them, but show the calculation in the speaker notes. Where something important is missing, write [ask me] and don't invent it.
+
+Look:
+- One look for the whole deck: deep green, warm white and one bright orange. One font that comes with PowerPoint, in two sizes for text and one for titles. Nothing smaller than 18 points.
+- Draw the pictures yourself, in one style: the van, a bike on a repair stand, a row of parked bikes. Soft shapes with light and shadow, no flat icons, no emoji. Let one picture fill a whole slide.
+- No bullet lists, no boxes with rounded corners in a row, no line under the title. Every slide has a different layout, and one thing on it is clearly the largest.
+
+It must stay editable:
+- Titles and texts are real text in the title and text placeholders of the slide layouts, not text boxes and not pictures.
+- Charts are real PowerPoint charts, so I can change the numbers.
+- Every picture has alt text.
+
+When it's done, turn the slides into pictures and look at every one. Fix words that touch or run out of their place, weak contrast and empty corners, three times. Then tell me what is missing from my notes and which numbers you calculated.`}</Block>
+      <p>For your own deck, change the number of slides, the three colors and the things to draw. Name real things from your work, like the van, the stand and the bikes here.</p>
+
+      <h2>What we got, and how we checked it</h2>
+      <Table
+        head={["We asked for", "We found in the file"]}
+        rows={[
+          ["Text you can edit", "All of it is in title and text placeholders, none in loose text boxes"],
+          ["Real charts", "Four, on slides 4, 5, 6 and 8"],
+          ["Only facts from the notes", "No invented numbers. Calculated ones are explained in the speaker notes"],
+          ["[ask me] where something is missing", "Four times on the slides, such as what the two mechanics are paid"],
+          ["Speaker notes", "About 150 to 200 words for each slide"],
+        ]}
+      />
+      <p>It took one run of about 10 minutes with the Opus model. At the end, Claude listed every number it had calculated. It also warned us that one of them, 92 repairs a month, rests on a guess about the cost of the second van.</p>
+
+      <h2>Is a one-line prompt enough?</h2>
+      <p>We gave Claude the same notes and only this: &quot;Make a pitch deck with 8 slides from notes.txt and save it as deck.pptx.&quot;</p>
+      <Slides src="/shots/pitch-deck-short.webp" alt="Eight slides about the same bike repair van from a one-line prompt, in yellow and black with flat drawings" width={7820} wide />
+      <Table
+        head={["", "One line", "The prompt above"]}
+        rows={[
+          ["Time", "4 minutes", "10 minutes"],
+          ["Speaker notes", "20 to 97 words a slide", "149 to 208 words a slide"],
+          ["Smallest text", "14 points", "22 points"],
+          ["Where the text is", "Mostly in loose text boxes", "In the slide layouts, so a new font or color changes every slide"],
+          ["Missing facts", "A few questions in the chat", "A full list, and [ask me] on the slides"],
+        ]}
+      />
+      <p>The short one is good too. Use it for a class or a team meeting. Use the long one when you have to stand up and ask for money.</p>
+
+      <h2>Use your own PowerPoint template</h2>
+      <p>Save your company&apos;s file as <strong>template.pptx</strong> in the folder, and say what is new. We used the first deck as the template.</p>
+      <Block label="Template prompt">{`template.pptx is our company look. Make update.pptx from it: 4 slides for our staff meeting, in the same look.
+
+What happened in October:
+- 104 repairs, 7 more than in September.
+- We answered 31 emails from offices that want us to come. 12 of them have more than 50 riders.
+- Three repairs came back because a brake cable was loose. From now on a second person checks the brakes before a bike leaves.
+- The next office is Alder Street Studios, on November 9.
+
+Rules:
+- Use the template's own slide layouts, fonts and colors. Put the text into the placeholders of the layouts, don't draw new text boxes.
+- Don't keep slides or words from the old presentation. Delete its pictures if they don't fit.
+- If a layout needs something I didn't give you, pick another layout. Don't fill it with invented text.
+- Turn the finished slides into pictures, look at each one and fix what is wrong. Then tell me which layout you used for each slide.`}</Block>
+      {/* eslint-disable-next-line @next/next/no-img-element -- one small local picture */}
+      <img src="/shots/deck-template.webp" alt="Four new slides in the look of the first deck: repairs in October, emails from offices, a new brake check and the next office" width={1940} height={1100} loading="lazy" className="h-auto w-full" />
+      <p>The Sonnet model needed about two and a half minutes. All text went into the template&apos;s placeholders, and the old slides were gone. It kept two drawings that fit. It also closed with the cover layout, so if you want a title slide, ask for one.</p>
+
+      <h2>Claude Slides, without PowerPoint</h2>
+      <p>Claude Slides is a template inside Claude. {out("https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them", "Anthropic lists it")} on every plan, also the free one.</p>
+      <ol>
+        <li>Open {out("https://claude.ai/artifacts", "your artifacts")} on claude.ai and start a new one with <strong>Slides</strong>.</li>
+        <li>Paste your notes, and the parts called Story and Look from the prompt above.</li>
+        <li>Click a slide to change it yourself, or tell Claude what to change.</li>
+        <li>Choose <strong>Share</strong>, then <strong>Export</strong>. You get PowerPoint, PDF or an editable file in Google Slides.</li>
+      </ol>
+
+      <h2>Install Claude in PowerPoint</h2>
+      <p>The add-in needs a Pro, Max, Team or Enterprise plan.</p>
+      <ol>
+        <li>
+          Open {out("https://marketplace.microsoft.com/en-us/product/office/WA200010725?tab=Overview", "Claude in Microsoft's store")} and choose <strong>Get it now</strong>. It is the same add-in as for Excel and Word.
+        </li>
+        <li>Open PowerPoint and choose <strong>Home</strong>, then <strong>Add-ins</strong>. On a Mac it is <strong>Tools</strong>, then <strong>Add-ins</strong>.</li>
+        <li>Open Claude and sign in with your Claude account.</li>
+      </ol>
+      <p>Open your template before you ask for slides. Claude reads its layouts, fonts and colors. Then try one of these.</p>
+      <Block label="In the add-in">{`Shorten the text on this slide to one sentence. Put the rest into the speaker notes.
+
+Turn these bullet points into a PowerPoint chart. Keep the numbers exactly as they are.
+
+Read only the titles of this deck. Where does the story jump? Don't change anything yet.`}</Block>
+      <Table
+        head={["Where", "Works with"]}
+        rows={[
+          ["Windows", "Microsoft 365, version 16.0.13127.20296 or newer"],
+          ["Mac", "PowerPoint 16.46 or newer, macOS 13.3 or newer"],
+          ["Browser", "PowerPoint on the web"],
+          ["Does not work", "PowerPoint 2016 and 2019 bought once, iPad, Android"],
+        ]}
+      />
+      <p>The list comes from {out("https://claude.com/docs/office-agents/powerpoint", "Anthropic's page")}.</p>
+
+      <h2>Claude in PowerPoint not working</h2>
+      <Table
+        head={["What you see", "What to do"]}
+        rows={[
+          ["You signed in, but can't use it", "The free plan doesn't include the add-in. Use Claude Slides or the chat."],
+          ["Claude isn't there after your company sent it out", "It can take up to 72 hours. Then close PowerPoint and open it again."],
+          [
+            "Old chats or skills are gone",
+            <>
+              First check that you use the same Office account as before. If it began after a Microsoft 365 update on Windows, follow {out("https://claude.com/docs/office-agents/data-storage#chat-history-and-skills-missing-after-a-microsoft-365-update-on-windows", "Anthropic's steps")}.
+            </>,
+          ],
+          ["The chat answers with text, not a file", <>Turn on <strong>Code execution and file creation</strong> under <strong>Settings</strong>, <strong>Capabilities</strong>. In the new layout it is called <strong>Create and edit files</strong>.</>],
+          ["The new slides ignore your template", "\"Use the template's own layouts and put the text into their placeholders. Don't draw text boxes.\""],
+        ]}
+      />
+
+      <h2>Do you need a PowerPoint skill?</h2>
+      <p>
+        Not in the Claude chat. Anthropic&apos;s own PowerPoint skill is {out("https://support.claude.com/en/articles/12512180-use-skills-in-claude", "built in")}, also on the free plan. For Claude Code, you can add it from {out("https://github.com/anthropics/skills", "Anthropic's repository")}.
+      </p>
+      <Block label="In Claude Code">{`/plugin marketplace add anthropics/skills
+/plugin install document-skills@anthropic-agent-skills`}</Block>
+
+      <h2>Before you present</h2>
+      <ul>
+        <li>Open the file in PowerPoint and click through every slide once.</li>
+        <li>Search for &quot;ask me&quot; and fill in what is missing.</li>
+        <li>Work out each calculated number yourself. Someone will ask about it.</li>
+        <li>Read the speaker notes out loud with a timer.</li>
+        <li>Only open templates you trust. Hidden text in a file can give Claude instructions.</li>
+      </ul>
+
+      <h2>What we did not test</h2>
+      <p>
+        We looked at the slides in LibreOffice, not in PowerPoint, so check the fonts and the ring chart there. We did not run Claude Slides, the add-in, the Claude chat or a Mac. Those steps come from the official pages. Each prompt ran once. If your numbers are still in a spreadsheet, start with {to("/guides/claude-excel", "how to use Claude in Excel")}.
+      </p>
+    </>
+  ),
+};
+
+export const EN_GUIDES: Guide[] = [ppt, excel, carousel, reels];
