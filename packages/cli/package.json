@@ -32,8 +32,8 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "node --test src/installed.test.mjs src/files.test.mjs src/fix.test.mjs src/gateway.test.mjs src/audit.test.mjs src/watch.test.mjs src/diff.test.mjs src/items.test.mjs src/api.test.mjs src/bin.test.mjs",
-    "prepublishOnly": "node -e \"import('./src/api.mjs').then(m => { if (!m.DEFAULT_API) { console.error('Set DEFAULT_API in src/api.mjs to the production URL first.'); process.exit(1) } })\""
+    "test": "node --test src/installed.test.mjs src/files.test.mjs src/fix.test.mjs src/gateway.test.mjs src/audit.test.mjs src/watch.test.mjs src/diff.test.mjs src/items.test.mjs src/api.test.mjs src/bin.test.mjs src/version.test.mjs",
+    "prepublishOnly": "node -e \"import('./src/api.mjs').then(m => { if (!m.DEFAULT_API) { console.error('Set DEFAULT_API in src/api.mjs to the production URL first.'); process.exit(1) } })\" && node --test src/version.test.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",

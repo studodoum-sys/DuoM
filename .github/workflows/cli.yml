@@ -4,9 +4,9 @@ name: CLI on Mac, Windows and Linux
 on:
   push:
     branches: [main]
-    paths: ["packages/cli/**", ".github/workflows/cli.yml"]
+    paths: ["packages/cli/**", "server.json", ".github/workflows/cli.yml"]
   pull_request:
-    paths: ["packages/cli/**", ".github/workflows/cli.yml"]
+    paths: ["packages/cli/**", "server.json", ".github/workflows/cli.yml"]
   workflow_dispatch:
 permissions:
   contents: read
