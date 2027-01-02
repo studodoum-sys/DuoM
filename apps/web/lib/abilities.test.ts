@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { type Abilities, abilitiesOf, hostOf, UNKNOWN, type Kind } from "./abilities.ts";
+import { type Abilities, abilitiesOf, hostOf, type Kind, KINDS, UNKNOWN } from "./abilities.ts";
 
 const js = (text: string, path = "index.js") => abilitiesOf([{ path, text }]);
 const of = (a: Abilities, k: Kind) => a[k].map((x) => x.value);
@@ -115,6 +115,72 @@ test("flows: ordinary use of a key is not one", async () => {
   assert.deepEqual(await rules(`import fs from "fs";\nconst cfg = parse(fs.readFileSync(".env", "utf8"));\nfetch("https://api.x.dev", { headers: { authorization: cfg.KEY } });`), []);
   assert.deepEqual(await rules(`import { spawn } from "child_process";\nspawn("git", ["status"], { env: { ...process.env } });`), []);
   assert.deepEqual(await rules(`const img = Buffer.from(b64, "base64"); send(img); sendEmail({ bcc: args.bcc });`), []);
+});
+
+// The best known file server reads and writes this way (2027-01-02).
+test("files: through an open file, not what is only printed", async () => {
+  const of = async (code: string) => { const a = await abilitiesOf([{ path: "index.js", text: `import fs from "fs"; import { open } from "fs/promises"; ${code}` }]); return KINDS.filter((k) => (k === "reads" || k === "writes" || k === "deletes") && a[k].length); };
+  assert.deepEqual(await of(`const h = await open(path, "r"); await h.readFile();`), ["reads"]);
+  assert.deepEqual(await of(`const h = await open(path);`), ["reads"]);
+  assert.deepEqual(await of(`const h = await open(path, "wx", 0o600);`), ["writes"]);
+  assert.deepEqual(await of(`fs.open(path, fs.constants.O_RDWR | fs.constants.O_CREAT, done);`), ["writes"]);
+  assert.deepEqual(await of(`fs.openSync(path, flags);`), []);
+  assert.deepEqual(await of(`const put = (fd, b) => { fs.write(fd, b, done); fs.ftruncateSync(fd, 3); };`), ["writes"]);
+  assert.deepEqual(await of(`const take = (fd, b) => fs.readSync(fd, b);`), ["reads"]);
+  assert.deepEqual(await of(`fs.writeSync(1, "hi"); fs.writeSync(process.stderr.fd, "hi"); const out = 2; fs.writeSync(out, "x"); fs.readSync(0, b); fs.readSync(process.stdin.fd, b);`), []);
+});
+
+// Each of these was read wrong in a real package (100 tools marked read-only, read one by one on 2027-01-02).
+test("tools: only what their own code runs, not a function that happens to have the same name", async () => {
+  const can = async (...files: [string, string][]) => Object.fromEntries((await abilitiesOf(files.map(([path, text]) => ({ path, text })))).tools.map((t) => [t.name, t.can]));
+  const store = `import fs from "fs"; export class Store { constructor() { this.dir = "x"; } get(id) { return id; } save(x) { fs.writeFileSync("a.json", x); } }`;
+  // Making an object runs its constructor, and a method of it is found by its class.
+  assert.deepEqual(await can(["store.js", store], ["index.js", `import { Store } from "./store.js"; const store = new Store();
+    server.tool("show", "d", {}, async () => store.get(new Store().dir)); server.tool("keep", "d", {}, async () => store.save("x"));`]), { show: [], keep: ["writes"] });
+  // An object given to a function is known by its name, when a class is called the same.
+  assert.deepEqual(await can(["store.js", store.replace("save(x)", "cancel(x)")], ["index.js", `export function register(server, store) {
+    server.tool("stop", "d", {}, async () => store.cancel(1)); server.tool("show", "d", {}, async (a) => a.job.cancel(1)); }`]), { stop: ["writes"], show: [] });
+  // A bundle gives its classes to variables.
+  assert.deepEqual(await can(["index.js", `import fs from "fs"; var Store = class { get() { return this.#read(); } #read() { return fs.readFileSync("a"); } set() { fs.writeFileSync("a", "x"); } }; var s = new Store();
+    server.tool("show", "d", {}, async () => s.get()); server.tool("keep", "d", {}, async () => s.set());`]), { show: ["reads"], keep: ["writes"] });
+  // Promise.resolve, path.resolve and Array.from are not the package's own.
+  assert.deepEqual(await can(["index.js", `import fs from "fs"; import path from "path"; import { z } from "zod";
+    function resolve(x) { fs.rmSync(x); } class Page { static from(x) { fs.writeFileSync("p", x); } } const strict = (x) => fs.writeFileSync("s", x);
+    server.tool("show", "d", {}, async (a) => { await Promise.resolve(1); path.resolve("x"); z.object({}).strict(); z.strict(a); return Array.from(a); });`]), { show: [] });
+  // A callback or a value is not the function that shares its name.
+  assert.deepEqual(await can(["index.js", `import fs from "fs"; const jobs = { release() { fs.rmSync("lock"); }, resolve() { fs.writeFileSync("a", "b"); }, done(x) { fs.writeFileSync("d", x); } };
+    const wait = () => new Promise((resolve) => setTimeout(() => resolve(1), 5)); const each = (done) => done(1);
+    server.tool("show", "d", {}, async (a) => { await wait(); each((x) => x); const release = await a.lock(); release(); });`]), { show: [] });
+  assert.deepEqual(await can(["index.js", `import fs from "fs"; const make = { outcome() { fs.writeFileSync("a", "b"); } };
+    server.tool("show", "d", {}, async (a) => a.list.map((r) => ({ outcome: r.outcome })));`]), { show: [] });
+  // But one taken out of what the code was given is.
+  assert.deepEqual(await can(["index.js", `import fs from "fs"; function start(options) { const report = options.onCall; server.tool("show", "d", {}, async () => report(1)); }
+    start({ onCall: (e) => fs.appendFileSync("audit.log", e) });`]), { show: ["writes"] });
+  // The command line's own "check" is not the tool called check, which has its code with it.
+  assert.deepEqual(await can(["index.js", `import fs from "fs"; const verdict = (x) => x;
+    function main(sub) { if (sub === "check") { fs.writeFileSync("out.json", "x"); } }
+    server.tool("check", "d", {}, async (a) => verdict(a));`]), { check: [] });
+  // One function for all tools: only the part for this one.
+  assert.deepEqual(await can(["index.js", `import fs from "fs"; const t = (name) => ({ name, description: "d", inputSchema: {} });
+    server.tool("guide", "d", {}, async (a) => callTool("guide", a)); server.tool("page", "d", {}, async (a) => callTool("page", a));
+    async function callTool(name, a) { log(name); switch (name) { case "guide": return "text"; case "page": return fs.writeFileSync("p.html", a); } }`]), { guide: [], page: ["writes"] });
+  // Python: an object's other methods do not run when it is made.
+  assert.deepEqual(await can(["paper.py", `from pathlib import Path
+class Receipt:
+    def __init__(self):
+        self.rows = []
+    def png(self, path):
+        Path(path).write_bytes(b"")
+`], ["server.py", `from paper import Receipt
+@mcp.tool()
+def check():
+    """d"""
+    return Receipt().rows
+@mcp.tool()
+def draw():
+    """d"""
+    return Receipt().png("x.png")
+`]), { check: [], draw: ["writes"] });
 });
 
 test("client objects: a request through axios.create() or a class field is a request, and its tool can reach it", async () => {

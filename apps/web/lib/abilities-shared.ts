@@ -16,8 +16,10 @@ export type Site = { kind: Kind; value: string; pos: number };
 export type Span = { from: number; to: number };
 // A function called at `pos`. local: by its bare name, so it is this file's own or an imported one.
 // passed: only handed to another call or kept in a table, so it may run later or never.
-// from (Python): the module the name, or the object it is called on, comes from; "." for this file, none when unknown.
-export type Call = { name: string; local: boolean; pos: number; passed?: boolean; from?: string };
+// from: the module the name, or the object it is called on, comes from (Python); "." for this file, none when unknown.
+// of (JavaScript): the class, the object or the function that made the object it is called on: Store in new Store().save().
+// outside: it belongs to another package or to the language itself: path.resolve, Promise.resolve.
+export type Call = { name: string; local: boolean; pos: number; passed?: boolean; from?: string; of?: string; outside?: boolean };
 export type Registered = Omit<CodeTool, "can"> & { roots: Span[] };
 // One file, read. chosen: code that runs for one tool name (case "x":, if (name === "x"), { x: handler }).
 export type Unit = {
@@ -31,9 +33,9 @@ export type Unit = {
   chosen: { name: string; span: Span }[];
   // Python: the lines that run as soon as the file is imported, without anyone calling anything.
   loads?: Span[];
-  // Where a class starts -> its __init__, all of it that runs when one is made (null: it has none).
+  // Where a class starts -> its __init__ or constructor, all of it that runs when one is made (null: it has none).
   inits?: Map<number, Span | null>;
-  // Every function (Python), in order: the ones inside another do not run when it does.
+  // Functions that do not run when the one around them does, in order: every one (Python), those of an object it returns (JavaScript).
   defs?: { pos: number; to: number }[];
   signals: Signal[];
 };

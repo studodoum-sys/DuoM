@@ -7,6 +7,9 @@ import type { Signal } from "./signals.ts";
 const FS_WRITES = new Set(["writeFile", "writeFileSync", "appendFile", "appendFileSync", "createWriteStream", "copyFile", "copyFileSync", "cp", "cpSync", "rename", "renameSync", "outputFile", "outputFileSync", "outputJson", "writeJson", "writeJSON", "writeJsonSync", "move", "copy"]);
 const FS_DELETES = new Set(["rm", "rmSync", "unlink", "unlinkSync", "rmdir", "rmdirSync", "remove", "removeSync", "emptyDir", "emptyDirSync"]);
 const FS_READS = new Set(["readFile", "readFileSync", "createReadStream", "readJson", "readJSON", "readJsonSync"]);
+// The same through an open file: fs.write(fd, ...).
+const FD_WRITES = new Set(["write", "writeSync", "writev", "writevSync", "ftruncate", "ftruncateSync"]);
+const FD_READS = new Set(["read", "readSync", "readv", "readvSync"]);
 const RUNS = new Set(["exec", "execSync", "execFile", "execFileSync", "spawn", "spawnSync", "fork"]);
 const RUNNERS = new Set(["execa", "cross-spawn", "zx", "shelljs", "node-pty", "tinyexec", "nano-spawn"]);
 const HTTP = new Set(["axios", "got", "node-fetch", "undici", "ky", "superagent", "needle", "request", "cross-fetch", "ofetch", "http", "https", "http2", "ws", "socket.io-client", "eventsource"]);
@@ -18,10 +21,11 @@ type Ref = { mod: string; member?: string };
 const FETCH: Ref = { mod: "undici", member: "fetch" };
 // What a name stands for: a module (or part of one), or the expression it was given. Neither: something the code does not say.
 // open: declared without a value, so its first assignment gives it one ("var DIR;" ... "DIR = path.join(...)" in bundles).
-type Bound = { ref?: Ref; v?: ts.Expression; open?: boolean };
+// plain: a parameter or a variable with one name, which may hold anything.
+type Bound = { ref?: Ref; v?: ts.Expression; open?: boolean; plain?: boolean };
 // A parsed file with the names each block and function declares: in a bundle one name means many things.
 // nodes: every node of the tree in order, so it is walked once.
-type Read = { path: string; sf: ts.SourceFile; nodes: ts.Node[]; scopes: Map<ts.Node, Map<string, Bound>>; fns: Map<string, Span[]> };
+type Read = { path: string; sf: ts.SourceFile; nodes: ts.Node[]; scopes: Map<ts.Node, Map<string, Bound>>; fns: Map<string, Span[]>; inits: Map<number, Span | null>; defs: { pos: number; to: number }[] };
 
 const span = (n: ts.Node): Span => ({ from: n.pos, to: n.end });
 const moduleName = (s: string) => {
@@ -41,6 +45,25 @@ const text = (n: ts.Node) => (ts.isIdentifier(n) || ts.isStringLiteralLike(n) ||
 const member = (n: ts.Expression) => (ts.isPropertyAccessExpression(n) ? n.name.text : ts.isElementAccessExpression(n) && ts.isStringLiteralLike(n.argumentExpression) ? n.argumentExpression.text : null);
 const isBlock = (n: ts.Node) => ts.isBlock(n) || ts.isCaseBlock(n) || ts.isModuleBlock(n) || ts.isCatchClause(n) || ts.isForStatement(n) || ts.isForOfStatement(n) || ts.isForInStatement(n) || ts.isClassStaticBlockDeclaration(n);
 const isFn = (n: ts.Node): n is ts.FunctionLikeDeclaration => ts.isFunctionDeclaration(n) || ts.isFunctionExpression(n) || ts.isArrowFunction(n) || ts.isMethodDeclaration(n);
+
+// The name a class, a function or an object has: its own, or the variable it is given to.
+function nameOf(n: ts.Node): string | null {
+  const p = n.parent;
+  if (ts.isVariableDeclaration(p) && ts.isIdentifier(p.name)) return p.name.text;
+  if (ts.isBinaryExpression(p) && p.operatorToken.kind === ts.SyntaxKind.EqualsToken && ts.isIdentifier(p.left)) return p.left.text;
+  return (ts.isClassLike(n) || isFn(n)) && n.name ? text(n.name) : null;
+}
+// What a method belongs to: its class, the variable its object is given to, or the function that returns its object.
+function ownerOf(n: ts.Node): { name: string | null; returned: boolean } | null {
+  const o = n.parent;
+  if (ts.isClassLike(o)) return { name: nameOf(o), returned: false };
+  if (!ts.isObjectLiteralExpression(o)) return null;
+  let p = o.parent;
+  while (ts.isParenthesizedExpression(p) || ts.isAsExpression(p) || ts.isSatisfiesExpression(p)) p = p.parent;
+  if (!ts.isReturnStatement(p) && !ts.isArrowFunction(p)) return { name: nameOf(o), returned: false };
+  const maker = ts.isArrowFunction(p) ? p : ts.findAncestor(p, ts.isFunctionLike);
+  return maker ? { name: nameOf(maker), returned: true } : null;
+}
 
 // The nearest declaration of a name around the place it is used at.
 function bound(f: Read, id: ts.Identifier): Bound | null {
@@ -187,9 +210,16 @@ function isEnv(f: Read, raw: ts.Expression): boolean {
 
 // First pass: the names a file declares.
 function declare(path: string, sf: ts.SourceFile): Read {
-  const f: Read = { path, sf, nodes: [], scopes: new Map(), fns: new Map() };
+  const f: Read = { path, sf, nodes: [], scopes: new Map(), fns: new Map(), inits: new Map(), defs: [] };
   const fn = (name: string | null, n: ts.Node) => {
     if (name) f.fns.set(name, [...(f.fns.get(name) ?? []), span(n)]);
+  };
+  // save() of class Store: under "save", and under "Store.save" for who knows the object.
+  const method = (name: string | null, n: ts.Node, value = n) => {
+    fn(name, value);
+    const owner = ownerOf(n);
+    if (name && owner?.name) fn(`${owner.name}.${name}`, value);
+    if (owner?.name && owner.returned) f.defs.push({ pos: value.pos, to: value.end });
   };
   // hoist: `var` belongs to the whole function, not to its block.
   const put = (name: string, at: ts.Node, b: Bound, hoist = false) => {
@@ -232,12 +262,11 @@ function declare(path: string, sf: ts.SourceFile): Read {
     } else if (ts.isVariableDeclaration(n) || ts.isParameter(n)) {
       const hoist = ts.isVariableDeclaration(n) && !(ts.getCombinedNodeFlags(n) & ts.NodeFlags.BlockScoped) && !ts.isCatchClause(n.parent);
       if (!ts.isIdentifier(n.name)) unpack(n.name, n, n.initializer ? refOf(f, n.initializer) : null, hoist);
-      else if (!n.initializer) put(n.name.text, n, { open: ts.isVariableStatement(n.parent.parent) }, hoist);
+      else if (!n.initializer) put(n.name.text, n, { open: ts.isVariableStatement(n.parent.parent), plain: true }, hoist);
       else {
-        put(n.name.text, n, given(n.initializer), hoist);
-        // const run = async () => {}, and const run = withRetry(async () => {})
-        const v = bare(n.initializer);
-        if (isFn(v) || (ts.isCallExpression(v) && (v.arguments.some(isFn) || clientOf(f, v)))) fn(n.name.text, v);
+        put(n.name.text, n, { ...given(n.initializer), plain: true }, hoist);
+        // A class is counted where it is met below.
+        if (holdsCode(f, n.initializer) && !ts.isClassLike(bare(n.initializer))) fn(n.name.text, bare(n.initializer));
       }
     } else if (ts.isBinaryExpression(n) && n.operatorToken.kind === ts.SyntaxKind.EqualsToken && ts.isIdentifier(n.left)) {
       const b = bound(f, n.left);
@@ -245,12 +274,17 @@ function declare(path: string, sf: ts.SourceFile): Read {
     } else if (ts.isBinaryExpression(n) && n.operatorToken.kind === ts.SyntaxKind.EqualsToken && ts.isPropertyAccessExpression(n.left) && n.left.expression.kind === ts.SyntaxKind.ThisKeyword) {
       field(ts.findAncestor(n, ts.isClassLike), n.left.name.text, n.right);
     } else if (ts.isPropertyDeclaration(n) && n.initializer) {
-      if (isFn(n.initializer)) fn(text(n.name), n.initializer);
+      if (isFn(n.initializer)) method(text(n.name), n, n.initializer);
       else field(n.parent, text(n.name) ?? "", n.initializer);
     }
-    else if (ts.isPropertyAssignment(n) && isFn(n.initializer)) fn(text(n.name), n.initializer);
-    else if (ts.isFunctionDeclaration(n) || ts.isMethodDeclaration(n)) fn(n.name ? text(n.name) : null, n);
-    else if (ts.isClassDeclaration(n)) fn(n.name?.text ?? null, n);
+    else if (ts.isPropertyAssignment(n) && isFn(n.initializer)) method(text(n.name), n, n.initializer);
+    else if (ts.isMethodDeclaration(n)) method(text(n.name), n);
+    else if (ts.isFunctionDeclaration(n)) fn(n.name?.text ?? null, n);
+    else if (ts.isClassLike(n)) {
+      fn(nameOf(n), n);
+      const made = n.members.find((m) => ts.isConstructorDeclaration(m) && !!m.body);
+      f.inits.set(n.pos, made ? span(made) : null);
+    }
     if ((ts.isFunctionDeclaration(n) || ts.isClassDeclaration(n)) && n.name) put(n.name.text, n, {});
     ts.forEachChild(n, visit);
   };
@@ -336,7 +370,7 @@ function sitesOf(f: Read): Site[] {
       return;
     }
     if (ref.mod === "fs") {
-      const kind = FS_WRITES.has(last) ? "writes" : FS_DELETES.has(last) ? "deletes" : FS_READS.has(last) ? "reads" : null;
+      const kind = FS_WRITES.has(last) ? "writes" : FS_DELETES.has(last) ? "deletes" : FS_READS.has(last) ? "reads" : /^open(Sync)?$/.test(last) ? opened(args[1]) : ofOpen(last, args[0]);
       const path = kind && filePath(textOf(f, args[0]));
       if (kind && path && !(kind === "reads" && path.startsWith(OWN))) add(kind, path, n);
     } else if (ref.mod === "child_process" ? RUNS.has(last) : RUNNERS.has(ref.mod)) {
@@ -345,6 +379,15 @@ function sitesOf(f: Read): Site[] {
     // fetchWithTimeout, fetchWithRetry: a framework's own way to call an address
     else if ((HTTP.has(ref.mod) && HTTP_CALLS.has(last)) || (!ref.mod.startsWith(".") && /^fetchWith[A-Z]\w*$/.test(last))) net(args[0]);
   };
+  // open(path, "wx"), open(path, O_RDWR | O_CREAT): null when the code does not say what for.
+  const opened = (flags: ts.Expression | undefined) => {
+    if (!flags || isFn(bare(flags))) return "reads";
+    const s = `${textOf(f, flags)} ${flags.getText(f.sf)}`;
+    return /^(rs?\+|[wa])|O_(WRONLY|RDWR|CREAT|APPEND|TRUNC)/.test(s) ? "writes" : /^rs? |O_RDONLY/.test(s) ? "reads" : null;
+  };
+  // Not the console, which is open as 0, 1 and 2.
+  const ofOpen = (last: string, file: ts.Expression | undefined) =>
+    !file || /^[012]$/.test(textOf(f, file)) || /\bstd(in|out|err)\b/.test(file.getText(f.sf)) ? null : FD_WRITES.has(last) ? "writes" : FD_READS.has(last) ? "reads" : null;
   const first = (a: ts.Expression | undefined) => (a && ts.isArrayLiteralExpression(a) ? a.elements[0] : a);
   const listenAddress = (args: readonly ts.Expression[]) => {
     const host = args.slice(0, 3).map((a) => textOf(f, a)).find((x) => /^(\d+\.\d+\.\d+\.\d+|localhost|::1?)$/.test(x));
@@ -354,14 +397,66 @@ function sitesOf(f: Read): Site[] {
   return sites;
 }
 
+// Left out of the package's own functions when nothing in the file has the name.
+const LANGUAGE = /^(Promise|Array|Object|JSON|Math|Number|String|Boolean|BigInt|Symbol|Date|RegExp|Error|Map|Set|WeakMap|Reflect|Proxy|Intl|URL|URLSearchParams|Buffer|\w*Array|AbortSignal|Response|Request|Headers|Readable|process|console|crypto|performance|globalThis|Bun|Deno)$/;
+
+// z.object({}).strict(), new Ajv().compile: what another package or the language made, however long the chain.
+function isOutside(f: Read, raw: ts.Expression, depth = 0): boolean {
+  const n = bare(raw);
+  const mod = refOf(f, n)?.mod;
+  if (mod) return !/^([.#~]|@\/)/.test(mod);
+  if (depth > 20) return false;
+  const v = valueOf(f, n);
+  if (ts.isIdentifier(n) && !v) return LANGUAGE.test(n.text);
+  if (v) return !!v.v && !isFn(v.v) && isOutside(f, v.v, depth + 1);
+  return (ts.isCallExpression(n) || ts.isNewExpression(n) || ts.isPropertyAccessExpression(n)) && isOutside(f, n.expression, depth + 1);
+}
+
+// const run = async () => {}, const run = withRetry(async () => {}), const Store = class {}
+function holdsCode(f: Read, raw: ts.Expression): boolean {
+  const v = bare(raw);
+  return isFn(v) || ts.isClassLike(v) || (ts.isCallExpression(v) && (v.arguments.some(isFn) || !!clientOf(f, v)));
+}
+
+// What a call is made on: this, a class, an object made here, or something of another package.
+function objectOf(f: Read, callee: ts.Expression): Pick<Call, "from" | "of" | "outside"> {
+  if (isOutside(f, callee)) return { outside: true };
+  if (ts.isIdentifier(callee)) {
+    // new Promise((resolve) => ...), const release = await lock(): not the function of that name elsewhere in the file.
+    const b = bound(f, callee);
+    return { outside: b?.plain && !b.ref && !(b.v && holdsCode(f, b.v)) };
+  }
+  if (!ts.isPropertyAccessExpression(callee)) return {};
+  const on = bare(callee.expression);
+  if (on.kind === ts.SyntaxKind.ThisKeyword || on.kind === ts.SyntaxKind.SuperKeyword) {
+    const around = ts.findAncestor(on, ts.isClassLike);
+    return { from: ".", of: (around && nameOf(around)) ?? undefined };
+  }
+  const known = valueOf(f, on);
+  // store = new Store(), store = await openStore()
+  const made = known?.v ? bare(known.v) : on;
+  if (ts.isNewExpression(made) || ts.isCallExpression(made)) return { of: text(bare(made.expression)) ?? undefined };
+  return { of: (known?.v && text(made)) ?? (known ? text(on) : ts.isPropertyAccessExpression(on) && on.expression.kind === ts.SyntaxKind.ThisKeyword ? member(on) : null) ?? undefined };
+}
+
+// { result: r.result }: a value of something the code was given, not a function handed over.
+function isField(f: Read, n: ts.PropertyAccessExpression): boolean {
+  const on = bare(n.expression);
+  const b = ts.isIdentifier(on) ? bound(f, on) : null;
+  return ts.isIdentifier(on) && (!b || (!!b.plain && !b.ref && !b.v));
+}
+
 // Every function the code calls or hands over by name: run(), this.run(), withRetry(run), { handler: run }.
 function callsOf(f: Read): Call[] {
   const calls: Call[] = [];
   const add = (raw: ts.Expression) => {
     const n = bare(raw);
-    const on = ts.isPropertyAccessExpression(n) && /^(bind|call|apply)$/.test(n.name.text) ? bare(n.expression) : n;
+    let on = ts.isPropertyAccessExpression(n) && /^(bind|call|apply)$/.test(n.name.text) ? bare(n.expression) : n;
+    // const report = options.onCall; report(...)
+    const taken = ts.isIdentifier(on) ? bound(f, on)?.v : null;
+    if (taken && ts.isPropertyAccessExpression(bare(taken))) on = bare(taken);
     const name = ts.isIdentifier(on) ? on.text : member(on);
-    if (name) calls.push({ name, local: ts.isIdentifier(on), pos: raw.getStart(f.sf) });
+    if (name) calls.push({ name, local: ts.isIdentifier(on), pos: raw.getStart(f.sf), ...objectOf(f, on) });
     // const { client: request = send } = config; request(...): send, under another name
     const alias = ts.isIdentifier(on) ? bound(f, on)?.v : null;
     if (alias && ts.isIdentifier(alias)) calls.push({ name: alias.text, local: true, pos: raw.getStart(f.sf) });
@@ -373,7 +468,7 @@ function callsOf(f: Read): Call[] {
       const on = ts.isPropertyAccessExpression(n.expression) ? bare(n.expression.expression) : null;
       if (on && ts.isIdentifier(on) && bound(f, on)?.ref?.mod.startsWith(".")) add(on);
       for (const a of n.arguments ?? []) if (ts.isIdentifier(a)) add(a);
-    } else if (ts.isPropertyAssignment(n) && (ts.isIdentifier(n.initializer) || ts.isPropertyAccessExpression(n.initializer))) add(n.initializer);
+    } else if (ts.isPropertyAssignment(n) && (ts.isIdentifier(n.initializer) || (ts.isPropertyAccessExpression(n.initializer) && !isField(f, n.initializer)))) add(n.initializer);
     else if (ts.isShorthandPropertyAssignment(n)) add(n.name);
   };
   f.nodes.forEach(visit);
@@ -538,6 +633,6 @@ export function readJs(path: string, source: string): Unit {
   const kind = /x$/i.test(path) ? ts.ScriptKind.TSX : /ts$/i.test(path) ? ts.ScriptKind.TS : ts.ScriptKind.JS;
   const f = declare(path, ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true, kind));
   const imported = new Map([...(f.scopes.get(f.sf) ?? [])].flatMap(([name, { ref: r }]) => (r?.member && r.member !== "default" ? [[name, r.member] as const] : [])));
-  return { path, where: (pos) => at(f, pos), sites: sitesOf(f), calls: callsOf(f), fns: f.fns, imported, ...toolsIn(f), signals: flowsIn(f) };
+  return { path, where: (pos) => at(f, pos), sites: sitesOf(f), calls: callsOf(f), fns: f.fns, inits: f.inits, defs: f.defs.sort((a, b) => a.pos - b.pos), imported, ...toolsIn(f), signals: flowsIn(f) };
 }
 
