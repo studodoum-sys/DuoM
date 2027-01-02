@@ -33,7 +33,6 @@ export const ko: Dict = {
   },
   nav: {
     home: "DuoM 홈",
-    beta: "베타",
     betaUser: "베타 유저",
     betaUserHint: "DuoM 공식 베타 유저예요",
     reviewerHint: "DuoM에 후기를 50개 이상 쓴 분이에요",

@@ -33,7 +33,6 @@ export const zh: Dict = {
   },
   nav: {
     home: "DuoM 首页",
-    beta: "测试版",
     betaUser: "测试版用户",
     betaUserHint: "DuoM 官方测试版用户",
     reviewerHint: "在 DuoM 写过 50 条以上评价",

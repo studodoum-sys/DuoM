@@ -33,7 +33,6 @@ export const ja: Dict = {
   },
   nav: {
     home: "DuoM ホーム",
-    beta: "ベータ",
     betaUser: "ベータユーザー",
     betaUserHint: "DuoM 公式ベータユーザーです",
     reviewerHint: "DuoM にレビューを 50 件以上書いた方です",

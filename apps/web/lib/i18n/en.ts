@@ -33,7 +33,6 @@ export const en = {
   },
   nav: {
     home: "DuoM home",
-    beta: "Beta",
     betaUser: "Beta user",
     betaUserHint: "Official DuoM beta user",
     reviewerHint: "Wrote 50 or more reviews on DuoM",

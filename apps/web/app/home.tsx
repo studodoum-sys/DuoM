@@ -1,8 +1,10 @@
 import Link from "@/app/lang-link";
 import { Suspense } from "react";
+import { cacheLife } from "next/cache";
 import { connection } from "next/server";
 import { CopyButton } from "@/app/code";
 import { SEV } from "@/app/advisory-links";
+import { GitHubMark } from "@/app/github-mark";
 import { HomeDemo, InView, Kinds, RiskField } from "@/app/home-demo";
 import { SponsorBand } from "@/app/sponsor-band";
 import { Icon } from "@/app/material-icon";
@@ -16,6 +18,7 @@ import { compact, num } from "@/lib/format";
 import { HOME } from "@/lib/home-text";
 import { CLIENTS } from "@/lib/install-config";
 import { spreadOwners } from "@/lib/spread-owners";
+import { lookUpRepo } from "@/lib/submit";
 import { topicLabel, TOPICS } from "@/lib/topics";
 
 // No version here: npx keeps running a saved copy that fits "@1.4", but asks npm for the newest when none is named.
@@ -115,14 +118,38 @@ export async function Landing() {
           <code className="min-w-0 font-mono text-[14px] sm:text-[17px]">{AUDIT}</code>
           <CopyButton text={AUDIT} className="hover:bg-line" />
         </div>
-        <p className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-[15px] font-medium">
-          <Link href="/check" className="hover:underline">{h.checkMine}</Link>
-          <Link href="/docs#agents" className="hover:underline">{h.inAgent}</Link>
-        </p>
+        <div className="space-y-3 text-[15px] font-medium">
+          <p className="flex flex-wrap justify-center gap-x-6 gap-y-2">
+            <Link href="/check" className="hover:underline">{h.checkMine}</Link>
+            <Link href="/docs#agents" className="hover:underline">{h.inAgent}</Link>
+          </p>
+          <p>
+            <a href="https://github.com/studodoum-sys/DuoM" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 hover:underline">
+              <GitHubMark /> {h.onGitHub}
+              <Suspense fallback={null}><Stars /></Suspense>
+            </a>
+          </p>
+        </div>
         <p className="text-[14px] leading-relaxed text-muted">{fmt(h.worksWith, { tools: CLIENTS.map((c) => c.label).join(", ") })}</p>
         </InView>
       </section>
     </div>
+  );
+}
+
+async function repoStars() {
+  "use cache";
+  const repo = await lookUpRepo("studodoum-sys", "DuoM");
+  if (repo) cacheLife("hours");
+  else cacheLife("minutes"); // GitHub did not answer: ask again soon
+  return repo?.stargazers_count ?? null;
+}
+
+async function Stars() {
+  await connection(); // not while building: a number from then would stay on the page
+  const [n, { t, lang }] = await Promise.all([repoStars(), words()]);
+  return n === null ? null : (
+    <span title={fmt(t.card.starsTip, { n: num(n, lang) })} className="ml-1 inline-flex items-center gap-0.5 text-muted"><Icon name="star" size={16} /> {compact(n, lang)}</span>
   );
 }
 
