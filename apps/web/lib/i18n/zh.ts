@@ -99,6 +99,10 @@ export const zh: Dict = {
   // 我的服务器 (/account/servers)：关注的服务器、要做的事、挑选。
   mine: {
     h1: "我的服务器",
+    ask: "你在用哪些服务器？",
+    later: "以后再说",
+    start: "我还没有在用的服务器",
+    back: "回到刚才的页面",
     lead: "选出你在用的服务器。\n出现问题时，我们会发邮件通知你。",
     search: "按名称查找服务器",
     popular: "常用服务器",
@@ -110,8 +114,8 @@ export const zh: Dict = {
     already: "已在你的列表中",
     failed: "没有保存成功，请重试。",
     calm: "没有新问题",
-    calmOne: "我们每天都会检查",
-    calmMany: "每天检查 {n} 个服务器",
+    calmOne: "我们每天都会检查，\n出现问题时发邮件通知你",
+    calmMany: "每天检查 {n} 个服务器，\n出现问题时发邮件通知你",
     none: "目前没有正在检查的服务器",
     unchecked: "已从目录中移除，无法继续检查：{names}",
     change: "更新到 {v} 版本",
@@ -1379,13 +1383,13 @@ export const zh: Dict = {
     next: "下一步",
     back: "上一步",
     close: "关闭",
-    makeKey: "创建 API 密钥",
+    addServers: "添加我的服务器",
     steps: [
       { title: "一次搜索全部", body: "按名称或功能查找约 5 万个 MCP 服务器、技能、组合和规则。" },
       { title: "安装前先看风险", body: "安装前就会显示已知漏洞、安装时运行的脚本、写在配置里的密钥等。" },
       { title: "一行命令安装", body: "打开项目即可看到安装到 Claude Code、Cursor、Codex 等的一行命令。修改的文件会备份，可用 undo 还原。" },
       { title: "一次安装多个", body: "点击卡片上的 + 即可加入组合（最多 5 项）。底部栏给出一行命令全部安装，一次 undo 即可全部撤销。" },
-      { title: "交给你的智能体", body: "创建免费 API 密钥后，智能体会自己查找工具，经你批准后安装，还能使用技能、组合和规则。" },
+      { title: "关注你在用的服务器", body: "选出你在用的服务器，DuoM 每天检查，出现安全问题时发邮件通知你。" },
     ],
   },
   legal: {

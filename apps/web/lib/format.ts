@@ -29,6 +29,15 @@ export function ago(d: Date, lang = "en") {
 // Parsed the way a browser does, which drops tabs and line breaks: "/<tab>/evil.example" is another site.
 export const safeNext = (next?: string | null) => (next?.startsWith("/") && URL.canParse(next, "https://duom.invalid") && new URL(next, "https://duom.invalid").host === "duom.invalid" ? next : "/");
 
+// Where a new account lands: picking the servers it uses, with the page it came for one press further on. Straight back when that page
+// needs them at once: an email button's address, a form, their account, one spot on a page (#reviews, #maker).
+export function firstPage(to: string) {
+  const path = to.replace(/^\/(ko|ja|zh)(?=\/|$)/, "");
+  if (path === "" || path === "/") return "/account/servers";
+  if (/^\/(account|submit|report)(?=[/?]|$)|[?&]watch=|#/.test(path)) return to;
+  return `/account/servers?next=${encodeURIComponent(to)}`;
+}
+
 // The picture sign-in with Google or GitHub gave, or one uploaded to DuoM (lib/picture.ts). An account can name any address as its picture through the auth API, and
 // a review would then send every reader's address there.
 export const avatarUrl = (image?: string | null) => (image && /^(https:\/\/(avatars\.githubusercontent|lh\d\.googleusercontent)\.com\/|\/icons\/avatar-[a-f0-9]{32}\.webp$)/.test(image) ? image : null);

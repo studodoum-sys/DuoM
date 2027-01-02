@@ -297,7 +297,7 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
           <details className="text-[13px]">
             <summary className="w-fit cursor-pointer text-muted hover:text-fg">{t.maker.yours}</summary>
             <p className="mt-3 text-pretty text-muted">{fmt(t.maker.yoursText, { login: askMaker })}</p>
-            <SignInLink next={itemPath(s.name, "mcp")} label={t.nav.signIn} className="press btn btn-sm btn-pill btn-soft mt-3" />
+            <SignInLink next={`${itemPath(s.name, "mcp")}#maker`} label={t.nav.signIn} className="press btn btn-sm btn-pill btn-soft mt-3" />
           </details>
         )}
       </header>

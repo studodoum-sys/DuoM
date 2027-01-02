@@ -99,6 +99,10 @@ export const en = {
   // My servers (/account/servers): the ones watched, what to do about them, and picking them.
   mine: {
     h1: "My servers",
+    ask: "Which servers do you use?",
+    later: "Later",
+    start: "I don't use any yet",
+    back: "Back to the page I was on",
     lead: "Pick the servers you use.\nWe email you when one has a problem.",
     search: "Find a server by name",
     popular: "Popular servers",
@@ -110,8 +114,8 @@ export const en = {
     already: "On your list",
     failed: "That did not work. Please try again.",
     calm: "No new problems",
-    calmOne: "We check it every day",
-    calmMany: "We check {n} servers every day",
+    calmOne: "We check it every day\nand email you when it has a problem",
+    calmMany: "We check {n} servers every day\nand email you when one has a problem",
     none: "No server is being checked now",
     unchecked: "Off the list, so we no longer check: {names}",
     change: "Update to version {v}",
@@ -1330,13 +1334,13 @@ export const en = {
     next: "Next",
     back: "Back",
     close: "Close",
-    makeKey: "Create API key",
+    addServers: "Add my servers",
     steps: [
       { title: "Everything in one search", body: "Find MCP servers, skills, stacks and rules, about 50,000 in all, by name or by what they do." },
       { title: "Check the risks first", body: "Before you install, see known vulnerabilities, scripts that run during install, keys written into configs and more." },
       { title: "Install in one line", body: "Open an item for its one-line install into Claude Code, Cursor, Codex and more. Changed files are backed up, and undo reverts it." },
       { title: "Install several at once", body: "Press the + on any card to add it to a bundle (up to 5). The bar at the bottom gives one command that installs them all, and one undo takes them all out." },
-      { title: "Let your agent do it", body: "With a free API key, your agent finds tools itself, installs them with your approval, and uses skills, stacks and rules too." },
+      { title: "Watch the servers you use", body: "Pick the servers you use. DuoM checks them every day and emails you when one has a security problem." },
     ],
   },
   legal: {

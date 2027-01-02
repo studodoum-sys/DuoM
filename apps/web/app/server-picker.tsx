@@ -21,7 +21,7 @@ export function Tile({ p, on, toggle }: { p: Pick; on: boolean; toggle: (p: Pick
     <li className="max-sm:last:hidden">
       <button type="button" aria-pressed={on} onClick={() => toggle(p)} className="press flex h-14 w-full items-center gap-2.5 rounded-card bg-surface px-2.5 text-left hover:bg-line aria-pressed:bg-line">
         <ServerIcon icon={p.icon} name={p.name} title={p.title} size={32} />
-        <span className="min-w-0 flex-1 truncate text-[14px] font-medium">{p.title.replace(/ MCP( Server)?$/, "")}</span>
+        <span className="min-w-0 flex-1 truncate text-[14px] font-medium">{p.title.replace(/^MCP (for )?| MCP( Server)?$/g, "")}</span>
         {on && <Icon name="check" size={18} className="pop shrink-0" />}
       </button>
     </li>

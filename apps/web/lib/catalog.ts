@@ -320,8 +320,9 @@ export async function skillPeeks(names: string[], lang: string) {
 // The servers offered on /check. Some carry a signal, so a first try is not only empty results.
 const CHECK_PICKS = ["io.github.microsoft/playwright-mcp", "io.github.github/github-mcp-server", "com.slack/mcp", "com.notion/mcp", "com.figma.mcp/mcp", "app.linear/linear", "io.github.getsentry/sentry-mcp", "com.supabase/mcp", "com.stripe/mcp"];
 export const checkPicks = () => picksOf(CHECK_PICKS);
-// Offered in My servers: well-known ones that can be watched, so with an npm or PyPI package.
-const WATCH_PICKS = ["io.github.microsoft/playwright-mcp", "io.github.ChromeDevTools/chrome-devtools-mcp", "io.github.upstash/context7", "com.supabase/mcp", "io.github.GLips/Figma-Context-MCP", "io.github.wonderwhy-er/desktop-commander", "io.github.firecrawl/firecrawl-mcp-server", "io.github.czlonkowski/n8n-mcp", "io.github.yamadashy/repomix"];
+// Offered in My servers: what people new to AI tools connect first and can watch, so with an npm or PyPI package. No Notion or Google
+// Workspace: the ones with a package are not the makers' own, and someone with the official connector would pick the wrong one.
+const WATCH_PICKS = ["io.github.modelcontextprotocol/server-filesystem", "io.github.microsoft/playwright-mcp", "io.github.ahujasid/mcp-for-blender", "io.github.haris-musa/excel-mcp-server", "io.github.MarkusPfundstein/mcp-obsidian", "io.github.upstash/context7", "com.supabase/mcp", "io.github.GLips/Figma-Context-MCP", "io.github.ChromeDevTools/chrome-devtools-mcp"];
 export const watchPicks = () => picksOf(WATCH_PICKS);
 
 async function picksOf(names: string[]) {

@@ -128,8 +128,8 @@ export function Tour() {
             </button>
           )}
           {last ? (
-            <Link href="/account/keys" onClick={done} className={`press btn btn-sm btn-main ${step > 0 ? "" : "ml-auto"}`}>
-              {t.tour.makeKey}
+            <Link href="/account/servers" onClick={done} className={`press btn btn-sm btn-main ${step > 0 ? "" : "ml-auto"}`}>
+              {t.tour.addServers}
             </Link>
           ) : (
             <button onClick={() => setStep(step + 1)} className={`press btn btn-sm btn-main ${step > 0 ? "" : "ml-auto"}`}>

@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { shapeProblem } from "@/lib/email-shape";
 import { TurnstileBox } from "./turnstile";
-import { safeNext } from "@/lib/format";
+import { firstPage, safeNext } from "@/lib/format";
 import { fmt } from "@/lib/i18n/config";
 import { Field } from "./field";
 import { useI18n } from "./i18n";
@@ -86,8 +86,7 @@ export function SignInForm({ github, google, mail, next, kind, turnstile, why }:
   const level = strength(password);
   const addr = email.trim();
 
-  // Back to the page they came for. A new account that came from the home page starts by picking its servers.
-  const first = /^\/(ko|ja|zh)?$/.test(to) ? "/account/servers" : to;
+  const first = firstPage(to);
   const finish = (page: string) => (router.push(page), router.refresh());
   // Next keeps a visited page's state for back and forward: start over whenever this form is shown again.
   useEffect(

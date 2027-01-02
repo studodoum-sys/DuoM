@@ -21,7 +21,8 @@ type Bad = Mine & { problem: Problem };
 const link = "underline decoration-line underline-offset-4 hover:decoration-fg";
 
 // One sentence says what to do today, a shelf of icons shows what is watched. Nothing watched yet: picking comes first.
-export function MyServers({ servers, popular }: { servers: Mine[]; popular: Pick[] }) {
+// back: the page a new account came for, "/" when there is none.
+export function MyServers({ servers, popular, back }: { servers: Mine[]; popular: Pick[]; back: string }) {
   const [adding, setAdding] = useState(false);
   const picking = adding || !servers.length;
   // The view changes under the reader: back to the top, where its new title gets the focus.
@@ -33,10 +34,10 @@ export function MyServers({ servers, popular }: { servers: Mine[]; popular: Pick
     scrollTo({ top: 0, behavior: "instant" });
     heading.current?.focus({ preventScroll: true });
   }, [picking]);
-  return picking ? <Picker heading={heading} popular={popular} mine={servers.map((s) => s.name)} close={() => setAdding(false)} /> : <Today heading={heading} servers={servers} add={() => setAdding(true)} />;
+  return picking ? <Picker heading={heading} popular={popular} mine={servers.map((s) => s.name)} back={back} close={() => setAdding(false)} /> : <Today heading={heading} servers={servers} back={back} add={() => setAdding(true)} />;
 }
 
-function Today({ heading, servers, add }: { heading: RefObject<HTMLHeadingElement | null>; servers: Mine[]; add: () => void }) {
+function Today({ heading, servers, back, add }: { heading: RefObject<HTMLHeadingElement | null>; servers: Mine[]; back: string; add: () => void }) {
   const { t } = useI18n();
   const m = t.mine;
   const bad = servers.filter((s): s is Bad => !!s.problem);
@@ -58,7 +59,7 @@ function Today({ heading, servers, add }: { heading: RefObject<HTMLHeadingElemen
           <Fix server={one} main />
         </div>
       )}
-      {note && <p className="mt-[18px] text-[15px] tracking-[-0.015em] text-muted sm:text-[17px]">{note}</p>}
+      {note && <p className="mt-[18px] whitespace-pre-line text-[15px] leading-[1.6] tracking-[-0.015em] text-muted sm:text-[17px]">{note}</p>}
       {bad.length > 1 && (
         <ul className="mt-10 space-y-9 sm:mt-12">
           {bad.map((s) => (
@@ -75,6 +76,11 @@ function Today({ heading, servers, add }: { heading: RefObject<HTMLHeadingElemen
         </ul>
       )}
       <Shelf servers={servers} add={add} />
+      {back !== "/" && (
+        <Link href={back} className="press btn btn-soft mt-12">
+          {m.back}
+        </Link>
+      )}
       {off.length > 0 && <p className="mt-9 text-pretty text-[14px] text-muted">{fmt(m.unchecked, { names: off.join(", ") })}</p>}
     </div>
   );
@@ -210,7 +216,7 @@ const Name = ({ muted = false, children }: { muted?: boolean; children: React.Re
   <span className={`-mr-4 mt-[9px] line-clamp-2 text-[13px] font-medium leading-[1.35] tracking-[-0.01em] sm:-mr-10 sm:mt-3 sm:text-[14px] ${muted ? "text-muted" : ""}`}>{children}</span>
 );
 
-function Picker({ heading, popular, mine, close }: { heading: RefObject<HTMLHeadingElement | null>; popular: Pick[]; mine: string[]; close: () => void }) {
+function Picker({ heading, popular, mine, back, close }: { heading: RefObject<HTMLHeadingElement | null>; popular: Pick[]; mine: string[]; back: string; close: () => void }) {
   const { t, lang } = useI18n();
   const m = t.mine;
   const router = useRouter();
@@ -238,7 +244,7 @@ function Picker({ heading, popular, mine, close }: { heading: RefObject<HTMLHead
       side={
         <div className="space-y-4">
           <h1 ref={heading} tabIndex={-1} className="page-title outline-none">
-            {m.h1}
+            {mine.length ? m.h1 : m.ask}
           </h1>
           <p className="whitespace-pre-line text-pretty text-[15px] leading-relaxed text-muted">{m.lead}</p>
         </div>
@@ -262,10 +268,14 @@ function Picker({ heading, popular, mine, close }: { heading: RefObject<HTMLHead
           <button type="button" disabled={!picked.length || busy} onClick={save} className="press btn btn-lg btn-main max-sm:w-full">
             {picked.length ? fmt(m.watchN, { n: picked.length }) : m.watch}
           </button>
-          {mine.length > 0 && (
+          {mine.length > 0 ? (
             <button type="button" onClick={close} className="press btn btn-lg btn-quiet max-sm:w-full">
               {m.cancel}
             </button>
+          ) : (
+            <Link href={back} className="press btn btn-lg btn-quiet max-sm:w-full">
+              {m.later}
+            </Link>
           )}
           {failed && (
             <p role="alert" className="basis-full text-[13px] text-sev-high">
@@ -274,9 +284,16 @@ function Picker({ heading, popular, mine, close }: { heading: RefObject<HTMLHead
           )}
         </div>
         <p className="mt-4 text-pretty text-[13px] leading-5 text-muted">{t.watch.allNote}</p>
-        <Link href="/check#paste" className={`mt-8 block w-fit text-[14px] text-muted hover:text-fg pointer-coarse:py-2 ${link}`}>
-          {m.file}
-        </Link>
+        <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-[14px] text-muted">
+          <Link href="/check#paste" className={`hover:text-fg pointer-coarse:py-2 ${link}`}>
+            {m.file}
+          </Link>
+          {!mine.length && (
+            <Link href="/start" className={`hover:text-fg pointer-coarse:py-2 ${link}`}>
+              {m.start}
+            </Link>
+          )}
+        </div>
       </div>
     </Split>
   );
