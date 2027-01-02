@@ -124,8 +124,8 @@ export async function Landing() {
             <Link href="/docs#agents" className="hover:underline">{h.inAgent}</Link>
           </p>
           <p>
-            <a href="https://github.com/studodoum-sys/DuoM" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 hover:underline">
-              <GitHubMark /> {h.onGitHub}
+            <a href="https://github.com/studodoum-sys/DuoM" target="_blank" rel="noopener noreferrer" className="group inline-flex items-center gap-1.5">
+              <GitHubMark /> <span className="group-hover:underline">{h.onGitHub}</span>
               <Suspense fallback={null}><Stars /></Suspense>
             </a>
           </p>
@@ -140,8 +140,7 @@ export async function Landing() {
 async function repoStars() {
   "use cache";
   const repo = await lookUpRepo("studodoum-sys", "DuoM");
-  if (repo) cacheLife("hours");
-  else cacheLife("minutes"); // GitHub did not answer: ask again soon
+  cacheLife({ stale: 30, revalidate: 30, expire: 60 }); // who gives a star sees it here within a minute
   return repo?.stargazers_count ?? null;
 }
 
