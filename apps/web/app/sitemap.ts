@@ -12,7 +12,7 @@ import { ERROR_GUIDES } from "@/app/[lang]/errors/content";
 import { CHANGELOG } from "@/lib/changelog";
 import { TOPICS } from "@/lib/topics";
 
-const PAGES = ["/", "/?type=mcp", "/?type=skill", "/?type=stack", "/?type=rule", "/start", "/skills", "/connectors", "/topics", "/checked", ...TOPICS.map((t) => `/topics/${t.slug}`), "/check", "/errors", ...ERROR_GUIDES.map((g) => `/errors/${g.slug}`), "/connect", "/fixed", "/malware", "/compare", "/docs", "/changelog", "/makers", "/submit", "/terms", "/privacy", "/research/mcp-registry-versions", "/research/mcp-server-code", "/research/mcp-security-advisories", ...CHANGELOG.map((e) => `/changelog/${e.id}`)];
+const PAGES = ["/", "/?type=mcp", "/?type=skill", "/?type=stack", "/?type=rule", "/start", "/skills", "/connectors", "/topics", "/checked", ...TOPICS.map((t) => `/topics/${t.slug}`), "/check", "/errors", ...ERROR_GUIDES.map((g) => `/errors/${g.slug}`), "/connect", "/fixed", "/malware", "/compare", "/docs", "/changelog", "/makers", "/submit", "/terms", "/privacy", "/research/mcp-registry-versions", "/research/mcp-server-code", "/research/mcp-security-advisories", "/research/official-mcp-servers", ...CHANGELOG.map((e) => `/changelog/${e.id}`)];
 
 // Never while building: a build has no R2, so each deploy read the 49,000 rows (4 MB) from the database instead of the nightly file.
 export default async function sitemap() {
