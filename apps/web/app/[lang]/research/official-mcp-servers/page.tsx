@@ -1,11 +1,15 @@
+import { cacheLife } from "next/cache";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { getLang } from "@/lib/i18n/server";
+import { versionsOf } from "@/lib/compare";
 import { langAlternates } from "@/lib/i18n/config";
 import { OG_IMAGE } from "@/lib/site";
 import { Legal } from "@/app/legal";
+import { type Listed, VersionPicker, type Words } from "./picker";
 
 // A one-off count over the advisories of modelcontextprotocol/servers, numbers frozen on 2027-01-02.
+// Only the version picker asks anew: the versions from npm and PyPI, and DuoM's check for the one chosen.
 // Written in English and Korean; Japanese and Chinese show the English text (app/legal.tsx adds the note).
 const PATH = "/research/official-mcp-servers";
 const TITLE = { en: "69 security problems in the official MCP servers are missing from the public lists", ko: "공식 MCP 서버의 보안 문제 69건이 공개 목록에 없어요" };
@@ -44,6 +48,68 @@ const SERVERS: [string, number, string, number][] = [
   ["fetch", 12, "2027.1.1", 19],
 ];
 
+const PICK = [
+  { type: "npm", id: "@modelcontextprotocol/server-filesystem", label: "filesystem", title: "Filesystem" },
+  { type: "pypi", id: "mcp-server-git", label: "git", title: "Git" },
+  { type: "pypi", id: "mcp-server-fetch", label: "fetch", title: "Fetch" },
+  { type: "npm", id: "@modelcontextprotocol/server-memory", label: "memory", title: "Memory" },
+  { type: "npm", id: "@modelcontextprotocol/server-everything", label: "everything", title: "Everything" },
+] as const;
+const WORDS: Record<"en" | "ko", Words & { git: string }> = {
+  en: {
+    server: "Server",
+    version: "Version",
+    choose: "Choose your version",
+    none: "No version in my config",
+    busy: "Checking…",
+    found: "Published problems: {n}",
+    some: "This version has published problems",
+    clear: "No published problems",
+    change: "Change to {v}",
+    table: "The version to change to is in the table below.",
+    newest: "Without a version, your AI tool normally starts the newest one, {v}.",
+    failed: "DuoM could not check this version just now.",
+    again: "Try again",
+    git: "In any version, use it only on repositories you trust.",
+  },
+  ko: {
+    server: "서버",
+    version: "버전",
+    choose: "쓰는 버전 고르기",
+    none: "설정에 버전이 없어요",
+    busy: "확인하고 있어요…",
+    found: "공개된 문제가 {n}건 있어요",
+    some: "이 버전에 공개된 문제가 있어요",
+    clear: "공개된 문제가 없어요",
+    change: "{v} 버전으로 바꾸세요",
+    table: "바꿀 버전은 아래 표에 있어요.",
+    newest: "버전을 안 적으면 보통 가장 새 버전({v})으로 시작해요.",
+    failed: "지금은 이 버전을 확인하지 못했어요.",
+    again: "다시 확인하기",
+    git: "어떤 버전이든 믿을 수 있는 저장소에서만 쓰세요.",
+  },
+};
+
+async function listed(): Promise<Listed[]> {
+  "use cache";
+  const all = await Promise.all(
+    PICK.map(async ({ type, id, label, title }): Promise<Listed[]> => {
+      const v = await versionsOf(type, id);
+      return v ? [{ key: `${type}:${id}`, label, title, latest: v.latest, versions: v.list }] : [];
+    }),
+  );
+  // npm or PyPI did not answer: that server is missing here, so ask again soon.
+  if (all.every((x) => x.length)) cacheLife("hours");
+  else cacheLife("minutes");
+  return all.flat();
+}
+
+async function MyVersion({ lang }: { lang: "en" | "ko" }) {
+  const { git, ...words } = WORDS[lang];
+  const servers = (await listed()).map((s) => (s.label === "git" ? { ...s, note: git } : s));
+  return servers.length > 0 && <VersionPicker servers={servers} words={words} />;
+}
+
 function Versions({ heads }: { heads: [string, string, string, string] }) {
   const row = "grid grid-cols-[1fr_3.5rem_4.5rem_4.5rem] items-baseline gap-x-3 sm:grid-cols-[1fr_6rem_8rem_9rem]";
   return (
@@ -77,13 +143,16 @@ const BODY: Record<"en" | "ko", ReactNode> = {
         read, so they do not report these problems.
       </p>
 
+      <h2>Which version do you use?</h2>
+      <MyVersion lang="en" />
+
       <h2>The version you need</h2>
       <Versions heads={["Server", "Problems", "Use at least", "Affected downloads"]} />
       <p>
         Affected downloads: the share of last week&apos;s downloads that were a version with a problem already published. For the filesystem server that is 919,184 of
         1,171,408. A download is not a person: build machines and robots count too.
       </p>
-      <p>{to("/check", "Check your own setup")}. It takes your config or an install command, without an account.</p>
+      <p>For your other servers: {to("/check", "check your whole setup")}. It takes your config or an install command, without an account.</p>
 
       <h2>2026.8.31 looks newer than 3.0.0. It is older.</h2>
       <p>
@@ -131,13 +200,16 @@ const BODY: Record<"en" | "ko", ReactNode> = {
         <strong>1월 2일에 확인해 보니, 69건 모두 GitHub 권고 데이터베이스와 OSV에 없었어요.</strong> npm audit, pip-audit, Dependabot이 읽는 목록이라서, 이 도구들은 이 문제를 알려 주지 않아요.
       </p>
 
+      <h2>어떤 버전을 쓰세요?</h2>
+      <MyVersion lang="ko" />
+
       <h2>이 버전부터 쓰세요</h2>
       <Versions heads={["서버", "문제", "이 버전부터", "문제 있는 내려받기"]} />
       <p>
         문제 있는 내려받기: 지난주에 내려받은 것 중, 이미 문제가 공개된 버전의 비율이에요. filesystem은 1,171,408번 중 919,184번이에요. 내려받기가 사람 수는 아니에요.
         빌드용 컴퓨터와 로봇도 들어 있어요.
       </p>
-      <p>{to("/ko/check", "내 설정을 검사해 보세요")}. 설정 파일이나 설치 명령을 넣으면 되고, 가입은 필요 없어요.</p>
+      <p>다른 서버도 쓴다면 {to("/ko/check", "내 설정을 통째로 검사해 보세요")}. 설정 파일이나 설치 명령을 넣으면 되고, 가입은 필요 없어요.</p>
 
       <h2>2026.8.31은 3.0.0보다 새것 같지만 옛날 버전이에요</h2>
       <p>
