@@ -11,6 +11,8 @@ import { shortTitle } from "@/lib/watch";
 // The picks someone pressed the button for before signing in. Gone when they leave the site to sign in (GitHub): a version
 // stored earlier then stays until they press the button again.
 let asked = "";
+// The last answer, so the offer does not blink each time another server is chosen (app/taste-picker.tsx). Asked again all the same.
+let lastOffer: Awaited<ReturnType<typeof watchOffer>> = "off";
 const signIn = (back: string) => `/sign-in?next=${encodeURIComponent(back)}`;
 
 const Started = ({ n, className }: { n: number; className?: string }) => {
@@ -32,11 +34,11 @@ export function WatchAll({ servers, leftOut, on }: { servers: { name: string; ti
   const { t, lang } = useI18n();
   const w = t.watch;
   const router = useRouter();
-  const [offer, setOffer] = useState<Awaited<ReturnType<typeof watchOffer>>>("off");
+  const [offer, setOffer] = useState(lastOffer);
   const [state, setState] = useState<number | "none" | "failed" | null>(null); // a number: that many are watched
   const [busy, start] = useTransition();
   const box = useRef<HTMLDivElement>(null);
-  useEffect(() => void watchOffer().then(setOffer, () => {}), []);
+  useEffect(() => void watchOffer().then((o) => setOffer((lastOffer = o)), () => {}), []);
   useEffect(() => {
     // The button that had it is gone; someone who went on to another field stays there.
     if ((typeof state === "number" || state === "none") && document.activeElement === document.body) box.current?.focus({ preventScroll: true });

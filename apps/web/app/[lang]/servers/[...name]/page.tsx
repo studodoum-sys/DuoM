@@ -39,6 +39,7 @@ import { canEditServer } from "@/lib/permissions";
 import { makerLogin } from "@/lib/maker";
 import { SignInLink } from "@/app/auth-buttons";
 import { SignInBand } from "@/app/sign-in-band";
+import { Taste } from "@/app/taste";
 import { domainVerified, popularityParts } from "@/lib/popularity-score";
 import { getReadme, readmeBase } from "@/lib/readme";
 import { newerRelease, repoServerVersion } from "@/lib/latest";
@@ -477,6 +478,13 @@ async function Detail({ params }: Pick<PageProps<"/[lang]/servers/[...name]">, "
           </Suspense>
         </div>
       </div>
+      {!bot && (
+        <div className="mt-16 max-w-3xl empty:hidden">
+          <Suspense fallback={null}>
+            <Taste skip={s.name} />
+          </Suspense>
+        </div>
+      )}
       <div className="mt-16 empty:hidden sm:mt-24">
         <SignInBand next={itemPath(s.name, "mcp")} />
       </div>

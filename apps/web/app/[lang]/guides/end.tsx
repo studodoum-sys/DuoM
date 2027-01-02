@@ -1,5 +1,7 @@
 import { cacheLife, cacheTag } from "next/cache";
 import Link from "next/link";
+import { Suspense } from "react";
+import { Taste } from "@/app/taste";
 import { WatchAll } from "@/app/watch-button";
 import { CATALOG_TAG, getItems } from "@/lib/catalog";
 import { localePath } from "@/lib/i18n/config";
@@ -44,7 +46,7 @@ async function watchable(names: string[]) {
   });
 }
 
-// What to do after reading: emails about the server the guide connects, else a check, or skills where nothing gets connected.
+// What to do after reading: a first look at the server the guide connects and a few known ones, or skills where nothing gets connected.
 export async function GuideEnd({ guide, list }: { guide: Guide; list: Guide[] }) {
   const [lang, servers] = await Promise.all([getLang(), guide.servers ? watchable(guide.servers) : []]);
   const t = TEXT[lang];
@@ -53,18 +55,25 @@ export async function GuideEnd({ guide, list }: { guide: Guide; list: Guide[] })
   const at = same.indexOf(guide);
   const other = list.filter((g) => !g.make !== !guide.make);
   const next = [...same.slice(at + 1), ...same.slice(0, at), ...other].slice(0, 3);
+  const plain = servers.length ? (
+    <WatchAll servers={servers} leftOut={[]} on={null} />
+  ) : (
+    <section className="border-t border-line py-7">
+      <h2 className="text-balance text-[17px] font-semibold tracking-[-0.015em]">{title}</h2>
+      <p className="mt-1 text-balance text-[14px] leading-relaxed text-muted">{text}</p>
+      <Link href={localePath(guide.make ? "/skills" : "/check", lang)} className="press btn btn-lg btn-main mt-4 max-sm:w-full">
+        {button}
+      </Link>
+    </section>
+  );
   return (
     <div className="max-w-3xl lg:col-start-2">
-      {servers.length ? (
-        <WatchAll servers={servers} leftOut={[]} on={null} />
+      {guide.make ? (
+        plain
       ) : (
-        <section className="border-t border-line py-7">
-          <h2 className="text-balance text-[17px] font-semibold tracking-[-0.015em]">{title}</h2>
-          <p className="mt-1 text-balance text-[14px] leading-relaxed text-muted">{text}</p>
-          <Link href={localePath(guide.make ? "/skills" : "/check", lang)} className="press btn btn-lg btn-main mt-4 max-sm:w-full">
-            {button}
-          </Link>
-        </section>
+        <Suspense fallback={<div className="min-h-[300px]" />}>
+          <Taste first={guide.servers}>{plain}</Taste>
+        </Suspense>
       )}
       <nav aria-label={t.next} className="border-t border-line py-7">
         <h2 className="text-[17px] font-semibold tracking-[-0.015em]">{t.next}</h2>

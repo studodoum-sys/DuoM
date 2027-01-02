@@ -322,7 +322,7 @@ const CHECK_PICKS = ["io.github.microsoft/playwright-mcp", "io.github.github/git
 export const checkPicks = () => picksOf(CHECK_PICKS);
 // Offered in My servers: what people new to AI tools connect first and can watch, so with an npm or PyPI package. No Notion or Google
 // Workspace: the ones with a package are not the makers' own, and someone with the official connector would pick the wrong one.
-const WATCH_PICKS = ["io.github.modelcontextprotocol/server-filesystem", "io.github.microsoft/playwright-mcp", "io.github.ahujasid/mcp-for-blender", "io.github.haris-musa/excel-mcp-server", "io.github.MarkusPfundstein/mcp-obsidian", "io.github.upstash/context7", "com.supabase/mcp", "io.github.GLips/Figma-Context-MCP", "io.github.ChromeDevTools/chrome-devtools-mcp"];
+export const WATCH_PICKS = ["io.github.modelcontextprotocol/server-filesystem", "io.github.microsoft/playwright-mcp", "io.github.ahujasid/mcp-for-blender", "io.github.haris-musa/excel-mcp-server", "io.github.MarkusPfundstein/mcp-obsidian", "io.github.upstash/context7", "com.supabase/mcp", "io.github.GLips/Figma-Context-MCP", "io.github.ChromeDevTools/chrome-devtools-mcp"];
 export const watchPicks = () => picksOf(WATCH_PICKS);
 
 async function picksOf(names: string[]) {

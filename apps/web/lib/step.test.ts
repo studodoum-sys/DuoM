@@ -10,8 +10,8 @@ test("counting begins at midnight in Korea on January 4", () => {
   assert.equal(stepsEnabled(Date.parse("2027-01-03T15:00:00Z")), true);
 });
 
-test("accept only the three exact step names", () => {
-  for (const name of ["copy", "check", "result"]) assert.equal(stepName.parse(name), name);
+test("accept only the four exact step names", () => {
+  for (const name of ["copy", "check", "result", "taste"]) assert.equal(stepName.parse(name), name);
   for (const value of ["copy ", "step:copy", "other", { step: "copy" }, null]) {
     assert.equal(stepName.safeParse(value).success, false);
   }
